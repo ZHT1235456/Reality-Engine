@@ -14,7 +14,7 @@ export class Viewport{
  lights:(target:V,span:number)=>void;world=new T.Group()
  objects=new Map<string,T.Group>()
  cad=new Map<string,CadView>();motion?: (f:Frame)=>void
- explode=0;cut=false;hiddenParts=new Set<string>()
+ explode=0;cut=false;section=false;sectionPlane=new T.Plane();hiddenParts=new Set<string>()
  shells=new Map<string,T.Group>();colliders=new Map<string,T.Group>()
  paths=new Map<string,T.Line>()
  vectors=new Map<string,T.ArrowHelper>()
@@ -22,7 +22,7 @@ export class Viewport{
  stage=new T.Group()
  mode:Mode='solid';follow=false;traces=true;grid=true
  lab!:Lab;primary='';span=1;eye:V=[1,1,1];look:V=[0,0,0]
- selected='';onPick?:(id:string)=>void;onMeasure?:(length:number)=>void
+ selected='';part='';onPick?:(id:string,part?:string)=>void;onMeasure?:(length:number)=>void
  boxHelper=new T.Box3Helper(new T.Box3(),0x6feed7)
  measuring=false;start?:T.Vector3;measureLine?:T.Line
  ray=new T.Raycaster();pointer=new T.Vector2();dirty=true;lastFrame?:Frame
@@ -66,7 +66,7 @@ export class Viewport{
  load(lab:Lab){
   dispose(this.world);this.world=new T.Group();this.scene.add(this.world)
   this.contactArrows=[];this.helpers.clear();this.objects.clear();this.shells.clear();this.colliders.clear();this.paths.clear();this.vectors.clear()
-  this.lab=lab;this.primary=lab.rig.primary.id;this.selected='';this.lastFrame=undefined
+  this.lab=lab;this.primary=lab.rig.primary.id;this.selected='';this.part='';this.section=false;this.renderer.localClippingEnabled=false;this.lastFrame=undefined
   this.cad.clear();this.hiddenParts.clear();this.explode=0;this.cut=false;this.motion=mechanismMotion(this.world,lab.def.id)
   this.measureLine=undefined;this.start=undefined
   const {eye,look,span}=lab.def.camera(lab.p)
@@ -81,7 +81,15 @@ export class Viewport{
    this.objects.set(v.id,g);this.shells.set(v.id,shell);this.colliders.set(v.id,coll)
    const assembly=lab.rig.assemblies?.[v.id]
    const custom=assembly||['gear','pinion','link'].includes(v.style??'')
-   if(assembly)this.cad.set(v.id,new CadView(shell,assembly))
+   if(assembly){
+    const cad=new CadView(shell,assembly)
+    this.cad.set(v.id,cad)
+    for(const entry of cad.entries){
+     const m=entry.mesh.material as T.Material
+     m.clippingPlanes=[this.sectionPlane]
+     m.clipShadows=true
+    }
+   }
    else if(v.style==='gear'||v.style==='pinion')gearModel(shell,v.style==='gear'?30:20,v.color)
    else if(v.style==='link')linkModel(shell,v.color)
    for(const c of b.colliders){
@@ -124,7 +132,7 @@ export class Viewport{
   if(view==='front')eye.copy(target).add(new T.Vector3(0,.0001,dist))
   if(view==='side')eye.copy(target).add(new T.Vector3(dist,.0001,0))
   if(view==='focus'&&this.objects.has(this.selected||this.primary)){
-   const box=new T.Box3().setFromObject(this.shells.get(this.selected||this.primary)!)
+   const box=new T.Box3().setFromObject(this.selectedObject()??this.shells.get(this.primary)!)
    if(!box.isEmpty()){
     box.getCenter(target)
     eye.copy(this.camera.position).sub(this.controls.target).normalize().multiplyScalar(box.getSize(new T.Vector3()).length()*1.6).add(target)
@@ -132,7 +140,10 @@ export class Viewport{
   }
   this.controls.target.copy(target);this.camera.position.copy(eye);this.controls.update();this.dirty=true
  }
- select(id:string){this.selected=id;this.dirty=true}
+ selectedObject(){
+  return (this.part?this.cad.get(this.selected)?.entries.find(e=>e.part.name===this.part)?.mesh:undefined)??this.shells.get(this.selected)
+ }
+ select(id:string,part=''){this.selected=id;this.part=part;this.dirty=true}
  visible(id:string,show:boolean){
   if(id==='floor'){this.grid=show;this.stage.visible=show}
   else if(this.objects.has(id))this.objects.get(id)!.visible=show
@@ -145,7 +156,7 @@ export class Viewport{
   const group=this.mode==='collision'?this.colliders:this.shells
   const objects=[...group.values()].filter(o=>o.parent!.visible)
   if(this.measuring&&this.stage.visible)objects.push(this.stage)
-  const hit=this.ray.intersectObjects(objects,true).find(h=>h.object instanceof T.Mesh&&h.object.visible)
+  const hit=this.ray.intersectObjects(objects,true).find(h=>h.object instanceof T.Mesh&&h.object.visible&&(!this.section||!h.object.userData.part||this.sectionPlane.distanceToPoint(h.point)>=0))
   if(this.measuring&&hit){
    if(!this.start){this.start=hit.point;if(this.measureLine)dispose(this.measureLine)}
    else{
@@ -156,11 +167,16 @@ export class Viewport{
   }
   let o:T.Object3D|null=hit?.object??null
   while(o&&!o.userData.body)o=o.parent
-  this.onPick?.(o?.userData.body??'')
+  this.onPick?.(o?.userData.body??'',hit?.object.userData.part)
  }
  update(f:Frame,history:Frame[],index:number){
   this.motion?.(f)
-  for(const s of this.cad.values())s.update(this.explode,this.hiddenParts,this.cut)
+  this.renderer.localClippingEnabled=this.section
+  if(this.section){
+   const base=f.bodies[this.primary]
+   this.sectionPlane.setFromNormalAndCoplanarPoint(new T.Vector3(0,0,-1).applyQuaternion(new T.Quaternion(...base.q)),new T.Vector3(...base.p))
+  }
+  for(const [id,s] of this.cad)s.update(this.explode,this.hiddenParts,this.cut,this.lab.rig.motion?.(id,f.extra))
   for(const [id,g] of this.objects){
    const b=f.bodies[id]
    if(!b)continue
@@ -198,9 +214,9 @@ export class Viewport{
   this.controls.update()
   if(!this.dirty)return false
   this.dirty=false
-  const g=this.shells.get(this.selected)
-  this.boxHelper.visible=!!g&&!!g.parent?.visible
-  if(g&&this.boxHelper.visible)this.boxHelper.box.setFromObject(g).expandByScalar(.006*this.span)
+  const g=this.selectedObject()
+  this.boxHelper.visible=!!g&&g.visible&&!!this.objects.get(this.selected)?.visible&&this.mode!=='collision'
+  if(g&&this.boxHelper.visible)this.boxHelper.box.setFromObject(g).expandByScalar((this.part?.0015:.006)*this.span)
   this.renderer.render(this.scene,this.camera);this.drawAxes()
   return true
  }

@@ -11,6 +11,7 @@ export type Stock=
  |{kind:'ball';r:number}
  |{kind:'plate';outline:Point2[];thickness:number;holes:Hole[];bevel:number}
  |{kind:'wire';path:V[];r:number}
+ |{kind:'blade';sections:[number,number,number][];hand:number;thickness:number}
 export type Finish='matte'|'metal'|'brushed'|'carbon'|'rubber'|'glass'|'led'|'paint'
 export type PartDef={
  name:string;group:string;stock:Stock;material:string;p:V;q:Q;color:number;finish:Finish
@@ -56,6 +57,15 @@ export function plateMoments(poly:Point2[],holes:Hole[]){
 }
 /** Unit-density integrals in the part frame. Circular stock and plates are aligned with Y. */
 export function stockProperties(s:Stock):MassPart{
+ if(s.kind==='blade'){
+  const pieces:MassPart[]=[]
+  for(let i=1;i<s.sections.length;i++){
+   const a=s.sections[i-1],b=s.sections[i],c=.5*(a[1]+b[1]),dx=b[0]-a[0]
+   const t=c*s.thickness
+   pieces.push(part(box(dx,t,c),.685*dx*t*c,[(a[0]+b[0])/2,0,0],expQ([1,0,0],s.hand*(a[2]+b[2])*.5)))
+  }
+  return combine(pieces)
+ }
  if(s.kind==='block')return part(box(...s.size),s.size[0]*s.size[1]*s.size[2])
  if(s.kind==='ball')return part(sphere(s.r),4/3*Math.PI*s.r**3)
  if(s.kind==='tube'){
@@ -82,7 +92,8 @@ function proxy(s:Stock):Convex{
  case 'block':return box(...s.size)
  case 'ball':return sphere(s.r)
  case 'tube':return box(2*s.r,s.length,2*s.r)
- case 'wire':throw Error('Wire needs an explicit collision proxy')
+ case 'blade':
+ case 'wire':throw Error('Flexible part needs an explicit collision proxy')
  case 'plate':return box(2*Math.max(...s.outline.map(p=>Math.abs(p[0]))),s.thickness,2*Math.max(...s.outline.map(p=>Math.abs(p[1]))))
  }
 }

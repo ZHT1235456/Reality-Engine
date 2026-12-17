@@ -7,6 +7,8 @@ const timeEps=1e-10
 /** Smallest positive root with closing velocity. */
 export function crossing(d:number,v:number,a:number,h:number){
  if(d< -1e-7)return Infinity
+ // A touching, non-separating pair is already handled by the support manifold.
+ if(d<=1e-8&&v<=1e-6)return Infinity
  if(Math.abs(a)*h<1e-14){
    const t=-d/v;return v<0&&t>timeEps&&t<=h?t:Infinity
  }
@@ -20,7 +22,11 @@ function planeTOI(a:Proxy,b:Proxy,acc:V,h:number,skin:number,threshold:number){
  const n=rotate(a.q,Y),g=dot(n,acc),s=b.shape
  if(s.kind==='plane')return Infinity
  const distance=dot(n,sub(b.p,a.p))
- if(s.kind==='sphere')return crossing(distance-s.r,dot(b.body.velocityAt(b.p),n),g,h)
+ if(s.kind==='sphere'){
+  const v=dot(b.body.velocityAt(b.p),n)
+  if(distance-s.r<=1e-8&&v<=threshold)return Infinity
+  return crossing(distance-s.r,v,g,h)
+ }
  // Conservative for translating, non-spinning polytopes. Rotational sweep needs substeps.
  if(norm2(b.body.w)>1e-18)return Infinity
  let min=Infinity

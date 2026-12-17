@@ -26,3 +26,10 @@ console.log(ball.p,w.diagnostics())
 material(id) 返回典型物性，property(id,key) 严格要求可用标量。Assembly.group 创建父坐标下的局部位姿，add 插入有唯一名称的零件，build 导出 AssemblyModel，bodyFromAssembly 输入的是设计原点的世界位姿。部件 mass 为 0 时只绘制。plate 以 XZ 轮廓沿 Y 挤出，tube 以 Y 为轴。
 
 Connection(a,b,{type,anchor,axis,...}) 的 anchor 和 axis 初始化为世界量，然后存为局部量。将对象加入 World.constraints。Gear 的间隙历史需在每步后调用 advance(dt)。Tree.links 采用局部轴、父系平移和静止相对四元数。inverse(q,qd,qdd,f) 返回广义力，forward(q,qd,tau,f) 返回广义加速度。示例见 tests/multibody.ts。
+
+## 飞行与观测
+
+- `buildQuad(radius, batteryShift, payload)` 使用 m、m、kg，返回装配器、质量属性模型、桨轴与足端列表。场景参数 shift 单位为 mm。
+- `propeller(omega, rho, axial, height, tipFraction)` 使用 rad/s、kg/m³、m/s、m 和无量纲半径比，返回推力、阻矩、功率、系数、地效因子和外推标记。`bemt(omega,rho,axial,polar)` 另给逐环结果。标定参数由 `effectivePolar(rpm)` 取得。
+- `Sampled(hz, seed, options).sample(time, truth)` 的返回值可能缺失，按采样时间戳读取。传感器输出 nav_p、nav_v、nav_q、nav_w、nav_accel、nav_mag 以从 0 起的数字为分量后缀。导航位置和速度为世界系，角速度、比力与磁场为机体系。磁场为假设环境，单位 μT。time 字段单位 s。
+- `new Lab(flight).act('gust',6)` 施加横向阵风。`fail` 的参数 0 指首个旋翼。restore 只恢复电气连接。输入序列可由 Lab.recipe 保存，Lab.restore 在同一版本重建闭环。

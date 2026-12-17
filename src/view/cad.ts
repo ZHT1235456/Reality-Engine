@@ -5,6 +5,7 @@ import {type Stock,type AssemblyModel,type Point2,type Hole,type Finish,spurProf
 import {sub,type V} from '../math/linear.ts'
 import {mesh,texture,finish} from './resources.ts'
 import type {Frame} from '../experiments/lab.ts'
+import type {Rig} from '../experiments/lab.ts'
 
 function plateGeometry(outline:Point2[],thickness:number,holes:Hole[],bevel:number){
  const shape=new T.Shape(outline.map(([x,z])=>new T.Vector2(x,-z)))
@@ -21,6 +22,33 @@ function plateGeometry(outline:Point2[],thickness:number,holes:Hole[],bevel:numb
 }
 export function stockGeometry(s:Stock):T.BufferGeometry{
  switch(s.kind){
+ case 'blade':{
+  const pts:number[]=[],indices:number[]=[],uv:number[]=[],steps=32
+  for(let i=0;i<s.sections.length;i++){
+   const [r,c,beta]=s.sections[i]
+   for(let j=0;j<steps;j++){
+    const theta=j/steps*Math.PI*2,u=(1-Math.cos(theta))/2
+    const yt=5*s.thickness*(.2969*Math.sqrt(u)-.126*u-.3516*u**2+.2843*u**3-.1036*u**4)
+    const height=(yt*(j<steps/2?1:-1)+.095*u*(1-u))*c,chord=(.5-u)*c
+    uv.push(r/.127,u)
+    pts.push(r,height*Math.cos(beta)+chord*Math.sin(beta),s.hand*(height*Math.sin(beta)-chord*Math.cos(beta)))
+    if(i>0){
+     const a=(i-1)*steps+j,b=(i-1)*steps+(j+1)%steps
+     if(s.hand===1)indices.push(a,b,a+steps,b,b+steps,a+steps)
+     else indices.push(a,a+steps,b,b,a+steps,b+steps)
+    }
+   }
+  }
+  const end=(s.sections.length-1)*steps
+  for(let j=1;j<steps-1;j++){
+   if(s.hand===1)indices.push(0,j+1,j,end,end+j,end+j+1)
+   else indices.push(0,j,j+1,end,end+j+1,end+j)
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setIndex(indices);g.computeVertexNormals()
+  return g
+ }
  case 'plate':return plateGeometry(s.outline,s.thickness,s.holes,s.bevel)
  case 'block':return s.round?new RoundedBoxGeometry(...s.size,3,s.round):new T.BoxGeometry(...s.size)
  case 'ball':return new T.SphereGeometry(s.r,32,16)
@@ -56,9 +84,9 @@ export function surface(type:Finish,color:number){
  switch(type){
  case 'rubber':return finish(color,.01,.87)
  case 'metal':return finish(color,.78,.29)
- case 'brushed':return new T.MeshPhysicalMaterial({color,metalness:.82,roughness:.32,anisotropy:.53})
+ case 'brushed':return new T.MeshPhysicalMaterial({color,metalness:.8,roughness:.31,anisotropy:.48})
  case 'paint':return new T.MeshPhysicalMaterial({color,roughness:.36,metalness:.22,clearcoat:.51,clearcoatRoughness:.26})
- case 'carbon':return new T.MeshPhysicalMaterial({color,map:weave(),clearcoat:.38,roughness:.32,metalness:.35})
+ case 'carbon':return new T.MeshPhysicalMaterial({color,map:weave(),clearcoat:.28,roughness:.39,metalness:.38})
  case 'glass':return new T.MeshPhysicalMaterial({color,transparent:true,opacity:.46,depthWrite:false,metalness:.13,roughness:.08,clearcoat:1,ior:1.5})
  case 'led':return new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.6})
  case 'matte':return finish(color,.04,.57)
@@ -72,11 +100,21 @@ export class CadView{
   this.model=model
   const mats=new Map<string,T.Material>(),geos=new Map<string,T.BufferGeometry>()
   for(const part of model.parts){
-   const key=part.finish+part.color,stock=JSON.stringify(part.stock)
-   if(!mats.has(key))mats.set(key,surface(part.finish,part.color))
+   const key=part.finish+part.color+(part.stock.kind==='blade'?'blade':''),stock=JSON.stringify(part.stock)
+   if(!mats.has(key)){
+    if(part.stock.kind==='blade'){
+     const map=texture(512,32,c=>{
+      c.fillStyle='#282d34';c.fillRect(0,0,512,32)
+      c.fillStyle='#d7d5c9';c.fillRect(440,0,7,32)
+      c.fillStyle='#f28038';c.fillRect(458,0,38,32)
+     })
+     mats.set(key,new T.MeshStandardMaterial({map,roughness:.47,metalness:.11}))
+    }else mats.set(key,surface(part.finish,part.color))
+   }
    if(!geos.has(stock))geos.set(stock,stockGeometry(part.stock))
    const home=sub(part.p,model.props.center)
    const m=mesh(root,geos.get(stock)!,mats.get(key)!,home)
+   if(part.stock.kind==='blade')m.material.side=T.DoubleSide
    m.quaternion.set(...part.q);m.name=part.name;m.userData.part=part.name
    if(part.finish==='glass'||part.finish==='led')m.castShadow=false
    if(!this.groups.has(part.group))this.groups.set(part.group,[])
@@ -84,10 +122,19 @@ export class CadView{
    this.entries.push({mesh:m,home:m.position.clone(),orientation:m.quaternion.clone(),part})
   }
  }
- update(explode:number,hidden:Set<string>,cut:boolean){
+ update(explode:number,hidden:Set<string>,cut:boolean,motion:ReturnType<NonNullable<Rig['motion']>>={}){
   for(const e of this.entries){
    e.mesh.visible=!hidden.has(e.part.group)&&!hidden.has(e.part.name)&&!(cut&&e.part.role==='cover')
    e.mesh.position.copy(e.home);e.mesh.quaternion.copy(e.orientation)
+   const change=motion[e.part.group]
+   if(change){
+    const origin=new T.Vector3(...sub(change.pivot,this.model.props.center))
+    const q=new T.Quaternion(...change.q)
+    e.mesh.position.sub(origin).applyQuaternion(q).add(origin)
+    if(change.offset)e.mesh.position.add(new T.Vector3(...change.offset))
+    e.mesh.quaternion.premultiply(q)
+    if(change.visible===false)e.mesh.visible=false
+   }
    if(explode){
     const amount=e.part.role==='fastener'?1.8:e.part.role==='cover'?1.4:1
     e.mesh.position.addScaledVector(e.home,explode*amount)

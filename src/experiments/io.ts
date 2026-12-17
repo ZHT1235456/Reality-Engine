@@ -1,11 +1,11 @@
 import type {Frame,Recipe} from './lab.ts'
 function csvCell(value:unknown){
- const s=String(value)
+ const s=value===undefined?'':String(value)
  return /[,"\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s
 }
 export function csv(frames:Frame[]){
  if(!frames.length)return ''
- const keys=Object.keys(frames[0].values)
+ const keys=Array.from(frames.reduce((all,f)=>{for(const k of Object.keys(f.values))all.add(k);return all},new Set<string>()))
  return [['tick','time_s',...keys],...frames.map(f=>[f.tick,f.time,...keys.map(k=>f.values[k])])].map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n'
 }
 export function bodyCsv(frames:Frame[]){

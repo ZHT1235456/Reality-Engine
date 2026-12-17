@@ -16,3 +16,9 @@ src/math 数值计算，src/geometry 几何和质量属性，src/dynamics 刚体
 ## 约束与机械装配
 
 src/multibody/joints.ts 在世界坐标系装配逐行约束，用于闭链和带接触的机构。spatial.ts 以父关节排在子关节之前的拓扑序计算树形系统，空间向量上三项为角分量，所有外力矩以对应关节为原点。src/geometry/assembly.ts 将设计坐标下的零件及子装配变换展平到同一参考系，汇总质心，再把各碰撞代理和视图位置平移到质心。模型和几何接口没有渲染依赖。视图由 src/view/cad.ts 生成，爆炸与隐藏只影响检查显示。
+
+## 飞行闭环
+
+src/models/quad.ts 建立 Q-470 的装配、轴线、手性、脚点和转动惯量。src/sensors/sample.ts 对物理真值采样，在独立队列中注入仪器误差。src/control/flight.ts 仅接收测量、已知设计量、重力和密度。油门目标经 src/dynamics/power.ts 的电池、电机、热容再进入 src/aero/propeller.ts 的负载模型。src/experiments/flight.ts 以真实作用点给刚体施加载荷，积分后记录事件和观测。飞行动力默认每秒 480 步，导航接收机 20 Hz，IMU 与姿态仪 240 Hz，磁强计 50 Hz，控制目标 120 Hz。
+
+物理线程没有网格对象。快照 extra 保存轴转角和相对安装变换。主线程在 CAD 部件上重建姿态，剖切和拆解只改变当前显示。物理线程处理同一帧的动作后立即同步该帧，待处理请求独立计数。测量 CSV 对所有时刻的字段取并集，早于第一次传感器交付的原始数值留空。

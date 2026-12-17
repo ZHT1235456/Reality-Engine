@@ -4,7 +4,8 @@ import {testRigid} from '../tests/rigid.ts'
 import {testTennis} from '../tests/tennis.ts'
 import {testContact} from '../tests/contact.ts'
 import {testMultibody} from '../tests/multibody.ts'
-const stages=[()=>{testRigid();testContact();testTennis()},testMultibody]
+import {testFlight} from '../tests/flight.ts'
+const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight]
 const selected=Number(process.argv[2]??0)
 if(selected&& !stages[selected-1])throw Error('Unknown stage')
 stages.forEach((s,i)=>{if(!selected||i===selected-1)s()})

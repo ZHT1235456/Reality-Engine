@@ -2,6 +2,7 @@ import './ui/colors.css'
 import './ui/style.css'
 import {themes,restoreTheme,setTheme,type Theme} from './ui/themes.ts'
 import {el,icon,btn,layout,sceneIcons} from './ui/layout.ts'
+import {mountAssembly,showComponent,assemblyCsv} from './ui/assembly.ts'
 import {drawPlot,format} from './ui/plot.ts'
 import {Viewport,type Mode} from './view/viewport.ts'
 import {catalog,getExperiment} from './experiments/catalog.ts'
@@ -19,7 +20,7 @@ function createView(){
 }
 const view=createView()
 const worker=new Worker(new URL('./experiments/worker.ts',import.meta.url),{type:'module'})
-let epoch=0,waiting=false,playing=false,index=0,frames:Frame[]=[],pinned:Frame[]=[],recipe:Recipe,lab:Lab,def:Experiment
+let epoch=0,waiting=0,playing=false,index=0,frames:Frame[]=[],pinned:Frame[]=[],recipe:Recipe,lab:Lab,def:Experiment
 let last=performance.now(),debt=0,lastStats=last,drawn=0,simTime=0,solveMs=0,ticks=0,msgTimer=0
 let hover=-1,plotBounds:ReturnType<typeof drawPlot>,renderData=false
 const durations:number[]=[]
@@ -48,7 +49,7 @@ pop('palette','themes',(Object.keys(themes) as Theme[]).map(k=>[
 ]))
 on('close',()=>dialog.close())
 on('help',()=>modal('实验室操作说明',`
- <p>选择左侧实验。数值参数变更会重新初始化实验，带青色标记的输入可在运行中变化。单位采用 SI 制，输入上的角度与长度例外已标明。</p>
+ <p>选择左侧实验。数值参数变更会重新初始化实验，带圆点标记的输入可在运行中变化。单位采用 SI 制，输入上的角度与长度例外已标明。</p>
  <dl><dt>空格</dt><dd>运行 / 暂停</dd><dt>→ / ←</dt><dd>单步 / 上一帧</dd><dt>R</dt><dd>按当前设置复位</dd><dt>F</dt><dd>聚焦所选零件或主刚体</dd><dt>1 ～ 4</dt><dd>默认、正视、俯视、侧视</dd></dl>
  <p>左键旋转，右键平移，滚轮缩放。点击三维对象检查真值。测量工具依次点选两个网格表面点，读数为世界坐标直线距离。冲量箭头使用压缩长度以显示大小趋势。</p>
  <p>拖动时间轴可回看已计算帧。回放时按运行会先播放记录，再继续求解。对比按钮固定本次数据，同场景修改参数后虚线显示此前结果。存档保存初值、步数和操作记录，读取时由求解器重演。</p>
@@ -60,10 +61,10 @@ function transport(){
  el('state').classList.toggle('running',playing)
 }
 function pause(){playing=false;debt=0;transport()}
-function post(r:Request){waiting=true;worker.postMessage(r)}
+function post(r:Request){waiting++;worker.postMessage(r)}
 function openScene(id:string,params:Values={},hz?:number,restore?:Recipe){
  const old=def?.id
- def=getExperiment(id);playing=false;debt=0;waiting=false;index=0
+ def=getExperiment(id);playing=false;debt=0;waiting=0;index=0
  if(old!==id){pinned=[];el('pin').classList.remove('active');sel('speed').value=def.duration<.1?'0.01×':'1×'}
  lab=new Lab(def,params,hz);frames=[lab.frame()];recipe=restore??lab.recipe()
  view.load(lab)
@@ -96,7 +97,7 @@ function act(id:string,arg:number){
 worker.onmessage=(e:MessageEvent<Response>)=>{
  const r=e.data
  if(r.epoch!==epoch)return
- waiting=false
+ waiting=Math.max(0,waiting-1)
  if(r.error){pause();notify(r.error,12000);el('engine').textContent='求解停止';return}
  if(r.recipe)recipe=r.recipe
  if(r.init){
@@ -105,15 +106,15 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
   renderParams()
  }else if(r.frames.length){
   const atEnd=index===frames.length-1
-  frames.push(...r.frames)
+  if(r.replace)frames[frames.length-1]=r.frames[0];else frames.push(...r.frames)
   if(atEnd)index=frames.length-1
-  solveMs+=r.ms;ticks+=r.frames.length;simTime+=r.frames.length*lab.dt
+  if(!r.replace){solveMs+=r.ms;ticks+=r.frames.length;simTime+=r.frames.length*lab.dt}
  }
  el('engine').textContent='CPU  ·  FP64  ·  Worker'
  if(index>=duration())pause()
  renderData=true
 }
-worker.onerror=e=>{waiting=false;pause();notify('求解进程异常 '+e.message,12000)}
+worker.onerror=e=>{waiting=0;pause();notify('求解进程异常 '+e.message,12000)}
 function renderLibrary(){
  el('nexp').textContent=String(catalog.length)
  const groups=[...new Set(catalog.map(d=>d.category))]
@@ -149,6 +150,8 @@ function renderPanels(){
   el('eye-'+v.id).innerHTML=icon(visible?'Eye':'EyeOff',15)
   on('eye-'+v.id,()=>{visible=!visible;view.visible(v.id,visible);el('eye-'+v.id).innerHTML=icon(visible?'Eye':'EyeOff',15);renderData=true})
  }
+ mountAssembly(view,lab,selectBody,refresh)
+ el('component').hidden=true
  el('details').hidden=true
  el('commands').innerHTML=(def.commands??[]).map((c,i)=>btn('cmd'+i,'Plus',c.name,c.name)).join('')
  def.commands?.forEach((c,i)=>on('cmd'+i,()=>{if(act(c.id,c.arg))notify('已施加 · '+c.name)}))
@@ -162,11 +165,12 @@ function renderPanels(){
  el('values').innerHTML=def.channels.map(c=>'<button data-key="'+c.key+'" id="metric-'+c.key+'"><span>'+c.label+'</span><strong></strong><small>'+c.unit+'</small></button>').join('')
  for(const c of def.channels)on('metric-'+c.key,()=>{signal.value=c.key;refresh()})
 }
-function selectBody(id:string){
- view.select(id)
+function selectBody(id:string,part=''){
+ view.select(id,part)
+ showComponent(view,id,part,selectBody,refresh)
  for(const v of lab.rig.visuals)el('row-'+v.id).classList.toggle('selected',v.id===id)
  el('details').hidden=!id
- if(id){el('details').scrollIntoView({block:'nearest'});renderData=true}
+ if(id){renderData=true;if(!part)requestAnimationFrame(()=>el('details').scrollIntoView({block:'nearest'}))}
 }
 view.onPick=selectBody
 function plot(){
@@ -213,7 +217,7 @@ on('focus',()=>view.orient('focus'))
 on('pin',()=>{
  if(!pinned.length&&frames.length<2){notify('请先运行一次实验。');return}
  pinned=pinned.length?[]:frames.slice(0,index+1);el('pin').classList.toggle('active',!!pinned.length)
- notify(pinned.length?'已固定本次曲线，橙色虚线表示参照组。':'已解除对比');plot()
+ notify(pinned.length?'已固定本次曲线，虚线表示参照组。':'已解除对比');plot()
 })
 pop('orient','views',[['home','默认视角'],['front','正视图'],['top','俯视图'],['side','侧视图']].map(([k,title])=>['view-'+k,title,()=>view.orient(k)]))
 chart.onpointermove=e=>{hover=e.offsetX;plot()};chart.onpointerleave=()=>{hover=-1;plot()}
@@ -228,6 +232,7 @@ pop('export','exports',[
  ['expCsv','测量值 · CSV',()=>download('.csv',csv(frames.slice(0,index+1)))],
  ['expBodies','刚体真值 · CSV',()=>download('-bodies.csv',bodyCsv(frames.slice(0,index+1)))],
  ['expJson','完整记录 · JSON',()=>download('.json',json(archive(),frames.slice(0,index+1)))],
+ ['expBom','装配清单 · CSV',()=>{if(view.cad.size)download('-BOM.csv','\ufeff'+assemblyCsv(lab));else notify('本实验没有零部件装配。')}],
  ['expVtk','当前质心 · VTK',()=>download('.vtk',vtk(current()))]
 ])
 const slot='reality-lab/1'
@@ -270,7 +275,11 @@ function loop(now:number){
  }
  requestAnimationFrame(loop)
 }
-const initial=catalog.find(d=>d.id===location.hash.slice(1))?.id??'drop'
+const initial=catalog.find(d=>d.id===location.hash.slice(1))?.id??'uav'
+window.addEventListener('hashchange',()=>{
+ const next=catalog.find(d=>d.id===location.hash.slice(1))
+ if(next&&next.id!==def.id)openScene(next.id)
+})
 let devResume:Recipe|undefined
 if(import.meta.hot){
  try{

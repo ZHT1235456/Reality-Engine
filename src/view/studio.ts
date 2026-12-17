@@ -13,17 +13,17 @@ export function illuminate(scene:T.Scene,renderer:T.WebGLRenderer){
  const sun=new T.DirectionalLight(0xfff6e6,3.05)
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
  sun.shadow.bias=-.0002;sun.shadow.normalBias=.002;sun.shadow.radius=3
- const rim=new T.DirectionalLight(0xdae5ff,2.15)
+ const rim=new T.DirectionalLight(0xe2eaff,2.55)
  const fill=new T.HemisphereLight(0xf3f6ff,0x514c4c,.72)
  scene.add(sun,sun.target,rim,fill)
- rim.position.set(-3,3,-4)
+ rim.position.set(-3,1.8,-4)
  return (target:V,span:number)=>{
   scene.background=new T.Color(theme().fog)
   sun.target.position.set(...target);sun.position.set(...target).addScaledVector(new T.Vector3(1.3,2,1),span)
   const c=sun.shadow.camera
   c.left=c.bottom=-span;c.right=c.top=span;c.near=span*.1;c.far=span*6;c.updateProjectionMatrix()
   sun.shadow.normalBias=span*.0005
-  scene.fog=new T.FogExp2(theme().fog,.25/span)
+  scene.fog=new T.FogExp2(theme().fog,.185/span)
  }
 }
 function gridTexture(){

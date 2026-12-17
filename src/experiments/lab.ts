@@ -12,6 +12,7 @@ export type BodyFrame={p:V;q:Q;v:V;w:V;a:V;L:V;mass:number}
 export type Frame={time:number;tick:number;bodies:Record<string,BodyFrame>;values:Values;extra:Values;events:World['events']}
 export type Rig={
  assemblies?:Record<string,AssemblyModel>
+ motion?:(body:string,extra:Values)=>Record<string,{pivot:V;q:Q;offset?:V;visible?:boolean}>
  world:World;primary:Body;visuals:Visual[];before?:(dt:number)=>void;after?:(dt:number)=>void
  read?:()=>Values;extra?:()=>Values;command?:(name:string,arg:number)=>void
 }

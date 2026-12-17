@@ -22,3 +22,7 @@
 查看 [操作手册](USER_MANUAL.md)、[接口](API.md)、[架构](ARCHITECTURE.md)、[数学原理](PHYSICS_THEORY.md)、[材料库](MATERIAL_DATABASE.md)、[验证报告](VALIDATION_REPORT.md)、[性能](BENCHMARKS.md)、[研发计划](DEVELOPMENT_PLAN.md)、[进展](PROGRESS.md)、[局限](KNOWN_ISSUES.md)、[交接任务](NEXT_TASKS.md)。
 
 数值通过、参数校准和独立实物验证分开记录。原型结果不能直接用于安全认证或产品定型。
+
+### 四旋翼实验
+
+已启动本地服务时，打开 [Q-470](http://127.0.0.1:5173/#uav)。按空格运行，尝试阵风和姿态恢复。左下方可检查装配，右上角调色板切换石墨黑、铂灰或深空灰。CLI 示例为 `npm.cmd run sim -- uav seconds=4 wind=3 stride=24`。运行 `npm.cmd test -- 3` 复算[公开桨叶数据](reports/propeller.md)及[飞行动力测试](reports/stage-3.md)。
