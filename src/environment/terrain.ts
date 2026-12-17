@@ -1,10 +1,11 @@
-import {dot,sub,unit,clamp,type V} from '../math/linear.ts'
+import {dot,sub,unit,clamp,norm,scale,type V} from '../math/linear.ts'
 
 export type RoadSpec={
  grade:number;bank:number;height:number;halfWidth:number;location:number;single:boolean;grip:number
 }
 export type SoilSpec={x0:number;z0:number;nx:number;nz:number;dx:number;modulus:number;exponent:number;tau:number;limit:number}
-export type TerrainSpec={road:RoadSpec;soil?:SoilSpec;extent:number;style?:'road'|'lab'|'gravel'}
+export type Stairs={first:number;pitch:number;rise:number;count:number}
+export type TerrainSpec={road:RoadSpec;stairs?:Stairs;stones?:number;soil?:SoilSpec;extent:number;style?:'road'|'lab'|'gravel'}
 export const flatRoad=():RoadSpec=>({grade:0,bank:0,height:0,halfWidth:.28,location:1.7,single:false,grip:1})
 export const looseLayer=():SoilSpec=>({x0:-.9,z0:-.93,nx:151,nz:32,dx:.06,modulus:850000,exponent:1.05,tau:.035,limit:.045})
 export type Footprint={id:number;w:number}[]
@@ -27,10 +28,39 @@ function footprint(s:SoilSpec,x:number,z:number,depth?:ArrayLike<number>,nodes?:
 export function soilSample(s:SoilSpec,x:number,z:number,depth:ArrayLike<number>){
  return footprint(s,x,z,depth)
 }
+export function stepHeight(s:Stairs,x:number){
+ return s.rise*clamp(Math.floor((x-s.first)/s.pitch)+1,0,s.count)
+}
+/** Closest boundary of an extruded staircase with vertical risers.
+ * The inside test orients the normal even when the pad center crosses an edge. */
+export function stairSurface(s:Stairs,p:V){
+ const [x,y,z]=p,inside=y<stepHeight(s,x)
+ let q:V=[x,0,z],best=Infinity,face:V=[0,1,0]
+ const candidate=(a:number,b:number,n:V)=>{
+  const d=(a-x)**2+(b-y)**2
+  if(d<best){best=d;q=[a,b,z];face=n}
+ }
+ for(let i=0;i<=s.count;i++){
+  const x1=s.first+i*s.pitch,x0=x1-s.pitch,e=s.rise*i
+  candidate(clamp(x,i?x0:-Infinity,i===s.count?Infinity:x1),e,[0,1,0])
+  if(i<s.count)candidate(x1,clamp(y,Math.min(e,e+s.rise),Math.max(e,e+s.rise)),[-Math.sign(s.rise),0,0])
+ }
+ const d=sub(p,q),dist=norm(d)*(inside?-1:1),n=Math.abs(dist)>1e-13?scale(d,1/dist):face
+ return {point:q,n,dist}
+}
+function gravel(x:number,z:number){
+ if(x<.36||x>5.4||Math.abs(z)>.76)return 0
+ const u=x/.12,v=z/.11
+ const f=.48+.23*Math.sin(u*2.87+v*.64)+.143*Math.cos(v*4.12-u*.77)+.13*Math.sin(3.2*u+2.85*v)
+ const gate=clamp(Math.min(x-.36,5.4-x,.76-Math.abs(z))/.14,0,1)
+ return gate*gate*(3-2*gate)*f
+}
 /** Static base plus a smooth, isolated cosine bump or depression and a plastic rut. */
 export function terrainHeight(t:TerrainSpec,x:number,z:number,depth?:ArrayLike<number>){
  const r=t.road,c=(x-r.location)/r.halfWidth
+ if(t.stairs)return stepHeight(t.stairs,x)
  let h=r.grade*x+r.bank*z
+ if(t.stones)h+=t.stones*gravel(x,z)
  if(r.height&&Math.abs(c)<1){
   const a=clamp((.08-z)/.16,0,1),q=r.single?a*a*(3-2*a):1
   h+=.5*r.height*(1+Math.cos(Math.PI*c))*q
@@ -42,6 +72,8 @@ export class Terrain{
  constructor(spec:TerrainSpec){
   this.spec=spec
   if(!(spec.road.halfWidth>0&&spec.extent>0&&spec.road.grip>=0))throw Error('Invalid road')
+  const steps=spec.stairs
+  if(steps&&(!(steps.pitch>0&&steps.count>0&&steps.rise&&Number.isInteger(steps.count))||spec.road.grade||spec.road.bank||spec.soil||spec.stones||spec.road.height))throw Error('独立阶梯段不能叠加坡度、起伏或其他路面。')
   const s=spec.soil
   if(s){
    if(!(s.modulus>0&&s.exponent>0&&s.limit>0&&s.tau>0&&s.dx>0))throw Error('Invalid bed')
@@ -51,7 +83,7 @@ export class Terrain{
  height(x:number,z:number){return terrainHeight(this.spec,x,z,this.depth)}
  normal(x:number,z:number):V{
   const r=this.spec.road
-  if(!this.spec.soil&&(!r.height||Math.abs(x-r.location)>=r.halfWidth))return unit([-r.grade,1,-r.bank])
+  if(!this.spec.soil&&!this.spec.stones&&(!r.height||Math.abs(x-r.location)>=r.halfWidth))return unit([-r.grade,1,-r.bank])
   const d=.0002
   return unit([this.height(x-d,z)-this.height(x+d,z),2*d,this.height(x,z-d)-this.height(x,z+d)])
  }
@@ -59,8 +91,9 @@ export class Terrain{
   * For sharper features, also compare samples on either side of the initial projection. */
  near(p:V,radius:number){
   const spec=this.spec.road
+  if(this.spec.stairs)return stairSurface(this.spec.stairs,p)
   let x=p[0],z=p[2]
-  if(!this.spec.soil&&(!spec.height||Math.abs(x-spec.location)>spec.halfWidth+2*radius)){
+  if(!this.spec.soil&&!this.spec.stones&&(!spec.height||Math.abs(x-spec.location)>spec.halfWidth+2*radius)){
    const n=this.normal(x,z),q:V=[x,this.height(x,z),z]
    return {n,point:q,dist:dot(n,sub(p,q))}
   }

@@ -4,7 +4,7 @@ import type {Experiment} from '../experiments/lab.ts'
 
 const spaces=['sim','cad','data'] as const
 type Space=typeof spaces[number]
-const icons:Record<string,Icon>={gust:'Wind',impulse:'Move3d',fail:'Unplug',restore:'PlugZap',land:'ArrowDownToLine',takeoff:'ArrowUpFromLine',stop:'Power',coast:'Route',restart:'Play',resume:'Play'}
+const icons:Record<string,Icon>={gust:'Wind',push:'Move3d',jump:'ArrowUpFromLine',off:'Power',impulse:'Move3d',fail:'Unplug',restore:'PlugZap',land:'ArrowDownToLine',takeoff:'ArrowUpFromLine',stop:'Power',coast:'Route',restart:'Play',resume:'Play'}
 export function renderCommands(d:Experiment,act:(k:string,v:number)=>boolean){
  const box=el('commands')
  box.innerHTML=(d.commands??[]).map((c,i)=>btn('cmd'+i,icons[c.id]??'Plus',c.name,c.name)).join('')
@@ -96,7 +96,7 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
   active=d;extend()
   el('sceneIndex').textContent='EXP '+String(catalog.indexOf(d)+1).padStart(2,'0')
   el('category').textContent=d.category
-  const machines:Record<string,string>={uav:'Q-470',takeoff:'Q-470',landing:'Q-470',ugv:'R-620'}
+  const machines:Record<string,string>={uav:'Q-470',takeoff:'Q-470',landing:'Q-470',ugv:'R-620',quadruped:'K-12',humanoid:'H-24'}
   const platform=machines[d.id]??''
   el('platform').textContent=platform
   el('title').textContent=d.name;el('desc').textContent=platform?d.description.replace(platform,'').replace(/^[ /·]+/,''):d.description

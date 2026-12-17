@@ -1,9 +1,10 @@
 import {el,icon} from './layout.ts'
-import {format} from './plot.ts'
+import {format,sample} from './plot.ts'
 import {theme} from './themes.ts'
 import type {Channel,Frame,Experiment,Action} from '../experiments/lab.ts'
 
 const preferred:Record<string,string[]>={
+ quadruped:['comV','height','support','torque'],humanoid:['comV','distance','tilt','support'],
  uav:['y','rpm','lift','soc'],takeoff:['y','speed','rpm','soc'],ugv:['vx','distance','normal','tilt'],
  landing:['y','peak','armSet','fractures'],prop:['rpm','force','power','amps']
 }
@@ -22,6 +23,17 @@ function context(el:HTMLCanvasElement){
 export function telemetry(d:Experiment,pick:(key:string)=>void){
  const list=(preferred[d.id]??[]).map(k=>d.channels.find(c=>c.key===k)).filter((x):x is Channel=>!!x)
  const channels=[...new Set([...list,...d.channels])].slice(0,4)
+ const loads=el('supportLoads')
+ const feet=d.id==='quadruped'?['左前','右前','左后','右后']:d.id==='humanoid'?['左足','右足']:d.id==='ugv'?['左前','右前','左后','右后']:[]
+ const base=d.id==='ugv'?'load':'foot'
+ loads.hidden=!feet.length
+ loads.innerHTML=feet.length?'<div><span>'+(base==='load'?'轮胎载荷':'足底载荷')+'</span><b></b><small>N</small></div>'+feet.map((l,i)=>'<button title="查看载荷 · '+l+'"><span>'+l+'</span><i><i></i></i><strong>'+i+'</strong></button>').join(''):''
+ const bars=Array.from(loads.querySelectorAll('button')).map((el,i)=>{
+  const key=base+i
+  el.onclick=()=>pick(key)
+  return {value:el.querySelector('strong')!,bar:el.querySelector('i i') as HTMLElement,key}
+ })
+ const status=loads.querySelector('b'),description=el('desc'),caption=description.textContent
  const panel=el('telemetry')
  panel.innerHTML=channels.map(c=>'<button title="查看曲线 · '+c.label+'"><span>'+c.label+'</span><div><strong></strong><small>'+c.unit+'</small></div><canvas aria-hidden="true"></canvas></button>').join('')+
  '<button class="moreSignals">'+icon('ChartSpline',15)+'全部测量 '+icon('ChevronRight',12)+'</button>'
@@ -33,9 +45,21 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
   return {signal:c,value:row.querySelector('strong')!,trace:row.querySelector('canvas')!}
  })
  return (frames:Frame[],i:number)=>{
-  const scheme=theme()
+  const scheme=theme(),m=frames[i].values
+  if(bars.length){
+   const total=bars.reduce((s,b)=>s+Math.max(0,m[b.key]),0)
+   const alert=m.tripped?'倾倒保护 · 驱动已停':m.broken?'传动轴断裂 × '+m.broken:m.offline?'局部断电':m.active===0?'驱动已停':null
+   if(status){status.textContent=total.toFixed(1);status.classList.toggle('muted',total<1)}
+   if(description.textContent!==(alert??caption))description.textContent=alert??caption
+   description.classList.toggle('warning',!!alert)
+   for(const {value,bar,key} of bars){
+    const f=Math.max(0,m[key])
+    bar.style.transform='scaleX('+(total>=.001?f/total:0)+')'
+    value.textContent=f.toFixed(f<100?1:0)
+   }
+  }
   for(const {signal,value,trace} of entries){
-   const v=(k:number)=>frames[k].values[signal.key]
+   const v=(k:number)=>sample(signal,frames[k])
    value.textContent=printSignal(signal,v(i))
    const p=context(trace)
    if(!p||i<1)continue
@@ -43,16 +67,20 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
    const count=Math.min(i,Math.ceil(w)),step=Math.min(i,Math.max(1,Math.round(i/frames[i].time*2)))/count
    let lo=Infinity,hi=-Infinity
    const values=Array.from({length:count+1},(_,j)=>v(Math.max(0,Math.round(i-(count-j)*step))))
-   for(const x of values){lo=Math.min(lo,x);hi=Math.max(hi,x)}
+   for(const x of values)if(Number.isFinite(x)){lo=Math.min(lo,x);hi=Math.max(hi,x)}
+   if(!Number.isFinite(lo))continue
    const range=Math.max(2*10**-signal.digits,hi-lo)
    const y=(x:number)=>h*.5-(x-(hi+lo)*.5)*(h-6)/range
    const color=signal===channels[0]?scheme.chart:scheme.mark
    const g=c.createLinearGradient(0,0,w,0)
    g.addColorStop(0,color+'16');g.addColorStop(1,color+'d2')
    c.strokeStyle=g;c.lineWidth=1.25;c.beginPath()
-   for(let j=0;j<=count;j++)c.lineTo((w-3)*j/count,y(values[j]))
+   for(let j=0;j<=count;j++)if(Number.isFinite(values[j])){
+    if(!j||!Number.isFinite(values[j-1]))c.moveTo((w-3)*j/count,y(values[j]))
+    else c.lineTo((w-3)*j/count,y(values[j]))
+   }
    c.stroke()
-   c.fillStyle=color;c.beginPath();c.arc(w-3,y(values[count]),2,0,2*Math.PI);c.fill()
+   if(Number.isFinite(values[count])){c.fillStyle=color;c.beginPath();c.arc(w-3,y(values[count]),2,0,2*Math.PI);c.fill()}
   }
  }
 }

@@ -27,7 +27,7 @@ export class ImpulseTool{
  bind(){
   this.reset(false)
   const v=this.view
-  el('impulse').hidden=!!v.lab.rig.bodyFrames||!v.lab.w.bodies.some(b=>b.mass&&v.objects.has(b.id))
+  el('impulse').hidden=!v.lab.rig.impulse&&(!!v.lab.rig.bodyFrames||!v.lab.w.bodies.some(b=>b.mass&&v.objects.has(b.id)))
   this.arm(false)
  }
  arm(value:boolean){
@@ -79,7 +79,7 @@ export class ImpulseTool{
   const n=unit(new T.Vector3(dx,-dy,0).applyQuaternion(v.camera.quaternion).toArray())
   const arm=cross(rotate(d.state.q,d.point),n),body=v.lab.w.get(d.body)
   const invI=transform(body.localInv,d.state.q)
-  const k=1/d.state.mass+dot(arm,mv(invI,arm))
+  const k=v.lab.rig.impulse?.inverseMass(v.lastFrame!,d.body,d.point,n)??(1/d.state.mass+dot(arm,mv(invI,arm)))
   const vector=scale(n,len/(180*k))
   this.preview={body:d.body,point:d.point,vector}
   this.line.style.transform='translate('+d.x+'px,'+d.y+'px) rotate('+Math.atan2(dy,dx)+'rad)'

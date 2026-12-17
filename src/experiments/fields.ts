@@ -1,8 +1,8 @@
 import type {Values} from './lab.ts'
 
 export type GridArray=Float64Array|Float32Array
-export type Scalar={key:string;label:string;unit:string;factor?:number;range?:[number,number];signed?:boolean}
-export type Glyph={key:string;label:string;scale:number;axes?:boolean}
+export type Scalar={key:string;label:string;unit:string;factor?:number;range?:[number,number];signed?:boolean;domain?:[number,number]}
+export type Glyph={key:string;label:string;scale:number;axes?:boolean;unit?:string}
 export type Grid={
  owner?:string
  type:'surface'|'particles'|'probes'
@@ -32,7 +32,7 @@ export function validField(grid:Grid,f:FieldFrame){
 export function gridRange(m:Scalar,x:GridArray):[number,number]{
  if(m.range)return m.range
  let lo=Infinity,hi=-Infinity
- for(let i=0;i<x.length;i++){lo=Math.min(lo,x[i]);hi=Math.max(hi,x[i])}
+ for(let i=m.domain?.[0]??0;i<(m.domain?.[1]??x.length);i++){lo=Math.min(lo,x[i]);hi=Math.max(hi,x[i])}
  if(m.signed){hi=Math.max(Math.abs(lo),Math.abs(hi));lo=-hi}
  return [lo,hi]
 }

@@ -9,8 +9,9 @@ import {testStructures} from '../tests/structures.ts'
 import {testDamage} from '../tests/damage.ts'
 import {testSoft} from '../tests/soft.ts'
 import {testPoints} from '../tests/material-points.ts'
+import {testLegged} from '../tests/legged.ts'
 import {testVehicle} from '../tests/vehicle.ts'
-const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle]
+const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged]
 const selected=Number(process.argv[2]??0)
 if(selected&& !stages[selected-1])throw Error('Unknown stage')
 stages.forEach((s,i)=>{if(!selected||i===selected-1)s()})

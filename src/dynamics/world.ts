@@ -87,6 +87,11 @@ export class World{
   if(!(Number.isFinite(dt)&&dt>0&&Number.isInteger(substeps)&&substeps>0))throw Error('Invalid step')
   this.events=[];this.stats={candidates:0,contacts:0,splits:0,maxDepth:0}
   const dynamic=this.bodies.filter(b=>b.invMass)
+  if(!dynamic.length&&!this.constraints.length&&!this.afterSubstep){
+   this.time+=dt;this.tick++
+   this.cache.clear();this.previousH=0
+   return
+  }
   const before=dynamic.map(b=>({v:b.v,w:b.w}))
   const start=this.time
   for(let i=0;i<substeps;i++)this.substep(dt/substeps,dynamic)

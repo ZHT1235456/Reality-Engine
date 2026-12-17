@@ -2,6 +2,7 @@ import '@fontsource-variable/manrope'
 import '@fontsource-variable/unbounded'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import {createWorkspace,renderCommands} from './ui/workspace.ts'
+import {tuning} from './ui/tuning.ts'
 import {telemetry,printSignal,timeline} from './ui/instruments.ts'
 import {ImpulseTool} from './ui/impulse.ts'
 import {Markers} from './ui/markers.ts'
@@ -12,7 +13,7 @@ import {desktop,attachDesktop,saveNative} from './ui/desktop.ts'
 import {themes,restoreTheme,setTheme,type Theme} from './ui/themes.ts'
 import {el,icon,btn,layout} from './ui/layout.ts'
 import {mountAssembly,showComponent,assemblyCsv} from './ui/assembly.ts'
-import {drawPlot,format} from './ui/plot.ts'
+import {drawPlot,format,sample} from './ui/plot.ts'
 import {Viewport,type Mode} from './view/viewport.ts'
 import {catalog,getExperiment} from './experiments/catalog.ts'
 import {Lab,type Recipe,type Frame,type Experiment,type Values} from './experiments/lab.ts'
@@ -193,20 +194,11 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
 }
 worker.onerror=e=>{waiting=0;pause();notify('求解进程异常 '+e.message,12000)}
 function renderParams(){
- el('parameters').innerHTML=def.inputs.map(f=>`
- <div class="param ${f.live?'realtime':''}"><label for="p-${f.key}">${f.live?'<em title="实时调整"></em>':''}${f.label}</label>
- <div><input aria-label="${f.label}" id="p-${f.key}" type="number" min="${f.min}" max="${f.max}" step="${f.step}" value="${lab.p[f.key]}"><small>${f.unit}</small></div>
- <input id="s-${f.key}" type="range" aria-label="${f.label}滑块" min="${f.min}" max="${f.max}" step="${f.step}" value="${lab.p[f.key]}"></div>`).join('')
- for(const f of def.inputs){
-  const num=input('p-'+f.key),s=input('s-'+f.key)
-  function apply(){
-   const v=num.valueAsNumber
-   if(!Number.isFinite(v)||v<f.min||v>f.max||(f.step===1&&!Number.isInteger(v))){notify('允许范围 '+f.min+' ～ '+f.max+' '+f.unit);renderParams();return}
-   if(f.live){if(!act(f.key,v))renderParams();s.value=num.value;fill(s)}
-   else openScene(def.id,{...lab.p,[f.key]:v},recipe.hz)
-  }
-  num.onchange=apply;s.oninput=()=>{num.value=s.value;fill(s)};s.onchange=apply;fill(s)
- }
+ tuning(def,lab.p,p=>openScene(def.id,p,recipe.hz),(f,v)=>{
+  if(f.live)return act(f.key,v)
+  openScene(def.id,{...lab.p,[f.key]:v},recipe.hz)
+  return lab.p[f.key]===v
+ },notify)
 }
 function fill(s:HTMLInputElement){s.style.setProperty('--pct',(s.valueAsNumber-Number(s.min))/(Number(s.max)-Number(s.min)||1)*100+'%')}
 function renderPanels(){
@@ -245,7 +237,7 @@ view.onPick=selectBody
 function plot(){
  const c=def.channels.find(c=>c.key===sel('signal').value)??def.channels[0]
  plotBounds=drawPlot(chart,frames,index,c,def.duration,pinned,hover)
- el('signalVal').textContent=printSignal(c,current().values[c.key])+' '+c.unit
+ el('signalVal').textContent=printSignal(c,sample(c,current()))+' '+c.unit
 }
 function refresh(){
  renderData=false;const f=current()
@@ -257,7 +249,7 @@ function refresh(){
  el('clock').textContent=f.time.toFixed(4)+' s'
  el('end').textContent=def.duration+' s'
  for(const c of def.channels){
-  const m=el('metric-'+c.key),v=f.values[c.key]
+  const m=el('metric-'+c.key),v=sample(c,f)
   m.querySelector('strong')!.textContent=printSignal(c,v)
   m.classList.toggle('selected',sel('signal').value===c.key)
  }

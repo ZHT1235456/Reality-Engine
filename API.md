@@ -47,3 +47,9 @@ CLI 的 batch 数组元素支持 `id`、`params`、`seconds`、`hz`、`actions`�
 - `lab.push({body,point,vector})` 对运动刚体在质心局部坐标点施加世界系 N·s。操作记录的 id 是 pointImpulse。用 `lab.apply(action)` 可按 tick 复现，与 `Lab.restore` 一致。使用独立场求解器和只读几何代理的场景不能直接调用刚体冲量。
 - `new VehicleSystem(parameters(vehicle, overrides), dt).rig()` 构造 R-620。建议通过 `new Lab(vehicle, overrides, hz)` 步进。每步顺序为 before、解析 substeps 数值或回调、world.step、after。观察 `load0..3`、`pressure0..3`、`angle0..3`、`slip0..3`、`spin0..3` 分别为 N、Pa、rad、无量纲及 rad/s，顺序左前、右前、左后、右后。汇总 maxSlip 用百分数。first 无碰壁时为 −1。
 - `tireForces(law,load,friction,vx,slipX,slipY)` 输入法向力与接触面局部速度，返回力、耗散功率、滑移率与侧偏角。`Terrain.response(stencil,Fy,h,commit=false)` 默认不写入历史。提交到同一子步一次。Frame.depth 是可选的 Float32 控制格压密数组，按 i*nz+j 存储，曲面查询使用 `terrainHeight`。
+
+## 足式机器人
+
+`RobotSystem(human, parameters(human ? humanoid : quadruped, overrides), dt)` 构建完整系统。实验 id 为 `quadruped` 和 `humanoid`，CLI 另见 [17 个工况](data/legged-batch.json)。`step(dt)` 执行一个输出间隔，`read()` 提供基座、质心、时域、功、触觉、屈服与控制量。`command('push'|'stop'|'resume'|'fail'|'restore'|'off')`、四足专用 `jump`。重放使用 `Lab.act(name,1)` 或 `Lab.push({body,point,vector})`。
+
+`FloatingTree` 的第 0 段是基座，后续段 i 对应第 i−1 个关节，广义速度下标 i+5。体标识为 `base` 或 `link` 加段号。基座的 `s.p` 是关节基点，帧内的 `bodies.base.p` 是该段质心。真值通道 q、qd、tau、cmd、wind、shaft、limit、travel 加 0 起的关节号，分别为 rad、rad/s、N·m、N·m、A、rad、N·m 和 rad。encoder、measTau 为传感量。foot、footSensor、knee 加足号。人形左右，四足左前、右前、左后、右后。诊断 `zmpValid=0` 时原始 x、z 占位数为零，导出后应跳过这些点。`tripped` 是传感倾倒保护锁存，`fall` 为基座首次达到 62° 的真值时刻，未达到为 −1。坐标以世界 Y 向上，Z 为横向。载荷显示分别为轮胎法向力和支撑垫世界竖直分量。

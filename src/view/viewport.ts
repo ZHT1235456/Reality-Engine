@@ -26,7 +26,7 @@ export class Viewport{
  terrain?:(depth?:Float32Array)=>void
  field?:FieldView
  stage=new T.Group()
- mode:Mode='solid';follow=false;traces=true;grid=true
+ mode:Mode='solid';follow=false;traces=true;grid=true;followOffset=new T.Vector3()
  lab!:Lab;primary='';span=1;eye:V=[1,1,1];look:V=[0,0,0]
  selected='';part='';onPick?:(id:string,part?:string)=>void;onMeasure?:(length:number)=>void
  boxHelper=new T.Box3Helper(new T.Box3(),0x6feed7)
@@ -91,7 +91,8 @@ export class Viewport{
   this.lab=lab;this.primary=lab.rig.primary.id;this.selected='';this.part='';this.section=false;this.renderer.localClippingEnabled=false;this.lastFrame=undefined
   this.cad.clear();this.hiddenParts.clear();this.explode=0;this.cut=false;this.motion=mechanismMotion(this.world,lab.def.id)
   this.measureLine=undefined;this.start=undefined
-  const {eye,look,span}=lab.def.camera(lab.p)
+  const {eye,look,span,followOffset}=lab.def.camera(lab.p)
+  this.followOffset.set(...(followOffset??[0,0,0]))
   this.eye=eye;this.look=look;this.span=span;this.lights(look,span)
   this.camera.near=Math.max(1e-5,span*.0004);this.camera.far=span*60;this.camera.updateProjectionMatrix()
   this.controls.minDistance=span*.025;this.controls.maxDistance=span*8
@@ -125,7 +126,7 @@ export class Viewport{
    }
    const helper=new T.AxesHelper(span*.09);g.add(helper);this.helpers.set(v.id,helper)
    const arrow=new T.ArrowHelper(new T.Vector3(0,1,0),new T.Vector3(),1,0x61efc9);this.vectors.set(v.id,arrow);this.world.add(arrow)
-   if(b.mass>0){
+   if(b.mass>0||lab.rig.bodyFrames&&assembly){
     const geometry=new T.BufferGeometry()
     geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(642*3),3).setUsage(T.DynamicDrawUsage))
     const line=new T.Line(geometry,new T.LineBasicMaterial({color:v.id===this.primary?theme().chart:theme().compare,transparent:true,opacity:.68}))
@@ -235,7 +236,7 @@ export class Viewport{
    a.setLength(this.span*.15*Math.tanh(e.jn*2))
   })
   if(this.follow){
-   const target=new T.Vector3(...f.bodies[this.primary].p)
+   const target=new T.Vector3(...f.bodies[this.primary].p).add(this.followOffset)
    this.camera.position.add(target.clone().sub(this.controls.target));this.controls.target.copy(target)
   }
   this.lastFrame=f;this.dirty=true

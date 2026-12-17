@@ -1,0 +1,156 @@
+[
+  {
+    "id": "quadruped",
+    "params": {},
+    "seconds": 4
+  },
+  {
+    "id": "quadruped",
+    "params": {
+      "target": 0
+    },
+    "seconds": 2,
+    "actions": [
+      {
+        "tick": 72,
+        "id": "push",
+        "arg": 1
+      }
+    ]
+  },
+  {
+    "id": "quadruped",
+    "params": {
+      "target": 0.18,
+      "gait": 1,
+      "grip": 0.18,
+      "mu": 0.15
+    },
+    "seconds": 4
+  },
+  {
+    "id": "quadruped",
+    "params": {
+      "grade": 12
+    },
+    "seconds": 4
+  },
+  {
+    "id": "quadruped",
+    "params": {
+      "stones": 22
+    },
+    "seconds": 4
+  },
+  {
+    "id": "quadruped",
+    "params": {},
+    "seconds": 3.5,
+    "actions": [
+      {
+        "tick": 240,
+        "id": "jump",
+        "arg": 1
+      }
+    ]
+  },
+  {
+    "id": "quadruped",
+    "params": {
+      "target": 0,
+      "drop": 0.28
+    },
+    "seconds": 1.5
+  },
+  {
+    "id": "quadruped",
+    "params": {
+      "target": 0,
+      "drop": 0.28,
+      "shaft": 0.54
+    },
+    "seconds": 1.5
+  },
+  {
+    "id": "quadruped",
+    "params": {},
+    "seconds": 2.5,
+    "actions": [
+      {
+        "tick": 175,
+        "id": "fail",
+        "arg": 1
+      }
+    ]
+  },
+  {
+    "id": "humanoid",
+    "params": {
+      "target": 0
+    },
+    "seconds": 2,
+    "actions": [
+      {
+        "tick": 72,
+        "id": "push",
+        "arg": 1
+      }
+    ]
+  },
+  {
+    "id": "humanoid",
+    "params": {
+      "payload": 2
+    },
+    "seconds": 4
+  },
+  {
+    "id": "humanoid",
+    "params": {
+      "target": 0.64,
+      "gait": 2,
+      "lift": 50
+    },
+    "seconds": 6
+  },
+  {
+    "id": "humanoid",
+    "params": {
+      "target": 0.34,
+      "rise": 30
+    },
+    "seconds": 6
+  },
+  {
+    "id": "humanoid",
+    "params": {
+      "target": 0.34,
+      "rise": 40
+    },
+    "seconds": 6
+  },
+  {
+    "id": "humanoid",
+    "params": {
+      "target": 0.34,
+      "rise": -40
+    },
+    "seconds": 6
+  },
+  {
+    "id": "humanoid",
+    "params": {
+      "target": 0.34,
+      "rise": 60
+    },
+    "seconds": 4
+  },
+  {
+    "id": "humanoid",
+    "params": {
+      "shaft": 0.54,
+      "drop": 0.21
+    },
+    "seconds": 1.6
+  }
+]

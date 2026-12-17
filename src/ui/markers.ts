@@ -18,6 +18,10 @@ export class Markers{
    for(const i of [0,2])marks.push({id:'quad',part:'转子 '+(i+1)+' · 自锁螺帽',title:'M0'+(i+1),signal:'rpm'+i,unit:'rpm'})
   }else if(id==='ugv'){
    for(const i of [1,3])marks.push({id:'wheel'+i,title:i===1?'右前':'右后',signal:'load'+i,unit:'N',digits:1})
+  }else if(id==='quadruped'){
+   for(const i of [1,3])marks.push({id:'link'+(3*i+3),title:i===1?'前膝':'后膝',signal:'knee'+i,unit:'N·m',digits:1})
+  }else if(id==='humanoid'){
+   marks.push({id:'link4',title:'左膝',signal:'knee0',unit:'N·m',digits:1},{id:'link10',title:'右膝',signal:'knee1',unit:'N·m',digits:1})
   }else if(id==='landing'){
    for(const i of [0,2])marks.push({id:'strut'+i,title:'支柱 0'+(i+1),signal:'normal'+i,unit:'N',digits:1})
   }
@@ -38,20 +42,25 @@ export class Markers{
   if(!f)return
   const w=v.host.clientWidth,h=v.host.clientHeight
   const visible=this.enabled&&host.dataset.space==='sim'&&!host.classList.contains('full')&&w>=1000&&h>=590&&['solid','xray','wire'].includes(v.mode)&&!v.selected
-  const point=new T.Vector3()
+  const point=new T.Vector3(),placed:{x:number;y:number}[]=[]
   const edge=host.classList.contains('folded')?w-46:el('right').getBoundingClientRect().left-10
   for(const e of this.entries){
    const value=f.values[e.signal]
    e.node.hidden=true
    if(!visible||!Number.isFinite(value)||!e.object.visible||!v.objects.get(e.id)?.visible)continue
-   e.object.getWorldPosition(point)
+   const assembly=v.lab.rig.assemblies?.[e.id]
+   if(assembly&&e.id.startsWith('link'))e.object.localToWorld(point.set(...assembly.props.center).negate())
+   else e.object.getWorldPosition(point)
    if(e.id.startsWith('wheel'))point.add(new T.Vector3(0,0,.043).applyQuaternion(e.object.quaternion))
    point.project(v.camera)
    if(Math.abs(point.z)>1)continue
-   const x=Math.round((point.x+1)*.5*w),y=Math.round((1-point.y)*.5*h),right=x>=w*.49
-   const down=y>h*.51
-   const a=right?x+49:x-152,b=down?y+18:y-42
-   if(a<Math.min(w*.16,197)||a+110>edge||b<82||b>h-195)continue
+   const x=Math.round((point.x+1)*.5*w),y=Math.round((1-point.y)*.5*h)
+   const sides=x>=w*.49?[true,false]:[false,true],rows=y>h*.51?[true,false]:[false,true]
+   const position=sides.flatMap(right=>rows.map(down=>({right,down,a:right?x+49:x-152,b:down?y+18:y-42})))
+     .find(({a,b})=>a>=Math.min(w*.16,197)&&a+110<=edge&&b>=82&&b<h-195&&!placed.some(p=>Math.abs(a-p.x)<125&&Math.abs(b-p.y)<34))
+   if(!position)continue
+   const {a,b,right,down}=position
+   placed.push({x:a,y:b})
    e.node.classList.toggle('down',down)
    e.node.classList.toggle('left',!right)
    e.node.style.transform='translate3d('+a+'px,'+b+'px,0)'

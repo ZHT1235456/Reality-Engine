@@ -170,7 +170,7 @@ export class VehicleSystem{
     if(id==='resume'){this.off=false;this.handbrake=false}
    },
    grid:{type:'probes',count:4,radius:.028,scalars:[scalar('load','车轮载荷','N'),scalar('pression','胎印平均压力','kPa',.001),
-     scalar('slip','纵向滑移率','%',100,undefined,true),scalar('offset','悬架永久变形','mm',1000)],glyphs:[{key:'reaction',label:'路面反力',scale:.006}]},
+     scalar('slip','纵向滑移率','%',100,undefined,true),scalar('offset','悬架永久变形','mm',1000)],glyphs:[{key:'reaction',label:'路面反力',unit:'N',scale:.006}]},
    field:()=>({x:Float64Array.from(t.flatMap(r=>r.point)),scalars:{load:Float64Array.from(t,r=>r.load),
      pression:Float64Array.from(t,r=>r.pressure),slip:Float64Array.from(t,r=>r.slip),offset:Float64Array.from(t,r=>r.guide.offset)},
      vectors:{reaction:Float64Array.from(t.flatMap(r=>r.force))}}),

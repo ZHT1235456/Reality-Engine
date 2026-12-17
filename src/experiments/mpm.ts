@@ -22,7 +22,7 @@ export const materialPoints:Experiment={
   let state=m.state(a()),data=m.data(),force=0,steps=0,reference=state.total,lastG=p.g
   const rig=fieldRig('超弹性材料点',{type:'particles',count:points.length,radius:d*.46,
     scalars:[scalar('vm','等效应力','kPa',.001),scalar('J','体积比','',1,[.7,1.3],true),scalar('speed','速率','m/s'),scalar('energy','弹性能密度','kJ/m³',.001)],
-    glyphs:[{key:'v',label:'材料点速度',scale:.6}],defaultMode:'field:J'},
+    glyphs:[{key:'v',label:'材料点速度',unit:'m/s',scale:.6}],defaultMode:'field:J'},
     ()=>({x:flat(points.map(v=>v.x)),scalars:data,vectors:{v:flat(points.map(v=>v.v))}}))
   return {...rig,before(h){
    reference+=state.mass*(p.g-lastG)*state.center[1];lastG=p.g

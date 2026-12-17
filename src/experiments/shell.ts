@@ -34,7 +34,7 @@ export const trampoline:Experiment={
   const rig=fieldRig('薄壳与接触面',{type:'surface',faces:mesh.faces.flat(),count,defaultMode:'field:deflection',
    scalars:[scalar('deflection','竖向挠度','mm',1000,undefined,true),scalar('pressure','接触压力','kPa',.001),
     scalar('stress','等效膜应力','MPa',1e-6),scalar('strain','面内应变','%',100),scalar('energy','面内应变能密度','kJ/m³',.001)],
-   glyphs:[{key:'v',label:'节点速度',scale:1.25}]},
+   glyphs:[{key:'v',label:'节点速度',unit:'m/s',scale:1.25}]},
    ()=>({x:flat(sys.x.slice(0,count)),scalars:{deflection:Float64Array.from(mesh.nodes,(_,i)=>sys.x[i][1]-y),stress:state.vm,
     pressure:pressure.slice(),strain:state.strain,energy:state.density},vectors:{v:flat(sys.v.slice(0,count))}}),fixtures)
   rig.world.add({id:'punch',mass:0,p:ball,shape:sphere(r)})

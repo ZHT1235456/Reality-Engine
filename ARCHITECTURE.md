@@ -36,3 +36,12 @@ src/models/quad.ts 建立 Q-470 的装配、轴线、手性、脚点和转动惯
 `models/rover.ts` 按结构分组构建主车、前防护、四个轮总成与显示连杆。转动体轮廓、质量和惯性由几何层积分。统一的接触循环依次更新 `vehicle/crash`、`vehicle/suspension`、`vehicle/contact` 与一般刚性接触，迭代后提交一次塑性与压密。控制器、轮速编码器与导航按外步采样。地形控制格的 FP64 物理状态转为 FP32 观察快照，视图在相同基函数上重建路面。
 
 `ui/workspace` 管理实验搜索和三个工作区，`ui/instruments` 绑定读数与时间尺，`ui/markers` 从当前帧投影局部测点。`ui/impulse` 使用命中点处的有效质量生成物理输入。浏览历史和选取观察点不写入世界。主题只改样式、照明与部分涂装。重建失败保留已有的实验及控制参数。
+
+## 浮动基座与控制周期
+
+- `models/dog.ts` 和 `models/human.ts` 按关节建立装配，`robotics/anatomy.ts` 由装配质量性质、关节基、接触垫位置生成树。质心参考系与转轴原点保持独立。视觉与碰撞代理使用各段质心偏置。
+- `multibody/floating.ts` 给出基座加转动关节的约化坐标运动学、力递推、质量阵和冲量映射。用 `reference/floating.ts` 将每一姿态重新放到含六个虚关节的独立空间代数树上检查。两路共享基本数学运算。
+- `robotics/dynamics.ts` 组合 `actuator.ts` 与 `contact.ts`，步内因式分解广义质量阵并按需复用响应列。24 关节系统每步分解 30 阶稠密矩阵。复杂度约 O(n³) 加接触行迭代，适合中小型树。
+- `sensors/legs.ts` 产生带时间戳的观测，`control/gait.ts` 与 `balance.ts` 规划足端和侧向支撑，`centroidal.ts` 预测支撑力，`wholeBody.ts` 生成转矩请求。外部控制读取观测与设计参数。真值只用于积分、能量和误差评估及自主机电特性。
+- `experiments/legged.ts` 默认输出 240 Hz，反馈 480 Hz，转矩和接触最少 960 Hz，加密时最少 3840 Hz。非默认输出频率将内层采样提升到整倍数。世界代理不重复积分，`bodyFrames` 从关节树发出逐段状态，`Rig.impulse` 负责用户施力。Worker 按固定步重放完整指令。
+- `experiments/conditions.ts` 保存可复现实验参数组合。配方不含轨迹。UI 的 `tuning.ts` 将枚举与布尔量映射到选项与开关，`instruments.ts` 从当前物理快照读数。图表可掩去不存在的零力矩点。

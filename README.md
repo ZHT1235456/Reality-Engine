@@ -36,3 +36,7 @@
 ### 地面车辆
 
 打开 [R-620 四驱车](http://127.0.0.1:5173/#ugv)，展开全部参数可选择路形、附着、支耳厚度、碰撞壁与土壤。按 Shift 拖动运动刚体可从命中点施加冲量。按 Ctrl K 搜索全部实验。命令 `npm.cmd test -- 5` 检查[车辆数值实验](reports/stage-5.md)，`npm.cmd run sim -- batch file=data/vehicle-batch.json stride=6` 重演 11 个工况。另见 [KIT 轮胎台架的离线对照](reports/kit-tires.md)，可用 `python reference/kit.py` 下载原始压缩包并重新拟合。
+
+### 足式机器人
+
+打开 [K-12 四足](http://127.0.0.1:5173/#quadruped) 或 [H-24 人形](http://127.0.0.1:5173/#humanoid)，在实验参数区选择工况。适合从原地站立和横向冲量开始，再观察步行、失稳、关节损伤和足底反力。执行 `npm.cmd test -- 6` 或 `npm.cmd run sim -- batch file=data/legged-batch.json stride=16 out=reports/runs/legged`。见[数值验收](reports/stage-6.md)与[逐工况数据](reports/stage-6.json)。两种机器人都是参数化设计样机。

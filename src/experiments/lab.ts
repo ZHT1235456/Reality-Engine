@@ -5,7 +5,7 @@ import type {AssemblyModel} from '../geometry/assembly.ts'
 import type {TerrainSpec} from '../environment/terrain.ts'
 import type {Grid,FieldFrame} from './fields.ts'
 export type Values=Record<string,number>
-export type Input={key:string;label:string;unit:string;initial:number;min:number;max:number;step:number;live?:boolean}
+export type Input={key:string;label:string;unit:string;initial:number;min:number;max:number;step:number;live?:boolean;choices?:string[]}
 export const param=(key:string,label:string,unit:string,initial:number,min:number,max:number,step:number,live=false):Input=>({key,label,unit,initial,min,max,step,live})
 export type Channel={key:string;label:string;unit:string;digits:number}
 export const channel=(key:string,label:string,unit:string,digits=3):Channel=>({key,label,unit,digits})
@@ -13,6 +13,8 @@ export type Visual={id:string;label:string;color:number;style?:string;hidden?:bo
 export type BodyFrame={p:V;q:Q;v:V;w:V;a:V;L:V;mass:number}
 export type Frame={depth?:Float32Array;field?:FieldFrame;time:number;tick:number;bodies:Record<string,BodyFrame>;values:Values;extra:Values;events:World['events']}
 export type Rig={
+ /** Delegated inertial response for systems in reduced coordinates. */
+ impulse?:{apply:(hit:AppliedImpulse)=>number;inverseMass:(frame:Frame,body:string,point:V,dir:V)=>number}
  terrain?:TerrainSpec;depth?:()=>Float32Array|undefined
  grid?:Grid;field?:()=>FieldFrame
  /** State from a coupled solver, keyed by matching geometry proxies. */
@@ -26,7 +28,7 @@ export type Rig={
 }
 export type Experiment={
  id:string;follow?:boolean;stage:number;name:string;description:string;category:string;duration:number;hz:number
- inputs:Input[];channels:Channel[];camera:(p:Values)=>{eye:V;look:V;span:number}
+ inputs:Input[];channels:Channel[];camera:(p:Values)=>{eye:V;look:V;span:number;followOffset?:V}
  setup:(p:Values,dt:number)=>Rig
  commands?:{id:string;name:string;arg:number}[]
 }
@@ -37,7 +39,7 @@ export function parameters(def:Experiment,overrides:Values={}){
  const p:Values={}
  for(const f of def.inputs){
   const val=overrides[f.key]??f.initial
-  if(!Number.isFinite(val)||val<f.min||val>f.max)throw Error('Parameter '+f.key+' is out of range')
+  if(!Number.isFinite(val)||val<f.min||val>f.max||((f.choices||f.step===1&&f.min===0&&f.max===1)&&!Number.isInteger(val)))throw Error('Parameter '+f.key+' is out of range')
   p[f.key]=val
  }
  for(const k of Object.keys(overrides))if(!(k in p))throw Error('Unknown parameter '+k)
@@ -72,12 +74,13 @@ export class Lab{
  /** Local point coordinates are relative to the center of mass. The impulse is in world axes. */
  push(hit:AppliedImpulse){
   const {body,point,vector}=hit,b=this.w.get(body)
-  if(!b.invMass||this.rig.bodyFrames||![point,vector].every(x=>Array.isArray(x)&&x.length===3&&x.every(Number.isFinite)))throw Error('Invalid rigid-body impulse')
+  const delegated=this.rig.impulse
+  if((!delegated&&(!b.invMass||this.rig.bodyFrames))||![point,vector].every(x=>Array.isArray(x)&&x.length===3&&x.every(Number.isFinite)))throw Error('Invalid rigid-body impulse')
   const j=norm(vector),before=b.energy()
   if(!Number.isFinite(j)||!Number.isFinite(j*norm(point)))throw Error('Impulse outside numeric range')
   const old=b.state()
-  b.impulse(vector,b.world(point))
-  const work=b.energy()-before
+  if(!delegated)b.impulse(vector,b.world(point))
+  const work=delegated?delegated.apply(hit):b.energy()-before
   if(!Number.isFinite(work)){b.restore(old);throw Error('Impulse energy outside numeric range')}
   this.rig.impulseWork?.(work)
   this.impulseWork+=work;this.appliedImpulse+=j
