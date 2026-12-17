@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {theme} from '../ui/themes.ts'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {illuminate,floorGrid,dropBench} from './studio.ts'
 import {mesh,primitive,finish,testBall,dispose} from './resources.ts'
@@ -47,6 +48,17 @@ export class Viewport{
     if(Math.hypot(x-e.clientX,y-e.clientY)<4&&e.button===0)this.pick(e)
   })
  }
+ relight(){
+  this.lights(this.look,this.span)
+  dispose(this.stage);this.stage=new T.Group();this.world.add(this.stage)
+  const grid=floorGrid(this.stage,this.span)
+  if(this.lab.def.id==='incline'){grid.plane.visible=false;grid.axes.visible=false}
+  if(this.lab.def.id==='drop')dropBench(this.stage,this.lab.p.h,this.lab.p.r,this.span)
+  this.stage.visible=this.grid
+  for(const [id,path] of this.paths)(path.material as T.LineBasicMaterial).color.set(id===this.primary?theme().chart:theme().compare)
+  ;(this.boxHelper.material as T.LineBasicMaterial).color.set(theme().accent)
+  this.dirty=true
+ }
  resize(){
   const w=this.host.clientWidth,h=this.host.clientHeight
   if(w&&h){this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.dirty=true}
@@ -61,10 +73,7 @@ export class Viewport{
   this.eye=eye;this.look=look;this.span=span;this.lights(look,span)
   this.camera.near=Math.max(1e-5,span*.0004);this.camera.far=span*60;this.camera.updateProjectionMatrix()
   this.controls.minDistance=span*.025;this.controls.maxDistance=span*8
-  this.stage=new T.Group();this.world.add(this.stage)
-  const grid=floorGrid(this.stage,span)
-  if(lab.def.id==='incline'){grid.plane.visible=false;grid.axes.visible=false}
-  if(lab.def.id==='drop')dropBench(this.stage,lab.p.h,lab.p.r,span)
+  this.relight()
   for(const v of lab.rig.visuals){
    if(v.style==='ground')continue
    const b=lab.w.get(v.id),g=new T.Group(),shell=new T.Group(),coll=new T.Group()
@@ -87,7 +96,7 @@ export class Viewport{
    const helper=new T.AxesHelper(span*.09);g.add(helper);this.helpers.set(v.id,helper)
    const arrow=new T.ArrowHelper(new T.Vector3(0,1,0),new T.Vector3(),1,0x61efc9);this.vectors.set(v.id,arrow);this.world.add(arrow)
    if(b.mass>0){
-    const line=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:v.id===this.primary?0xfeb066:0x58dacd,transparent:true,opacity:.68}))
+    const line=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:v.id===this.primary?theme().chart:theme().compare,transparent:true,opacity:.68}))
     line.frustumCulled=false;this.paths.set(v.id,line);this.world.add(line)
    }
   }

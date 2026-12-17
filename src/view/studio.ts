@@ -1,10 +1,11 @@
 import * as T from 'three'
+import {theme} from '../ui/themes.ts'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {line,mesh,texture,label3D} from './resources.ts'
 import type {V} from '../math/linear.ts'
 
 export function illuminate(scene:T.Scene,renderer:T.WebGLRenderer){
- scene.background=new T.Color(0x24313e)
+ scene.background=new T.Color(theme().fog)
  const pm=new T.PMREMGenerator(renderer),room=new RoomEnvironment()
  const env=pm.fromScene(room,.04)
  scene.environment=env.texture;scene.environmentIntensity=.63
@@ -12,27 +13,28 @@ export function illuminate(scene:T.Scene,renderer:T.WebGLRenderer){
  const sun=new T.DirectionalLight(0xfff6e6,3.05)
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
  sun.shadow.bias=-.0002;sun.shadow.normalBias=.002;sun.shadow.radius=3
- const rim=new T.DirectionalLight(0xaccfff,2.4)
- const fill=new T.HemisphereLight(0xe4f1ff,0x475571,.8)
+ const rim=new T.DirectionalLight(0xdae5ff,2.15)
+ const fill=new T.HemisphereLight(0xf3f6ff,0x514c4c,.72)
  scene.add(sun,sun.target,rim,fill)
  rim.position.set(-3,3,-4)
  return (target:V,span:number)=>{
+  scene.background=new T.Color(theme().fog)
   sun.target.position.set(...target);sun.position.set(...target).addScaledVector(new T.Vector3(1.3,2,1),span)
   const c=sun.shadow.camera
   c.left=c.bottom=-span;c.right=c.top=span;c.near=span*.1;c.far=span*6;c.updateProjectionMatrix()
   sun.shadow.normalBias=span*.0005
-  scene.fog=new T.FogExp2(0x25313d,.19/span)
+  scene.fog=new T.FogExp2(theme().fog,.25/span)
  }
 }
 function gridTexture(){
  const t=texture(1024,1024,c=>{
-  c.fillStyle='#35414e';c.fillRect(0,0,1024,1024)
+  c.fillStyle='#'+theme().floor.toString(16);c.fillRect(0,0,1024,1024)
   for(let i=0;i<=20;i++){
     const x=i*51.2
-    c.lineWidth=i%5===0?2.4:1.4;c.strokeStyle=i%5===0?'#566674':'#404e5c'
+    c.lineWidth=i%5===0?2.4:1.4;c.strokeStyle='#'+(i%5===0?theme().grid:theme().minor).toString(16)
     c.beginPath();c.moveTo(x,0);c.lineTo(x,1024);c.moveTo(0,x);c.lineTo(1024,x);c.stroke()
   }
-  c.fillStyle='#8494a1'
+  c.fillStyle='#8c8f93'
   for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){
    const x=i*256,y=j*256;c.fillRect(x-9,y-1,18,2);c.fillRect(x-1,y-9,2,18)
   }
@@ -43,7 +45,7 @@ function gridTexture(){
 export function floorGrid(parent:T.Group,span:number){
  const size=span*32,unit=10**Math.floor(Math.log10(span/2.1))
  const t=gridTexture();t.repeat.set(size/(4*unit),size/(4*unit));t.center.set(.5,.5)
- const mat=new T.MeshStandardMaterial({map:t,roughness:.62,metalness:.26,envMapIntensity:.3})
+ const mat=new T.MeshStandardMaterial({map:t,roughness:.76,metalness:.16,envMapIntensity:.08})
  const plane=mesh(parent,new T.PlaneGeometry(size,size),mat)
  plane.rotation.x=-Math.PI/2;plane.castShadow=false
  const axes=new T.Group();parent.add(axes)
@@ -57,7 +59,7 @@ export function dropBench(parent:T.Group,h:number,r:number,span:number){
  const t=texture(1024,1024,c=>{
   c.translate(512,512)
   c.fillStyle='rgba(19,30,44,.32)';c.beginPath();c.arc(0,0,484,0,2*Math.PI);c.fill()
-  for(const [rad,w,color] of [[86,3,'#97b2c9'],[201,2,'#718d9e'],[340,2,'#71919f'],[407,2,'#526976'],[456,4,'#87e5dc'],[486,2,'#91a4b3']] as const){
+  for(const [rad,w,color] of [[86,3,'#97b2c9'],[201,2,'#718d9e'],[340,2,'#71919f'],[407,2,'#526976'],[456,4,theme().halo],[486,2,'#91a4b3']] as const){
    c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.arc(0,0,rad,0,2*Math.PI);c.stroke()
   }
   for(let i=0;i<120;i++){
@@ -72,12 +74,12 @@ export function dropBench(parent:T.Group,h:number,r:number,span:number){
  const mat=new T.MeshBasicMaterial({map:t,transparent:true,opacity:.85,depthWrite:false,toneMapped:false})
  const pad=mesh(parent,new T.PlaneGeometry(1.85*s,1.85*s),mat,[0,.001*s,0]);pad.rotation.x=-Math.PI/2;pad.castShadow=false
  const k=.46*s
- const col=0x83eade
+ const col=new T.Color(theme().mark).getHex()
  line(parent,[[-k,.003*s,k],[-k,h,k]],col,.95)
  for(const y of [.003*s,h]){
   line(parent,[[-k-.04*s,y,k+.04*s],[-k+.04*s,y,k-.04*s]],col)
   line(parent,[[-k,y,k],[0,y,0]],col,.55,s*.028)
  }
- label3D(parent,h.toFixed(3)+' m',[-k,h*.52,k],.148*s)
+ label3D(parent,h.toFixed(3)+' m',[-k,h*.52,k],.148*s,theme().mark)
  line(parent,[[0,0,0],[0,h+r,0]],0xc9dde5,.63,.03*s)
 }

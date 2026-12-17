@@ -1,4 +1,6 @@
+import './ui/colors.css'
 import './ui/style.css'
+import {themes,restoreTheme,setTheme,type Theme} from './ui/themes.ts'
 import {el,icon,btn,layout,sceneIcons} from './ui/layout.ts'
 import {drawPlot,format} from './ui/plot.ts'
 import {Viewport,type Mode} from './view/viewport.ts'
@@ -7,6 +9,7 @@ import {Lab,type Recipe,type Frame,type Experiment,type Values} from './experime
 import {csv,bodyCsv,vtk,json} from './experiments/io.ts'
 import type {Response,Request} from './experiments/worker.ts'
 
+restoreTheme()
 layout()
 const sel=(id:string)=>el<HTMLSelectElement>(id),input=(id:string)=>el<HTMLInputElement>(id)
 const chart=el<HTMLCanvasElement>('chart'),seek=input('seek'),dialog=el<HTMLDialogElement>('dialog')
@@ -38,6 +41,11 @@ function pop(id:string,container:string,options:[string,string,()=>void][]){
 }
 function closeMenus(){document.querySelectorAll<HTMLElement>('.popup').forEach(n=>n.hidden=true)}
 document.addEventListener('click',e=>{if(!(e.target as HTMLElement).closest('.dropdown'))closeMenus()})
+pop('palette','themes',(Object.keys(themes) as Theme[]).map(k=>[
+ 'theme-'+k,'<span style="--swatch:'+themes[k].accent+'"></span>'+themes[k].name,()=>{
+  setTheme(k);view.relight();refresh()
+ }
+]))
 on('close',()=>dialog.close())
 on('help',()=>modal('实验室操作说明',`
  <p>选择左侧实验。数值参数变更会重新初始化实验，带青色标记的输入可在运行中变化。单位采用 SI 制，输入上的角度与长度例外已标明。</p>
@@ -262,5 +270,17 @@ function loop(now:number){
  }
  requestAnimationFrame(loop)
 }
-openScene(catalog.find(d=>d.id===location.hash.slice(1))?.id??'drop')
+const initial=catalog.find(d=>d.id===location.hash.slice(1))?.id??'drop'
+let devResume:Recipe|undefined
+if(import.meta.hot){
+ try{
+  const cached=sessionStorage.getItem('re-dev-resume')
+  sessionStorage.removeItem('re-dev-resume')
+  if(cached&&JSON.parse(cached).scene===initial)devResume=JSON.parse(cached)
+ }catch{/* An updated build can always start at rest. */}
+ import.meta.hot.on('vite:beforeFullReload',()=>{
+  try{if(recipe&&frames.length)sessionStorage.setItem('re-dev-resume',JSON.stringify(archive()))}catch{/* Optional. */}
+ })
+}
+try{openScene(initial,devResume?.values,devResume?.hz,devResume)}catch{openScene(initial)}
 requestAnimationFrame(loop)

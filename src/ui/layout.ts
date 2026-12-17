@@ -1,6 +1,6 @@
-import {Activity,Axis3d,Box,Boxes,ChartNoAxesCombined,ChevronDown,CircleHelp,Crosshair,Download,Eye,EyeOff,FolderOpen,Focus,Frame,Grid3x3,Layers3,ListTree,Magnet,Maximize2,Minimize2,Mouse,Move3d,Orbit,PanelLeft,PanelRight,Pause,Play,Plus,RefreshCcw,RotateCcw,Route,Ruler,Save,ScanLine,Settings2,SkipForward,SlidersHorizontal,SquareStack,Timer,TriangleRight,Upload,Wind,X,ChartSpline,View,Waypoints,Drone,Car,Ship,PersonStanding,Dog,Waves,FlaskConical,Scan,Clock3,Minus} from 'lucide'
+import {Activity,Axis3d,Box,Boxes,ChartNoAxesCombined,ChevronDown,CircleHelp,Crosshair,Download,Eye,EyeOff,FolderOpen,Focus,Frame,Grid3x3,Layers3,ListTree,Magnet,Maximize2,Minimize2,Mouse,Move3d,Orbit,PanelLeft,PanelRight,Pause,Play,Plus,RefreshCcw,RotateCcw,Route,Ruler,Save,ScanLine,Settings2,SkipForward,SlidersHorizontal,SquareStack,Timer,TriangleRight,Upload,Wind,X,ChartSpline,View,Waypoints,Drone,Car,Ship,PersonStanding,Dog,Waves,FlaskConical,Scan,Clock3,Minus,Palette} from 'lucide'
 
-const icons={Activity,Axis3d,Box,Boxes,ChartNoAxesCombined,ChevronDown,CircleHelp,Crosshair,Download,Eye,EyeOff,FolderOpen,Focus,Frame,Grid3x3,Layers3,ListTree,Magnet,Maximize2,Minimize2,Mouse,Move3d,Orbit,PanelLeft,PanelRight,Pause,Play,Plus,RefreshCcw,RotateCcw,Route,Ruler,Save,ScanLine,Settings2,SkipForward,SlidersHorizontal,SquareStack,Timer,TriangleRight,Upload,Wind,X,ChartSpline,View,Waypoints,Drone,Car,Ship,PersonStanding,Dog,Waves,FlaskConical,Scan,Clock3,Minus}
+const icons={Activity,Axis3d,Box,Boxes,ChartNoAxesCombined,ChevronDown,CircleHelp,Crosshair,Download,Eye,EyeOff,FolderOpen,Focus,Frame,Grid3x3,Layers3,ListTree,Magnet,Maximize2,Minimize2,Mouse,Move3d,Orbit,PanelLeft,PanelRight,Pause,Play,Plus,RefreshCcw,RotateCcw,Route,Ruler,Save,ScanLine,Settings2,SkipForward,SlidersHorizontal,SquareStack,Timer,TriangleRight,Upload,Wind,X,ChartSpline,View,Waypoints,Drone,Car,Ship,PersonStanding,Dog,Waves,FlaskConical,Scan,Clock3,Minus,Palette}
 export type Icon=keyof typeof icons
 export function icon(name:Icon,size=16){
  return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+icons[name].map(([tag,attrs])=>'<'+tag+' '+Object.entries(attrs).filter(([k])=>k!=='key').map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'
@@ -11,11 +11,11 @@ export const sceneIcons:Record<string,Icon>={drop:'Orbit',elastic:'Magnet',proje
 export function layout(){
  el('app').innerHTML=`
  <header>
-  <div class="brand"><img src="/re.svg" width="32" alt=""><strong>Reality<span>Engine</span></strong><i></i><small>物理实验室</small></div>
+  <div class="brand"><div class="logo"></div><strong>Reality<span>Engine</span></strong><i></i><small>物理实验室</small></div>
   <div class="transport">${btn('reset','RotateCcw','重置实验 · R')}${btn('play','Play','运行或暂停 · 空格','运行','accent')}${btn('step','SkipForward','单步 · →')}<i></i>
    <label class="select speed"><select aria-label="播放速度" id="speed"><option>0.005×</option><option>0.01×</option><option>0.05×</option><option>0.1×</option><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option></select>${icon('ChevronDown',13)}</label>
   </div>
-  <div class="actions">${btn('help','CircleHelp','快捷键与说明')}${btn('load','FolderOpen','读取存档')}${btn('save','Save','保存进度到本机')}<div class="dropdown">${btn('export','Download','导出实验数据','导出','outline')}<div id="exports" class="popup" hidden></div></div></div>
+  <div class="actions"><div class="dropdown">${btn('palette','Palette','界面配色')}<div class="popup" id="themes" hidden></div></div>${btn('help','CircleHelp','快捷键与说明')}${btn('load','FolderOpen','读取存档')}${btn('save','Save','保存进度到本机')}<div class="dropdown">${btn('export','Download','导出实验数据','导出','outline')}<div id="exports" class="popup" hidden></div></div></div>
  </header>
  <main id="workspace">
   <aside id="left">

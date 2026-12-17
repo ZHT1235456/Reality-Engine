@@ -1,4 +1,5 @@
 import type {Channel,Frame} from '../experiments/lab.ts'
+import {theme} from './themes.ts'
 import {el} from './layout.ts'
 export function format(x:number,digits=3){
  if(!Number.isFinite(x))return '—'
@@ -6,6 +7,7 @@ export function format(x:number,digits=3){
  return (Math.abs(x)<.5*10**(-digits)?0:x).toFixed(digits)
 }
 export function drawPlot(canvas:HTMLCanvasElement,frames:Frame[],index:number,signal:Channel,duration:number,compare:Frame[]=[],hover=-1){
+ const palette=theme()
  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=devicePixelRatio
  if(!(w&&h&&frames.length))return
  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
@@ -18,7 +20,7 @@ export function drawPlot(canvas:HTMLCanvasElement,frames:Frame[],index:number,si
  const pad=Math.abs(hi-lo)<1e-8?Math.max(.1,Math.abs(hi)*.15):.08*(hi-lo)
  hi+=pad;lo-=pad
  const x=(t:number)=>x0+(x1-x0)*t/time,y=(v:number)=>y1-(v-lo)/(hi-lo)*(y1-y0)
- c.font='11px Consolas, monospace';c.fillStyle='#8594a3';c.lineWidth=1
+ c.font='11px Consolas, monospace';c.fillStyle=palette.label;c.lineWidth=1
  function segment(a:number,b:number,x:number,y:number,color:string){
   c.strokeStyle=color;c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()
  }
@@ -26,14 +28,14 @@ export function drawPlot(canvas:HTMLCanvasElement,frames:Frame[],index:number,si
  const ny=h<100?2:3
  for(let j=0;j<=ny;j++){
   const f=j/ny,v=hi-(hi-lo)*f
-  c.fillText(format(v,hi-lo>100?0:hi-lo>1?2:3),x0-9,y(v));segment(x0,y(v),x1,y(v),'#293443')
+  c.fillText(format(v,hi-lo>100?0:hi-lo>1?2:3),x0-9,y(v));segment(x0,y(v),x1,y(v),palette.stroke)
  }
  c.textAlign='center'
  const nx=Math.max(2,Math.floor(w/100))
  for(let j=0;j<=nx;j++){
   const t=time*j/nx,u=x(t)
   c.fillText(t.toFixed(time<.1?3:2)+(j===nx?' s':''),u,y1+13)
-  segment(u,y0,u,y1,'#242f3b')
+  segment(u,y0,u,y1,palette.stroke)
  }
  function trace(data:Frame[],color:string,bg:boolean){
   if(!data.length)return
@@ -42,19 +44,19 @@ export function drawPlot(canvas:HTMLCanvasElement,frames:Frame[],index:number,si
   c.strokeStyle=color;c.lineWidth=1.8;c.stroke()
   if(bg){
    c.lineTo(x(data.at(-1)!.time),y1);c.lineTo(x0,y1);c.closePath()
-   const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'rgba(64,212,196,.22)');g.addColorStop(1,'rgba(64,212,196,.01)');c.fillStyle=g;c.fill()
+   const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,palette.chart+'36');g.addColorStop(1,palette.chart+'02');c.fillStyle=g;c.fill()
   }
  }
- c.setLineDash([5,4]);trace(compare,'#ffb66c',false);c.setLineDash([]);trace(frames,'#55dace',true)
+ c.setLineDash([5,4]);trace(compare,palette.compare,false);c.setLineDash([]);trace(frames,palette.chart,true)
  const f=frames[index],px=x(f.time),py=y(val(f))
- c.lineWidth=1;segment(px,y0,px,y1,'#62cbbe')
- c.fillStyle='#bdfaf1';c.beginPath();c.arc(px,py,3,0,2*Math.PI);c.fill()
+ c.lineWidth=1;segment(px,y0,px,y1,palette.chart)
+ c.fillStyle=palette.point;c.beginPath();c.arc(px,py,3,0,2*Math.PI);c.fill()
  const tt=el('tooltip')
  tt.hidden=hover<x0||hover>x1
  if(!tt.hidden){
   const t=time*(hover-x0)/(x1-x0)
   const b=frames[Math.min(frames.length-1,Math.max(0,Math.round(t/(frames.at(-1)!.time||1)*(frames.length-1))))]
-  segment(x(b.time),y0,x(b.time),y1,'#dce6f2')
+  segment(x(b.time),y0,x(b.time),y1,palette.label)
   tt.style.left=Math.max(2,Math.min(w-183,x(b.time)+8))+'px'
   tt.textContent=b.time.toFixed(4)+' s  ·  '+format(val(b),signal.digits)+' '+signal.unit
  }
