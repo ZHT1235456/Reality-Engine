@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {theme} from '../ui/themes.ts'
+import {theme,monochrome} from '../ui/themes.ts'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {illuminate,floorGrid,dropBench} from './studio.ts'
 import {mesh,primitive,finish,testBall,dispose} from './resources.ts'
@@ -160,7 +160,7 @@ export class Viewport{
   if(this.measuring&&hit){
    if(!this.start){this.start=hit.point;if(this.measureLine)dispose(this.measureLine)}
    else{
-    this.measureLine=new T.Line(new T.BufferGeometry().setFromPoints([this.start,hit.point]),new T.LineBasicMaterial({color:0xffcc6f,depthTest:false}))
+    this.measureLine=new T.Line(new T.BufferGeometry().setFromPoints([this.start,hit.point]),new T.LineBasicMaterial({color:theme().mark,depthTest:false}))
     this.measureLine.renderOrder=12;this.world.add(this.measureLine);this.onMeasure?.(hit.point.distanceTo(this.start));this.start=undefined
    }
    this.dirty=true;return
@@ -225,10 +225,10 @@ export class Viewport{
   const axes=[[1,0,0],[0,1,0],[0,0,1]].map(([x,y,z],i)=>({v:new T.Vector3(x,y,z).applyQuaternion(this.camera.quaternion.clone().invert()),i})).sort((a,b)=>a.v.z-b.v.z)
   for(const {v,i} of axes){
    const x=80+v.x*52,y=80-v.y*52
-   c.strokeStyle=c.fillStyle=['#fb8775','#8ee0a7','#78b4ff'][i];c.lineWidth=3
+   c.strokeStyle=c.fillStyle=(monochrome()?['#f5f5f5','#d2d2d2','#acacac']:['#fb8775','#8ee0a7','#78b4ff'])[i];c.lineWidth=3
    c.beginPath();c.moveTo(80,80);c.lineTo(x,y);c.stroke()
    c.beginPath();c.arc(x,y,15,0,Math.PI*2);c.fill()
-   c.fillStyle='#112031';c.textAlign='center';c.textBaseline='middle';c.font='bold 20px Arial';c.fillText('XYZ'[i],x,y+1)
+   c.fillStyle=monochrome()?'#111':'#112031';c.textAlign='center';c.textBaseline='middle';c.font='bold 20px Arial';c.fillText('XYZ'[i],x,y+1)
   }
  }
 }

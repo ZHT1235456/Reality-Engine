@@ -22,3 +22,13 @@
  --status:#198656;--compare:#bb5d1d;--chrome:rgba(250,251,253,.91);--scene-label:#435268;--scene-title:#1c2531;
  --shadow:0 2px 7px #35465d15,inset 0 1px 0 #fffd;--shade:rgba(255,255,255,.35)
 }
+
+:root:not([data-theme]),:root[data-theme=mono]{
+ color-scheme:dark;
+ --bg:#090909;--header:#0c0c0c;--panel:#121212;--inset:#0b0b0b;--raised:#1e1e1e;--bar:#161616;--chart:#0f0f0f;
+ --edge:#282828;--edge-lit:#3a3a3a;--hover:#242424;--press:#303030;
+ --ink:#f7f7f7;--secondary:#c6c6c6;--muted:#a0a0a0;--dim:#909090;
+ --accent:#f6f6f6;--light:#fff;--button:#f5f5f5;--on-button:#090909;--tint:#272727;--line:#414141;
+ --status:#fafafa;--compare:#969696;--chrome:rgba(16,16,16,.88);--scene-label:#d5d5d5;--scene-title:#fff;
+ --shadow:0 1px 4px #0002,inset 0 1px 0 #ffffff07;--shade:#0006
+}

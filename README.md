@@ -25,4 +25,4 @@
 
 ### 四旋翼实验
 
-已启动本地服务时，打开 [Q-470](http://127.0.0.1:5173/#uav)。按空格运行，尝试阵风和姿态恢复。左下方可检查装配，右上角调色板切换石墨黑、铂灰或深空灰。CLI 示例为 `npm.cmd run sim -- uav seconds=4 wind=3 stride=24`。运行 `npm.cmd test -- 3` 复算[公开桨叶数据](reports/propeller.md)及[飞行动力测试](reports/stage-3.md)。
+已启动本地服务时，打开 [Q-470](http://127.0.0.1:5173/#uav)。按空格运行，尝试阵风和姿态恢复。左下方可检查装配，默认黑白主题，右上角调色板还可切换石墨黑与琥珀橙、铂灰与钴蓝、深空灰与冰川蓝。CLI 示例为 `npm.cmd run sim -- uav seconds=4 wind=3 stride=24`。运行 `npm.cmd test -- 3` 复算[公开桨叶数据](reports/propeller.md)及[飞行动力测试](reports/stage-3.md)。

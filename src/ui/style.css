@@ -58,7 +58,7 @@ h2>button{margin-left:auto;color:var(--muted);margin-right:-9px}
 .object button:first-child{flex:1;justify-content:flex-start;overflow:hidden}
 .object button:last-child{color:var(--muted)}
 article{min-width:0;min-height:0;flex:1;flex-direction:column;align-items:stretch}
-#stage{flex:1;position:relative;min-height:0;overflow:hidden;background:radial-gradient(#43576a,#23303e)}
+#stage{flex:1;position:relative;min-height:0;overflow:hidden;background:radial-gradient(var(--raised),var(--bg))}
 .viewport{display:block;width:100%;height:100%;position:absolute;inset:0;outline:none}
 .viewbar{position:absolute;top:13px;left:14px;right:14px;gap:7px;z-index:4;pointer-events:none}
 .viewbar>*{pointer-events:auto}
@@ -132,7 +132,7 @@ footer div{gap:7px;white-space:pre}
 footer i{height:12px}
 #perf,#rate{font-family:Consolas,"Microsoft YaHei UI",monospace}
 dialog{border:1px solid var(--edge-lit);border-radius:11px;box-shadow:0 20px 80px #0006;padding:0;background:var(--raised);color:var(--ink);max-width:min(540px,90vw)}
-dialog::backdrop{background:#06101a88;backdrop-filter:blur(4px)}
+dialog::backdrop{background:#06060688;backdrop-filter:blur(4px)}
 .dialogHeader{justify-content:space-between;border-bottom:1px solid var(--edge);padding-right:8px}
 #content{padding:10px 20px 18px;line-height:1.8;color:var(--secondary)}
 #content dl{display:grid;grid-template-columns:110px 1fr}
@@ -186,8 +186,8 @@ header{box-shadow:0 1px 9px #0001,inset 0 1px 0 #ffffff08}
 #themes{min-width:181px;padding:6px;border-color:var(--edge-lit);box-shadow:0 9px 33px #08090b40;backdrop-filter:blur(17px)}
 #themes button{padding:10px 12px;font-size:12px;gap:10px}
 #themes span{width:25px;height:17px;border-radius:4px;background:linear-gradient(110deg,var(--chip,#323234) 0 48%,var(--swatch) 49% 100%);box-shadow:inset 0 0 0 1px #8883}
-#theme-cobalt{--chip:#dee1e8}#theme-ice{--chip:#2a3446}
-[data-theme=graphite] #theme-graphite,[data-theme=cobalt] #theme-cobalt,[data-theme=ice] #theme-ice{color:var(--accent);background:var(--tint)}
+#theme-mono{--chip:#111}#theme-cobalt{--chip:#dee1e8}#theme-ice{--chip:#2a3446}
+[data-theme=mono] #theme-mono,[data-theme=graphite] #theme-graphite,[data-theme=cobalt] #theme-cobalt,[data-theme=ice] #theme-ice{color:var(--accent);background:var(--tint)}
 #library button.chosen{box-shadow:inset 0 0 0 1px var(--line)}
 #library button.chosen:after{border-radius:2px;width:4px;height:12px}
 #library button{letter-spacing:.15px}
@@ -270,3 +270,31 @@ input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90de
  #commands{gap:4px}
  #commands button{padding:4px 6px;font-size:10.5px}
 }
+
+[data-theme=mono] .logo{background:var(--ink);width:28px}
+[data-theme=mono] .brand strong span{color:#aaa}
+[data-theme=mono] .transport .accent{box-shadow:inset 0 1px #fff,0 1px 4px #0003}
+[data-theme=mono] .transport .accent:hover{background:#dedede;filter:none}
+[data-theme=mono] .viewbar button{color:#aaa}
+[data-theme=mono] .viewbar button:hover,[data-theme=mono] .viewbar button.active{color:white}
+[data-theme=mono] .viewbar button.active{background:#ffffff10;border-radius:5px}
+[data-theme=mono] .toolgroup{padding:2px;gap:2px}
+[data-theme=mono] .viewbar .toolgroup button{padding:5px 6px;min-height:27px}
+[data-theme=mono] .led{box-shadow:none;border:1px solid #eeeeee;background:transparent}
+[data-theme=mono] #state.running:before{box-shadow:0 0 0 3px #fff2}
+[data-theme=mono] #state:not(.running):before{box-sizing:border-box;border:1px solid #ccc;background:transparent}
+[data-theme=mono] #state:not(.running){color:#ccc}
+[data-theme=mono] #library button.chosen{box-shadow:inset 0 0 0 1px #ffffff0a;background:#272727}
+[data-theme=mono] #library button.chosen:after{width:3px;background:#ededed}
+[data-theme=mono] .param input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#9d9d9d var(--pct),#333 var(--pct))}
+[data-theme=mono] .param input[type=range]::-webkit-slider-thumb{background:#efefef;box-shadow:0 0 0 1px #121212}
+[data-theme=mono] .param label em{background:#aaa}
+[data-theme=mono] #stage:after{background:linear-gradient(#0002,transparent 28%),radial-gradient(ellipse at 50% 54%,transparent 35%,#0003 91%,#0004)}
+[data-theme=mono] .caption{filter:none;text-shadow:0 1px 5px #0005}
+[data-theme=mono] .cadTools button.active{color:var(--on-button);background:var(--button)}
+.nativeActions{display:flex;align-items:center;margin-left:10px;padding-left:10px;border-left:1px solid var(--edge);gap:2px}
+.nativeActions button{color:var(--secondary)}
+#exit:hover{background:#eee;color:#080808}
+@media(max-width:980px){.nativeActions{margin-left:4px;padding-left:4px}#exit{font-size:0;gap:0}}
+@media(max-width:730px){[data-theme=mono] .viewbar .toolgroup button{padding:3px;min-height:25px}#minimize{display:none}}
+@media(max-width:460px){.actions:has(.nativeActions) #load{display:none}}

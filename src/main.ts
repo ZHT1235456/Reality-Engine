@@ -1,5 +1,6 @@
 import './ui/colors.css'
 import './ui/style.css'
+import {desktop,attachDesktop,saveNative} from './ui/desktop.ts'
 import {themes,restoreTheme,setTheme,type Theme} from './ui/themes.ts'
 import {el,icon,btn,layout,sceneIcons} from './ui/layout.ts'
 import {mountAssembly,showComponent,assemblyCsv} from './ui/assembly.ts'
@@ -12,6 +13,7 @@ import type {Response,Request} from './experiments/worker.ts'
 
 restoreTheme()
 layout()
+attachDesktop(text=>notify(text,8000))
 const sel=(id:string)=>el<HTMLSelectElement>(id),input=(id:string)=>el<HTMLInputElement>(id)
 const chart=el<HTMLCanvasElement>('chart'),seek=input('seek'),dialog=el<HTMLDialogElement>('dialog')
 function createView(){
@@ -225,8 +227,10 @@ chart.onclick=e=>{const d=plotBounds;if(d)go((e.offsetX-d.x0)/(d.x1-d.x0)*d.time
 new ResizeObserver(()=>{if(def)plot()}).observe(chart)
 function archive():Recipe{return {...recipe,tick:index,actions:recipe.actions.filter(a=>a.tick<=index)}}
 function download(ext:string,content:string){
+ const name='Reality-'+def.id+'-'+index+ext
+ if(desktop){void saveNative(name,content).then(ok=>{if(ok)notify('已保存实验文件')}).catch(e=>notify('保存失败 '+String(e),9000));return}
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:'application/octet-stream'}))
- a.href=url;a.download='Reality-'+def.id+'-'+index+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 pop('export','exports',[
  ['expCsv','测量值 · CSV',()=>download('.csv',csv(frames.slice(0,index+1)))],

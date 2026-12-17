@@ -1,0 +1,6 @@
+{
+  "identifier": "laboratory-window",
+  "description": "Allow local laboratory content to close or minimize the main window",
+  "windows": ["main"],
+  "permissions": ["core:window:allow-close", "core:window:allow-minimize"]
+}

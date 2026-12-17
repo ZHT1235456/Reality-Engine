@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {theme} from '../ui/themes.ts'
+import {theme,monochrome} from '../ui/themes.ts'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {line,mesh,texture,label3D} from './resources.ts'
 import type {V} from '../math/linear.ts'
@@ -19,6 +19,10 @@ export function illuminate(scene:T.Scene,renderer:T.WebGLRenderer){
  rim.position.set(-3,1.8,-4)
  return (target:V,span:number)=>{
   scene.background=new T.Color(theme().fog)
+  sun.color.setHex(monochrome()?0xffffff:0xfff6e6)
+  rim.color.setHex(monochrome()?0xf8f8fa:0xe2eaff)
+  fill.color.setHex(monochrome()?0xf7f7f7:0xf3f6ff)
+  fill.groundColor.setHex(monochrome()?0x4e4e4e:0x514c4c)
   sun.target.position.set(...target);sun.position.set(...target).addScaledVector(new T.Vector3(1.3,2,1),span)
   const c=sun.shadow.camera
   c.left=c.bottom=-span;c.right=c.top=span;c.near=span*.1;c.far=span*6;c.updateProjectionMatrix()
@@ -50,8 +54,8 @@ export function floorGrid(parent:T.Group,span:number){
  plane.rotation.x=-Math.PI/2;plane.castShadow=false
  const axes=new T.Group();parent.add(axes)
  const k=span*.00022
- line(axes,[[-span*2,k,0],[span*2,k,0]],0xe49087,.32)
- line(axes,[[0,k,-span*2],[0,k,span*2]],0x6f9fd7,.44)
+ line(axes,[[-span*2,k,0],[span*2,k,0]],monochrome()?0xdddddd:0xe49087,monochrome()?.17:.32)
+ line(axes,[[0,k,-span*2],[0,k,span*2]],monochrome()?0xb0b0b0:0x6f9fd7,monochrome()?.2:.44)
  return {plane,axes,unit}
 }
 export function dropBench(parent:T.Group,h:number,r:number,span:number){

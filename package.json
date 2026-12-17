@@ -14,13 +14,16 @@
     "test": "node scripts/verify.ts",
     "bench": "node scripts/bench.ts",
     "materials": "node scripts/materials.ts",
-    "sim": "node scripts/sim.ts"
+    "sim": "node scripts/sim.ts",
+    "desktop:exe": "node scripts/desktop.ts"
   },
   "dependencies": {
+    "@tauri-apps/api": "2.13.0",
     "lucide": "^1.94.0",
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
     "@types/node": "^24.19.5",
     "@types/three": "^0.187.0",
     "@webgpu/types": "^0.1.74",
