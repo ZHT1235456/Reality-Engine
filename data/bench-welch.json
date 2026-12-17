@@ -1,0 +1,882 @@
+{
+ "source": "https://doi.org/10.5281/zenodo.24144742",
+ "archiveMD5": "ce6312335bdfe71b4976a8bef1f2df67",
+ "authors": "M. S. Albaraj, S. Ahmed, S. S. A. Ali",
+ "license": "CC BY 4.0",
+ "version": "1.2.0",
+ "sampleRate": 1000,
+ "nfft": 4096,
+ "unit": "V",
+ "items": [
+  {
+   "id": "R1_C001",
+   "run": "R1",
+   "session": 1,
+   "timestamp": "2025-12-03T17:10:00",
+   "quality": "NONE",
+   "peakHz": 405.76171875,
+   "bandVRMS": 0.18023867780650654,
+   "sha256": "4263a9ce7ccd1b9aa64f6158f1bf9ca7b27a92366b55c3c2f4630f6008dfc252"
+  },
+  {
+   "id": "R1_C002",
+   "run": "R1",
+   "session": 1,
+   "timestamp": "2025-12-03T17:40:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 353.271484375,
+   "bandVRMS": 0.2141880120491912,
+   "sha256": "dc19251a2070f22398c9292412f49cd77a8cd638b67e59e0df633dec7c913130"
+  },
+  {
+   "id": "R1_C003",
+   "run": "R1",
+   "session": 1,
+   "timestamp": "2025-12-03T18:10:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 353.515625,
+   "bandVRMS": 0.2161061339315687,
+   "sha256": "29e41a31fa17ecb057c084cb61bad2f8780acfa34955d5a7a4f6b02d46a69647"
+  },
+  {
+   "id": "R1_C004",
+   "run": "R1",
+   "session": 1,
+   "timestamp": "2025-12-03T18:40:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 353.515625,
+   "bandVRMS": 0.20385132475213247,
+   "sha256": "d9b162a1880ae0c3c9b47825345c8b0bb298f9840c7bc463dc0b3f11a947c917"
+  },
+  {
+   "id": "R1_C005",
+   "run": "R1",
+   "session": 1,
+   "timestamp": "2025-12-03T19:10:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 353.759765625,
+   "bandVRMS": 0.2077935118020359,
+   "sha256": "db3d9a0b94f34a0e91844699f32119a7cd037f66a1682ca43ae6d6c57bd060a3"
+  },
+  {
+   "id": "R1_C006",
+   "run": "R1",
+   "session": 1,
+   "timestamp": "2025-12-03T19:40:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 354.00390625,
+   "bandVRMS": 0.19336582737856273,
+   "sha256": "80d2ff9d9fbaae2030e02e869d5f6ae6d2e2678a10d0c7845a586d849d6cd537"
+  },
+  {
+   "id": "R1_C007",
+   "run": "R1",
+   "session": 1,
+   "timestamp": "2025-12-03T20:09:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 353.515625,
+   "bandVRMS": 0.20450645883098711,
+   "sha256": "9aa22982e5ed3d3e43df0d4b3c691ed86d3dae37acde2d4c1ca76c38fe59e950"
+  },
+  {
+   "id": "R1_C008",
+   "run": "R1",
+   "session": 1,
+   "timestamp": "2025-12-03T20:40:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 354.248046875,
+   "bandVRMS": 0.20016942090965495,
+   "sha256": "ef0457e2c331a8adc990e7507fb92d5dbb53c7968de2efa7b131397a65def9ee"
+  },
+  {
+   "id": "R1_C009",
+   "run": "R1",
+   "session": 1,
+   "timestamp": "2025-12-03T21:10:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 354.4921875,
+   "bandVRMS": 0.18869316952406057,
+   "sha256": "54f9d62e42736c02944cfd2e5cf0e548c77a12bb6b7e9455b4dd365d19572b77"
+  },
+  {
+   "id": "R1_C010",
+   "run": "R1",
+   "session": 2,
+   "timestamp": "2025-12-04T08:58:00",
+   "quality": "UNOBSERVED_INTERVAL;LONG_GAP_GT_1H",
+   "peakHz": 348.6328125,
+   "bandVRMS": 0.31032208873231204,
+   "sha256": "2673c120e3102c996a90533a211a8bc8f28f4c32129f0bea57a469089b48f87c"
+  },
+  {
+   "id": "R1_C011",
+   "run": "R1",
+   "session": 2,
+   "timestamp": "2025-12-04T09:29:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 347.65625,
+   "bandVRMS": 0.3057255980198911,
+   "sha256": "34bd465f0491f8d5d83743dd5174d139b904c5c029566bf930f3a7a3a0711f2c"
+  },
+  {
+   "id": "R1_C012",
+   "run": "R1",
+   "session": 2,
+   "timestamp": "2025-12-04T09:58:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 347.16796875,
+   "bandVRMS": 0.30669810998035096,
+   "sha256": "34521a10950a781a91fa7fdd68ac8fae333e810a633020a9012fa873bb61a5c0"
+  },
+  {
+   "id": "R1_C013",
+   "run": "R1",
+   "session": 2,
+   "timestamp": "2025-12-04T10:28:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 347.65625,
+   "bandVRMS": 0.3080903546789735,
+   "sha256": "bd6f12bb36ae395bec3bfbda7fe8e4dc7034da6270f7e3ab6b4414422af07614"
+  },
+  {
+   "id": "R1_C014",
+   "run": "R1",
+   "session": 2,
+   "timestamp": "2025-12-04T10:58:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 347.900390625,
+   "bandVRMS": 0.30908348849666856,
+   "sha256": "81c58f62de4196a852b7549e5b6087a88f1c771df89fe656fb7b80aca62b2fcb"
+  },
+  {
+   "id": "R1_C015",
+   "run": "R1",
+   "session": 2,
+   "timestamp": "2025-12-04T11:28:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 347.65625,
+   "bandVRMS": 0.3079961099912567,
+   "sha256": "05dd0dd91d3d6f482a2ae9d707d7408e49d8c8522d87727d65ac20e7fec09724"
+  },
+  {
+   "id": "R1_C016",
+   "run": "R1",
+   "session": 2,
+   "timestamp": "2025-12-04T11:58:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 347.16796875,
+   "bandVRMS": 0.3153164064051991,
+   "sha256": "aec75b6cc32a1f62f2d14c8b5a68d9a92b79d9829f00398bfd0857e2bedc0b16"
+  },
+  {
+   "id": "R1_C017",
+   "run": "R1",
+   "session": 2,
+   "timestamp": "2025-12-04T12:28:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 348.388671875,
+   "bandVRMS": 0.3095812506553906,
+   "sha256": "a69f428cea006b54a4419070424cea1affe472894bcec707ef03f89df1a51d61"
+  },
+  {
+   "id": "R1_C018",
+   "run": "R1",
+   "session": 2,
+   "timestamp": "2025-12-04T12:58:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 347.65625,
+   "bandVRMS": 0.3159876058934388,
+   "sha256": "cb5bfceb7fc8663b0d70f7df55751384f1a6fb4cca4b568d926d54d8784fbbf5"
+  },
+  {
+   "id": "R2_C001",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T13:25:00",
+   "quality": "NONE",
+   "peakHz": 354.00390625,
+   "bandVRMS": 0.17442498087953617,
+   "sha256": "feed714f7177ff1591dedff0617da2fb657cc627c047e974ca16dcfcbf4ff4ee"
+  },
+  {
+   "id": "R2_C002",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T13:55:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 352.5390625,
+   "bandVRMS": 0.2352530629983719,
+   "sha256": "d897d3b16f6ae0f1c190c6b20521b19aafda9621f2707f9740be266b3399195a"
+  },
+  {
+   "id": "R2_C003",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T14:25:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 352.05078125,
+   "bandVRMS": 0.23916453536512597,
+   "sha256": "c0e801b4d923519d51b0857ee832ad1f1d39891ef2eb6f04ed6b91179166faa9"
+  },
+  {
+   "id": "R2_C004",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T14:55:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 352.783203125,
+   "bandVRMS": 0.24846970237245178,
+   "sha256": "d41cabd6b013fe592725e4b4b533b8116d30b212d95b606f8c1e44dc4b118af2"
+  },
+  {
+   "id": "R2_C005",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T15:25:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 352.783203125,
+   "bandVRMS": 0.2396131953044668,
+   "sha256": "2ef4292e3bfd18237f83dc76cc9ad85b89ebe2eac7464383f06546c775e3ff4e"
+  },
+  {
+   "id": "R2_C006",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T15:55:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 352.05078125,
+   "bandVRMS": 0.2401969654444392,
+   "sha256": "910b96593786ce986a292e8c7c0f14a22aea70760d3f0653bff01de47e34a070"
+  },
+  {
+   "id": "R2_C007",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T16:25:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 352.294921875,
+   "bandVRMS": 0.23407139364335766,
+   "sha256": "5382c07a3bc74a430ae6a76321395a46b29d696dbe68919215158b01e334e5dc"
+  },
+  {
+   "id": "R2_C008",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T16:55:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 352.5390625,
+   "bandVRMS": 0.23569429311329723,
+   "sha256": "ff1aa68acf913d10e005fbcf19196d2bec48d57f063d1898c2da0d650e6fffb7"
+  },
+  {
+   "id": "R2_C009",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T17:25:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 352.5390625,
+   "bandVRMS": 0.23828974533212666,
+   "sha256": "f9550cd00e011f6a6b7beec793e32840a872599abe5157f07ad2aed730f7d26c"
+  },
+  {
+   "id": "R2_C010",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T17:55:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 352.5390625,
+   "bandVRMS": 0.24518547398746535,
+   "sha256": "8c3a70abfe117ca3bf657d63af1bafb64e40e404f248986cd6bf089b172f7c50"
+  },
+  {
+   "id": "R2_C011",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T18:25:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 352.294921875,
+   "bandVRMS": 0.24219782349285549,
+   "sha256": "4b11ca06be8068be9a7d11240bff99510cbb92104ce1be1556268720990bdbea"
+  },
+  {
+   "id": "R2_C012",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T18:55:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 352.5390625,
+   "bandVRMS": 0.2497701920147152,
+   "sha256": "d00cf037caac180d4c478a4b43122e2b2e476985bec7bda06e439402c2af8780"
+  },
+  {
+   "id": "R2_C013",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T19:25:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 352.5390625,
+   "bandVRMS": 0.24852100780251227,
+   "sha256": "2b8493949a72adb4f9f3b66c1e6ca4f28808c9b07e5c1ab72ec3d9813d97dd8e"
+  },
+  {
+   "id": "R2_C014",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T19:55:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 353.02734375,
+   "bandVRMS": 0.2494097297632233,
+   "sha256": "3954adbe9073dd539743cf978b524698c01608845eb33dea5b8d8da1fcafd0da"
+  },
+  {
+   "id": "R2_C015",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T20:25:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 353.02734375,
+   "bandVRMS": 0.2448033709201586,
+   "sha256": "b0e197df5acf248d159c4227b4a4c52aed6e0a2098bc7ec45706bc31b4059cad"
+  },
+  {
+   "id": "R2_C016",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T20:56:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 352.5390625,
+   "bandVRMS": 0.24574031739333452,
+   "sha256": "4706fe7ebb04c23650957b6b1bae6cba003597938d42f302cdc8ad241b345898"
+  },
+  {
+   "id": "R2_C017",
+   "run": "R2",
+   "session": 1,
+   "timestamp": "2025-12-06T21:26:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 352.5390625,
+   "bandVRMS": 0.24541012034568047,
+   "sha256": "80dbdc5c050b8d26afb2c3e47ffd0a446435403c81c8648a537155ee44cb31ef"
+  },
+  {
+   "id": "R2_C018",
+   "run": "R2",
+   "session": 2,
+   "timestamp": "2025-12-07T14:29:00",
+   "quality": "UNOBSERVED_INTERVAL;LONG_GAP_GT_1H;R2_TEMP_EXCURSION;TEMP_OUTSIDE_LM35_NOMINAL_RANGE",
+   "peakHz": 352.294921875,
+   "bandVRMS": 0.37280053238328564,
+   "sha256": "3039b5a9e177f95d1d2b84631353b986293f76e88533461a1b2b657d321d9892"
+  },
+  {
+   "id": "R2_C019",
+   "run": "R2",
+   "session": 2,
+   "timestamp": "2025-12-07T15:00:00",
+   "quality": "UNOBSERVED_INTERVAL;R2_TEMP_EXCURSION;TEMP_OUTSIDE_LM35_NOMINAL_RANGE",
+   "peakHz": 351.5625,
+   "bandVRMS": 0.3628613608272228,
+   "sha256": "f4c6a81791e640d45749e7c12fd6f9a1451afbc8c1f3d5c6bed1f43a969cb848"
+  },
+  {
+   "id": "R2_C020",
+   "run": "R2",
+   "session": 2,
+   "timestamp": "2025-12-07T15:31:00",
+   "quality": "UNOBSERVED_INTERVAL;R2_TEMP_EXCURSION;TEMP_OUTSIDE_LM35_NOMINAL_RANGE",
+   "peakHz": 352.783203125,
+   "bandVRMS": 0.38474669596863414,
+   "sha256": "11ec8e813c4df59015a3f8270d88007fb02d5e72f46125ef104f0f42aafdbc24"
+  },
+  {
+   "id": "R3_C001",
+   "run": "R3",
+   "session": 1,
+   "timestamp": "2025-12-07T17:31:00",
+   "quality": "NONE",
+   "peakHz": 210.693359375,
+   "bandVRMS": 0.15591605869140396,
+   "sha256": "82d11aed8435eb79f9330d936416a88dab8e7e73664ada3d34dd9ff3e171f878"
+  },
+  {
+   "id": "R3_C002",
+   "run": "R3",
+   "session": 1,
+   "timestamp": "2025-12-07T18:01:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.46875,
+   "bandVRMS": 0.1503477681750099,
+   "sha256": "95d94df1f75c6e534b40b969dba3777b876fab76c2e8dea41fc4f2e397d94ad5"
+  },
+  {
+   "id": "R3_C003",
+   "run": "R3",
+   "session": 1,
+   "timestamp": "2025-12-07T18:30:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.224609375,
+   "bandVRMS": 0.13856511799785054,
+   "sha256": "f1abb4dc3cdc81460f94d07e8acc6f48c514eb4509f5615556fe5b2166202535"
+  },
+  {
+   "id": "R3_C004",
+   "run": "R3",
+   "session": 1,
+   "timestamp": "2025-12-07T18:59:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.46875,
+   "bandVRMS": 0.14462607055529278,
+   "sha256": "fbc5e07e820eaf74524a7909fee3473f3cde4ab3f839c830685975c219ad698f"
+  },
+  {
+   "id": "R3_C005",
+   "run": "R3",
+   "session": 1,
+   "timestamp": "2025-12-07T19:29:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.224609375,
+   "bandVRMS": 0.13020257138838465,
+   "sha256": "a882d07e8acd3abb11fb7c5113513eb13c80049fcfc7068652ae562cf0e88a08"
+  },
+  {
+   "id": "R3_C006",
+   "run": "R3",
+   "session": 1,
+   "timestamp": "2025-12-07T19:59:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.46875,
+   "bandVRMS": 0.13919770228872883,
+   "sha256": "fb482f0be8add341aca9076d27f5f06dfa28eb422cca33e6b6fd6aac1ccc620a"
+  },
+  {
+   "id": "R3_C007",
+   "run": "R3",
+   "session": 1,
+   "timestamp": "2025-12-07T20:29:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.224609375,
+   "bandVRMS": 0.1387502014829483,
+   "sha256": "4d49712b20e7b90be23474d1993f3ad4ffc0c8faa7979e8d2751cd167a273eb4"
+  },
+  {
+   "id": "R3_C008",
+   "run": "R3",
+   "session": 1,
+   "timestamp": "2025-12-07T20:58:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.46875,
+   "bandVRMS": 0.13752393725791331,
+   "sha256": "c54d855d442b11584a75767c2f0839c208d83f1f25f427a78c8715bffdcbf2df"
+  },
+  {
+   "id": "R3_C009",
+   "run": "R3",
+   "session": 1,
+   "timestamp": "2025-12-07T21:29:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.224609375,
+   "bandVRMS": 0.14265293401950083,
+   "sha256": "e2faf75ed2f46d79156cb7566f71473db9a2bd35a9fcc99502e4569bd5bdbbe0"
+  },
+  {
+   "id": "R3_C010",
+   "run": "R3",
+   "session": 1,
+   "timestamp": "2025-12-07T22:01:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.224609375,
+   "bandVRMS": 0.14289635208005266,
+   "sha256": "8fafcaa8f45bca835f0b8843274a8362693cbab911b50dedc70b3b21eb55d5e9"
+  },
+  {
+   "id": "R3_C011",
+   "run": "R3",
+   "session": 1,
+   "timestamp": "2025-12-07T22:30:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.46875,
+   "bandVRMS": 0.15027221855280776,
+   "sha256": "23a0c30a0f1b04ae1679e3f40289165a7821373051c3aaf59f53a4ce19f0975d"
+  },
+  {
+   "id": "R3_C012",
+   "run": "R3",
+   "session": 1,
+   "timestamp": "2025-12-07T22:51:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.224609375,
+   "bandVRMS": 0.1351287736468707,
+   "sha256": "e6abf2411c8aabe06d5b99cf3ee9768b266b82e693befe3fa1d3cd7d7aae53c7"
+  },
+  {
+   "id": "R3_C013",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T12:03:00",
+   "quality": "UNOBSERVED_INTERVAL;LONG_GAP_GT_1H",
+   "peakHz": 105.46875,
+   "bandVRMS": 0.13267446285893889,
+   "sha256": "58dc3ed89061f7bc1cef9fb97aacd1646ff682dfe4e749c23c152a07cd3a90d8"
+  },
+  {
+   "id": "R3_C014",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T12:32:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 205.322265625,
+   "bandVRMS": 0.10955649952680574,
+   "sha256": "cda6470e328329b9d4243a9b8eac323d701a141f9c3f75992d9ae9f14b3a45ab"
+  },
+  {
+   "id": "R3_C015",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T13:01:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 205.322265625,
+   "bandVRMS": 0.11215854385595002,
+   "sha256": "861a3033498453230fe0e8117b76d6fdd0bc2d8c9de6764a0992eac0d0332a14"
+  },
+  {
+   "id": "R3_C016",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T13:31:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 205.56640625,
+   "bandVRMS": 0.10970569283513373,
+   "sha256": "73ed045949e88aa13e7d2ecdb026f93a062fbd974c5afa7fd1e8115e48ee1504"
+  },
+  {
+   "id": "R3_C017",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T14:01:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.46875,
+   "bandVRMS": 0.14717150518389766,
+   "sha256": "fb024c9ea3cddd471b7bfe064da0e3959b18b206014a933688007891e691f915"
+  },
+  {
+   "id": "R3_C018",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T14:31:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.224609375,
+   "bandVRMS": 0.13824279445414875,
+   "sha256": "aae3635954d0ad0e8607a546756200a41a2eb32dde1d462d340969a247a04be8"
+  },
+  {
+   "id": "R3_C019",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T15:02:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.224609375,
+   "bandVRMS": 0.13851309292635355,
+   "sha256": "f6739b1ed93a2a97378827422e38f870180913c37bffdae5b6f9e1daff9554dd"
+  },
+  {
+   "id": "R3_C020",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T15:31:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.46875,
+   "bandVRMS": 0.13515274289156926,
+   "sha256": "5376e17ace437232e854d233f3b977cc490a3a83ef8dc874458bffd3d7a7f70c"
+  },
+  {
+   "id": "R3_C021",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T16:01:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.224609375,
+   "bandVRMS": 0.13619299903155002,
+   "sha256": "f9b28be598b7d943b34a71ee0085e09c95ce702b940b495a3068428152786c2e"
+  },
+  {
+   "id": "R3_C022",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T16:32:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.46875,
+   "bandVRMS": 0.13373596374418967,
+   "sha256": "a6bbe134f703350ef225b97718d76b49f2e0c306f06ae29965bde6be2887657d"
+  },
+  {
+   "id": "R3_C023",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T17:01:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.46875,
+   "bandVRMS": 0.14823230160965137,
+   "sha256": "7d73d487349edc16ae069a14c08b930099f02965495a54456661d7f762071001"
+  },
+  {
+   "id": "R3_C024",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T17:30:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.46875,
+   "bandVRMS": 0.1448287710784949,
+   "sha256": "cda9d2e3ad1eee8eb7e060869dfdb7599a3ff482f4068630f434a35ee0c695ff"
+  },
+  {
+   "id": "R3_C025",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T18:01:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.46875,
+   "bandVRMS": 0.13592251620835746,
+   "sha256": "1876f90b8a3eac87e771e8f150e042296d60f7ec60a9f0a1266260592012cef7"
+  },
+  {
+   "id": "R3_C026",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T18:31:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.224609375,
+   "bandVRMS": 0.13996314901390966,
+   "sha256": "96441547f10c54bf174e5acc7cb417215a57bf6a1449f8b097af36721f3a35d2"
+  },
+  {
+   "id": "R3_C027",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T19:00:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.224609375,
+   "bandVRMS": 0.15091144942074594,
+   "sha256": "c2388eacd846ede40a6f0b957b42d22d128e3b4a8be4e3ae9e81ee53e1943aba"
+  },
+  {
+   "id": "R3_C028",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T19:32:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.46875,
+   "bandVRMS": 0.1509916064617181,
+   "sha256": "3116174c5e5e9b24fa5876fa82f2f5ebfc8f8c20451b0ec9db660c28b1faacb3"
+  },
+  {
+   "id": "R3_C029",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T20:03:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.46875,
+   "bandVRMS": 0.14446261129727808,
+   "sha256": "02f49125328713cde5add940c3df41b8c7edf6efd5e6610a206b659480167644"
+  },
+  {
+   "id": "R3_C030",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T20:33:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.224609375,
+   "bandVRMS": 0.14183951312684487,
+   "sha256": "96043c597a0602663de128eac9f510ad228aca96babba3587c43829cccbbdb58"
+  },
+  {
+   "id": "R3_C031",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T21:02:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 105.224609375,
+   "bandVRMS": 0.13795877211672028,
+   "sha256": "07c3c487f4bdcdc2ae6fbf4ba6deee0dfdfe4712422bce30f63ed0e8921fd900"
+  },
+  {
+   "id": "R3_C032",
+   "run": "R3",
+   "session": 2,
+   "timestamp": "2025-12-08T21:30:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 365.72265625,
+   "bandVRMS": 0.604832031224009,
+   "sha256": "4aee664771f2630810c60e1300d32ad698f723c1f6f030c0fd5ad86c27d393e3"
+  },
+  {
+   "id": "R4_C001",
+   "run": "R4",
+   "session": 1,
+   "timestamp": "2025-12-11T09:51:00",
+   "quality": "NONE",
+   "peakHz": 341.30859375,
+   "bandVRMS": 0.23643741277171867,
+   "sha256": "ad5f7928e32460a6f3138b6c3ddba384596f46afea349ff698c5166f83e8c484"
+  },
+  {
+   "id": "R4_C002",
+   "run": "R4",
+   "session": 1,
+   "timestamp": "2025-12-11T09:53:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 371.09375,
+   "bandVRMS": 0.5494489603264198,
+   "sha256": "88479d66da9542281e5750d4f9fa371afdb779c35d550dbe2b361465608e18a7"
+  },
+  {
+   "id": "R4_C003",
+   "run": "R4",
+   "session": 1,
+   "timestamp": "2025-12-11T10:22:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 369.873046875,
+   "bandVRMS": 0.6160466462907613,
+   "sha256": "3df63b5c6c94600146503156a08329d6daa074eff4a7a3a0e42652ad158591d6"
+  },
+  {
+   "id": "R4_C004",
+   "run": "R4",
+   "session": 1,
+   "timestamp": "2025-12-11T10:53:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 369.62890625,
+   "bandVRMS": 0.5693595810258392,
+   "sha256": "720c2028580a83174eba5de0a001029085cb1ac205f5e70dae7023aad3dc4cd5"
+  },
+  {
+   "id": "R4_C005",
+   "run": "R4",
+   "session": 1,
+   "timestamp": "2025-12-11T11:45:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 370.361328125,
+   "bandVRMS": 0.6004081314785837,
+   "sha256": "11f282912b8cb7ea1d925e94004fc8110498d23b3b8fb7c5c2573ba7150f0ab6"
+  },
+  {
+   "id": "R4_C006",
+   "run": "R4",
+   "session": 1,
+   "timestamp": "2025-12-11T12:17:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 370.361328125,
+   "bandVRMS": 0.605338752514525,
+   "sha256": "fb35d1df86393b786653c78200b9abfa79b939714475d2cf090710e276df12f8"
+  },
+  {
+   "id": "R4_C007",
+   "run": "R4",
+   "session": 1,
+   "timestamp": "2025-12-11T12:44:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 370.1171875,
+   "bandVRMS": 0.5356994980058458,
+   "sha256": "f7d517dea15d6561018fc24d97607bfd26097b59aab5c4b78583dde9b9bc2a7f"
+  },
+  {
+   "id": "R4_C008",
+   "run": "R4",
+   "session": 1,
+   "timestamp": "2025-12-11T13:18:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 370.1171875,
+   "bandVRMS": 0.5139114763966833,
+   "sha256": "c720aac2061124f89f83e305ca5a9701b25e36060d9201b32524f05a987f11da"
+  },
+  {
+   "id": "R5_C001",
+   "run": "R5",
+   "session": 1,
+   "timestamp": "2025-12-11T13:55:00",
+   "quality": "NONE",
+   "peakHz": 349.12109375,
+   "bandVRMS": 0.30767984954278216,
+   "sha256": "5ba1d33da1d4a83e4248bcbd28df846026bc1ff17f023c56b6d9f2b8b6b36e9f"
+  },
+  {
+   "id": "R5_C002",
+   "run": "R5",
+   "session": 2,
+   "timestamp": "2025-12-11T19:21:00",
+   "quality": "UNOBSERVED_INTERVAL;LONG_GAP_GT_1H",
+   "peakHz": 367.919921875,
+   "bandVRMS": 0.5221860395932336,
+   "sha256": "fb6a90e2ab8d9998ccf5e88d3f222db517dce54f4bf0a7d95bb2fc76f8fbe9ba"
+  },
+  {
+   "id": "R5_C003",
+   "run": "R5",
+   "session": 2,
+   "timestamp": "2025-12-11T19:52:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 365.72265625,
+   "bandVRMS": 0.5981531419974506,
+   "sha256": "14918e4d109f54f8b4bc5d61f78242b1074169079c9815079d28df95ac50ae68"
+  },
+  {
+   "id": "R5_C004",
+   "run": "R5",
+   "session": 2,
+   "timestamp": "2025-12-11T20:23:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 366.2109375,
+   "bandVRMS": 0.6105961250271583,
+   "sha256": "917855872a0b007573e4001c2ce18bf631d367afb78231f9628468b6f9572544"
+  },
+  {
+   "id": "R5_C005",
+   "run": "R5",
+   "session": 2,
+   "timestamp": "2025-12-11T20:53:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 365.966796875,
+   "bandVRMS": 0.6365844176567582,
+   "sha256": "bf2b6b219d481182f5d7c2b57fefddcaa8c95c8baca95211fc828d153cb0a564"
+  },
+  {
+   "id": "R5_C006",
+   "run": "R5",
+   "session": 2,
+   "timestamp": "2025-12-11T21:23:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 364.74609375,
+   "bandVRMS": 0.6769629781720694,
+   "sha256": "1fc379ed9aa4f9f057958d5dc0cb470c400df95f8c754d4e78d97a9f564ef06c"
+  },
+  {
+   "id": "R5_C007",
+   "run": "R5",
+   "session": 2,
+   "timestamp": "2025-12-11T21:53:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 364.990234375,
+   "bandVRMS": 0.6745147898380431,
+   "sha256": "72571abe870864d1d53b6d9903642f9c52df5b3753a74cc7ec9cb351666b8727"
+  },
+  {
+   "id": "R5_C008",
+   "run": "R5",
+   "session": 2,
+   "timestamp": "2025-12-11T22:23:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 365.478515625,
+   "bandVRMS": 0.6909222074734667,
+   "sha256": "64959dd3461aab51293c8c352a5f20c988d0cb24e751dd52e263a12f7a759453"
+  },
+  {
+   "id": "R5_C009",
+   "run": "R5",
+   "session": 2,
+   "timestamp": "2025-12-11T22:27:00",
+   "quality": "UNOBSERVED_INTERVAL",
+   "peakHz": 366.2109375,
+   "bandVRMS": 0.6445768072622985,
+   "sha256": "7936e1bfa04b88c1c5a3c3fb708f4e99675d11a70aba38f79b3db4e3ac6114bc"
+  }
+ ]
+}
