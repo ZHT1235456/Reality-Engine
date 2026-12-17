@@ -60,3 +60,7 @@
 ### 机载组合导航
 
 打开 [Q-470 传感套件](http://127.0.0.1:5173/#aerial)，从相机视角菜单选择基站全景，按空格运行。试着屏蔽定位并关闭基站，观察椭球和飞行误差。可用 `node scripts/aerial.ts` 复现 [35 项数值对照](reports/aerial.md)，或用 `node scripts/sim.ts batch file=data/aerial-batch.json stride=24 out=reports/runs/aerial` 导出 19 个工况的轨迹、连接场与光学记录。
+
+### 热传导与实测对照
+
+主程序菜单「… → 电芯实测对照」和 [独立交互页](reports/pouch.html) 均能查看六组观测记录。见 [电芯报告](reports/pouch.md)、[校准与留出协议](reference/POUCH_PROTOCOL.md)。`python reference/pouch.py --holdout` 从数据仓库下载校验过的 HDF5 并用固定参数生成参考解，`node scripts/pouch.ts` 复算、导出图表与测试样本。固定模型回归随 `npm.cmd test -- 8` 离线运行。

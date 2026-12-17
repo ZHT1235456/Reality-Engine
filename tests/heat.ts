@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs'
+import {PouchSurface,type ElectricalHistory} from '../src/thermal/pouch.ts'
 import {experiment,relative} from './harness.ts'
 import {HeatGrid,exchange} from '../src/thermal/heat.ts'
 import type {V} from '../src/math/linear.ts'
@@ -27,6 +29,24 @@ export function cosine(n:number){
  return {n,relative:Math.sqrt(sq/base),max,rmse:Math.sqrt(sq/g.n),balance:g.balance,mean:g.temperature(),omega}
 }
 export function testHeat(){
+ experiment(8,'包覆 NMC 电芯 · 外部电流电压驱动与 Python 特征分解复算',check=>{
+  const law=JSON.parse(readFileSync('data/pouch-model.json','utf8'))
+  const cases:(ElectricalHistory&{name:string;mean:number[];points:number[][]})[]=JSON.parse(readFileSync('data/pouch-checks.json','utf8')).checks
+  const scores=cases.map(c=>{
+   const p=new PouchSurface(law,c)
+   let worst=0,sq=0
+   for(const [j,sample] of c.points.entries()){
+    const v=p.next(),avg=v.reduce((a,b)=>a+b,0)/v.length
+    sq+=(avg-c.mean[j+1])**2
+    for(const [i,k] of [0,138,v.length-1].entries())worst=Math.max(worst,Math.abs(v[k]-sample[i]))
+   }
+   check(c.name+' 三点时序与谱解最大差',worst,1e-7,'K')
+   check(c.name+' 整体热平衡',Math.abs(p.grid.balance),1e-5,'J')
+   return {name:c.name,gridMeanToMeasuredRMSE:Math.sqrt(sq/c.points.length),worst}
+  })
+  check('试验组缺失',Math.abs(cases.length-6),0)
+  return {scores}
+ })
  experiment(8,'热传导 · 分层平板、界面与外表面对流热阻',check=>{
   const L=.082,Ta=52,Tb=16,R=.0021,film=.01,ka=21,kb=.53
   const flux=(Ta-Tb)/(2*film+L*.5*(1/ka+1/kb)+R)

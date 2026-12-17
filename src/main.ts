@@ -5,6 +5,7 @@ import {createWorkspace,renderCommands} from './ui/workspace.ts'
 import {tuning} from './ui/tuning.ts'
 import {telemetry,printSignal,timeline} from './ui/instruments.ts'
 import {ImpulseTool} from './ui/impulse.ts'
+import './ui/pouch.css'
 import {Markers} from './ui/markers.ts'
 import './ui/colors.css'
 import './ui/style.css'
@@ -84,6 +85,15 @@ pop('palette','themes',(Object.keys(themes) as Theme[]).map(k=>[
  }
 ]))
 on('close',()=>dialog.close())
+dialog.addEventListener('close',()=>el('content').replaceChildren())
+on('thermalReport',async()=>{
+ modal('科学验证　/　实测对照','<div id="pouchReport">读取本地记录…</div>')
+ const host=el('pouchReport')
+ try{
+  const [{showPouch},{default:raw}]=await Promise.all([import('./ui/pouch-chart.ts'),import('../reports/pouch.json?raw')])
+  if(host.isConnected){showPouch(host,JSON.parse(raw));el('content').scrollTop=0}
+ }catch(e){host.textContent=String(e)}
+})
 on('help',()=>modal('实验室操作说明',`
  <p>按 Ctrl K 搜索实验。仿真视图显示关键测量与前三个常用参数，点击全部参数可设置求解器。切换到装配或分析时，实验继续使用同一组数据。数值参数变更会重新初始化实验，带圆点标记的输入可在运行中变化。单位采用 SI 制，输入上的角度与长度例外已标明。</p>
  <dl><dt>空格</dt><dd>运行 / 暂停</dd><dt>→ / ←</dt><dd>单步 / 上一帧</dd><dt>R</dt><dd>按当前设置复位</dd><dt>F</dt><dd>聚焦所选零件或主刚体</dd><dt>I / Shift 拖动</dt><dd>在运动刚体的受力点绘制冲量箭头，方向在相机平面内。拖动 180 像素对应施加约束前，沿箭头方向的受力点速度增量 1 m/s。松开鼠标施加，Esc 取消。</dd><dt>1 ～ 4</dt><dd>默认、正视、俯视、侧视</dd></dl>

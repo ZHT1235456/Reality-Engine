@@ -1,0 +1,60 @@
+#dialog:has(.pouch){width:min(1010px,97vw,132vh);max-height:96dvh;background:#101c2b;color:#edf5ff;border-color:#304359}
+#dialog:has(.pouch) .dialogHeader{padding-block:10px 4px}
+#dialog:has(.pouch) .dialogHeader h2{color:#c2f852;font-size:13px;letter-spacing:.06em}
+#dialog:has(.pouch) .dialogHeader button{color:#d6e4eb}
+#dialog:has(.pouch) #content{padding:12px clamp(14px,2vw,33px) 20px;line-height:1.5}
+.pouch{--pm:"IBM Plex Mono",Consolas,monospace;--pLine:#2a3b53;color:#ecf5ff;font:13px/1.45 Manrope,"Microsoft YaHei","Segoe UI",sans-serif;min-width:0}
+.pouch *{box-sizing:border-box}
+.pouch .pr-title,.pouch .pr-info,.pouch .pr-legend,.pouch .pr-plot>div:first-child,.pouch .pr-time,.pouch .pr-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pouch .pr-title{flex-wrap:wrap}
+.pouch small{font:500 11px var(--pm);letter-spacing:.1em;color:#88ccec}
+.pouch .pr-kicker{font-weight:650;font-size:clamp(17px,2vw,26px);letter-spacing:.01em}
+.pouch .pr-title label{color:#a4b7cd;font-size:12px}
+.pouch select,.pouch button{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;appearance:auto;border:1px solid #384e66;background:#1c2f43;color:#ebf7ff;padding:7px 13px;cursor:pointer;font-size:13px}
+.pouch select{margin-left:8px;min-width:165px}
+.pouch button{height:29px;padding:0;width:30px;font:22px/1 sans-serif;flex-shrink:0}
+.pouch :is(select,button):hover{background:#2f455e}
+.pouch .pr-values{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:clamp(10px,1.6vh,19px) 0;border-block:1px solid var(--pLine);padding-block:clamp(7px,1vh,12px)}
+.pouch .pr-values span{font-size:11px;color:#9cb5ce}
+.pouch .pr-values b{display:block;color:#e9f2ff;font:500 clamp(14px,1.58vw,21px)/1.3 var(--pm)}
+.pouch .pr-values span:first-child b{font-family:inherit;font-weight:600;color:#c4fb4e}
+.pouch .pr-plots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,26px)}
+.pouch .pr-plot>div:first-child{flex-wrap:wrap;gap:2px}
+.pouch .pr-plot strong{font-weight:550;font-size:13px}
+.pouch output{font:13px var(--pm);color:#cdefff}
+.pouch .pr-face{position:relative;margin:7px 0 5px;width:100%}
+.pouch .pr-face canvas,.pouch .pr-trace{width:100%;display:block;cursor:crosshair}
+.pouch .pr-face canvas{border-radius:9px;height:100%;image-rendering:pixelated}
+.pouch .pr-face i{position:absolute;transform:translate(-50%,-50%);width:6.25%;height:5.882353%;border:1.5px solid #fff;border-radius:2px;box-shadow:0 0 1px 1px #091623c0,inset 0 0 0 1px #112032ad;pointer-events:none}
+.pouch .pr-bar{font:11px var(--pm);color:#b5c7db}
+.pouch .pr-bar em{height:4px;flex:1;border-radius:2px}
+.pouch .pr-info{margin:12px 0 5px;color:#a9c1d8;font-size:12px}
+.pouch .pr-legend i{width:11px;height:3px;background:#c1f653}
+.pouch .pr-legend i+i{background:#5ad8ff}
+.pouch .pr-trace{height:clamp(77px,10.5vh,106px)}
+.pouch .pr-time{margin:7px 0 10px}
+.pouch .pr-time output{min-width:159px;text-align:right}
+.pouch .pr-time input{appearance:none;background:none;height:17px;flex:1;accent-color:#c4fb4e;margin:0 3px;min-width:70px}
+.pouch input[type=range]::-webkit-slider-thumb{appearance:none;height:13px;width:13px;border-radius:50%;background:#c4fb4e;margin-top:-5px}
+.pouch input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(to right,#c4fb4e var(--pr),#3a506b var(--pr))}
+.pouch .pr-note,.pouch .pr-credit{font-size:11.5px;line-height:1.6;color:#a2b8ce}
+.pouch .pr-credit{color:#91a6bd;font-size:11px;margin-top:5px}
+.pouch a{color:#90d9f7;text-decoration:underline}
+@media(max-width:690px){
+ .pouch .pr-title label{font-size:0}
+ .pouch .pr-title select{margin-left:0}
+ .pouch .pr-values{grid-template-columns:repeat(3,1fr)}
+ .pouch .pr-plots{grid-template-columns:repeat(3,minmax(180px,1fr));overflow-x:auto}
+ .pouch .pr-info{flex-wrap:wrap}
+ .pouch .pr-time output{font-size:11px;min-width:103px}
+}
+@media(max-height:760px) and (min-width:850px){
+ #dialog:has(.pouch){width:min(96vw,122vh)}
+ #dialog:has(.pouch) #content{padding:8px 22px 14px}
+ .pouch .pr-values{margin:7px 0}
+ .pouch .pr-kicker{font-size:18px}
+ .pouch .pr-info{margin:6px 0 1px}
+ .pouch .pr-trace{height:62px}
+ .pouch .pr-values b{font-size:16px}
+ .pouch .pr-note,.pouch .pr-credit{font-size:11px}
+}

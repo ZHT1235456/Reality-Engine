@@ -80,3 +80,7 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 ### aerial
 
 `Lab(aerial, params, hz)` 最低 240 Hz。`source` 依次为卫星、六站测距、两者和两者均关。`rewind=1` 把样本放回采样时刻。`gnss` 与 `beacons` 动作取 0 或 1，`outlier` 取 1，`pulse` 取 5，实时参数 `gust` 是阵风均方根标度。每站从 0 编号。rangeN 量程、ageN 年龄、usedN 使用标志在无有效记录时为 −1。innovationN 单位 m，tagN0…2 为更新前的标签坐标。场中无效槽填零，配套 active 掩码，最后一个测点在机体质心，供误差箭头使用。Pij 为 IMU 位置协方差，Cij 为质心位置协方差，i 和 j 从 0 到 2。估计四元数 estQ0…3 按 xyzw 排列。`InertialFilter.observation(type,time,channel)` 返回尚在历史中的量测更新前后状态，只读使用。
+
+### 热网格
+
+`new HeatGrid(size, dims, cell, contact?)` 的长度为 m，尺寸和整数格数按 X、Y、Z 排列，以网格中心为原点，X 最快。cell 的 volumetric 为 J/(m³ K)，k 为三个方向 W/(m K)，temperature 为 °C，也可传入分区函数。`boundary(face => wall)` 支持环境温度 ambient、对流 h、发射率 emissivity、辐射环境 radiant、向内输入 inward 和外层热阻 resistance，或独立的 prescribed。空条件为绝热。用 `advance(dt, rates, theta)` 给定每格 W，返回净向外功率和热平衡残差。t 数组为单元中心温度，heatFlux() 返回 cell × xyz 通量向量。只读使用现有网格状态。`PouchSurface` 为实测电流与端电压驱动的深度积分比较类。
