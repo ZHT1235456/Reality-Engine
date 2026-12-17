@@ -54,6 +54,7 @@ def archive(key):
                     + code
                     + ".zip'",
                 ],
+                creationflags=subprocess.CREATE_NO_WINDOW,
                 cwd=CACHE,
                 check=True,
             )
