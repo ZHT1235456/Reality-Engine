@@ -25,7 +25,7 @@ export const conditions:Record<string,Condition[]>={
  shoal:[['风浪中探测浅滩',{}],['仅跟线 · 搁浅对照',{policy:1}],['跟踪横流 · 无浅滩',{policy:1,stream:.22,shoal:0}],
   ['平水与零噪声',{wave:0,wind:0,noise:0,stream:0}],['冷淡水 · 固定声速',{salinity:0,temperature:2,compensate:0}],
   ['冷淡水 · 声速修正',{salinity:0,temperature:2}],['码头前驻停',{shoal:0,wall:4.9}],
-  ['高延迟与丢包',{dropout:26,echoLag:240,timeout:475}],['左舷进水',{breach:2,hole:35}]],
+  ['高延迟与丢包',{dropout:26,echoLag:240,timeout:475}],['左舷进水',{breach:2,hole:35}],['动态预留与断电保护',{policy:4}]],
  usv:[['闭环巡航',{}],['静水平衡',{auto:0}],['横倾释放 · 14°',{roll:14,auto:0}],['转向 · 75°',{course:75}],
    ['恒舵回转 · 18°',{auto:0,rudder:-18,throttle:58}],['迎浪航行',{wave:.09}],['横浪 · 120 mm',{auto:0,wave:.12,waveDir:90}],
    ['面元辐射 · 横浪',{auto:0,wave:.08,waveDir:90,panels:1,band:8}],

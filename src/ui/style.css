@@ -516,3 +516,5 @@ dialog::backdrop{background:#07070777;backdrop-filter:blur(10px)}
 @media(min-width:921px) and (max-width:1120px){
  #commands:has(button:nth-child(6)) button{font-size:11px;padding-inline:6px}
 }
+
+.choices label.select #p-policy{width:min(156px,45vw)}

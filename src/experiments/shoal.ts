@@ -9,6 +9,7 @@ import {antennaCenter,pingFace,bowLenses,sweepAxis} from '../models/vessel.ts'
 import {type SensorBundle,Perception,sensorSpecs} from '../sensors/rig.ts'
 import {frameOf,OpticalWorld} from '../sensors/optics.ts'
 import {sensorSettings,atmosphere,sensorChannels,sensingInputs,climateInputs} from './survey.ts'
+import {FeedMonitor,WaveAllowance} from '../sensors/marine.ts'
 import {Weather} from '../environment/air.ts'
 import {water} from '../environment/water.ts'
 import {Passage,relativeMount,thrustDuty} from '../control/bathymetry.ts'
@@ -39,6 +40,7 @@ export function basin(v:MarineSystem){
  return {light,bed}
 }
 export class Shoal{
+ bus:FeedMonitor;allowance:WaveAllowance;emergency=false
  p:Values;vessel:MarineSystem;air:Weather;eye:Perception;sounder:Sounder;bed:RayScene;pilot:Passage
  observation?:EchoFrame;arrival=-1;packets=0;sq=0;count=0;bias=0;wind=zero();podForce=zero()
  constructor(p:Values){
@@ -48,6 +50,8 @@ export class Shoal{
   for(const k of Object.keys(inputs))if(k in p)inputs[k]=p[k]
   inputs.rho=liquid.rho;inputs.viscosity=liquid.nu*1e6
   const v=this.vessel=new MarineSystem(inputs,{antenna:antennaCenter,seed:p.seed+32})
+  this.bus=new FeedMonitor(p.noise,p.seed+182)
+  this.allowance=new WaveAllowance(v.helm.nav.gnss.spec.sigma)
   const air=this.air=new Weather(p.seed+22,atmosphere(p))
   const {light,bed}=basin(v)
   light.medium.alpha=air.alpha;this.bed=bed
@@ -98,7 +102,11 @@ export class Shoal{
   const wet=v.incident.head(point,t)+v.wake.sample(point,true).eta>.004
   s.advance(this.bed,t,actual,nav?relativeMount(nav,antennaCenter,pingFace,t):undefined,wet)
   const echo=s.stream.latest
-  ctl.update(t,h,{mode:p.policy,target:p.target,track:p.track,decel:p.decel,clearance:.001*p.reserve,
+  const supply=v.p.voltage
+  const monitor=p.policy===4
+  this.bus.observe(t,v.drives.active[0]?supply:0,v.drives.active[1]?supply:0)
+  this.allowance.update(nav,h,s.spec.latency+1/s.spec.hz)
+  ctl.update(t,h,{mode:monitor?3:p.policy,target:p.target,track:p.track,decel:p.decel,clearance:.001*p.reserve+(monitor?this.allowance.margin:0),
    delay:s.spec.latency+.5/s.spec.hz,hold:.001*p.timeout,front:.70-sweepAxis[0]},nav,{echo,laser:this.eye.laser.stream.latest})
   if(echo&&this.observation!==echo){
    this.observation=echo;this.arrival=v.world.tick+1;this.packets++
@@ -117,6 +125,15 @@ export class Shoal{
    helm.starboard=thrustDuty(.5*ctl.force+ctl.moment/.516,v.p.voltage)
    helm.rudder=0;helm.integral=0
   }
+  this.emergency=monitor&&this.bus.out.some(Boolean)
+  if(this.emergency){
+   // Only request stopping. With a single shaft we cannot independently
+   // command yaw moment and forward thrust. No claim of station keeping.
+   ctl.command=0;helm.integral=0
+   const order=nav&&!helm.stop?thrustDuty(clamp(-58*ctl.speed,-33,12),supply):0
+   helm.port=this.bus.out[0]?0:order;helm.starboard=this.bus.out[1]?0:order
+   helm.rudder=0
+  }
  }
  after(){
   const {vessel:v,eye,air}=this
@@ -128,6 +145,8 @@ export class Shoal{
   const {vessel:v,pilot:u,observation:f,sounder:s}=this
   return {...v.read(),...this.eye.diagnostics(),cWater:s.spec.c,cUsed:s.spec.estimate,rhoWater:v.fluid.rho,
    nuWater:v.nu*1e6,pings:this.packets,soundings:this.count,rejects:s.stream.dropped,beams:f?.valid??0,
+   portBus:this.bus.volts[0],otherBus:this.bus.volts[1],emergency:+this.emergency,lossTime:this.bus.first,
+   adaptive:1000*(this.p.policy===4?this.allowance.margin:0),heaveBound:this.allowance.activity,
    ttl:f?v.world.time-f.start:-1,stale:+u.blind,interruptions:u.interruptions,
    cloudRMSE:this.count?1000*Math.sqrt(this.sq/this.count):0,cloudBias:this.count?1000*this.bias/this.count:0,
    pingRMSE:f?1000*Math.sqrt(f.meanSquare):0,planeRMSE:u.scatter*1000,
@@ -158,7 +177,7 @@ export const shoal:Experiment={
  sensors:true,hz:120,rates:[120,240],duration:12,follow:true,
  camera:()=>({eye:[1.65,1.14,2.89],look:[.12,-.08,0],span:3.9,followOffset:[.16,-.2,0]}),
  inputs:[
-  {...param('policy','导航反馈','',3,0,3,1),choices:['航向保持','航线跟踪','跟线与测深','测深与雷达避险']},
+  {...param('policy','导航反馈','',3,0,4,1),choices:['航向保持','航线跟踪','跟线与测深','测深与雷达避险','动态余量与断电保护']},
   variable('target',1.15),param('track','航线横向偏移','m',0,-.7,.7,.025,true),
   param('reserve','船底预留净空','mm',110,25,300,5),param('decel','规划减速度','m/s²',.74,.2,2,.02),
   {...variable('depth',1.35),max:1.7,min:.36},variable('shoal',.085),variable('wall'),
@@ -177,6 +196,9 @@ export const shoal:Experiment={
   channel('trackError','横向偏差','m'),channel('limit','测深余距','m'),channel('heading','航向指令','°',1),
   channel('laserGap','雷达余距','m'),channel('quayGap','艏尖到码头真值','m'),channel('ttl','最近回波龄','s'),
   channel('stopTime','驻停触发时刻','s'),channel('stopCause','驻停原因编码','',0),channel('stale','无可用拟合','',0),
+  channel('adaptive','附加净空余量','mm',2),channel('heaveBound','估计竖直速度包络','m/s'),
+  channel('portBus','左侧电调电压','V',2),channel('otherBus','右侧电调电压','V',2),
+  channel('emergency','单桨减速保护','',0),channel('lossTime','断电检出时刻','s'),
   channel('pings','接收扇面','帧',0),channel('soundings','有效测点','个',0),channel('rejects','测深丢包','帧',0),
   channel('cloudBias','累计高程偏差','mm',1),channel('pingRMSE','单帧测高 RMSE','mm',1),
   channel('cWater','实际声速','m/s'),channel('cUsed','反算声速','m/s'),channel('rhoWater','水密度','kg/m³'),channel('nuWater','运动黏度','mm²/s',4),

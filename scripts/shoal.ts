@@ -7,7 +7,7 @@ import {conditions} from '../src/experiments/conditions.ts'
 
 export type Run={set:string;label:string;p:Values;duration:number;switches?:[number,string,number][]}
 export const layout=['t','x','z','forward','demand','course','heading','keel','estimate','shotRMSE','jn','energy','stale','cause','draft','heightBias','echoCount','load','quay']
-const field:Run[]=conditions.shoal.map(([label,p])=>({set:'工况',label,p,duration:12}))
+const field:Run[]=conditions.shoal.slice(0,9).map(([label,p])=>({set:'工况',label,p,duration:12}))
 const trials=[171,627,914,2277,3401,4242,5503,6199,7721,9203,10339,17171,19333,20011,32321,40907]
 const paired=trials.flatMap((seed,i):Run[]=>[1,3].map(policy=>({
  set:'留出',label:'P'+(i+1)+' / '+(policy===1?'跟线':'避险'),duration:10,
@@ -36,7 +36,7 @@ const jobs=[...field,...paired,...faults,...temp]
 export function run(q:Run){
  const l=new Lab(shoal,q.p),{depth,shoal:r,target,policy,reserve}=l.p
  const b=l.rig.primary
- let k=0,min=Infinity,side=0,mae=0,sq=0,n=0,stale=0,first=-1,pings=0,peak=0,rail=0
+ let k=0,min=Infinity,side=0,mae=0,sq=0,n=0,stale=0,first=-1,pings=0,peak=0,rail=0,extra=0
  const samples:number[][]=[]
  const fixed=(v:number)=>+v.toFixed(6)
  const t0=performance.now()
@@ -50,7 +50,7 @@ export function run(q:Run){
   if(echo)pings++
   if((i+1)%4!==0&&!echo)continue
   const a=l.read(),keel=keelClearance(b,depth,r)
-  peak=Math.max(peak,a.peak)
+  peak=Math.max(peak,a.peak);extra=Math.max(extra,a.adaptive)
   if(first<0&&a.targetV<target-.02&&l.w.time>.6)first=l.w.time
   min=Math.min(min,keel)
   if(echo&&a.bottom!==-1){
@@ -65,11 +65,15 @@ export function run(q:Run){
  }
  const f=l.read()
  if(f.pings!==pings)throw Error('Packet count mismatch')
- return {...q,policy,reserve,peak,rail,min,side,stale,first,pings,estimate:{n,mae:n?mae/n:null,rmse:n?Math.sqrt(sq/n):null},
+ return {...q,policy,reserve,peak,rail,min,side,stale,first,pings,extra,detected:f.lossTime,estimate:{n,mae:n?mae/n:null,rmse:n?Math.sqrt(sq/n):null},
   impact:f.bedImpulse>1e-6||peak>1e-6||rail>1e-6,stats:{x:f.x,z:f.z,t:f.stopTime,cause:f.stopCause,liters:f.liters,wh:f.energy,vertical:f.cloudRMSE,
    water:f.cWater,bias:f.cloudBias,beamCount:f.soundings,jn:f.bedImpulse,hit:f.bedTime,quay:f.quayGap,peakRoll:f.maxRoll},
   ms:performance.now()-t0,samples}
 }
 export type Voyage=ReturnType<typeof run>
-const runs=await batch(import.meta.url,jobs,run,Number(process.env.RE_WORKERS??3))
-if(runs)writeFileSync('reports/shoal.json',JSON.stringify({layout,runs})+'\n')
+if(import.meta.main){
+ const dev=process.argv.includes('--dev')
+ const plan:Run[]=dev?[field[0],faults[3],faults[7],paired[9]].map(t=>({...t,p:{...t.p,policy:4}})):jobs
+ const runs=await batch(import.meta.url,plan,run,Number(process.env.RE_WORKERS??3))
+ if(runs)writeFileSync(dev?'.local/pilot.json':'reports/shoal.json',JSON.stringify({layout,runs})+'\n')
+}
