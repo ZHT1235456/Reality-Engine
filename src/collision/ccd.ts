@@ -104,12 +104,13 @@ export function boxBoxTOI(a:Proxy,b:Proxy,acc:V,h:number,threshold:number){
  }
  return fast&&enter>timeEps?enter:Infinity
 }
-export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled:Set<string>,skin:number,threshold:number,sweepBoxes=false){
+export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled:Set<string>,skin:number,threshold:number,sweepBoxes=false,covered?:Set<string>){
  let t=h
  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
   const a=all[i],b=all[j],A=a.body,B=b.body
   if(!eligible(A,B)||!(A.invMass&&A.ccd||B.invMass&&B.ccd))continue
   if(disabled.size&&(disabled.has(A.id+'|'+B.id)||disabled.has(B.id+'|'+A.id)))continue
+  if(covered?.has(A.id+':'+a.index+'|'+B.id+':'+b.index))continue
   const aa=accelerations.get(A)??zero(),ab=accelerations.get(B)??zero()
   let time=Infinity
   if(a.shape.kind==='plane')time=planeTOI(a,b,ab,t,skin,threshold)

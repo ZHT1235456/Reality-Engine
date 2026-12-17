@@ -2,7 +2,7 @@ import {experiment,relative,errorStats} from './harness.ts'
 import {Lab} from '../src/experiments/lab.ts'
 import {drop,projectile,elastic,stack,rotor,wall,incline} from '../src/experiments/rigid.ts'
 import {World} from '../src/dynamics/world.ts'
-import {sphere,box,vertices,boxFaces,part,polyMass} from '../src/geometry/shapes.ts'
+import {sphere,box,collider,plane,vertices,boxFaces,part,polyMass} from '../src/geometry/shapes.ts'
 import {X,Y,Z,zero,norm,sub,dot,mv,rotate,qnorm,rotation,madd,transform,diag,principal,mm,transpose,type V} from '../src/math/linear.ts'
 import {symplecticEuler,verlet,rk4,backwardEuler} from '../src/math/integrate.ts'
 
@@ -25,6 +25,30 @@ export function measureBounce(h:number,mass:number,e:number,g:number,r=.16,hz=24
  return {h,mass,e,g,r,hz,measured,analytic,errors}
 }
 export function testRigid(){
+ experiment(1,'多点支撑微间隙 · 排除虚假自由落体细分',check=>{
+  const gaps=[1.1e-8,2e-8,1e-7,2e-6,8e-6]
+  let splits=0,speed=0,unsupported=0,jump=0
+  for(const gap of gaps){
+   const w=new World({iterations:60})
+   w.add({id:'floor',mass:0,shape:plane(),surface:{friction:0,staticFriction:0}})
+   const r=.01
+   const b=w.add({id:'base',mass:1,inertia:diag(.012),p:[0,.1,0],colliders:[
+    ...[0,1,2].map(j=>collider(sphere(r),[.12*Math.cos(j*2*Math.PI/3),r-.1,.12*Math.sin(j*2*Math.PI/3)])),
+    collider(sphere(r),[0,r-.1+gap,0],'raised')
+   ]})
+   for(let j=0;j<120;j++){
+    w.step(1/120)
+    splits+=w.stats.splits
+    speed=Math.max(speed,norm(b.v));jump=Math.max(jump,Math.abs(b.p[1]-.1))
+    for(const e of w.events)if(e.tagB==='raised')unsupported+=e.jn
+   }
+  }
+  check('不重复细分',splits,0)
+  check('抬起脚垫不产生冲量',unsupported,1e-9,'N·s')
+  check('静止支座速度',speed,1e-9,'m/s')
+  check('质心偏移',jump,1e-10,'m')
+  return {gaps,splits,speed,jump,unsupported}
+ })
  experiment(1,'线性代数、姿态与体积分',check=>{
   const q=qnorm([.3,.7,1.4,.8]),x:V=[.25,-.2,.8]
   check('四元数与旋转矩阵',norm(sub(mv(rotation(q),x),rotate(q,x))),1e-13)

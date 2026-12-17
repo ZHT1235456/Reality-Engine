@@ -60,7 +60,20 @@ export class World{
   // Preserve near-coplanar support polygons, but do not support a lone point across an air gap.
   const all=contacts(pairs,skin),raw=this.contactFilter?all.filter(this.contactFilter):all
   const touching=new Set(raw.filter(p=>p.depth>=-1e-8).map(p=>p.key))
-  const points=raw.filter(p=>p.depth>=-1e-8||(touching.has(p.key)&&Math.abs(p.pre)<this.options.bounceThreshold))
+  const {bounceThreshold:threshold,slop}=this.options
+  const resting=new Set(raw.filter(p=>p.depth>=-1e-8&&Math.abs(p.pre)<threshold).map(p=>p.a.id+'|'+p.b.id))
+  const points=raw.filter(p=>{
+   if(p.depth>=-1e-8)return true
+   if(Math.abs(p.pre)>=threshold)return false
+   if(touching.has(p.key))return true
+   // A nearby foot of a supported compound object does not follow a free
+   // parabola. Bound its closing distance by the actual gap instead of
+   // splitting repeatedly at a fictitious ballistic time of impact.
+   if(p.depth< -slop||!resting.has(p.a.id+'|'+p.b.id))return false
+   if(!p.a.colliders.some(c=>c.shape.kind==='plane')&&!p.b.colliders.some(c=>c.shape.kind==='plane'))return false
+   p.speculative=true
+   return true
+  })
   this.stats.candidates+=pairs.length;this.stats.contacts+=points.length
   for(const p of points)this.stats.maxDepth=Math.max(this.stats.maxDepth,p.depth)
   return points
@@ -68,7 +81,11 @@ export class World{
  private solve(points:Point[],h:number,instant:boolean,nominalH=h){
   const {iterations,positionIterations,bounceThreshold,slop,warmStart}=this.options
   const warm=!instant&&warmStart&&Math.abs(this.previousH-h)<0.01*h
-  const rows=points.map(p=>new ContactRow(p,bounceThreshold,warm?this.cache.get(p.key):undefined))
+  const rows=points.filter(p=>!instant||!p.speculative).map(p=>{
+   const row=new ContactRow(p,bounceThreshold,warm?this.cache.get(p.key):undefined)
+   if(p.speculative)row.target=p.depth/h
+   return row
+  })
   const joints=instant?[]:this.constraints
   // Stabilize constraints over a nominal step, even for arbitrarily short CCD splits.
   for(const j of joints)j.prepare(h,nominalH)
@@ -119,7 +136,8 @@ export class World{
    if(points.some(p=>p.pre< -o.bounceThreshold)){
     this.solve(points,0,true);points=this.detect()
    }
-   const h=o.ccd?firstTOI(this.broad.proxies(this.bodies),acc,remaining,this.disabled,o.skin,o.bounceThreshold,o.sweepBoxes):remaining
+   const covered=points.some(p=>p.speculative)?new Set(points.filter(p=>p.speculative).map(p=>p.key)):undefined
+   const h=o.ccd?firstTOI(this.broad.proxies(this.bodies),acc,remaining,this.disabled,o.skin,o.bounceThreshold,o.sweepBoxes,covered):remaining
    if(h<remaining)this.stats.splits++
    const active=points.filter(p=>p.pre<=o.bounceThreshold||p.depth>o.slop)
    const constrained=new Set<Body>()
