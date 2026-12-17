@@ -109,3 +109,10 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 - `new Trail(human,p,dt)`，通过 `parameters(human ? stair : trail, overrides)` 获得 p。用 `rig()` 注册。也可用 `new Lab(stair, ...)` 按通用接口操作。示例 `node scripts/sim.ts stair guarded=1 rise=-42 firstStep=0.55 seed=7 seconds=7 stride=12`。参数 `policy=1` 表示全宽踏面，`odometry=1` 表示滚动足垫，2 为点接触，0 为外部跟踪。指令 `feed` 的参数为 0 或 1。
 - `ElevationFrame` 按 `ix * nz + iz` 存储，`x0,z0` 为首格中心，`spacing,mean,sigma` 为 m。无数据以 sigma 为零标识，不按实测零高处理。地图内部估计与曲线的真值误差独立，地图导出为 PLY。
 - `SplitLegOdometry.push(t,feet,acceleration)` 接受时间递增的样本。位置和速度为在固定系表达的相对基座量，角速度为绝对量，`acceleration` 是旋转并补偿重力后的导航系量。足底载荷与门限使用同一单位。机载估计与点云回放流程分列于[接触协议](reference/JEPLO_PROTOCOL.md)与[逐点配准协议](reference/REGISTRATION_PROTOCOL.md)。依次运行其中的 Python 与 Node 命令后用 `node scripts/jeplo-report.ts` 导出对照。
+
+## 浅滩水槽和实航辨识
+
+- `water(T,S)` 接收 0–35 °C 和 0–40 实用盐度。返回 rho、mu、nu、c、fraction。单独的 `soundSpeed(T,S,p)` 以 Pa 表压为第三个参数。
+- `shoal` 默认 120 Hz 输出，船体 240 Hz 最低子步。policy 取 0 航向、1 跟线、2 加测深、3 再加雷达、4 再加动态余量与电调失压反馈。时间参数 echoLag、timeout 使用毫秒，reserve 使用毫米，shoal=0 为关闭地形坡面。动作 mute=1/0 切断或恢复测深发射，blackout=1/0 切断或恢复左推进电调供电。
+- `Frame.sensors.echo` 在观测包抵达的首个输出步出现。time、range 为逐束秒与米，time=0 表示无效。point、truth 在世界 X/Y/Z 中以米计，每束三分量。errors 是测量 Y 减真值 Y，和正向下水深误差的符号相反。position 是发射中心的导航估计。available 是理论首次可交付时刻。计数顺序为前视行内按左舷到右舷排列，第一行后向 12°。校准记录含 sonar，flow 与 c 是参考值，flowEstimate 与 estimate 是反算设置。点集 PLY 不输出无效量。诊断字段 bottom、ttl 在不可用时为 −1，limit 和 laserGap 在未检出时为 −1，stopCause 为 0 未驻停、1 声学、2 雷达，lossTime 是首次低压持续检出的时刻。
+- `Maneuver` 是独立平面试航对照。提供 v 与 p 时按三分量给出，接口 step(dt,wrench) 接收体轴合力、合矩。示例见 [18 组独立参考](reference/planar.py)与[数据处理](scripts/maneuvers.ts)。

@@ -1,4 +1,4 @@
-import type {History,Synthetic} from '../../scripts/hydro-summary.ts'
+import type {History,Synthetic,Guard} from '../../scripts/hydro-summary.ts'
 import {showStudies,type Study,type OpenTrial} from './studies.ts'
 import {type Point,type PlotLine} from './bench-plot.ts'
 
@@ -67,10 +67,24 @@ function simulation(t: Synthetic[]):Study[]{
   }}
  ]
 }
+function transfer(group:Guard[]):Study{
+ return {tab:'余量复验',name:'对照序列',options:group.filter((_,i)=>i%2===0).map(d=>d.set+'　·　'+d.label),render:i=>{
+  const a=group[i*2],b=group[i*2+1],lost=b.trigger!==undefined
+  const lines:PlotLine[]=[{name:'动态与失压保护',points:b.points,unit:'m'},{name:'固定预留',points:a.points,unit:'m'},
+   {name:'预留',points:b.points.map(v=>[v[0],.11]),unit:'m'}]
+  const summary=lost?'本次低压检出延迟 '+n((b.signal-b.trigger!)*1000,1)+' ms，固定 / 保护两组水底冲量 '+n(a.jn,2)+' / '+n(b.jn,2)+' N·s。':'新策略综合达标 16 / 16，上一版 12 / 16。'
+  return {title:lost?'输入失压下的单桨减速':'动态预留对真实净空的影响',sub:b.set+'　/　'+summary,
+   stats:[['固定预留最低净空',n(a.min*1000,1)+' mm'],['新策略最低净空',n(b.min*1000,1)+' mm'],['最大附加余量',n(b.extra,1)+' mm'],['新策略峰值横差',n(b.side)+' m']],
+   chart:{lines,range:[0,b.points.at(-1)![0]],unit:'s',yLabel:'整船离底净空 · m',start:lost?b.trigger:5,
+    highlight:lost?{start:b.trigger!,end:b.points.at(-1)![0],name:'左桨失压'}:undefined},
+   note:'复验同时要求前进至少 3 m、触发测深驻停、无碰撞且不低于 110 mm。失压测试单列，单桨只能减速，某些工况横差会更大。已见组用于回归。额外预留基于观测速度包络与标称噪声，未标定覆盖概率。',
+   ref,open:lost?undefined:['shoal',b.p]}
+ }}
+}
 export async function showSailing(host:HTMLElement,id:string,open:OpenTrial){
  const raw=await import('../../reports/sailing.json?raw')
  if(!host.isConnected)return
- const data=JSON.parse(raw.default) as {records:History[];design:Synthetic[]}
- const tabs=[...comparison(data.records),...simulation(data.design)]
+ const data=JSON.parse(raw.default) as {records:History[];design:Synthetic[];repeat:Guard[]}
+ const tabs=[...comparison(data.records),...simulation(data.design),transfer(data.repeat)]
  showStudies(host,tabs,id==='shoal'?3:0,open)
 }

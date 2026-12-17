@@ -29,10 +29,18 @@ function synthetic(){
   samples:q.samples.map(a=>[0,1,2,3,4,7,8,9,10,12].map(k=>a[k]))
  }))
 }
+function reserve(){
+ const {runs}=JSON.parse(readFileSync('reports/reserve.json','utf8')) as {runs:Voyage[]}
+ return runs.map(r=>({
+  label:r.label,set:r.set,p:r.p,signal:r.detected,trigger:r.switches?.[0][0],jn:r.stats.jn,impact:r.impact,min:r.min,extra:r.extra,side:r.side,
+  points:r.samples.map(x=>[x[0],x[7]] as [number,number])
+ }))
+}
+export type Guard=ReturnType<typeof reserve>[number]
 export type History=ReturnType<typeof histories>[number]
 export type Synthetic=ReturnType<typeof synthetic>[number]
 if(import.meta.main){
  const records=histories()
  if(records.length!==13||records.some(x=>!x.velocity.length||x.key!=='yellow'&&!x.route.length))throw Error('Missing vessel trace')
- writeFileSync('reports/sailing.json',JSON.stringify({records,design:synthetic()})+'\n')
+ writeFileSync('reports/sailing.json',JSON.stringify({records,design:synthetic(),repeat:reserve()})+'\n')
 }

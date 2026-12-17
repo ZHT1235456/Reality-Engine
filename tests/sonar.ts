@@ -1,4 +1,5 @@
 import {experiment} from './harness.ts'
+import {FeedMonitor} from '../src/sensors/marine.ts'
 import {Random} from '../src/sensors/sample.ts'
 import {type V,identity,sub,norm,zero,plus,scale,expQ,Z,unit,dot,rotate,Y} from '../src/math/linear.ts'
 import {collider,plane,box} from '../src/geometry/shapes.ts'
@@ -83,6 +84,31 @@ export function testSonar(){
   }
   check('静推曲线正逆残差',e,.005,'N')
   return {slopes:pieces.map(x=>x.gradient[0]),scatter:pieces.map(x=>x.scatter)}
+ })
+ experiment(8,'电调失压 · 采样延迟、滞回与单桨减速',check=>{
+  const m=new FeedMonitor(0,550)
+  for(let i=0;i<=240;i++){
+   const t=i/240
+   m.observe(t,t>=.4&&t<.6||t>=.1&&t<.13?0:16,16)
+   if(t===.3)check('两次低压读数误触发',+m.out[0],0)
+   if(t===.5)check('持续失压漏报',+!m.out[0],0)
+  }
+  const sampledTick=Math.ceil((.4+2/50)*240)
+  const receiptTick=sampledTick+Math.ceil(.021*240)
+  check('50 Hz · 三次失压和 21 ms 时延',Math.abs(m.first-receiptTick/240),1e-10,'s')
+  check('恢复后仍为故障',Number(m.out[0]||m.out[1]),0)
+  check('检测和恢复次数误差',Math.abs(m.changes-2),0)
+  const l=new Lab(shoal,{policy:4,initial:1,noise:0})
+  for(let i=0;i<48;i++){
+   if(i===18)l.act('blackout',1)
+   l.step()
+   if(i===21)check('指令直接泄漏给控制器',l.read().emergency,0)
+  }
+  const r=l.read()
+  check('未自动减速',Math.abs(1-r.emergency)+Math.abs(r.targetV),0)
+  check('物理失压后的回报不足 60 ms',Math.max(0,.06-r.lossTime+18/120),1e-12,'s')
+  check('余量超限',Math.max(0,r.adaptive-125,12-r.adaptive),0,'mm')
+  return {stamp:m.first,trip:r.lossTime,adaptive:r.adaptive}
  })
  experiment(8,'M-140S · 传感器安装、跨传输丢包与时钟回放',check=>{
   const l=new Lab(shoal)

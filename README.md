@@ -73,3 +73,7 @@
 ### 足式感知与步态
 
 打开 [K-12 落足感知](http://127.0.0.1:5173/#trail) 或 [H-24 台阶感知](http://127.0.0.1:5173/#stair)。从「实体着色」切到「观测高程 · 落足点」，或从菜单「… → 步态与定位对照」查看[四足仿真](reports/trail.md)、[双足跨阶](reports/step-transfer.md)与 [Go2 实测对照](reports/jeplo.md)。用 `node scripts/sim.ts trail odometry=1 seconds=3 stride=12 sensors=last` 记录一段纯机载定位的仿真，不需要下载外部数据。
+
+### 浅滩测绘与实航对照
+
+[场景 35](http://127.0.0.1:5173/#shoal) 在 M-140S 上装有多波束阵列、相机、测距与电调观测，支持暂停选束、触底对照与失压保护。可运行 `npm.cmd run sim -- shoal seconds=10 policy=4`。界面文件与帮助可打开等比例实航轨迹、短窗速度误差与数值水槽净空。参见[实航预留结果](reports/maneuvers.md)、[两版控制](reports/reserve.md)、[首轮水槽](reports/shoal.md)及[温盐物性](reports/water.md)。

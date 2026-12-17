@@ -81,3 +81,9 @@ src/models/quad.ts 建立 Q-470 的装配、轴线、手性、脚点和转动惯
 场景 `trail`、`stair` 调用 `RobotSystem.attachFeedback`，通过 `TerrainNavigator` 替换无延迟地形探头。三角面光学环境与接触地面共用几何定义，机载仪器参与质量积分。测量质量、延迟队列、机身状态估计和地图各自管理时间。控制端只接收标定、深度、置信度、回波和机身估计记录。实际地形仅交给触地求解、光线测量和控制后评分。地图快照与光学记录一同稀疏传送，渲染和回放只读。
 
 `robotics/odometry.ts` 共用滚动接触速度公式，`go2.ts` 适配外部录制硬件，`sensors/legs.ts` 适配 K-12 与 H-24。离线 `sensors/scan-motion.ts` 和 `registration.ts` 在机身增量上做逐点校正和体素平面配准。实测动捕只用于初始化对齐与评分。UI 按需载入统计曲线，实测轨迹不驱动仿真。
+
+### 水面控制和试航对照
+
+src/experiments/shoal.ts 组合了 marine.ts 的六自由度船舶、固定测量夹具、干湿界面的光学传感、双程声呐与电调监测。IMU 与 GNSS 经 Helm 导航模块交给 control/bathymetry.ts。声学传感从静态碰撞体建独立 BVH，接收艇的变化质心通过 designPoint 修正固定安装点。底部拟合的接口 Ping 排除真值和误差字段。回波在物理子步交付，外层输出仅发送到达事件。图形按历史索引回溯，逐束测量工具与视图同步。ref 侧 reference/keel.ts 在未读取估计值的条件下计算整船离底间隙。
+
+src/hydro/maneuver.ts 和 math/least-squares.ts 为另一路面向外部实船记录的平面推进和参数辨识。实验协议、输入哈希、拟合参数、留出评分和重复航次审计分别保存在 reference、data/maneuver 和 reports。scripts/hydro-summary.ts 只提取前端所需图线，工具栏按需加载。报告图的坐标轴保持同一缩尺，所有误差统计取完整分辨率。
