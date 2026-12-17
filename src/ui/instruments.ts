@@ -5,7 +5,7 @@ import {theme} from './themes.ts'
 import type {Channel,Frame,Experiment,Action} from '../experiments/lab.ts'
 
 const preferred:Record<string,string[]>={
- spin:['rpm','tipZ','spectrum','modeHz'],thermal:['peak','current','voltage','weakest'],endurance:['y','lift','minV','driveGain'],aerial:['y','estError','attError','power'],survey:['vx','stopGap','estError','laserHits'],usv:['surge','roll','draft','liters'],
+ absorber:['dynamic','f1','f2','absorber'],spin:['rpm','tipZ','spectrum','modeHz'],thermal:['peak','current','voltage','weakest'],endurance:['y','lift','minV','driveGain'],aerial:['y','estError','attError','power'],survey:['vx','stopGap','estError','laserHits'],usv:['surge','roll','draft','liters'],
  quadruped:['comV','height','support','torque'],humanoid:['comV','distance','tilt','support'],
  uav:['y','rpm','lift','soc'],takeoff:['y','speed','rpm','soc'],ugv:['vx','distance','normal','tilt'],
  landing:['y','peak','armSet','fractures'],prop:['rpm','force','power','amps']
@@ -49,6 +49,12 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
  })
  return (frames:Frame[],i:number)=>{
   const scheme=theme(),m=frames[i].values
+  if(d.id==='absorber'){
+   const error=m.invalid?'超过小变形范围 · 结果仅供诊断':null
+   const title=error??(!m.loadOn?'激励源已关闭':caption)
+   if(description.textContent!==title)description.textContent=title
+   description.classList.toggle('warning',!!error)
+  }
   if(d.id==='spin'){
    const error=m.invalid?'已越过小挠度范围 · 结果仅供诊断':m.clips?'加速度计超量程 · 削顶 '+m.clips+' 次':null
    const title=error??(m.cutoff?'驱动断开 · 自由滑转':caption)

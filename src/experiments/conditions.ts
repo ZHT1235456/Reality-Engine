@@ -4,6 +4,7 @@ import {parameters} from './lab.ts'
 type Condition=[string,Values]
 const flight:Condition[]=[['定点悬停',{}],['稳定侧风 · 5 m/s',{wind:5}],['水平移位 · 1 m',{goalX:1}],['偏载 · 20 mm',{shift:20}],['有噪声观测',{noise:1}]]
 export const conditions:Record<string,Condition[]>={
+ absorber:[['双臂 · 8 Hz',{}],['单梁 · 8 Hz',{twin:0}],['单梁 · 自由衰减',{twin:0,amplitude:0,pull:12}],['双臂 · 自由衰减',{amplitude:0,pull:12}],['低阶受迫 · 5.85 Hz',{frequency:5.85}],['高阶受迫 · 10.25 Hz',{frequency:10.25}],['接头内移 · 80 mm',{inset:80}],['弹性接头 · 20 kN/m',{stiffness:20}],['配重内移 · 35 mm',{arm:215}]],
  spin:[['接近一阶共振',{}],['原长机臂 · 158 mm',{length:158}],['平衡转子',{offset:0}],['高阻尼 · 6%',{damping:6}],['缓升速过共振',{rate:980,rpm:6300}],['迅速升速',{rate:22000,rpm:6300}],['仪器削顶 · 8 g',{range:8}],['越过小挠度边界',{damping:.5,offset:36,rpm:5200}]],
  thermal:[['恒流放电 · 20 A',{}],['恒功率 · 420 W',{mode:1,watts:420}],['极耳接触异常',{tab:16,amps:28}],['2 号容量衰减',{capacity:63}],['热启动 · 64 °C',{initialT:64,cool:42}],['恒流充电 · 6 A',{amps:-6,initialSOC:76}],['低温 · 内阻敏感性',{reading:1,initialT:-8,ambient:-8}],['粗网格对照',{resolution:1}]],
  endurance:[['额定供电',{}],['2 号电量偏低',{initialSOC:4,unbalance:3}],['限流 6 A',{bms:6}],['高温启动',{initialT:59,ambient:45}],['极耳高阻 · 载重',{payload:.42,tab:34,rFactor:4,initialSOC:25}],['电量低 · 侧风',{initialSOC:2.3,wind:4}]],

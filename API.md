@@ -96,3 +96,10 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 `new ElasticRotor(spec)` 接收自由跨、梁元、端部/附加质量、模态数、模态阻尼比、转动惯量、试重矩和重力。调用 `step(h,{shaft,drag,thrust,lateral})`，力矩为 N·m，力为 N，阻力矩传正的大小。`relative` 为电机相对转速 rad/s，`residual` 为含重力的机械能残差 J。`buildSpin(.25,4e-6,65e9,.02)` 返回台架装配及求解器。可用 `node scripts/sim.ts spin rpm=5100 internal=16000 seconds=4` 与 `node scripts/spin.ts`。
 
 `new Welch(hz,windowLength,hop?)` 要求长度为 2 的幂。连续记录一次传入 `append(array)`，不同调用视作断开的记录，`read()` 返回单边谱，`band(spectrum,lo,hi)` 计算带内格点统计。`spectrumAt(frames,index,channel,truth?)` 用截止该帧的记录重算，样本不足返回 undefined。加速度计谱真值只在采样时刻抽取。导出 `spectrumCSV([{name:'current',data}])`。原始标量中 `sample=1` 表示新样本，`samples` 是累计数，整窗前 `rms,centroid,spectrum` 为 −1。
+
+### 双臂吸振器
+
+- `steelRig(twin=true,E=210e9,n=12)` 返回 `BranchDesign`。长度 m，质量 kg，截面属性均为 SI。`junction` 为接头在主梁上的跨内坐标，`twin.mount` 为单侧配重中心到接头的距离。`mountK` 缺省代表刚接。命令行输入时刚度以 kN/m 表示，0 表示刚接。
+- `BranchedBeam(spec)` 的 `M,K` 为约束消元后的对称 CSR 矩阵。`modes(k)` 返回前 k 个对称模态的频率、质量归一化向量、迭代次数和相对残差。`expand(u)` 重建截面位移及转角。`resolvent(K,M,C,hz,f)` 使用频率 Hz 和实数力向量，返回实部、虚部及归一化残差。
+- `BranchMotion(structure,h,zeta,preload,gravity=9.81,hz=8)` 在静挠度附近积分。`step(force)` 取下一端点竖直力 N，`residual` 以 J 记录功和耗散的结算差。命令 `tap` 请求一个半正弦脉冲，`driver` 为持续激励的开关。
+- `node scripts/sim.ts absorber inset=80 arm=215 pull=2 amplitude=0 seconds=5` 复算内移接头的预载卸除。`node scripts/absorber.ts` 输出 [台架对照](reports/absorber.md)。

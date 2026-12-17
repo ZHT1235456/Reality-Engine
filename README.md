@@ -64,3 +64,8 @@
 ### 热传导与实测对照
 
 主程序菜单「… → 电芯实测对照」和 [独立交互页](reports/pouch.html) 均能查看六组观测记录。见 [电芯报告](reports/pouch.md)、[校准与留出协议](reference/POUCH_PROTOCOL.md)。`python reference/pouch.py --holdout` 从数据仓库下载校验过的 HDF5 并用固定参数生成参考解，`node scripts/pouch.ts` 复算、导出图表与测试样本。固定模型回归随 `npm.cmd test -- 8` 离线运行。
+
+### 电池与振动
+
+- [4S 电池](http://127.0.0.1:5173/#thermal)和[动力受限飞行](http://127.0.0.1:5173/#endurance)支持温度切片、热点、热流和分片电量。用 `node scripts/energy.ts` 与 `node scripts/energy-report.ts` 复现[30 个供电试验](reports/energy.md)。包括超过千秒的耗尽工况。
+- [偏心转子](http://127.0.0.1:5173/#spin)和[双臂吸振器](http://127.0.0.1:5173/#absorber)支持脉冲、频率、材料与尺寸检查。分析区可切换时间曲线和 Welch 频谱。「… → 振动与推力对照」同时提供实测图线和标注了条件的计算结果。见[调速试验](reports/spin.md)、[动力台架](reports/propulsion.md)及[双臂试验](reports/absorber.md)。双臂的两个频率误差均超过预设 5% 目标。可用 `node scripts/spin.ts` 和 `node scripts/absorber.ts` 重算。

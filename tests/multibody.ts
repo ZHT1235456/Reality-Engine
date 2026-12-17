@@ -11,7 +11,10 @@ import {materials,property,isotropic} from '../src/materials/database.ts'
 
 export function testMultibody(){
  experiment(2,'物性单位与组合质量属性',check=>{
-  check('19 类预设唯一标识差',Math.abs(new Set(materials.map(m=>m.id)).size-19),0)
+  const required='ss304 c1020 al6061 ti64 cfrp gfrp float tempered pom rubber silicone foam fir concrete clay sand water seawater air structuralSteel'.split(' ')
+  const ids=new Set(materials.map(m=>m.id))
+  check('缺少的材料预设',required.filter(k=>!ids.has(k)).length,0)
+  check('材料标识重复',materials.length-ids.size,0)
   check('缺少来源条数',materials.filter(m=>!m.source.startsWith('https:')||!m.condition).length,0)
   check('三维各向同性剪切模量',relative(isotropic(68.9e9,.33).G,25.90225564e9),1e-8)
   let failed=false

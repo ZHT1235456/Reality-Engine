@@ -7,7 +7,7 @@ export function icon(name:Icon,size=16){
 }
 export const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 export const btn=(id:string,i:Icon,title:string,label='',cl='')=>'<button id="'+id+'" class="'+cl+'" aria-label="'+title+'" title="'+title+'">'+icon(i,17)+label+'</button>'
-export const sceneIcons:Record<string,Icon>={spin:'Activity',thermal:'BatteryCharging',endurance:'Drone',aerial:'Drone',survey:'ScanLine',drop:'Orbit',elastic:'Magnet',projectile:'Route',stack:'Boxes',incline:'TriangleRight',wall:'ScanLine',rotor:'Axis3d',uav:'Drone',takeoff:'Move3d',prop:'Wind',landing:'Drone',shell:'Layers3',mpm:'Grid3x3',beam:'Activity',solid:'Boxes',fracture:'ScanLine',ugv:'Car',usv:'Ship',humanoid:'PersonStanding',quadruped:'Dog',fluid:'Waves',hertz:'Scan',pendulum:'Orbit',double:'Waypoints',gears:'Settings2',spring:'Activity'}
+export const sceneIcons:Record<string,Icon>={absorber:'Waves',spin:'Activity',thermal:'BatteryCharging',endurance:'Drone',aerial:'Drone',survey:'ScanLine',drop:'Orbit',elastic:'Magnet',projectile:'Route',stack:'Boxes',incline:'TriangleRight',wall:'ScanLine',rotor:'Axis3d',uav:'Drone',takeoff:'Move3d',prop:'Wind',landing:'Drone',shell:'Layers3',mpm:'Grid3x3',beam:'Activity',solid:'Boxes',fracture:'ScanLine',ugv:'Car',usv:'Ship',humanoid:'PersonStanding',quadruped:'Dog',fluid:'Waves',hertz:'Scan',pendulum:'Orbit',double:'Waypoints',gears:'Settings2',spring:'Activity'}
 export function layout(){
  el('app').innerHTML=`
  <header>
@@ -20,7 +20,7 @@ export function layout(){
   <div class="actions">
    <div class="dropdown">${btn('palette','Palette','界面配色')}<div class="popup" id="themes" hidden></div></div>
    <div class="dropdown">${btn('more','Ellipsis','文件与帮助')}<div class="popup" id="files" hidden>
-   ${btn('load','FolderOpen','读取存档','读取存档')}${btn('save','Save','保存进度到本机','保存进度')}${btn('thermalReport','ChartSpline','电芯实测对照','电芯实测对照')}${btn('help','CircleHelp','快捷键与说明','快捷键与说明')}
+   ${btn('load','FolderOpen','读取存档','读取存档')}${btn('save','Save','保存进度到本机','保存进度')}${btn('thermalReport','ChartSpline','电芯实测对照','电芯实测对照')}${btn('benchReport','Activity','振动与推力对照','振动与推力对照')}${btn('help','CircleHelp','快捷键与说明','快捷键与说明')}
    </div></div>
    <div class="dropdown">${btn('export','ArrowUpRight','导出实验数据','导出','outline')}<div id="exports" class="popup" hidden></div></div>
   </div>

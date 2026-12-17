@@ -150,7 +150,7 @@ export class Viewport{
   }
   const grid=lab.rig.grid
   this.field=grid?new FieldView(grid,grid.owner?this.shells.get(grid.owner)!:this.world,this.span):undefined
-  if(this.field?.grid.skin)for(const m of [this.field.paint,this.field.plain,this.field.wire])m.clippingPlanes=[this.sectionPlane]
+  if(this.field?.grid.skin||this.field?.grid.panels)for(const m of [this.field.paint,this.field.plain,this.field.wire])m.clippingPlanes=[this.sectionPlane]
   this.guidance=lab.def.id==='aerial'&&lab.rig.field?new Guidance(this.world,lab.rig.field()):undefined
   this.scan=lab.rig.sensors?new ScanOverlay(this.world,lab.rig.sensors.config):undefined
   this.stage.visible=this.grid;this.setMode(this.mode);this.orient('home');this.update(lab.frame(),[],0)
@@ -219,6 +219,8 @@ export class Viewport{
   this.controls.target.copy(target);this.camera.position.copy(eye);this.controls.update();this.dirty=true
  }
  selectedObject(){
+  const panel=this.field?.panels.get(this.part)
+  if(panel?.root.visible&&this.field?.group.visible)return panel.mesh
   if(this.field?.grid.skin?.part===this.part&&this.field?.group.visible&&this.field.shaded?.visible)return this.field.shaded
   return (this.part?this.cad.get(this.selected)?.entries.find(e=>e.part.name===this.part)?.mesh:undefined)??this.shells.get(this.selected)
  }
@@ -271,6 +273,18 @@ export class Viewport{
    this.sectionPlane.setFromNormalAndCoplanarPoint(new T.Vector3(0,0,-1).applyQuaternion(new T.Quaternion(...base.q)),new T.Vector3(...base.p))
   }
   for(const [id,s] of this.cad)s.update(this.explode,this.hiddenParts,this.cut,this.lab.rig.motion?.(id,f.extra))
+  if(this.field?.grid.panels){
+   this.field.group.visible=!this.explode
+   let visible=0
+   for(const e of this.cad.get(this.field.grid.owner!)!.entries){
+    const panel=this.field.panels.get(e.part.name)
+    if(!panel)continue
+    panel.root.visible=e.mesh.visible
+    if(e.mesh.visible)visible++
+    if(!this.explode)e.mesh.visible=false
+   }
+   if(!visible||this.explode)this.field.legend=undefined
+  }
   if(this.field?.grid.skin){
    const {skin,owner}=this.field.grid
    const e=this.cad.get(owner!)?.entries.find(x=>x.part.name===skin.part)

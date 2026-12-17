@@ -12,9 +12,10 @@ import {tank} from './tank.ts'
 import {marine} from './marine.ts'
 import {survey} from './survey.ts'
 import {aerial} from './aerial.ts'
+import {absorber} from './absorber.ts'
 import {spin} from './spin.ts'
 import {thermal,endurance} from './energy.ts'
-export const catalog=[...rigidExperiments,hertzExperiment,...mechanisms,...flightExperiments,landing,...structural,trampoline,materialPoints,vehicle,quadruped,humanoid,tank,marine,survey,aerial,thermal,endurance,spin]
+export const catalog=[...rigidExperiments,hertzExperiment,...mechanisms,...flightExperiments,landing,...structural,trampoline,materialPoints,vehicle,quadruped,humanoid,tank,marine,survey,aerial,thermal,endurance,spin,absorber]
 export function getExperiment(id:string){
  const def=catalog.find(d=>d.id===id)
  if(!def)throw Error('Unknown experiment '+id)

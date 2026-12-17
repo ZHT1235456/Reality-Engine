@@ -16,6 +16,7 @@ const soil='https://www.govinfo.gov/content/pkg/GOVPUB-C13-12a1d783f503300f74c43
 const pcf=16.01846337
 export const materials:Material[]=[
  {id:'ss304',name:'不锈钢',grade:'UNS S30400',condition:'退火棒材，MatWeb。强度取退火态，未采用冷作数据。',source:'https://matweb.com/search/DataSheet.aspx?MatGUID=072da6c8d36c4c519a87c9b082c58cd3',model:'isotropic',rho:8000,E:193e9,yield:235e6,uts:640e6},
+ {id:'structuralSteel',name:'结构钢',grade:'型钢与板材名义值',condition:'Bauforumstahl 产品环境声明，工程基准。试件具体牌号不明，不据此给出强度。',source:'https://steelconstruction.info/upload/Wiki-Files/6/64/Bauforumstahl_EPD_2018.pdf#page=3',model:'isotropic',rho:7850,E:210e9},
  {id:'c1020',name:'碳钢',grade:'AISI 1020',condition:'冷轧，导热率为表中一般钢典型值。',source:'https://matweb.com/search/datasheet_print.aspx?matguid=10b74ebc27344380ab16b1b69f1cffbb',model:'isotropic',rho:7870,E:186e9,nu:.29,uts:420e6,yield:350e6,k:51.9},
  {id:'al6061',name:'铝合金',grade:'6061-T6 / T651',condition:'AA 典型值，ν 为资料估算。导热率约 25 °C，线膨胀系数为 20–100 °C 平均值，伸长率对应 1/16 in 试样。KIC 为 TL 取向。',source:'https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=MA6061T6',model:'isotropic',rho:2700,E:68.9e9,nu:.33,uts:310e6,yield:276e6,k:167,cp:896,alpha:23.6e-6,failureStrain:.12,Kic:29e6},
  {id:'ti64',name:'钛合金',grade:'Ti-6Al-4V ELI R56401',condition:'Allegheny Ludlum 室温退火，0.2% 屈服。',source:'https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=NLTIT05E',model:'isotropic',rho:4430,yield:759e6,uts:828e6},

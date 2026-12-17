@@ -14,7 +14,11 @@ export class Markers{
   this.entries=[];el('markers').replaceChildren()
   const marks:Mark[]=[]
   const id=l.def.id
-  if(id==='spin'){
+  if(id==='absorber'){
+   marks.push({id:'fixture',part:'端部质量 · 传感器',title:'主梁',signal:'dynamic',unit:'mm',digits:3},
+    {id:'fixture',part:'右配重 · 质量套',title:'横臂',signal:'absorber',unit:'mm',digits:3},
+    {id:'fixture',part:'压紧夹具 · 上钳口',title:'梁根',signal:'root',unit:'MPa',digits:2})
+  }else if(id==='spin'){
    marks.push({id:'stand',part:'转子 2 · 自锁螺帽',title:'M02',signal:'rpm',unit:'rpm',digits:0},
     {id:'stand',part:'固支夹具 · 锁紧盖',title:'管根',signal:'stress',unit:'MPa',digits:2})
   }else if(id==='aerial'){

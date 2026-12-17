@@ -12,6 +12,8 @@ export type Grid={
  volume?:{period:number;size:V;dims:V;center:V;layers:number;gap:number}
  count:number
  liquid?:{lo:V;size:V;pitch:number}
+ /** Nonoverlapping ranges in faces[], replacing a set of assembly parts. */
+ panels?:{part:string;start:number;count:number}[]
  /** Deformed tube replaces the outboard portion of this manufactured part. */
  skin?:{part:string;uv:number[];clampLength:number}
  faces?:number[]

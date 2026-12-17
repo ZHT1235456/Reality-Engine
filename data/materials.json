@@ -36,6 +36,16 @@
       "uts": 640000000
     },
     {
+      "id": "structuralSteel",
+      "name": "结构钢",
+      "grade": "型钢与板材名义值",
+      "condition": "Bauforumstahl 产品环境声明，工程基准。试件具体牌号不明，不据此给出强度。",
+      "source": "https://steelconstruction.info/upload/Wiki-Files/6/64/Bauforumstahl_EPD_2018.pdf#page=3",
+      "model": "isotropic",
+      "rho": 7850,
+      "E": 210000000000
+    },
+    {
       "id": "c1020",
       "name": "碳钢",
       "grade": "AISI 1020",

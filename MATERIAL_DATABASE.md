@@ -1,6 +1,6 @@
 # 材料数据库
 
-运行 `npm.cmd run materials` 从 [源文件](src/materials/database.ts) 生成。全量数据见 [JSON](data/materials.json)。来源于厂商、公开工程表和手册。查阅日期 2026-12-17。典型值、特征值、最低值与实测值不可混用。不同形态的同名材料不共享未经验证的本构参数。
+运行 `npm.cmd run materials` 从 [源文件](src/materials/database.ts) 生成。全量数据见 [JSON](data/materials.json)。来源于厂商、公开工程表和手册。查阅日期 2026-12-17 至 18。典型值、特征值、最低值与实测值不可混用。不同形态的同名材料不共享未经验证的本构参数。
 
 ## 符号与缺失值
 
@@ -11,6 +11,7 @@
 | 代号 | 材料和牌号 | 物性与单位 | 条件与资料 |
 |---|---|---|---|
 | ss304 | 不锈钢<br>UNS S30400 | rho 8000 kg/m³<br>E 193000000000 Pa<br>yield 235000000 Pa<br>uts 640000000 Pa | 退火棒材，MatWeb。强度取退火态，未采用冷作数据。 [资料](https://matweb.com/search/DataSheet.aspx?MatGUID=072da6c8d36c4c519a87c9b082c58cd3) |
+| structuralSteel | 结构钢<br>型钢与板材名义值 | rho 7850 kg/m³<br>E 210000000000 Pa | Bauforumstahl 产品环境声明，工程基准。试件具体牌号不明，不据此给出强度。 [资料](https://steelconstruction.info/upload/Wiki-Files/6/64/Bauforumstahl_EPD_2018.pdf#page=3) |
 | c1020 | 碳钢<br>AISI 1020 | rho 7870 kg/m³<br>E 186000000000 Pa<br>nu 0.29 1<br>uts 420000000 Pa<br>yield 350000000 Pa<br>k 51.9 W/(m·K)<br>推导 G 72.093 GPa<br>推导 K 147.619 GPa | 冷轧，导热率为表中一般钢典型值。 [资料](https://matweb.com/search/datasheet_print.aspx?matguid=10b74ebc27344380ab16b1b69f1cffbb) |
 | al6061 | 铝合金<br>6061-T6 / T651 | rho 2700 kg/m³<br>E 68900000000 Pa<br>nu 0.33 1<br>uts 310000000 Pa<br>yield 276000000 Pa<br>k 167 W/(m·K)<br>cp 896 J/(kg·K)<br>alpha 0.0000236 1/K<br>failureStrain 0.12 1<br>Kic 29000000 Pa√m<br>推导 G 25.902 GPa<br>推导 K 67.549 GPa | AA 典型值，ν 为资料估算。导热率约 25 °C，线膨胀系数为 20–100 °C 平均值，伸长率对应 1/16 in 试样。KIC 为 TL 取向。 [资料](https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=MA6061T6) |
 | ti64 | 钛合金<br>Ti-6Al-4V ELI R56401 | rho 4430 kg/m³<br>yield 759000000 Pa<br>uts 828000000 Pa | Allegheny Ludlum 室温退火，0.2% 屈服。 [资料](https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=NLTIT05E) |

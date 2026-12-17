@@ -20,6 +20,7 @@ export class FieldView{
  plain=new T.MeshStandardMaterial({color:0xc7cbd0,roughness:.39,metalness:.34,side:T.DoubleSide,flatShading:true})
  paint=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false})
  wire=new T.LineBasicMaterial({color:0xe9ecf0,transparent:true,opacity:.7})
+ panels=new Map<string,{mesh:T.Mesh;edges:T.LineSegments;root:T.Group}>()
  shaded?:T.Mesh;edges?:T.LineSegments;cloud?:T.InstancedMesh
  symbols=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({color:0xe9ecf0,toneMapped:false}))
  arrows?:T.InstancedMesh
@@ -54,7 +55,21 @@ export class FieldView{
    if(g.tets)for(let i=0;i<g.tets.length;i+=4)for(let j=0;j<4;j++)for(let k=j+1;k<4;k++)links(g.tets[i+j],g.tets[i+k])
    const edges=new T.BufferGeometry();edges.setAttribute('position',this.xyz);edges.setIndex(segments)
    this.edges=new T.LineSegments(edges,this.wire);this.edges.frustumCulled=false
-   this.group.add(s,this.edges)
+   if(g.panels){
+    this.geom.dispose();edges.dispose()
+    for(const panel of g.panels){
+     const geom=new T.BufferGeometry(),index=g.faces.slice(panel.start,panel.start+panel.count)
+     geom.setAttribute('position',this.xyz);geom.setAttribute('color',this.rgb);geom.setIndex(index)
+     const mesh=new T.Mesh(geom,this.plain),lines=new T.BufferGeometry()
+     mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.userData.part=panel.part
+     pairs.clear();segments.length=0
+     for(let i=0;i<index.length;i+=3)for(let j=0;j<3;j++)links(index[i+j],index[i+(j+1)%3])
+     lines.setAttribute('position',this.xyz);lines.setIndex(segments.slice())
+     const edge=new T.LineSegments(lines,this.wire);edge.frustumCulled=false
+     const root=new T.Group();root.add(mesh,edge);this.group.add(root)
+     this.panels.set(panel.part,{mesh,edges:edge,root})
+    }
+   }else this.group.add(s,this.edges)
   }else if(g.volume){
    this.volume=new VolumeView(g.volume,g.count,this.group)
   }else{
@@ -131,6 +146,15 @@ export class FieldView{
    this.geom.computeBoundingSphere();this.geom.computeBoundingBox()
    this.edges.visible=mode==='mesh'||mode==='wire'
    this.edges.geometry.boundingBox=null;this.edges.geometry.boundingSphere=null
+   for(const {mesh,edges} of this.panels.values()){
+    mesh.material=this.shaded.material;mesh.visible=this.shaded.visible;edges.visible=this.edges.visible
+    // Shared attributes span multiple disjoint parts. Bounds for selection
+    // and ray rejection must refer to this part's indices alone.
+    const g=mesh.geometry,box=g.boundingBox??new T.Box3(),p=new T.Vector3()
+    box.makeEmpty()
+    for(const idx of g.index!.array)box.expandByPoint(p.fromBufferAttribute(this.xyz,idx))
+    g.boundingBox=box;g.boundingSphere=box.getBoundingSphere(g.boundingSphere??new T.Sphere())
+   }
   }
   if(this.arrows){
    const arrows=this.arrows

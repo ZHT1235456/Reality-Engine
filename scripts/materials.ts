@@ -1,7 +1,7 @@
 import {writeFileSync} from 'node:fs'
 import {materials,units,isotropic} from '../src/materials/database.ts'
 
-const lines=['# 材料数据库','','运行 `npm.cmd run materials` 从 [源文件](src/materials/database.ts) 生成。全量数据见 [JSON](data/materials.json)。来源于厂商、公开工程表和手册。查阅日期 2026-12-17。典型值、特征值、最低值与实测值不可混用。不同形态的同名材料不共享未经验证的本构参数。','',
+const lines=['# 材料数据库','','运行 `npm.cmd run materials` 从 [源文件](src/materials/database.ts) 生成。全量数据见 [JSON](data/materials.json)。来源于厂商、公开工程表和手册。查阅日期 2026-12-17 至 18。典型值、特征值、最低值与实测值不可混用。不同形态的同名材料不共享未经验证的本构参数。','',
 '## 符号与缺失值','',
 'ρ 为密度，E 为弹性模量，ν 为泊松比，G 为剪切模量，K 为体积模量。yield、uts、compression、mor 分别为屈服、抗拉、抗压、弯曲断裂强度。failureStrain 为工程断裂伸长比。cp、k、alpha 为比热、导热率和线膨胀系数。Kic、Gc、rate、loss 等字段按证据选填，不用强度直接反推。方向分量 E1 和 Xt 仅指主纤维方向。','',
 '不完整参数保持未定义。调用 property 请求不存在的标量会报错。各向同性弹性若同时给出 E、ν，计算 G=E/[2(1+ν)] 与 K=E/[3(1−2ν)]，下表标注为推导量。不能从单向拉伸数据补齐横向模量、层间断裂能或速率敏感性。','',

@@ -16,3 +16,16 @@
 - 若从图 6(a) 估计普通钢梁的衰减或测量电压换算，将其仅用于同试件的时间域分析，不能替代不同试件的材料标定。文中试验并未给出 Q-470 的数据。
 
 后续几何、阻尼或夹持位置的改动必须与以上评估分列。
+
+## 复算与留存
+
+固定预测在提交 `8500459`。取得论文后存到工作目录 `.local/ozer.pdf`，提取器会校验 SHA-256 并读取图 6 和图 8 的矢量路径。使用 `reference/requirements.txt` 中的 Python 依赖，按顺序执行以下命令。
+
+```powershell
+python reference/absorber.py
+python reference/branch.py
+node scripts/absorber.ts
+npm.cmd test -- 8
+```
+
+已提交派生观测 [data/absorber.json](../data/absorber.json) 和独立全坐标参考 [data/branch.json](../data/branch.json)。保留两份数据即可从第三条命令开始离线复算。固定预测未达标，敏感性计算仅解释可能的原因。参见[结果](../reports/absorber.md)。

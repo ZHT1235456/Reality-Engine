@@ -97,6 +97,14 @@ pop('palette','themes',(Object.keys(themes) as Theme[]).map(k=>[
 ]))
 on('close',()=>dialog.close())
 dialog.addEventListener('close',()=>el('content').replaceChildren())
+on('benchReport',async()=>{
+ modal('科学验证　/　动力与结构','<div id="benchReportHost">读取本地记录…</div>')
+ const host=el('benchReportHost')
+ try{
+  const {showBenchmarks}=await import('./ui/studies.ts')
+  if(host.isConnected)await showBenchmarks(host,def.id,(id,params)=>{dialog.close();openScene(id,params)})
+ }catch(e){host.textContent=String(e)}
+})
 on('thermalReport',async()=>{
  modal('科学验证　/　实测对照','<div id="pouchReport">读取本地记录…</div>')
  const host=el('pouchReport')
