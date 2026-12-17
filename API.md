@@ -41,3 +41,9 @@ Connection(a,b,{type,anchor,axis,...}) 的 anchor 和 axis 初始化为世界量
 `Lab.frame().field` 的 x、scalars、vectors、cells 为可选场快照。拓扑在 `lab.rig.grid`。使用 `vtk(frame, lab.rig.grid)` 写场网格，省略第二个参数得到刚体质心。JSON 的第三个参数同为 Grid。外部求解器可用 rig.bodyFrames() 将自身物理状态映射到对应几何体。刚体世界不再推进这些外部自由度。
 
 CLI 的 batch 数组元素支持 `id`、`params`、`seconds`、`hz`、`actions`。单项 actions 为按 tick 升序排列的 `{tick,id,arg}`，第 k 步求解完成后、第 k+1 步开始前施加。也能在单独运行时给 `actions=操作记录.json`。见 [跌落批次](data/landing-batch.json)。
+
+## 刚体操作与地面系统
+
+- `lab.push({body,point,vector})` 对运动刚体在质心局部坐标点施加世界系 N·s。操作记录的 id 是 pointImpulse。用 `lab.apply(action)` 可按 tick 复现，与 `Lab.restore` 一致。使用独立场求解器和只读几何代理的场景不能直接调用刚体冲量。
+- `new VehicleSystem(parameters(vehicle, overrides), dt).rig()` 构造 R-620。建议通过 `new Lab(vehicle, overrides, hz)` 步进。每步顺序为 before、解析 substeps 数值或回调、world.step、after。观察 `load0..3`、`pressure0..3`、`angle0..3`、`slip0..3`、`spin0..3` 分别为 N、Pa、rad、无量纲及 rad/s，顺序左前、右前、左后、右后。汇总 maxSlip 用百分数。first 无碰壁时为 −1。
+- `tireForces(law,load,friction,vx,slipX,slipY)` 输入法向力与接触面局部速度，返回力、耗散功率、滑移率与侧偏角。`Terrain.response(stencil,Fy,h,commit=false)` 默认不写入历史。提交到同一子步一次。Frame.depth 是可选的 Float32 控制格压密数组，按 i*nz+j 存储，曲面查询使用 `terrainHeight`。

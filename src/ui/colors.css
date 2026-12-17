@@ -32,3 +32,18 @@
  --status:#fafafa;--compare:#969696;--chrome:rgba(16,16,16,.88);--scene-label:#d5d5d5;--scene-title:#fff;
  --shadow:0 1px 4px #0002,inset 0 1px 0 #ffffff07;--shade:#0006
 }
+
+:root:is([data-theme=flux],[data-theme=ion]){
+ --bg:#050a10;--header:#070d15;--panel:#101b27;--inset:#07111e;--raised:#1a2938;--bar:#172434;--chart:#0e1a26;
+ --edge:#223546;--edge-lit:#344b61;--hover:#223646;--press:#354555;--ink:#f3f8ff;--secondary:#d1dce9;--muted:#97aabf;--dim:#8197ad;
+ --accent:#c4fb4e;--light:#ddff98;--button:#c4fb4e;--on-button:#152203;--tint:#283827;--line:#80a641;
+ --status:#c4fb4e;--compare:#73dafa;--chrome:rgba(13,24,36,.94);--scene-label:#afc3d5;--scene-title:#f1f7ff;--shade:#0006;
+ --tone:#83d3ff;--backlight:#187da9;--pool:#0d1730;--aura:#6eacdc;
+ --display:'Unbounded Variable','Manrope Variable',sans-serif;
+}
+:root[data-theme=ion]{
+ --bg:#080a15;--panel:#14182d;--inset:#13142a;--raised:#262944;--edge:#292946;--edge-lit:#454a70;
+ --hover:#252c4e;--press:#334270;--accent:#73e6ff;--button:#73e6ff;--light:#acf7ff;--status:#73e6ff;
+ --on-button:#061530;--tint:#183b52;--compare:#c3a1ff;--tone:#bca8ff;--backlight:#2e8cec;--pool:#402086;--aura:#a091ff;
+ --chrome:rgba(20,23,47,.94);--muted:#a5acc8;--secondary:#d9dff5;
+}

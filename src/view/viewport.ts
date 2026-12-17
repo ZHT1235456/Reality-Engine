@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {bearing} from './bearing.ts'
+import {buildTerrain} from './terrain.ts'
 import {FieldView} from './fields.ts'
 import {theme,monochrome} from '../ui/themes.ts'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
@@ -20,6 +22,8 @@ export class Viewport{
  paths=new Map<string,T.Line>()
  vectors=new Map<string,T.ArrowHelper>()
  helpers=new Map<string,T.AxesHelper>()
+ azimuth?:ReturnType<typeof bearing>;annotations=true
+ terrain?:(depth?:Float32Array)=>void
  field?:FieldView
  stage=new T.Group()
  mode:Mode='solid';follow=false;traces=true;grid=true
@@ -53,17 +57,33 @@ export class Viewport{
  relight(){
   this.lights(this.look,this.span)
   dispose(this.stage);this.stage=new T.Group();this.world.add(this.stage)
-  const grid=floorGrid(this.stage,this.span)
-  if(this.lab.def.id==='incline'){grid.plane.visible=false;grid.axes.visible=false}
+  this.terrain=undefined
+  if(this.lab.rig.terrain)this.terrain=buildTerrain(this.stage,this.lab.rig.terrain)
+  else if(this.lab.def.id!=='incline')floorGrid(this.stage,this.span)
   if(this.lab.def.id==='drop')dropBench(this.stage,this.lab.p.h,this.lab.p.r,this.span)
   this.stage.visible=this.grid
+  this.azimuth=bearing(this.stage,this.lab)
+  for(const cad of this.cad.values())cad.recolor()
   for(const [id,path] of this.paths)(path.material as T.LineBasicMaterial).color.set(id===this.primary?theme().chart:theme().compare)
   ;(this.boxHelper.material as T.LineBasicMaterial).color.set(theme().accent)
   this.dirty=true
  }
  resize(){
   const w=this.host.clientWidth,h=this.host.clientHeight
-  if(w&&h){this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.dirty=true}
+  if(!w||!h)return
+  if(this.renderer.domElement.clientWidth!==w||this.renderer.domElement.clientHeight!==h||this.renderer.domElement.width!==Math.floor(w*this.renderer.getPixelRatio())||this.renderer.domElement.height!==Math.floor(h*this.renderer.getPixelRatio()))this.renderer.setSize(w,h,false)
+  const root=this.host.parentElement!,space=root.dataset.space
+  const full=root.classList.contains('full'),panel=!full&&!root.classList.contains('folded')&&w>640
+  const right=panel?document.getElementById('right')!.getBoundingClientRect().left:w
+  const left=full||w<680?0:space==='sim'?Math.min(w*.18,284):Math.min(w*.09,150)
+  const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)
+  const bottom=full?h:document.querySelector('.viewbar')!.getBoundingClientRect().top
+  const width=right-left,room=bottom-top
+  const cx=(left+right)/2,cy=(top+bottom)/2
+  this.camera.aspect=w/h
+  this.camera.zoom=full?Math.min(1,w/h):Math.max(.12,Math.min(1.12,(room/h)*1.34,width/(h*1.22)))
+  this.camera.setViewOffset(w,h,w*.5-cx,h*.5-cy,w,h)
+  this.camera.updateProjectionMatrix();this.dirty=true
  }
  load(lab:Lab){
   this.field?.dispose();dispose(this.world);this.world=new T.Group();this.scene.add(this.world)
@@ -176,7 +196,9 @@ export class Viewport{
   this.onPick?.(o?.userData.body??'',hit?.object.userData.part)
  }
  update(f:Frame,history:Frame[],index:number){
-  this.motion?.(f)
+  this.motion?.(f);this.terrain?.(f.depth)
+  this.azimuth?.(f,this.annotations&&this.mode==='solid'&&!this.explode&&this.host.parentElement?.dataset.space==='sim'&&!this.host.parentElement?.classList.contains('full'))
+  if(this.lab.rig.terrain)this.lights(f.bodies[this.primary].p,this.span)
   if(f.field)this.field?.update(f.field,this.mode)
   this.renderer.localClippingEnabled=this.section
   if(this.section){

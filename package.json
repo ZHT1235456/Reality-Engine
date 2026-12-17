@@ -18,6 +18,9 @@
     "desktop:exe": "node scripts/desktop.ts"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/unbounded": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@tauri-apps/api": "2.13.0",
     "lucide": "^1.94.0",
     "three": "^0.187.0"

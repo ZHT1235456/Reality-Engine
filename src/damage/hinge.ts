@@ -52,7 +52,7 @@ export class DuctileJoint extends Connection{
  override build(){
   this.lambda=0
   if(this.result.failed)return
-  const [x,y]=this.anchors(),gain=(this.params.erp??.15)/this.h
+  const [x,y]=this.anchors(),gain=(this.params.erp??.15)/this.nominalH
   this.axis=rotate(this.a.q,this.axisA)
   this.theta=this.angle()
   this.vTarget=scale(sub(y,x),-gain)

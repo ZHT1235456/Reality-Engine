@@ -9,6 +9,7 @@ export type Stock=
  |{kind:'block';size:V;round?:number}
  |{kind:'tube';r:number;inner:number;length:number;sides?:number}
  |{kind:'ball';r:number}
+ |{kind:'lathe';profile:Point2[];sides:number}
  |{kind:'plate';outline:Point2[];thickness:number;holes:Hole[];bevel:number}
  |{kind:'wire';path:V[];r:number}
  |{kind:'blade';sections:[number,number,number][];hand:number;thickness:number}
@@ -22,6 +23,7 @@ export type AssemblyModel={parts:Component[];props:MassPart;groups:string[];coll
 type Position={p:V;q:Q}
 export const block=(x:number,y:number,z:number,round=0):Stock=>({kind:'block',size:[x,y,z],round})
 export const tube=(r:number,length:number,inner=0,sides?:number):Stock=>({kind:'tube',r,length,inner,sides})
+export const lathe=(profile:Point2[],sides=64):Stock=>({kind:'lathe',profile,sides})
 export const ball=(r:number):Stock=>({kind:'ball',r})
 export const wire=(path:V[],r:number):Stock=>({kind:'wire',path,r})
 export const plate=(outline:Point2[],thickness:number,holes:Hole[]=[],bevel=0):Stock=>({kind:'plate',outline,thickness,holes,bevel})
@@ -57,6 +59,23 @@ export function plateMoments(poly:Point2[],holes:Hole[]){
 }
 /** Unit-density integrals in the part frame. Circular stock and plates are aligned with Y. */
 export function stockProperties(s:Stock):MassPart{
+ if(s.kind==='lathe'){
+  // Integrate signed solid-of-revolution strips exactly with three Gauss points.
+  const profile=s.profile
+  if(profile.length<3||profile.some(([r,y])=>!(r>=0&&Number.isFinite(r+y))))throw Error('Invalid turned profile')
+  let V=0,first=0,axial=0,transverse=0
+  const g=Math.sqrt(3/5)
+  for(let i=0;i<profile.length;i++){
+   const [r0,y0]=profile[i],[r1,y1]=profile[(i+1)%profile.length]
+   for(const [u,w] of [[-g,5/9],[0,8/9],[g,5/9]]){
+    const t=(u+1)/2,r=r0+(r1-r0)*t,y=y0+(y1-y0)*t,dv=Math.PI*r*r*w*(y1-y0)/2
+    V+=dv;first+=y*dv;axial+=.5*r*r*dv;transverse+=dv*(.25*r*r+y*y)
+   }
+  }
+  if(!(V>0))throw Error('Lathe outer boundary must run toward +Y')
+  const cy=first/V,other=transverse-V*cy*cy
+  return {mass:V,center:[0,cy,0],inertia:diag(other,axial,other)}
+ }
  if(s.kind==='blade'){
   const pieces:MassPart[]=[]
   for(let i=1;i<s.sections.length;i++){
@@ -92,6 +111,7 @@ function proxy(s:Stock):Convex{
  case 'block':return box(...s.size)
  case 'ball':return sphere(s.r)
  case 'tube':return box(2*s.r,s.length,2*s.r)
+ case 'lathe':
  case 'blade':
  case 'wire':throw Error('Flexible part needs an explicit collision proxy')
  case 'plate':return box(2*Math.max(...s.outline.map(p=>Math.abs(p[0]))),s.thickness,2*Math.max(...s.outline.map(p=>Math.abs(p[1]))))

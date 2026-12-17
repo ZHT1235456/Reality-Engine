@@ -3,6 +3,7 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {type Stock,type AssemblyModel,type Point2,type Hole,type Finish,spurProfile,circlePattern} from '../geometry/assembly.ts'
 import {sub,type V} from '../math/linear.ts'
+import {theme,spectral,themes} from '../ui/themes.ts'
 import {mesh,texture,finish} from './resources.ts'
 import type {Frame} from '../experiments/lab.ts'
 import type {Rig} from '../experiments/lab.ts'
@@ -22,6 +23,7 @@ function plateGeometry(outline:Point2[],thickness:number,holes:Hole[],bevel:numb
 }
 export function stockGeometry(s:Stock):T.BufferGeometry{
  switch(s.kind){
+ case 'lathe':return new T.LatheGeometry([...s.profile,s.profile[0]].map(([r,y])=>new T.Vector2(r,y)),s.sides)
  case 'blade':{
   const pts:number[]=[],indices:number[]=[],uv:number[]=[],steps=32
   for(let i=0;i<s.sections.length;i++){
@@ -60,7 +62,7 @@ export function stockGeometry(s:Stock):T.BufferGeometry{
  }
  case 'wire':{
   const path=new T.CatmullRomCurve3(s.path.map(v=>new T.Vector3(...v)))
-  return new T.TubeGeometry(path,Math.max(16,s.path.length*4),s.r,8,false)
+  return new T.TubeGeometry(path,Math.max(16,Math.min(200,s.path.length*4)),s.r,8,false)
  }
  }
 }
@@ -92,6 +94,15 @@ export function surface(type:Finish,color:number){
  case 'matte':return finish(color,.04,.57)
  }
 }
+function paintGroup(p:AssemblyModel['parts'][number]){
+ const name=p.name
+ if(/石墨色中脊|锁紧箍|标识环|前部防护 · 铝合金护杠|侧壁筋|制动 · 通风盘|自锁螺帽|防擦胶条|调节螺母|雷达防尘盖|滑轨 /.test(name))return 'trim'
+ if(/侧护板|上舱盖|整流外壳 · 上盖|端部导流罩/.test(name))return 'pearl'
+ if(/雷达视窗|镜头 2|镜片 /.test(name))return 'lens'
+ if(/大灯壳|电机座|雷达柱|转子 .*外转子/.test(name))return 'gun'
+ if(/灯带 1 /.test(name))return 'glow'
+ return ''
+}
 export type CadEntry={mesh:T.Mesh;home:T.Vector3;orientation:T.Quaternion;part:AssemblyModel['parts'][number]}
 export class CadView{
  entries:CadEntry[]=[];groups=new Map<string,T.Mesh[]>()
@@ -100,13 +111,17 @@ export class CadView{
   this.model=model
   const mats=new Map<string,T.Material>(),geos=new Map<string,T.BufferGeometry>()
   for(const part of model.parts){
-   const key=part.finish+part.color+(part.stock.kind==='blade'?'blade':''),stock=JSON.stringify(part.stock)
+   const key=part.finish+part.color+paintGroup(part)+(part.stock.kind==='blade'?'blade':''),stock=JSON.stringify(part.stock)
    if(!mats.has(key)){
     if(part.stock.kind==='blade'){
      const map=texture(512,32,c=>{
-      c.fillStyle='#282d34';c.fillRect(0,0,512,32)
-      c.fillStyle='#d7d5c9';c.fillRect(440,0,7,32)
-      c.fillStyle='#f28038';c.fillRect(458,0,38,32)
+      const g=c.createLinearGradient(0,0,0,32)
+      g.addColorStop(0,'#454647');g.addColorStop(.23,'#242527');g.addColorStop(.98,'#36373a')
+      c.fillStyle=g;c.fillRect(0,0,512,32)
+      c.fillStyle='#d8dbdc';c.fillRect(443,0,6,32)
+      c.fillStyle='#eeeeef';c.fillRect(460,0,38,32)
+      c.fillStyle='#909397';c.fillRect(419,0,3,32)
+      c.fillStyle='#acadaf';c.font='bold 9px Arial';c.fillText('RE  10  /  4.7',82,19)
      })
      mats.set(key,new T.MeshStandardMaterial({map,roughness:.47,metalness:.11}))
     }else mats.set(key,surface(part.finish,part.color))
@@ -120,6 +135,27 @@ export class CadView{
    if(!this.groups.has(part.group))this.groups.set(part.group,[])
    this.groups.get(part.group)!.push(m)
    this.entries.push({mesh:m,home:m.position.clone(),orientation:m.quaternion.clone(),part})
+  }
+  this.recolor()
+ }
+ recolor(){
+  const seen=new Set<T.Material>()
+  for(const {part,mesh} of this.entries){
+   const mat=mesh.material as T.MeshStandardMaterial
+   if(seen.has(mat)||part.stock.kind==='blade')continue
+   seen.add(mat)
+   const key=paintGroup(part)
+   if(!key)continue
+   mat.color.setHex(part.color);mat.emissive.setHex(part.finish==='led'?part.color:0)
+   if(!spectral())continue
+   const lime=new T.Color(theme().accent)
+   if(key==='trim'){
+    mat.color.copy(lime);mat.emissive.copy(lime).multiplyScalar(.18)
+   }
+   if(key==='pearl')mat.color.setHex(theme()===themes.ion?0x878dad:0x95a5b7)
+   if(key==='gun')mat.color.setHex(0x35485a)
+   if(key==='lens')mat.color.setHex(0x074087)
+   if(key==='glow'){mat.color.copy(lime);mat.emissive.copy(lime)}
   }
  }
  update(explode:number,hidden:Set<string>,cut:boolean,motion:ReturnType<NonNullable<Rig['motion']>>={}){

@@ -25,10 +25,14 @@
 
 ### 四旋翼实验
 
-已启动本地服务时，打开 [Q-470](http://127.0.0.1:5173/#uav)。按空格运行，尝试阵风和姿态恢复。左下方可检查装配，默认黑白主题，右上角调色板还可切换石墨黑与琥珀橙、铂灰与钴蓝、深空灰与冰川蓝。CLI 示例为 `npm.cmd run sim -- uav seconds=4 wind=3 stride=24`。运行 `npm.cmd test -- 3` 复算[公开桨叶数据](reports/propeller.md)及[飞行动力测试](reports/stage-3.md)。
+已启动本地服务时，打开 [Q-470](http://127.0.0.1:5173/#uav)。按空格运行，尝试阵风和姿态恢复。顶部可切换仿真、装配和分析。默认钛蓝与电光青柠，右上角调色板可选择极光蓝紫或中性黑白等六套主题。CLI 示例为 `npm.cmd run sim -- uav seconds=4 wind=3 stride=24`。运行 `npm.cmd test -- 3` 复算[公开桨叶数据](reports/propeller.md)及[飞行动力测试](reports/stage-3.md)。
 
 ### 结构与失效
 
-打开 [硬着陆](http://127.0.0.1:5173/#landing)、[悬臂梁](http://127.0.0.1:5173/#beam)、[共旋实体](http://127.0.0.1:5173/#solid)、[相场](http://127.0.0.1:5173/#fracture)、[薄壳冲击](http://127.0.0.1:5173/#shell) 或 [材料点](http://127.0.0.1:5173/#mpm)。左上角可视化菜单随算例提供节点、单元或连接测点数据。硬着陆实验在碰撞后可手动尝试起飞。`npm.cmd run sim -- batch file=data/landing-batch.json stride=8` 可按记录的相同操作比较三种损伤程度。
+打开 [硬着陆](http://127.0.0.1:5173/#landing)、[悬臂梁](http://127.0.0.1:5173/#beam)、[共旋实体](http://127.0.0.1:5173/#solid)、[相场](http://127.0.0.1:5173/#fracture)、[薄壳冲击](http://127.0.0.1:5173/#shell) 或 [材料点](http://127.0.0.1:5173/#mpm)。可视化菜单随算例提供节点、单元或连接测点数据。硬着陆实验在碰撞后可手动尝试起飞。`npm.cmd run sim -- batch file=data/landing-batch.json stride=8` 可按记录的相同操作比较三种损伤程度。
 
 `npm.cmd test -- 4` 生成[结构测试](reports/stage-4.md)、[梁实测对照](reports/beam-measurements.md)、[硬着陆](reports/landing.md)与[材料点收敛](reports/material-points.md)。可使用 Python 3.12 创建独立环境，执行 `python -m pip install -r reference/requirements.txt` 和 `python reference/verify.py` 生成[独立复算](reports/reference.md)。项目内已有环境时直接用 `.\.venv\Scripts\python.exe reference/verify.py`。
+
+### 地面车辆
+
+打开 [R-620 四驱车](http://127.0.0.1:5173/#ugv)，展开全部参数可选择路形、附着、支耳厚度、碰撞壁与土壤。按 Shift 拖动运动刚体可从命中点施加冲量。按 Ctrl K 搜索全部实验。命令 `npm.cmd test -- 5` 检查[车辆数值实验](reports/stage-5.md)，`npm.cmd run sim -- batch file=data/vehicle-batch.json stride=6` 重演 11 个工况。另见 [KIT 轮胎台架的离线对照](reports/kit-tires.md)，可用 `python reference/kit.py` 下载原始压缩包并重新拟合。

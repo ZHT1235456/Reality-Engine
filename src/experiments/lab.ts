@@ -1,7 +1,8 @@
 import {World} from '../dynamics/world.ts'
 import type {Body} from '../dynamics/body.ts'
-import type {V,Q} from '../math/linear.ts'
+import {norm,type V,type Q} from '../math/linear.ts'
 import type {AssemblyModel} from '../geometry/assembly.ts'
+import type {TerrainSpec} from '../environment/terrain.ts'
 import type {Grid,FieldFrame} from './fields.ts'
 export type Values=Record<string,number>
 export type Input={key:string;label:string;unit:string;initial:number;min:number;max:number;step:number;live?:boolean}
@@ -10,8 +11,9 @@ export type Channel={key:string;label:string;unit:string;digits:number}
 export const channel=(key:string,label:string,unit:string,digits=3):Channel=>({key,label,unit,digits})
 export type Visual={id:string;label:string;color:number;style?:string;hidden?:boolean}
 export type BodyFrame={p:V;q:Q;v:V;w:V;a:V;L:V;mass:number}
-export type Frame={field?:FieldFrame;time:number;tick:number;bodies:Record<string,BodyFrame>;values:Values;extra:Values;events:World['events']}
+export type Frame={depth?:Float32Array;field?:FieldFrame;time:number;tick:number;bodies:Record<string,BodyFrame>;values:Values;extra:Values;events:World['events']}
 export type Rig={
+ terrain?:TerrainSpec;depth?:()=>Float32Array|undefined
  grid?:Grid;field?:()=>FieldFrame
  /** State from a coupled solver, keyed by matching geometry proxies. */
  bodyFrames?:()=>Record<string,BodyFrame>
@@ -19,10 +21,11 @@ export type Rig={
  motion?:(body:string,extra:Values)=>Record<string,{pivot:V;q:Q;offset?:V;visible?:boolean;stretch?:V}>
  substeps?:number|(()=>number)
  world:World;primary:Body;visuals:Visual[];before?:(dt:number)=>void;after?:(dt:number)=>void
+ impulseWork?:(work:number)=>void
  read?:()=>Values;extra?:()=>Values;command?:(name:string,arg:number)=>void
 }
 export type Experiment={
- id:string;stage:number;name:string;description:string;category:string;duration:number;hz:number
+ id:string;follow?:boolean;stage:number;name:string;description:string;category:string;duration:number;hz:number
  inputs:Input[];channels:Channel[];camera:(p:Values)=>{eye:V;look:V;span:number}
  setup:(p:Values,dt:number)=>Rig
  commands?:{id:string;name:string;arg:number}[]
@@ -40,10 +43,11 @@ export function parameters(def:Experiment,overrides:Values={}){
  for(const k of Object.keys(overrides))if(!(k in p))throw Error('Unknown parameter '+k)
  return p
 }
-export type Action={tick:number;id:string;arg:number}
+export type AppliedImpulse={body:string;point:V;vector:V}
+export type Action={tick:number;id:string;arg:number;impulse?:AppliedImpulse}
 export type Recipe={version:1;scene:string;hz:number;values:Values;tick:number;actions:Action[]}
 export class Lab{
- def:Experiment;rig:Rig;p:Values;initial:Values;dt:number;actions:Action[]=[]
+ def:Experiment;rig:Rig;p:Values;initial:Values;dt:number;actions:Action[]=[];impulseWork=0;appliedImpulse=0
  constructor(def:Experiment,params:Values={},hz=def.hz){
   if(!Number.isInteger(hz)||hz<30||hz>24000)throw Error('Unsupported solver frequency')
   this.def=def;this.dt=1/hz;this.p=parameters(def,params);this.initial={...this.p};this.rig=def.setup(this.p,this.dt)
@@ -57,13 +61,31 @@ export class Lab{
  }
  read():Values{
   const d=this.w.diagnostics(),b=this.rig.primary
-  return {x:b.p[0],y:b.p[1],z:b.p[2],speed:Math.hypot(...b.v),vy:b.v[1],kinetic:d.kinetic,potential:d.potential,total:d.total,contacts:this.w.events.length,...this.rig.read?.()}
+  return {x:b.p[0],y:b.p[1],z:b.p[2],speed:Math.hypot(...b.v),vy:b.v[1],kinetic:d.kinetic,potential:d.potential,total:d.total,appliedImpulse:this.appliedImpulse,appliedWork:this.impulseWork,contacts:this.w.events.length,...this.rig.read?.()}
  }
  frame():Frame{
   const bodies:Record<string,BodyFrame>={}
   for(const b of this.w.bodies)bodies[b.id]={p:[...b.p],q:[...b.q],v:[...b.v],w:[...b.w],L:[...b.L],a:[...b.a],mass:b.mass}
   if(this.rig.bodyFrames)Object.assign(bodies,this.rig.bodyFrames())
-  return {tick:this.w.tick,time:this.w.time,bodies,field:this.rig.field?.(),values:this.read(),events:this.w.events,extra:this.rig.extra?.()??{}}
+  return {tick:this.w.tick,time:this.w.time,bodies,depth:this.rig.depth?.(),field:this.rig.field?.(),values:this.read(),events:this.w.events,extra:this.rig.extra?.()??{}}
+ }
+ /** Local point coordinates are relative to the center of mass. The impulse is in world axes. */
+ push(hit:AppliedImpulse){
+  const {body,point,vector}=hit,b=this.w.get(body)
+  if(!b.invMass||this.rig.bodyFrames||![point,vector].every(x=>Array.isArray(x)&&x.length===3&&x.every(Number.isFinite)))throw Error('Invalid rigid-body impulse')
+  const j=norm(vector),before=b.energy()
+  if(!Number.isFinite(j)||!Number.isFinite(j*norm(point)))throw Error('Impulse outside numeric range')
+  const old=b.state()
+  b.impulse(vector,b.world(point))
+  const work=b.energy()-before
+  if(!Number.isFinite(work)){b.restore(old);throw Error('Impulse energy outside numeric range')}
+  this.rig.impulseWork?.(work)
+  this.impulseWork+=work;this.appliedImpulse+=j
+  this.actions.push({tick:this.w.tick,id:'pointImpulse',arg:j,impulse:structuredClone(hit)})
+ }
+ apply(a:Omit<Action,'tick'>){
+  if(a.id==='pointImpulse'&&a.impulse)this.push(a.impulse)
+  else this.act(a.id,a.arg)
  }
  act(id:string,arg:number){
   const f=this.def.inputs.find(f=>f.key===id&&f.live)
@@ -79,7 +101,7 @@ export class Lab{
   let j=0
   for(let i=0;i<=r.tick;i++){
    while(j<r.actions.length&&r.actions[j].tick===i){
-    const a=r.actions[j++];l.act(a.id,a.arg)
+    l.apply(r.actions[j++])
    }
    onFrame?.(l.frame());if(i<r.tick)l.step()
   }

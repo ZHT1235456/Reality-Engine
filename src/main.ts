@@ -1,8 +1,16 @@
+import '@fontsource-variable/manrope'
+import '@fontsource-variable/unbounded'
+import '@fontsource/ibm-plex-mono/latin-400.css'
+import {createWorkspace,renderCommands} from './ui/workspace.ts'
+import {telemetry,printSignal,timeline} from './ui/instruments.ts'
+import {ImpulseTool} from './ui/impulse.ts'
+import {Markers} from './ui/markers.ts'
 import './ui/colors.css'
 import './ui/style.css'
+import './ui/spectral.css'
 import {desktop,attachDesktop,saveNative} from './ui/desktop.ts'
 import {themes,restoreTheme,setTheme,type Theme} from './ui/themes.ts'
-import {el,icon,btn,layout,sceneIcons} from './ui/layout.ts'
+import {el,icon,btn,layout} from './ui/layout.ts'
 import {mountAssembly,showComponent,assemblyCsv} from './ui/assembly.ts'
 import {drawPlot,format} from './ui/plot.ts'
 import {Viewport,type Mode} from './view/viewport.ts'
@@ -25,6 +33,24 @@ const worker=new Worker(new URL('./experiments/worker.ts',import.meta.url),{type
 let epoch=0,waiting=0,playing=false,index=0,frames:Frame[]=[],pinned:Frame[]=[],recipe:Recipe,lab:Lab,def:Experiment
 let last=performance.now(),debt=0,lastStats=last,drawn=0,simTime=0,solveMs=0,ticks=0,msgTimer=0
 let hover=-1,plotBounds:ReturnType<typeof drawPlot>,renderData=false
+let desiredTick=-1,estimatedStep=.15
+let live:ReturnType<typeof telemetry>
+const workspace=createWorkspace(id=>openScene(id),()=>{view.resize();refresh()})
+const markers=new Markers(view)
+new MutationObserver(()=>view.resize()).observe(el('workspace'),{attributes:true})
+const impulse=new ImpulseTool(view,()=>{
+ if(index!==frames.length-1||desiredTick>=0){notify('请回到已记录的最后一帧再施加冲量');return}
+ const running=playing
+ pause()
+ return running
+},(hit,running)=>{
+ if(hit){
+  const j=Math.hypot(...hit.vector)
+  post({op:'act',id:'pointImpulse',arg:j,impulse:hit,epoch})
+  notify('冲量  '+j.toPrecision(4)+' N·s  ·  '+hit.body,1800)
+ }
+ if(running&&index<duration())togglePlay()
+},text=>notify(text))
 const durations:number[]=[]
 const current=()=>frames[index]
 const speed=()=>parseFloat(sel('speed').value)
@@ -42,6 +68,8 @@ function pop(id:string,container:string,options:[string,string,()=>void][]){
  options.forEach(([k,,f])=>on(k,()=>{el(container).hidden=true;f()}))
  on(id,()=>{const was=el(container).hidden;closeMenus();el(container).hidden=!was})
 }
+on('more',()=>{const show=el('files').hidden;closeMenus();el('files').hidden=!show})
+el('files').addEventListener('click',()=>closeMenus())
 function closeMenus(){document.querySelectorAll<HTMLElement>('.popup').forEach(n=>n.hidden=true)}
 document.addEventListener('click',e=>{if(!(e.target as HTMLElement).closest('.dropdown'))closeMenus()})
 pop('palette','themes',(Object.keys(themes) as Theme[]).map(k=>[
@@ -51,18 +79,22 @@ pop('palette','themes',(Object.keys(themes) as Theme[]).map(k=>[
 ]))
 on('close',()=>dialog.close())
 on('help',()=>modal('实验室操作说明',`
- <p>选择左侧实验。数值参数变更会重新初始化实验，带圆点标记的输入可在运行中变化。单位采用 SI 制，输入上的角度与长度例外已标明。</p>
- <dl><dt>空格</dt><dd>运行 / 暂停</dd><dt>→ / ←</dt><dd>单步 / 上一帧</dd><dt>R</dt><dd>按当前设置复位</dd><dt>F</dt><dd>聚焦所选零件或主刚体</dd><dt>1 ～ 4</dt><dd>默认、正视、俯视、侧视</dd></dl>
+ <p>按 Ctrl K 搜索实验。仿真视图显示关键测量与前三个常用参数，点击全部参数可设置求解器。切换到装配或分析时，实验继续使用同一组数据。数值参数变更会重新初始化实验，带圆点标记的输入可在运行中变化。单位采用 SI 制，输入上的角度与长度例外已标明。</p>
+ <dl><dt>空格</dt><dd>运行 / 暂停</dd><dt>→ / ←</dt><dd>单步 / 上一帧</dd><dt>R</dt><dd>按当前设置复位</dd><dt>F</dt><dd>聚焦所选零件或主刚体</dd><dt>I / Shift 拖动</dt><dd>在运动刚体的受力点绘制冲量箭头，方向在相机平面内。拖动 180 像素对应施加约束前，沿箭头方向的受力点速度增量 1 m/s。松开鼠标施加，Esc 取消。</dd><dt>1 ～ 4</dt><dd>默认、正视、俯视、侧视</dd></dl>
  <p>左键旋转，右键平移，滚轮缩放。点击三维对象检查真值。测量工具依次点选两个网格表面点，读数为世界坐标直线距离。冲量箭头使用压缩长度以显示大小趋势。</p>
- <p>拖动时间轴可回看已计算帧。回放时按运行会先播放记录，再继续求解。对比按钮固定本次数据，同场景修改参数后虚线显示此前结果。存档保存初值、步数和操作记录，读取时由求解器重演。</p>
+ <p>点击关键读数可查看实时曲线。拖动刻度尺可回看已计算帧或继续计算到选定时刻，白色小三角标记输入操作。回放时按运行会先播放记录，再继续求解。对比按钮固定本次数据，同场景修改参数后虚线显示此前结果。存档保存初值、步数和操作记录，读取时由求解器重演。</p>
  <p>物理模型的工程假设和适用范围见项目文档。接触冲量不代表峰值力。未独立验证的参数请勿用于安全判定。</p>`))
 function transport(){
  const replay=index<frames.length-1,end=index>=duration()
- el('play').innerHTML=icon(playing?'Pause':'Play',17)+(playing?'暂停':replay?'回放':end?'重跑':'运行')
- el('state').textContent=playing?(replay?'回放中':'运行中'):(replay?'历史帧':end?'已完成':index?'已暂停':'就绪')
- el('state').classList.toggle('running',playing)
+ const seeking=desiredTick>=0
+ const glyph=playing||seeking?'Pause':end?'RotateCcw':'Play'
+ const button=el('play')
+ if(button.dataset.glyph!==glyph){button.innerHTML=icon(glyph,21);button.dataset.glyph=glyph}
+ el('play').title=(seeking?'停止求解':playing?'暂停':replay?'回放':end?'重新运行':'运行')+' · 空格'
+ el('state').textContent=seeking?'求解中':playing?(replay?'回放中':'运行中'):(replay?'历史帧':end?'已完成':index?'已暂停':'就绪')
+ el('state').classList.toggle('running',playing||seeking)
 }
-function pause(){playing=false;debt=0;transport()}
+function pause(){desiredTick=-1;playing=false;debt=0;transport()}
 function post(r:Request){waiting++;worker.postMessage(r)}
 const modes=sel('mode').innerHTML
 function fieldModes(newScene:boolean){
@@ -91,18 +123,29 @@ function drawLegend(){
  e.querySelector('i')!.style.background=m.lo!==m.hi?'linear-gradient(90deg,'+m.colors.join(',')+')':m.colors[0]
 }
 function openScene(id:string,params:Values={},hz?:number,restore?:Recipe){
- const old=def?.id
- def=getExperiment(id);playing=false;debt=0;waiting=0;index=0
+ const old=def?.id,next=getExperiment(id)
+ let prepared:Lab,initialFrame:Frame
+ try{
+  prepared=new Lab(next,params,hz);initialFrame=prepared.frame()
+ }catch(e){
+  if(!def||restore)throw e
+  notify(e instanceof Error?e.message:String(e),6400)
+  renderParams();sel('hz').value=String(recipe.hz)
+  return
+ }
+ def=next;playing=false;desiredTick=-1;estimatedStep=.15;debt=0;waiting=0;index=0
  if(old!==id){pinned=[];el('pin').classList.remove('active');sel('speed').value=def.duration<.1?'0.01×':'1×'}
- lab=new Lab(def,params,hz);frames=[lab.frame()];recipe=restore??lab.recipe()
- fieldModes(old!==id);view.load(lab)
- renderPanels();transport();refresh()
+ lab=prepared;frames=[initialFrame];recipe=restore??lab.recipe()
+ if(old!==id&&innerWidth<880){el('hideTuning').click()}
+ if(old!==id){view.follow=!!def.follow;el('follow').classList.toggle('active',view.follow)}
+ fieldModes(old!==id);view.load(lab);markers.bind(lab);impulse.bind()
+ renderPanels();view.resize();transport();refresh()
  post({op:'init',epoch:++epoch,recipe})
  history.replaceState(null,'','#'+id)
 }
 function reset(){openScene(def.id,lab.p,Math.round(1/lab.dt))}
 function togglePlay(){
- if(playing){pause();return}
+ if(playing||desiredTick>=0){pause();return}
  if(index>=duration())reset()
  playing=true;last=performance.now();transport()
 }
@@ -115,6 +158,11 @@ function advance(n:number){
 }
 function go(i:number){
  pause();index=Math.max(0,Math.min(Math.round(i),frames.length-1));refresh()
+}
+function seekTo(tick:number){
+ const next=Math.max(0,Math.min(duration(),Math.round(tick)))
+ go(next)
+ if(next>=frames.length){desiredTick=next;transport()}
 }
 function act(id:string,arg:number){
  if(index!==frames.length-1){notify('当前处于历史帧，返回记录末尾后可施加载荷。');return false}
@@ -136,24 +184,17 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
   const atEnd=index===frames.length-1
   if(r.replace)frames[frames.length-1]=r.frames[0];else frames.push(...r.frames)
   if(atEnd)index=frames.length-1
-  if(!r.replace){solveMs+=r.ms;ticks+=r.frames.length;simTime+=r.frames.length*lab.dt}
+  if(!r.replace){estimatedStep=.7*estimatedStep+.3*r.ms/r.frames.length;solveMs+=r.ms;ticks+=r.frames.length;simTime+=r.frames.length*lab.dt}
  }
  el('engine').textContent='CPU  ·  FP64  ·  Worker'
+ if(desiredTick>=0&&frames.length>desiredTick){index=desiredTick;pause()}
  if(index>=duration())pause()
  renderData=true
 }
 worker.onerror=e=>{waiting=0;pause();notify('求解进程异常 '+e.message,12000)}
-function renderLibrary(){
- el('nexp').textContent=String(catalog.length)
- const groups=[...new Set(catalog.map(d=>d.category))]
- el('library').innerHTML=groups.map(name=>'<div class="category">'+name+'</div>'+catalog.filter(d=>d.category===name).map(d=>
-  btn('scene-'+d.id,sceneIcons[d.id]??'Box',d.name,d.name,d===def?'chosen':'')).join('')).join('')
- for(const d of catalog)on('scene-'+d.id,()=>openScene(d.id))
- el('scene-'+def.id).scrollIntoView({block:'nearest'})
-}
 function renderParams(){
  el('parameters').innerHTML=def.inputs.map(f=>`
- <div class="param"><label for="p-${f.key}">${f.live?'<em title="实时调整"></em>':''}${f.label}</label>
+ <div class="param ${f.live?'realtime':''}"><label for="p-${f.key}">${f.live?'<em title="实时调整"></em>':''}${f.label}</label>
  <div><input aria-label="${f.label}" id="p-${f.key}" type="number" min="${f.min}" max="${f.max}" step="${f.step}" value="${lab.p[f.key]}"><small>${f.unit}</small></div>
  <input id="s-${f.key}" type="range" aria-label="${f.label}滑块" min="${f.min}" max="${f.max}" step="${f.step}" value="${lab.p[f.key]}"></div>`).join('')
  for(const f of def.inputs){
@@ -169,7 +210,8 @@ function renderParams(){
 }
 function fill(s:HTMLInputElement){s.style.setProperty('--pct',(s.valueAsNumber-Number(s.min))/(Number(s.max)-Number(s.min)||1)*100+'%')}
 function renderPanels(){
- renderLibrary();renderParams();el('title').textContent=def.name;el('desc').textContent=def.description
+ workspace.setup(def);renderParams()
+ live=telemetry(def,key=>{if(key)sel('signal').value=key;workspace.change('data')})
  el('nbody').textContent=String(lab.rig.visuals.length)
  el('objects').innerHTML=lab.rig.visuals.map(v=>`<div class="object" id="row-${v.id}">${btn('obj-'+v.id,v.style==='ground'?'Grid3x3':'Box',v.label,v.label)}${btn('eye-'+v.id,v.hidden?'EyeOff':'Eye','切换可见性')}</div>`).join('')
  for(const v of lab.rig.visuals){
@@ -181,8 +223,7 @@ function renderPanels(){
  mountAssembly(view,lab,selectBody,refresh)
  el('component').hidden=true
  el('details').hidden=true
- el('commands').innerHTML=(def.commands??[]).map((c,i)=>btn('cmd'+i,'Plus',c.name,c.name)).join('')
- def.commands?.forEach((c,i)=>on('cmd'+i,()=>{if(act(c.id,c.arg))notify('已施加 · '+c.name)}))
+ renderCommands(def,(id,arg)=>{const ok=act(id,arg);if(ok)notify('已施加 · '+def.commands?.find(c=>c.id===id&&c.arg===arg)?.name,1800);return ok})
  const hz=sel('hz')
  hz.innerHTML=[...new Set([120,240,480,960,def.hz/2,def.hz,def.hz*2,recipe.hz])].filter(x=>Number.isInteger(x)&&x>=Math.max(30,def.hz/4)&&x<=24000).sort((a,b)=>a-b).map(x=>'<option value="'+x+'">'+x+' Hz</option>').join('')
  hz.value=String(recipe.hz)
@@ -198,24 +239,26 @@ function selectBody(id:string,part=''){
  showComponent(view,id,part,selectBody,refresh)
  for(const v of lab.rig.visuals)el('row-'+v.id).classList.toggle('selected',v.id===id)
  el('details').hidden=!id
- if(id){renderData=true;if(!part)requestAnimationFrame(()=>el('details').scrollIntoView({block:'nearest'}))}
+ renderData=true
 }
 view.onPick=selectBody
 function plot(){
  const c=def.channels.find(c=>c.key===sel('signal').value)??def.channels[0]
  plotBounds=drawPlot(chart,frames,index,c,def.duration,pinned,hover)
- el('signalVal').textContent=format(current().values[c.key],c.digits)+' '+c.unit
+ el('signalVal').textContent=printSignal(c,current().values[c.key])+' '+c.unit
 }
 function refresh(){
  renderData=false;const f=current()
  view.update(f,frames,index);drawLegend()
  transport()
- seek.max=String(Math.max(1,frames.length-1));seek.value=String(index);fill(seek)
+ live(frames,index)
+ seek.max=String(duration());seek.value=String(index);fill(seek)
+ timeline(index,frames.length-1,duration(),lab.dt,recipe.actions)
  el('clock').textContent=f.time.toFixed(4)+' s'
- el('end').textContent='记录 '+frames.at(-1)!.time.toFixed(3)+' / '+def.duration+' s'
+ el('end').textContent=def.duration+' s'
  for(const c of def.channels){
   const m=el('metric-'+c.key),v=f.values[c.key]
-  m.querySelector('strong')!.textContent=(c.key==='first'||c.key==='toi')&&v<0?'—':format(v,c.digits)
+  m.querySelector('strong')!.textContent=printSignal(c,v)
   m.classList.toggle('selected',sel('signal').value===c.key)
  }
  const b=f.bodies[view.selected]
@@ -230,16 +273,20 @@ function toggle(id:string,fn:(flag:boolean)=>void){
  on(id,()=>{fn(el(id).classList.toggle('active'));renderData=true})
 }
 on('play',togglePlay);on('step',()=>{pause();advance(1)});on('reset',reset);on('defaults',()=>openScene(def.id))
-seek.oninput=()=>go(seek.valueAsNumber)
+seek.oninput=()=>seekTo(seek.valueAsNumber)
 sel('hz').onchange=()=>openScene(def.id,lab.p,Number(sel('hz').value))
 sel('signal').onchange=refresh
 sel('mode').onchange=()=>{view.setMode(sel('mode').value as Mode);refresh()}
 toggle('traces',v=>view.traces=v);toggle('grid',v=>{view.visible('floor',v);if(el('eye-floor'))el('eye-floor').innerHTML=icon(v?'Eye':'EyeOff')})
 toggle('follow',v=>view.follow=v)
-toggle('ruler',v=>{view.measuring=v;view.start=undefined;if(v)notify('请依次点击两个表面点');else view.measureLine?.removeFromParent()})
+on('impulse',()=>{
+ if(view.measuring)el('ruler').click()
+ impulse.arm(!impulse.armed)
+ if(impulse.armed)notify('在运动刚体上拖动施加冲量 · Esc 取消')
+})
+toggle('ruler',v=>{impulse.cancel();view.measuring=v;view.start=undefined;if(v)notify('请依次点击两个表面点');else view.measureLine?.removeFromParent()})
 view.onMeasure=d=>notify('两点距离  '+d.toFixed(6)+' m',9000)
-toggle('leftPanel',v=>el('workspace').classList.toggle('noLeft',v))
-toggle('rightPanel',v=>el('workspace').classList.toggle('noRight',v))
+toggle('labels',v=>view.annotations=markers.enabled=v)
 toggle('full',v=>{el('workspace').classList.toggle('full',v);el('full').innerHTML=icon(v?'Minimize2':'Maximize2')})
 on('focus',()=>view.orient('focus'))
 on('pin',()=>{
@@ -251,6 +298,8 @@ pop('orient','views',[['home','默认视角'],['front','正视图'],['top','俯�
 chart.onpointermove=e=>{hover=e.offsetX;plot()};chart.onpointerleave=()=>{hover=-1;plot()}
 chart.onclick=e=>{const d=plotBounds;if(d)go((e.offsetX-d.x0)/(d.x1-d.x0)*d.time/lab.dt)}
 new ResizeObserver(()=>{if(def)plot()}).observe(chart)
+new ResizeObserver(()=>{if(def)renderData=true}).observe(el('timeline'))
+document.fonts.ready.then(()=>{renderData=true})
 function archive():Recipe{return {...recipe,tick:index,actions:recipe.actions.filter(a=>a.tick<=index)}}
 function download(ext:string,content:string){
  const name='Reality-'+def.id+'-'+index+ext
@@ -271,7 +320,6 @@ function loadArchive(text:string){
  try{
   const a=JSON.parse(text),r:Recipe=a.recipe??a,d=getExperiment(r.scene)
   if(r.version!==1||!Number.isInteger(r.tick)||r.tick<0||r.tick>Math.ceil(d.duration*r.hz)||!Array.isArray(r.actions)||!Number.isInteger(r.hz)||r.hz>24000||r.hz<30)throw Error()
-  new Lab(d,r.values,r.hz)
   openScene(d.id,r.values,r.hz,r);notify('正在按记录重演实验')
  }catch{notify('存档无效或版本不匹配')}
 }
@@ -283,20 +331,27 @@ on('load',()=>{
 })
 input('file').onchange=async()=>{const f=input('file').files?.[0];if(f)loadArchive(await f.text());input('file').value=''}
 window.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.metaKey||e.altKey||dialog.open||['INPUT','SELECT','TEXTAREA'].includes((e.target as HTMLElement).tagName))return
- const keys:Record<string,()=>void>={Space:togglePlay,KeyR:reset,ArrowRight:()=>{pause();advance(1)},ArrowLeft:()=>go(index-1),KeyF:()=>view.orient('focus'),Digit1:()=>view.orient('home'),Digit2:()=>view.orient('front'),Digit3:()=>view.orient('top'),Digit4:()=>view.orient('side'),Escape:()=>{closeMenus();selectBody('')}}
+ if(e.ctrlKey||e.metaKey||e.altKey||dialog.open||workspace.library.open||['INPUT','SELECT','TEXTAREA'].includes((e.target as HTMLElement).tagName))return
+ if(impulse.drag){if(e.code==='Escape')impulse.cancel();return}
+ const keys:Record<string,()=>void>={KeyI:()=>{if(!el('impulse').hidden)el('impulse').click()},Space:togglePlay,KeyR:reset,ArrowRight:()=>{pause();advance(1)},ArrowLeft:()=>go(index-1),KeyF:()=>view.orient('focus'),Digit1:()=>view.orient('home'),Digit2:()=>view.orient('front'),Digit3:()=>view.orient('top'),Digit4:()=>view.orient('side'),Escape:()=>{impulse.cancel();closeMenus();selectBody('');if(el('workspace').classList.contains('full'))el('full').click();if(desiredTick>=0)pause()}}
  if(keys[e.code]){e.preventDefault();keys[e.code]()}
 })
 function loop(now:number){
  const elapsed=Math.max(0,(now-last)/1000);last=now
+ const batch=Math.max(1,Math.min(96,Math.floor(25/Math.max(.02,estimatedStep))))
+ if(desiredTick>=0&&!waiting){
+  index=frames.length-1
+  if(desiredTick<=index)go(desiredTick)
+  else advance(Math.min(desiredTick-index,batch))
+ }
  if(playing){
   debt=Math.min(.25, debt+Math.min(.1,elapsed)*speed())
-  const n=Math.min(64,Math.floor(debt/lab.dt))
+  const n=Math.min(batch,Math.floor(debt/lab.dt))
   if(!waiting&&n>0){advance(n);debt-=n*lab.dt}
   durations.push(elapsed*1000)
  }
  if(renderData)refresh()
- if(view.draw())drawn++
+ if(view.draw()){markers.draw();drawn++}
  if(now-lastStats>=750){
   const sec=(now-lastStats)/1000
   const p95=durations.sort((a,b)=>a-b)[Math.floor(.95*durations.length)]

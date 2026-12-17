@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {theme,monochrome} from '../ui/themes.ts'
+import {theme,monochrome,themes,spectral} from '../ui/themes.ts'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {line,mesh,texture,label3D} from './resources.ts'
 import type {V} from '../math/linear.ts'
@@ -15,6 +15,7 @@ export function illuminate(scene:T.Scene,renderer:T.WebGLRenderer){
  sun.shadow.bias=-.0002;sun.shadow.normalBias=.002;sun.shadow.radius=3
  const rim=new T.DirectionalLight(0xe2eaff,2.55)
  const fill=new T.HemisphereLight(0xf3f6ff,0x514c4c,.72)
+ const strip=new T.DirectionalLight(0x67dfff,0);strip.position.set(-.46,.23,1.2);scene.add(strip)
  scene.add(sun,sun.target,rim,fill)
  rim.position.set(-3,1.8,-4)
  return (target:V,span:number)=>{
@@ -23,22 +24,32 @@ export function illuminate(scene:T.Scene,renderer:T.WebGLRenderer){
   rim.color.setHex(monochrome()?0xf8f8fa:0xe2eaff)
   fill.color.setHex(monochrome()?0xf7f7f7:0xf3f6ff)
   fill.groundColor.setHex(monochrome()?0x4e4e4e:0x514c4c)
+  const ion=theme()===themes.ion
+  sun.intensity=3.05;rim.intensity=2.55;strip.intensity=0;scene.environmentIntensity=.63
+  if(spectral()){
+   sun.color.setHex(0xe8f4ff);sun.intensity=2.41
+   fill.color.setHex(0xe1eeff);fill.groundColor.setHex(0x3a4566)
+   rim.color.setHex(ion?0xb085ff:0x6cc7ff);rim.intensity=4.8
+   strip.color.setHex(ion?0x53dafe:0x89baff);strip.intensity=1.23
+   scene.environmentIntensity=.53
+  }
   sun.target.position.set(...target);sun.position.set(...target).addScaledVector(new T.Vector3(1.3,2,1),span)
   const c=sun.shadow.camera
   c.left=c.bottom=-span;c.right=c.top=span;c.near=span*.1;c.far=span*6;c.updateProjectionMatrix()
   sun.shadow.normalBias=span*.0005
-  scene.fog=new T.FogExp2(theme().fog,.185/span)
+  if(!scene.fog)scene.fog=new T.FogExp2(theme().fog,.185/span)
+  scene.fog.color.setHex(theme().fog);(scene.fog as T.FogExp2).density=(spectral()?.255:.185)/span
  }
 }
 function gridTexture(){
  const t=texture(1024,1024,c=>{
-  c.fillStyle='#'+theme().floor.toString(16);c.fillRect(0,0,1024,1024)
+  c.fillStyle='#'+theme().floor.toString(16).padStart(6,'0');c.fillRect(0,0,1024,1024)
   for(let i=0;i<=20;i++){
     const x=i*51.2
     c.lineWidth=i%5===0?2.4:1.4;c.strokeStyle='#'+(i%5===0?theme().grid:theme().minor).toString(16)
     c.beginPath();c.moveTo(x,0);c.lineTo(x,1024);c.moveTo(0,x);c.lineTo(1024,x);c.stroke()
   }
-  c.fillStyle='#8c8f93'
+  c.fillStyle=spectral()?'#5884a4':'#8c8f93'
   for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){
    const x=i*256,y=j*256;c.fillRect(x-9,y-1,18,2);c.fillRect(x-1,y-9,2,18)
   }
@@ -49,7 +60,7 @@ function gridTexture(){
 export function floorGrid(parent:T.Group,span:number){
  const size=span*32,unit=10**Math.floor(Math.log10(span/2.1))
  const t=gridTexture();t.repeat.set(size/(4*unit),size/(4*unit));t.center.set(.5,.5)
- const mat=new T.MeshStandardMaterial({map:t,roughness:.76,metalness:.16,envMapIntensity:.08})
+ const mat=new T.MeshStandardMaterial({map:t,roughness:.97,metalness:.06,envMapIntensity:.025})
  const plane=mesh(parent,new T.PlaneGeometry(size,size),mat)
  plane.rotation.x=-Math.PI/2;plane.castShadow=false
  const axes=new T.Group();parent.add(axes)

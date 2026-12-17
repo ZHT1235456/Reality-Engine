@@ -1,4 +1,4 @@
-import {dot,norm,norm2,plus,rotate,sub,unrotate,Y,zero,type V} from '../math/linear.ts'
+import {axes,cross,scale,dot,norm,norm2,plus,rotate,sub,unrotate,Y,zero,type V} from '../math/linear.ts'
 import {pointInBox,vertices} from '../geometry/shapes.ts'
 import {eligible,type Proxy} from './bvh.ts'
 import type {Body} from '../dynamics/body.ts'
@@ -66,7 +66,45 @@ function ballTOI(a:Proxy,b:Proxy,acc:V,h:number){
  if(b.shape.kind!=='box'||norm2(b.body.w)>1e-20)return Infinity
  return ballBoxTOI(unrotate(b.q,p),unrotate(b.q,v),unrotate(b.q,acc),a.shape.r,b.shape.half,h)
 }
-export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled:Set<string>,skin:number,threshold:number){
+/** Swept separating axes. For fixed orientations and constant relative
+ * velocity, the latest first overlap of 15 projections is a candidate TOI.
+ * Rotation expands the two support intervals at a first-order angular speed
+ * bound and relies on another narrow-phase evaluation after the split. */
+export function boxBoxTOI(a:Proxy,b:Proxy,acc:V,h:number,threshold:number){
+ if(a.shape.kind!=='box'||b.shape.kind!=='box')return Infinity
+ const aa=a.shape.half,bb=b.shape.half
+ const v=sub(b.body.v,a.body.v)
+ const angular=norm(a.body.w)*(norm(aa)+norm(a.offset))+norm(b.body.w)*(norm(bb)+norm(b.offset))
+ const motion=(norm(v)+angular+.5*norm(acc)*h)*h
+ for(let i=0;i<3;i++)if(a.bounds.hi[i]+motion<b.bounds.lo[i]||b.bounds.hi[i]+motion<a.bounds.lo[i])return Infinity
+ const u=axes.map(n=>rotate(a.q,n)),w=axes.map(n=>rotate(b.q,n)),delta=sub(b.p,a.p)
+ const radius=(r:V[],half:V,n:V)=>Math.abs(dot(n,r[0]))*half[0]+Math.abs(dot(n,r[1]))*half[1]+Math.abs(dot(n,r[2]))*half[2]
+ let enter=0,leave=h,fast=false
+ const overlap=(n:V)=>{
+  const x=dot(n,delta),span=radius(u,aa,n)+radius(w,bb,n)
+  const gap=Math.abs(x)-span
+  const dir=x<0?-1:1,rate=dir*dot(n,v)-angular,ac=dir*dot(n,acc)
+  if(gap>8e-9){
+   const t=crossing(gap,rate,ac,h)
+   if(!Number.isFinite(t))return false
+   if(-rate-ac*t>threshold||gap>1e-4)fast=true
+   enter=Math.max(enter,t)
+  }
+  if(angular===0&&ac===0&&dot(n,v)!==0){
+   const vx=dot(n,v)
+   leave=Math.min(leave,((vx<0?-span:span)-x)/vx)
+  }
+  return enter<=leave+timeEps
+ }
+ for(const n of u)if(!overlap(n))return Infinity
+ for(const n of w)if(!overlap(n))return Infinity
+ for(const x of u)for(const y of w){
+  const n=cross(x,y),len=norm(n)
+  if(len>1e-9&&!overlap(scale(n,1/len)))return Infinity
+ }
+ return fast&&enter>timeEps?enter:Infinity
+}
+export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled:Set<string>,skin:number,threshold:number,sweepBoxes=false){
  let t=h
  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
   const a=all[i],b=all[j],A=a.body,B=b.body
@@ -78,6 +116,7 @@ export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled
   else if(b.shape.kind==='plane')time=planeTOI(b,a,aa,t,skin,threshold)
   else if(a.shape.kind==='sphere')time=ballTOI(a,b,sub(aa,ab),t)
   else if(b.shape.kind==='sphere')time=ballTOI(b,a,sub(ab,aa),t)
+  else if(sweepBoxes&&a.shape.kind==='box'&&b.shape.kind==='box')time=boxBoxTOI(a,b,sub(aa,ab),t,threshold)
   t=Math.min(t,time)
  }
  return t

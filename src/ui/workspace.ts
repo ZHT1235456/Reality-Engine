@@ -1,0 +1,106 @@
+import {btn,el,icon,sceneIcons,type Icon} from './layout.ts'
+import {catalog} from '../experiments/catalog.ts'
+import type {Experiment} from '../experiments/lab.ts'
+
+const spaces=['sim','cad','data'] as const
+type Space=typeof spaces[number]
+const icons:Record<string,Icon>={gust:'Wind',impulse:'Move3d',fail:'Unplug',restore:'PlugZap',land:'ArrowDownToLine',takeoff:'ArrowUpFromLine',stop:'Power',coast:'Route',restart:'Play',resume:'Play'}
+export function renderCommands(d:Experiment,act:(k:string,v:number)=>boolean){
+ const box=el('commands')
+ box.innerHTML=(d.commands??[]).map((c,i)=>btn('cmd'+i,icons[c.id]??'Plus',c.name,c.name)).join('')
+ d.commands?.forEach((c,i)=>el('cmd'+i).onclick=()=>act(c.id,c.arg))
+}
+
+export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
+ const host=el('workspace'),panel=el('right'),library=el<HTMLDialogElement>('browser'),find=el<HTMLInputElement>('findScene')
+ let space:Space='sim',active:Experiment,expanded=false
+ function change(to:Space){
+  if(host.classList.contains('full'))el('full').click()
+  space=to;host.dataset.space=space
+  for(const k of spaces){
+   el(k+'Space').classList.toggle('active',k===space)
+   el(k+'Space').setAttribute('aria-pressed',String(k===space))
+  }
+  fold(space==='sim'&&compact.matches)
+  refresh()
+ }
+ function fold(collapsed:boolean){
+  host.classList.toggle('folded',collapsed)
+  panel.inert=collapsed
+  el('rightPanel').setAttribute('aria-expanded',String(!collapsed))
+ }
+ const compact=window.matchMedia('(max-width:879px)')
+ compact.addEventListener('change',e=>fold(e.matches))
+ for(const k of spaces)el(k+'Space').onclick=()=>change(k)
+ for(const key of ['hideTuning','hideTree','hideMetrics'])el(key).onclick=()=>fold(true)
+ el('rightPanel').onclick=()=>fold(false)
+ el('hideAnalysis').onclick=()=>change('sim')
+ el('chartToggle').onclick=()=>change(space==='data'?'sim':'data')
+ const extend=()=>{
+  const b=el('expandParams'),n=active.inputs.length
+  b.setAttribute('aria-expanded',String(expanded))
+  panel.classList.toggle('expanded',expanded)
+  b.innerHTML='<span>'+(expanded?'仅常用参数':'全部参数与求解器')+'</span>'+(expanded?'':'<small>'+n+'</small>')+icon(expanded?'ChevronUp':'ChevronDown',15)
+ }
+ el('expandParams').onclick=()=>{expanded=!expanded;extend()}
+ const renderLibrary=()=>{
+  const query=find.value.trim().toLowerCase().split(/\s+/)
+  const hits=catalog.filter(d=>query.every(k=>(d.name+' '+d.id+' '+d.description+' '+d.category).toLowerCase().includes(k)))
+  const groups=[...new Set(hits.map(d=>d.category))]
+  el('nexp').textContent=String(hits.length)
+  el('library').innerHTML=groups.map(name=>'<div class="category">'+name+'</div><div class="sceneList">'+hits.filter(d=>d.category===name).map(d=>
+   btn('scene-'+d.id,sceneIcons[d.id]??'Box',d.name,d.name+'<small>'+d.hz+' Hz</small>',d===active?'chosen':'')).join('')+'</div>').join('')||'<p>没有匹配的实验</p>'
+  for(const d of hits)el('scene-'+d.id).onclick=()=>{
+   library.close()
+   if(active!==d)switchTo(d.id)
+  }
+ }
+ const showLibrary=()=>{
+  if(library.open){library.close();return}
+  find.value='';renderLibrary();library.showModal();find.focus()
+  el('scene-'+active.id)?.scrollIntoView({block:'nearest'})
+ }
+ find.oninput=renderLibrary
+ library.onkeydown=e=>{
+  if(e.isComposing||!['Enter','ArrowDown','ArrowUp'].includes(e.key))return
+  const entries=Array.from(el('library').querySelectorAll('button'))
+  if(!entries.length)return
+  if(e.key==='Enter'){
+   if(document.activeElement===find){e.preventDefault();entries[0].click()}
+  }else{
+   e.preventDefault()
+   const i=entries.indexOf(document.activeElement as HTMLButtonElement)
+   if(e.key==='ArrowUp'&&i===0)find.focus()
+   else entries[(i+(e.key==='ArrowUp'?(i===-1?0:-1):1)+entries.length)%entries.length].focus()
+  }
+ }
+ el('leftPanel').onclick=showLibrary
+ el('closeLibrary').onclick=()=>library.close()
+ for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{
+  if(e.target!==d)return
+  const r=d.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()
+ })
+ window.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.code==='KeyK'&&!el<HTMLDialogElement>('dialog').open){
+   e.preventDefault();showLibrary()
+  }
+ })
+ return {change,library,setup:(d:Experiment)=>{
+  if(d!==active){
+   expanded=false
+   panel.querySelector('.controls')!.scrollTop=0
+   el('values').scrollTop=0
+   el('objects').scrollTop=0
+  }
+  active=d;extend()
+  el('sceneIndex').textContent='EXP '+String(catalog.indexOf(d)+1).padStart(2,'0')
+  el('category').textContent=d.category
+  const machines:Record<string,string>={uav:'Q-470',takeoff:'Q-470',landing:'Q-470',ugv:'R-620'}
+  const platform=machines[d.id]??''
+  el('platform').textContent=platform
+  el('title').textContent=d.name;el('desc').textContent=platform?d.description.replace(platform,'').replace(/^[ /·]+/,''):d.description
+  el('nchannels').textContent=String(d.channels.length)
+  el('nbody').textContent=String(d.inputs.length)
+ }}
+}

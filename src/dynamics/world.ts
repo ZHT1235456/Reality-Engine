@@ -5,9 +5,9 @@ import {firstTOI} from '../collision/ccd.ts'
 import {ContactRow,contacts,type Cache,type ContactEvent,type Constraint,type Point} from '../constraints/contact.ts'
 
 export interface WorldOptions{
- gravity:V;iterations:number;positionIterations:number;skin:number;slop:number;bounceThreshold:number;maxSplits:number;midpointConstraints:boolean;ccd:boolean;warmStart:boolean
+ gravity:V;iterations:number;positionIterations:number;skin:number;slop:number;bounceThreshold:number;maxSplits:number;midpointConstraints:boolean;ccd:boolean;sweepBoxes:boolean;warmStart:boolean
 }
-const defaults:WorldOptions={gravity:[0,-9.81,0],iterations:24,positionIterations:4,skin:0.0004,slop:1e-5,bounceThreshold:0.06,maxSplits:32,midpointConstraints:false,ccd:true,warmStart:true}
+const defaults:WorldOptions={gravity:[0,-9.81,0],iterations:24,positionIterations:4,skin:0.0004,slop:1e-5,bounceThreshold:0.06,maxSplits:32,midpointConstraints:false,ccd:true,sweepBoxes:false,warmStart:true}
 export type Snapshot={time:number;tick:number;bodies:Record<string,BodyState>;cache:[string,import('../constraints/contact.ts').CachePoint[]][];previousH:number}
 export class World{
  options:WorldOptions
@@ -62,12 +62,13 @@ export class World{
   for(const p of points)this.stats.maxDepth=Math.max(this.stats.maxDepth,p.depth)
   return points
  }
- private solve(points:Point[],h:number,instant:boolean){
+ private solve(points:Point[],h:number,instant:boolean,nominalH=h){
   const {iterations,positionIterations,bounceThreshold,slop,warmStart}=this.options
   const warm=!instant&&warmStart&&Math.abs(this.previousH-h)<0.01*h
   const rows=points.map(p=>new ContactRow(p,bounceThreshold,warm?this.cache.get(p.key):undefined))
   const joints=instant?[]:this.constraints
-  for(const j of joints)j.prepare(h)
+  // Stabilize constraints over a nominal step, even for arbitrarily short CCD splits.
+  for(const j of joints)j.prepare(h,nominalH)
   for(const row of rows)row.warm()
   if(rows.length||joints.length)for(let i=0;i<iterations;i++){
     for(const j of joints)j.solve()
@@ -109,7 +110,7 @@ export class World{
    if(points.some(p=>p.pre< -o.bounceThreshold)){
     this.solve(points,0,true);points=this.detect()
    }
-   const h=o.ccd?firstTOI(this.broad.proxies(this.bodies),acc,remaining,this.disabled,o.skin,o.bounceThreshold):remaining
+   const h=o.ccd?firstTOI(this.broad.proxies(this.bodies),acc,remaining,this.disabled,o.skin,o.bounceThreshold,o.sweepBoxes):remaining
    if(h<remaining)this.stats.splits++
    const active=points.filter(p=>p.pre<=o.bounceThreshold||p.depth>o.slop)
    const constrained=new Set<Body>()
@@ -121,7 +122,7 @@ export class World{
     for(const j of this.constraints)j.beginMidpoint?.()
    }
    for(const b of dynamic)b.kick(acc.get(b)!,constrained.has(b)?h:h/2)
-   this.solve(active,h,false)
+   this.solve(active,h,false,dt)
    for(const b of dynamic){
     const old=initial?.get(b)
     if(old){

@@ -24,7 +24,7 @@ for(let i=0;i<jobs.length;i++)for(let j=0;j<n;j++){
  let jAction=0
  const start=performance.now()
  for(let t=0;t<=steps;t++){
-  while(actions[jAction]?.tick===t){const a=actions[jAction++];l.act(a.id,a.arg)}
+  while(actions[jAction]?.tick===t){const a=actions[jAction++];l.apply(a)}
   if(t%stride===0||t===steps)frames.push(l.frame())
   if(t<steps)l.step()
  }

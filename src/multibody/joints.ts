@@ -26,9 +26,9 @@ export class Row{
  }
 }
 export abstract class Joint implements Constraint{
- bodies:Body[];rows:Row[]=[];h=0
+ bodies:Body[];rows:Row[]=[];h=0;nominalH=0
  constructor(...bodies:Body[]){this.bodies=bodies}
- prepare(h:number){this.h=h;this.rows.length=0;this.build()}
+ prepare(h:number,nominalH=h){this.h=h;this.nominalH=nominalH;this.rows.length=0;this.build()}
  abstract build():void
  solve(){for(const row of this.rows)row.solve()}
  reaction(row=0){return (this.rows[row]?.lambda??0)/this.h}
@@ -65,7 +65,7 @@ export class Connection extends Joint{
  }
  build(){
   const {a,b,params:p,h}=this,[x,y]=this.anchors(),e=sub(y,x)
-  const axis=rotate(a.q,this.axisA),other=rotate(b.q,this.axisB),u=tangent(axis),v=cross(axis,u),gain=(p.erp??.18)/h
+  const axis=rotate(a.q,this.axisA),other=rotate(b.q,this.axisB),u=tangent(axis),v=cross(axis,u),gain=(p.erp??.18)/this.nominalH
   const angular=(d:V)=>[term(a,zero(),scale(d,-1)),term(b,zero(),d)]
   // For a rotating slider axis, differentiating d·(y−x) moves the A lever arm to y.
   const linear=(d:V,slider=false)=>[term(a,scale(d,-1),cross(d,sub(slider?y:x,a.p))),term(b,d,cross(sub(y,b.p),d))]
@@ -126,7 +126,7 @@ export class Gear extends Joint{
   const gap=clearance(this.phase,this.backlash)
   if(this.backlash>0&&!gap&&Math.abs(this.phase+this.h*speed)<=this.backlash)return
   const j=this.limit*this.h
-  this.rows.push(new Row([term(a,zero(),ax),term(b,zero(),bx)],.15*gap/this.h,-j,j))
+  this.rows.push(new Row([term(a,zero(),ax),term(b,zero(),bx)],.15*gap/this.nominalH,-j,j))
  }
  /** Call once after stepping to update the integrated gear phase when backlash is used. */
  advance(dt:number){

@@ -1,0 +1,115 @@
+[
+  {
+    "id": "ugv",
+    "seconds": 3.5,
+    "params": {},
+    "actions": [
+      {
+        "tick": 570,
+        "id": "stop",
+        "arg": 1
+      }
+    ]
+  },
+  {
+    "id": "ugv",
+    "params": {
+      "bump": 0,
+      "initial": 5,
+      "brake": 100
+    },
+    "seconds": 1.25
+  },
+  {
+    "id": "ugv",
+    "params": {
+      "bump": 0,
+      "initial": 5,
+      "brake": 100,
+      "grip": 0.3
+    },
+    "seconds": 1.25
+  },
+  {
+    "id": "ugv",
+    "params": {
+      "bump": 0,
+      "target": 2,
+      "steer": 16
+    },
+    "seconds": 2.5
+  },
+  {
+    "id": "ugv",
+    "params": {
+      "grade": 15,
+      "target": 2,
+      "bump": 0
+    },
+    "seconds": 2.5
+  },
+  {
+    "id": "ugv",
+    "params": {
+      "initial": 3,
+      "soil": 850,
+      "bump": 0,
+      "auto": 0
+    },
+    "seconds": 0.9
+  },
+  {
+    "id": "ugv",
+    "params": {
+      "initial": 3,
+      "wall": 1.2,
+      "auto": 0,
+      "bump": 0
+    },
+    "seconds": 0.7
+  },
+  {
+    "id": "ugv",
+    "params": {
+      "initial": 5,
+      "bump": 95,
+      "single": 1,
+      "auto": 0,
+      "tab": 2.7
+    },
+    "seconds": 1.1
+  },
+  {
+    "id": "ugv",
+    "params": {
+      "initial": 5,
+      "bump": 95,
+      "single": 1,
+      "auto": 0,
+      "tab": 6
+    },
+    "seconds": 1.1
+  },
+  {
+    "id": "ugv",
+    "params": {
+      "initial": 4,
+      "bump": -85,
+      "single": 1,
+      "auto": 0
+    },
+    "seconds": 1.1
+  },
+  {
+    "id": "ugv",
+    "params": {
+      "initial": 7,
+      "steer": 32,
+      "grip": 1.6,
+      "payload": 22,
+      "bank": 22,
+      "bump": 0
+    },
+    "seconds": 1.25
+  }
+]

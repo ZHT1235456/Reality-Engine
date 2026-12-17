@@ -48,6 +48,9 @@ export class FieldView{
   }
   this.glyphs=new T.BufferAttribute(new Float32Array(18*g.count),3).setUsage(T.DynamicDrawUsage)
   this.symbols.geometry.setAttribute('position',this.glyphs);this.symbols.frustumCulled=false
+  if(g.type==='probes'){
+   this.symbols.material.depthTest=false;this.symbols.material.transparent=true;this.symbols.renderOrder=10
+  }
   this.group.add(this.symbols)
  }
  dispose(){

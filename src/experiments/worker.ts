@@ -1,6 +1,6 @@
 import {getExperiment} from './catalog.ts'
-import {Lab,type Recipe,type Frame} from './lab.ts'
-export type Request={epoch:number} & ({op:'init';recipe:Recipe}|{op:'advance';n:number}|{op:'act';id:string;arg:number})
+import {Lab,type Recipe,type Frame,type AppliedImpulse} from './lab.ts'
+export type Request={epoch:number} & ({op:'init';recipe:Recipe}|{op:'advance';n:number}|{op:'act';id:string;arg:number;impulse?:AppliedImpulse})
 export type Response={epoch:number;frames:Frame[];ms:number;error?:string;recipe?:Recipe;init:boolean;replace?:boolean}
 let l:Lab,epoch=0
 self.onmessage=(e:MessageEvent<Request>)=>{
@@ -14,7 +14,7 @@ self.onmessage=(e:MessageEvent<Request>)=>{
   }else if(epoch!==r.epoch)return
   else if(r.op==='advance'){
    for(let i=0;i<r.n;i++){l.step();result.frames.push(l.frame())}
-  }else {l.act(r.id,r.arg);result.frames=[l.frame()];result.replace=true}
+  }else {l.apply(r);result.frames=[l.frame()];result.replace=true}
   result.recipe=l.recipe()
  }catch(err){result.error=String(err)}
  result.ms=performance.now()-t

@@ -157,6 +157,7 @@ export class LandingTest{
      damage:joints(m=>m.j.result.damage),stress:joints(m=>m.j.result.stress),set:joints(m=>m.j.state.permanent),
      pressure:Float64Array.from([...Array(8).fill(0),...this.legs.map(l=>l.pad.pressure)])}}
    },
+   impulseWork:value=>this.externalWork+=value,
    before:h=>this.before(h),after:()=>this.after(),command:(id,arg)=>s.command(id,arg),
    read:()=>this.read(),
    extra:()=>{
