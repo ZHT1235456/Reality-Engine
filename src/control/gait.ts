@@ -17,6 +17,9 @@ export class FootPlanner{
  start=Infinity;finish=Infinity;walking=false;speed=0;mode=-1
  jump:Jump='grounded';started=0;delta=0
  stepping=false
+ safetyMargin=0;horizontalDelay=0;riseFraction=.38
+ strideLimit=0;frontGuard=0;rearGuard=0;weightedStride=0;lockAfter=.23
+ kneeFlexion=0;pelvisShift=0;pitchBias=0;reachReserve=-1;advanceGuard=0
  constructor(model:RobotModel){
   this.model=model
   this.preload=model.height-model.initial.p[1]
@@ -52,12 +55,23 @@ export class FootPlanner{
   if(this.stepping){
    // Find a flat footprint by testing both edges of the sole against the
    // range channel. Each foot must clear a riser before loading the next tread.
-   const r=this.model.kind==='human'?.134:.034
-   const flat=(u:number)=>Math.abs(m.range(u+r,z)-m.range(u-r,z))<.003
-   for(let j=0;j<=36;j++){
-    const d=j*.005
-    if(flat(x+d)){x+=d;break}
-    if(flat(x-d)){x-=d;break}
+   const r=(this.model.kind==='human'?.134:.034)+this.safetyMargin
+   const flat=(u:number)=>Math.abs(m.range(u+r+this.frontGuard,z)-m.range(u-r-this.rearGuard,z))<.003
+   if(this.strideLimit){
+    const f=this.feet[i],start=f.swing?f.start[0]:f.p[0]
+    const far=start+this.strideLimit
+    const u=x=clamp(x+this.weightedStride*(start+speed*this.period-x),start-.048,far)
+    for(let j=0;j<=66;j++){
+     const d=j*.005
+     if(u+d<=far&&flat(u+d)){x=u+d;break}
+     if(u-d>=start-.048&&flat(u-d)){x=u-d;break}
+    }
+   }else{
+    for(let j=0;j<=36;j++){
+     const d=j*.005
+     if(flat(x+d)){x+=d;break}
+     if(flat(x-d)){x-=d;break}
+    }
    }
   }
   return [x,this.height(i,x,z,m),z] as V
@@ -110,11 +124,13 @@ export class FootPlanner{
    const u=clamp(phase,0,1),T=(1-this.duty)*this.period
    if(u<.74){
     const aim=this.landing(i,m,q,this.speed,(1-u)*T)
-    const locked=this.stepping&&u>.23
+    const locked=this.stepping&&u>this.lockAfter
     if(locked)f.goal[2]+=Math.min(1,h*28)*(aim[2]-f.goal[2])
     else f.goal=this.stepping?aim:plus(f.goal,sub(aim,f.goal),Math.min(1,h*28))
    }
-   const delta=sub(f.goal,f.start),c=u*u*u*(10+u*(-15+6*u)),dc=30*u*u*(1-u)**2/T
+   const delay=this.stepping?this.horizontalDelay:0
+   const v=clamp((u-delay)/(1-2*delay),0,1)
+   const delta=sub(f.goal,f.start),c=v*v*v*(10+v*(-15+6*v)),dc=30*v*v*(1-v)**2/(T*(1-2*delay))
    let clearance=cmd.lift
    for(const v of [.25,.5,.75]){
     const p=plus(f.start,delta,v)
@@ -125,9 +141,9 @@ export class FootPlanner{
    f.v[1]+=clearance*32*u*(1-u)*(1-2*u)/T
    if(this.stepping){
     const peak=Math.max(f.start[1],f.goal[1])+cmd.lift
-    const start=u<.5?f.start[1]:f.goal[1],a=Math.min(1,Math.min(u,1-u)/.38)
+    const start=u<.5?f.start[1]:f.goal[1],a=Math.min(1,Math.min(u,1-u)/this.riseFraction)
     f.p[1]=start+(peak-start)*a*a*(3-2*a)
-    f.v[1]=(peak-start)*6*a*(1-a)/(T*.38)*(u<.5?1:-1)
+    f.v[1]=(peak-start)*6*a*(1-a)/(T*this.riseFraction)*(u<.5?1:-1)
    }
   }
   this.delta=0

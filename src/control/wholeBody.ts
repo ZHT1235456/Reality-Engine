@@ -92,7 +92,21 @@ export class WholeBody {
   let z=obs.range(s.p[0],s.p[2])
   if(cmd.stairs){
    z=0
-   for(let j=-10;j<=10;j++)z+=obs.range(s.p[0]+j*.015,s.p[2])/21
+   for(let j=-10;j<=10;j++)z+=obs.range(s.p[0]+j*.015+gait.pitchBias,s.p[2])/21
+   if(human&&(gait.kneeFlexion||gait.reachReserve>=0)){
+    // Restrict the target pelvis height, never the actual body. A load
+    // transfer to a higher tread can exceed the trailing leg's reach.
+    let drop=gait.kneeFlexion
+    if(gait.reachReserve>=0)gait.feet.forEach((f,i)=>{
+     const a=m.legs[i],r=a.a+a.b-gait.reachReserve
+     const dx=f.p[0]-s.p[0]-a.hip[0]-gait.advanceGuard
+     const dz=f.p[2]-s.p[2]-a.hip[2]
+     const cap=f.p[1]-a.sole[1]+Math.sqrt(Math.max(0,r*r-dx*dx-dz*dz))
+     drop=Math.max(drop,z+m.initial.p[1]-cap)
+    })
+    gait.pelvisShift+=clamp(Math.min(.065,drop)-gait.pelvisShift,-.29*h,.42*h)
+    z-=gait.pelvisShift
+   }
   }
   const desiredV:V=[speed,speed*Math.tan(slope),0]
   if(human)desiredV[2]=gait.balance.velocity*gait.previewWeight

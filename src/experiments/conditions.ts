@@ -7,7 +7,7 @@ export const conditions:Record<string,Condition[]>={
  trail:[['起伏 · 双传感器',{}],['平面控制对照',{vision:0}],['主动测距 · 仅相机',{source:1}],['扇扫 · 仅雷达',{source:2}],
   ['碎石 · 24 mm',{bump:0,stones:24}],['连续上阶 · 30 mm',{bump:0,rise:30,policy:1}],['上坡 · 12%',{bump:0,grade:12}],
   ['湿路 · 横风',{rain:40,film:.62,wind:4,gust:.8}],['光学丢帧 80%',{loss:80}],['强衰减 · 停步',{visibility:.42}]],
- stair:[['感知上阶 · 30 mm',{}],['平面控制对照',{vision:0}],['下阶 · 30 mm',{rise:-30}],['上阶 · 40 mm',{rise:40}],['下阶 · 40 mm',{rise:-40}],
+ stair:[['感知上阶 · 30 mm',{}],['原站姿对照',{lower:0}],['平面控制对照',{vision:0}],['下阶 · 30 mm',{rise:-30}],['上阶 · 40 mm',{rise:40}],['下阶 · 40 mm',{rise:-40}],
   ['上阶 · 60 mm',{rise:60}],['仅相机',{source:1}],['仅扇扫',{source:2}],['完全失去测距',{loss:100}],
   ['光学延迟 · 250 ms',{latency:250}],['负载 · 1 kg',{payload:1}]],
  absorber:[['双臂 · 8 Hz',{}],['单梁 · 8 Hz',{twin:0}],['单梁 · 自由衰减',{twin:0,amplitude:0,pull:12}],['双臂 · 自由衰减',{amplitude:0,pull:12}],['低阶受迫 · 5.85 Hz',{frequency:5.85}],['高阶受迫 · 10.25 Hz',{frequency:10.25}],['接头内移 · 80 mm',{inset:80}],['弹性接头 · 20 kN/m',{stiffness:20}],['配重内移 · 35 mm',{arm:215}]],

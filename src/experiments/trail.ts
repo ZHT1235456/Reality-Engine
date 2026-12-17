@@ -21,6 +21,7 @@ export class Trail{
   const r=this.robot=new RobotSystem(human,p,h,true),m=r.model
   this.p=p
   r.walking.stairs=!!p.policy
+  if(human)r.brain.gait.kneeFlexion=p.lower*.001
   const index=this.host=human?m.tree.links.length-1:0
   const settings:SensorOptions={seed:p.seed,mode:p.optics,resolution:p.pixels,noise:p.depthNoise,
    rate:p.scanRate,loss:p.loss,latency:p.latency,columns:p.columns,exposure:1}
@@ -117,7 +118,7 @@ export class Trail{
   const s:Values={...r.read(),...this.eye.diagnostics(),...this.error,placement:+r.sense.estimate.ready,
    horizonDistance:q.ahead,observed:100*q.observed,density:q.count,available:100*q.known,
    mapAge:nav.latest?t-nav.latest.start:-1,updateCount:nav.map.grid.updates,poseReject:nav.noPose,
-   allowed:this.allowed,blind:+nav.frozen,skipped:nav.skipped,mapEnabled:+nav.map.enabled,
+   allowed:this.allowed,pelvisDrop:r.brain.gait.pelvisShift*1000,blind:+nav.frozen,skipped:nav.skipped,mapEnabled:+nav.map.enabled,
    windZ:this.air.windVelocity[2],rho:this.air.rho,film:1000*this.air.surface.height,wetGrip:r.env.spec.road.grip}
   for(const [j,f] of r.brain.gait.feet.entries()){
    const x=f.swing?f.goal:f.p
@@ -147,6 +148,7 @@ function fieldTest(human:boolean):Experiment{
   inputs:[p('target'),p(primary),param('vision','使用高程反馈','',1,0,1,1),
    {...param('source','建图来源','',0,0,2,1),choices:['相机 + 雷达','仅相机','仅雷达']},
    {...param('policy','地形先验','',human?1:0,0,1,1),choices:['局部曲面','横向等高踏面']},
+   ...(human?[{...param('lower','骨盆目标下调','mm',30,0,55,1),active:(p:Values)=>!!p.policy}]:[]),
    param('caution','观测失效时停步','',1,0,1,1,true),
    param('spacing','高程格距','mm',16,10,32,1),
    param('deskew','逐列姿态校正','',1,0,1,1),
@@ -164,7 +166,7 @@ function fieldTest(human:boolean):Experiment{
    channel('known','预瞄位置可估','%',1),channel('allowed','限速后目标','m/s',2),
    channel('mapAge','距上次更新','s',3),channel('updateCount','建图累计更新','次',0),channel('poseReject','无姿态配准','次',0),
    channel('windZ','横向风速','m/s',2),channel('film','地面积水','mm',4),channel('wetGrip','实际摩擦系数','',3),
-   ...sensorChannels,...base.channels],
+   ...(human?[channel('pelvisDrop','控制器目标下调','mm',1)]:[]),...sensorChannels,...base.channels],
   commands:[{id:'feed',name:'暂停建图',arg:0},{id:'feed',name:'恢复建图',arg:1},...base.commands!.filter(x=>['kick','stop','resume','fail','restore'].includes(x.id))],
   setup:(p,h)=>new Trail(human,p,h).rig()
  }
