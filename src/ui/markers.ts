@@ -14,7 +14,10 @@ export class Markers{
   this.entries=[];el('markers').replaceChildren()
   const marks:Mark[]=[]
   const id=l.def.id
-  if(id==='aerial'){
+  if(id==='spin'){
+   marks.push({id:'stand',part:'转子 2 · 自锁螺帽',title:'M02',signal:'rpm',unit:'rpm',digits:0},
+    {id:'stand',part:'固支夹具 · 锁紧盖',title:'管根',signal:'stress',unit:'MPa',digits:2})
+  }else if(id==='aerial'){
    marks.push({id:'quad',part:'扫描与定位套件 · 测距光窗',title:'LiDAR',signal:'laserHits',unit:'点',digits:0},
     {id:'quad',part:'飞控与导航 · GNSS 陶瓷天线',title:'定位',signal:'estError',unit:'m',digits:3})
   }else if(id==='endurance'){

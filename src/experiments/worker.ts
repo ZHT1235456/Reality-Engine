@@ -25,8 +25,8 @@ self.onmessage=(e:MessageEvent<Request>)=>{
   if(frame.field?.time===fieldTime)frame.field=undefined
   else fieldTime=frame.field?.time
  }
- if(!result.error&&l?.rig.grid?.liquid)for(const frame of result.frames){
-  // Liquid field snapshots are private Float32 copies. Never detach solver storage.
+ if(!result.error&&(l?.rig.grid?.liquid||l?.rig.grid?.skin))for(const frame of result.frames){
+  // Liquid and beam skin snapshots are private Float32 copies. Never detach solver storage.
   const a=frame.field!
   owned.push(...[a.x,...Object.values(a.scalars),...Object.values(a.vectors??{})].map(x=>x.buffer as ArrayBuffer))
  }

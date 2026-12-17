@@ -90,3 +90,9 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 `src/dynamics/series.ts` 导出的 `series(cells,h,load,limits)` 做一次不改变输入的负载求解。电流指令 `{type:'current',request:20}` 用 A，功率指令 `{type:'power',request:250}` 用 W，电调请求包含 `drives` 和 `hotel`。用 `new ThermalPack(options)` 创建四片电池，`advance(h,load,ambient,film)` 接收秒、负载、摄氏度、W/(m² K)。`flush()` 在离线区间结束时结算剩余热量，`values()` 返回含单位见实验通道的遥测。原始场使用 `grid.t`、`grid.heatFlux()`，体元顺序 X 最快。`ThermalPack` 可接入 `FlightSystem.supply`。
 
 体积分格使用 `Grid.volume`，`size, dims, center` 都在 owner 质心坐标系定义，导出 VTK STRUCTURED_POINTS 的 `CELL_DATA`，坐标为局部 SI，时间为最近热解时间。`FieldFrame.time` 可早于 `Frame.time`。两次热解之间体场数组只读共享，JSON 重复帧以 `fieldTick` 指向最近导出该场的帧。电量场与热解同步，每步电量另见 `values.soc0…3`。命令行示例 `node scripts/sim.ts thermal tab=16 amps=28 seconds=72`，长期对照 `node scripts/energy.ts` 后执行 `node scripts/energy-report.ts`。
+
+### 转子和频谱
+
+`new ElasticRotor(spec)` 接收自由跨、梁元、端部/附加质量、模态数、模态阻尼比、转动惯量、试重矩和重力。调用 `step(h,{shaft,drag,thrust,lateral})`，力矩为 N·m，力为 N，阻力矩传正的大小。`relative` 为电机相对转速 rad/s，`residual` 为含重力的机械能残差 J。`buildSpin(.25,4e-6,65e9,.02)` 返回台架装配及求解器。可用 `node scripts/sim.ts spin rpm=5100 internal=16000 seconds=4` 与 `node scripts/spin.ts`。
+
+`new Welch(hz,windowLength,hop?)` 要求长度为 2 的幂。连续记录一次传入 `append(array)`，不同调用视作断开的记录，`read()` 返回单边谱，`band(spectrum,lo,hi)` 计算带内格点统计。`spectrumAt(frames,index,channel,truth?)` 用截止该帧的记录重算，样本不足返回 undefined。加速度计谱真值只在采样时刻抽取。导出 `spectrumCSV([{name:'current',data}])`。原始标量中 `sample=1` 表示新样本，`samples` 是累计数，整窗前 `rms,centroid,spectrum` 为 −1。

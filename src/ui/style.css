@@ -171,7 +171,29 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.16)}
 [data-space=data].folded #analysis{right:var(--gutter)}
 .chartTitle{height:51px;flex:none;gap:10px;padding:0 6px}
 .chartTitle select{font-size:13px;color:var(--secondary);background:var(--tile);border-radius:10px}
-#pin{margin-left:auto;color:var(--secondary);font-size:12px;min-height:28px}
+#frequency{margin-left:auto;font-size:12px}
+#spectralInfo{font-size:12px;color:var(--secondary);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#spectralInfo.warning{color:var(--accent)}
+#analysis{container-type:inline-size}
+.chartTitle #signalVal{white-space:nowrap}
+.chartTitle button{flex:none}
+@container(max-width:810px){
+ .chartTitle{gap:4px}
+ #spectralInfo{display:none}
+ #pin,#frequency{font-size:0;gap:0}
+}
+@container(max-width:540px){
+ .chartTitle select{max-width:135px}
+ .chartTitle button{padding-inline:5px}
+ .chartTitle #signalVal{font-size:11px}
+ #downloadSpectrum{display:none}
+}
+@container(max-width:395px){
+ .chartTitle #signalVal{display:none}
+ .chartTitle #signal{max-width:115px}
+ #pin.active:before{display:none}
+}
+#pin{color:var(--secondary);font-size:12px;min-height:28px}
 #pin.active,#pin.active svg{color:var(--compare)}
 #pin.active:before{content:"";border-top:1px dashed var(--compare);width:14px}
 #signalVal{font:14px var(--mono);color:var(--accent);margin-left:4px}

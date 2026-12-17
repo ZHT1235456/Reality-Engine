@@ -20,6 +20,8 @@ import {desktop,attachDesktop,saveNative} from './ui/desktop.ts'
 import {theme,themes,restoreTheme,setTheme,type Theme} from './ui/themes.ts'
 import {el,icon,btn,layout} from './ui/layout.ts'
 import {mountAssembly,showComponent,assemblyCsv} from './ui/assembly.ts'
+import {drawSpectrum,spectra} from './ui/spectral-plot.ts'
+import {spectrumCSV,type Trace} from './sensors/trace.ts'
 import {drawPlot,format,sample} from './ui/plot.ts'
 import {Viewport,type Mode} from './view/viewport.ts'
 import {catalog,getExperiment} from './experiments/catalog.ts'
@@ -38,8 +40,9 @@ function createView(){
 }
 const view=createView()
 const worker=new Worker(new URL('./experiments/worker.ts',import.meta.url),{type:'module'})
-let epoch=0,waiting=0,playing=false,index=0,frames:Frame[]=[],pinned:Frame[]=[],recipe:Recipe,lab:Lab,def:Experiment
+let epoch=0,waiting=0,playing=false,index=0,frames:Frame[]=[],pinned:Trace[]=[],recipe:Recipe,lab:Lab,def:Experiment
 let last=performance.now(),debt=0,lastStats=last,drawn=0,simTime=0,solveMs=0,ticks=0,msgTimer=0
+let timeWindow:[number,number]|undefined
 let hover=-1,plotBounds:ReturnType<typeof drawPlot>,renderData=false
 let desiredTick=-1,estimatedStep=.15
 let live:ReturnType<typeof telemetry>
@@ -106,7 +109,8 @@ on('help',()=>modal('实验室操作说明',`
  <p>按 Ctrl K 搜索实验。仿真视图显示关键测量与前三个常用参数，点击全部参数可设置求解器。切换到装配或分析时，实验继续使用同一组数据。数值参数变更会重新初始化实验，带圆点标记的输入可在运行中变化。单位采用 SI 制，输入上的角度与长度例外已标明。</p>
  <dl><dt>空格</dt><dd>运行 / 暂停</dd><dt>→ / ←</dt><dd>单步 / 上一帧</dd><dt>R</dt><dd>按当前设置复位</dd><dt>F</dt><dd>聚焦所选零件或主刚体</dd><dt>I / Shift 拖动</dt><dd>在运动刚体的受力点绘制冲量箭头，方向在相机平面内。拖动 180 像素对应施加约束前，沿箭头方向的受力点速度增量 1 m/s。松开鼠标施加，Esc 取消。</dd><dt>1 ～ 4</dt><dd>默认、正视、俯视、侧视</dd></dl>
  <p>左键旋转，右键平移，滚轮缩放。点击三维对象检查真值。测量工具依次点选两个网格表面点，读数为世界坐标直线距离。冲量箭头使用压缩长度以显示大小趋势。</p>
- <p>点击关键读数可查看实时曲线。拖动刻度尺可回看已计算帧或继续计算到选定时刻，白色小三角标记输入操作。回放时按运行会先播放记录，再继续求解。对比按钮固定本次数据，同场景修改参数后虚线显示此前结果。存档保存初值、步数和操作记录，读取时由求解器重演。</p>
+ <p>点击关键读数可查看实时曲线，滚轮在图上缩放时间轴，双击恢复全程。拖动刻度尺可回看已计算帧或继续计算到选定时刻，白色小三角标记输入操作。回放时按运行会先播放记录，再继续求解。对比按钮固定本次数据，同场景修改参数后虚线显示此前结果。存档保存初值、步数和操作记录，读取时由求解器重演。</p>
+ <p>分析视图中的频谱按钮分析最近一段连续记录，当前输出至少需要 128 个点。转子台架的加速度计使用 2,048 点窗口，历史帧只读取当时已到达的样本。若没有固定对比曲线，虚线表示在相同时刻抽取的测点真值。频谱悬停查看频率与功率谱密度，聚焦图标放大主峰附近频带。</p>
  <p>配有相机和激光雷达的实验可进入感知视图。点击采集首圈或运行实验。点击图像或扫描图定位三维射线，方向键逐点移动。彩色数据下方显示有参考表面的有效率与平均绝对误差。黑色表示深度或激光缺测，误差图中红色为无参考表面的额外测量。点云真值校正使用发射时姿态，关闭后整圈使用最后一列姿态。</p>
  <p>物理模型的工程假设和适用范围见项目文档。接触冲量不代表峰值力。未独立验证的参数请勿用于安全判定。</p>`))
 function transport(){
@@ -162,6 +166,7 @@ function drawLegend(){
  if(!m)return
  const val=(v:number)=>v===0?'0':String(+v.toPrecision(4))
  e.querySelector('span')!.textContent=m.label+(m.unit?' · '+m.unit:'')
+ e.title=view.field?.volume&&view.mode==='glyph:flow'?'颜色表示热流密度，箭长按当前全场幅值的四次方根缩放。':''
  const [lo,hi]=e.querySelectorAll('b')
  lo.textContent=val(m.lo);hi.textContent=val(m.hi)
  e.querySelector('i')!.style.background=m.lo!==m.hi?'linear-gradient(90deg,'+m.colors.join(',')+')':m.colors[0]
@@ -185,8 +190,9 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe){
   renderParams();sel('hz').value=String(recipe.hz)
   return
  }
+ timeWindow=undefined
  def=next;playing=false;desiredTick=-1;estimatedStep=.15;debt=0;waiting=0;index=0
- if(old!==id){pinned=[];el('pin').classList.remove('active');sel('speed').value=def.duration<.1?'0.01×':(def.speed??1)+'×'}
+ if(old!==id){setFrequency(false);pinned=[];el('pin').classList.remove('active');sel('speed').value=def.duration<.1?'0.01×':(def.speed??1)+'×'}
  lab=prepared;frames=[initialFrame];recipe=restore??lab.recipe()
  if(old!==id&&innerWidth<880){el('hideTuning').click()}
  if(old!==id){view.follow=!!def.follow;el('follow').classList.toggle('active',view.follow)}
@@ -239,7 +245,7 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
  if(r.init){
   frames=r.frames;index=frames.length-1
   for(const a of recipe.actions)if(def.inputs.some(f=>f.live&&f.key===a.id))lab.p[a.id]=a.arg
-  renderParams()
+  renderParams();workspace.extend()
  }else if(r.frames.length){
   const atEnd=index===frames.length-1
   if(r.replace)frames[frames.length-1]=r.frames[0];else frames.push(...r.frames)
@@ -261,8 +267,13 @@ function renderParams(){
 }
 function fill(s:HTMLInputElement){s.style.setProperty('--pct',(s.valueAsNumber-Number(s.min))/(Number(s.max)-Number(s.min)||1)*100+'%')}
 function renderPanels(){
- workspace.setup(def);renderParams();sensors.bind(lab)
- live=telemetry(def,key=>{if(key)sel('signal').value=key;workspace.change('data')})
+ renderParams();workspace.setup(def);sensors.bind(lab)
+ live=telemetry(def,key=>{
+  const openSpectrum=def.id==='spin'&&key==='spectrum'
+  setFrequency(openSpectrum)
+  if(key)sel('signal').value=openSpectrum?'measured':key
+  workspace.change('data')
+ })
  el('nbody').textContent=String(lab.rig.visuals.length)
  el('objects').innerHTML=lab.rig.visuals.map(v=>`<div class="object" id="row-${v.id}">${btn('obj-'+v.id,v.style==='ground'?'Grid3x3':'Box',v.label,v.label)}${btn('eye-'+v.id,v.hidden?'EyeOff':'Eye','切换可见性')}</div>`).join('')
  for(const v of lab.rig.visuals){
@@ -293,9 +304,22 @@ function selectBody(id:string,part=''){
  renderData=true
 }
 view.onPick=selectBody
+function setFrequency(active:boolean){
+ el('frequency').classList.toggle('active',active)
+ el('frequency').setAttribute('aria-pressed',String(active))
+ el('peakView').hidden=el('spectralInfo').hidden=el('downloadSpectrum').hidden=!active
+ el('peakView').classList.remove('active')
+ chart.title=active?'':'滚轮以指针为中心缩放时间轴，双击恢复全程';el('tooltip').hidden=true;plotBounds=undefined
+}
 function plot(){
  const c=def.channels.find(c=>c.key===sel('signal').value)??def.channels[0]
- plotBounds=drawPlot(chart,frames,index,c,def.duration,pinned,hover)
+ if(el('frequency').classList.contains('active')){
+  el('peakView').title='放大主峰附近的频带';el('peakView').setAttribute('aria-label',el('peakView').title)
+  drawSpectrum(chart,frames,index,c,pinned,hover,el('peakView').classList.contains('active'));return
+ }
+ plotBounds=drawPlot(chart,frames,index,c,def.duration,pinned,hover,timeWindow)
+ el('peakView').hidden=!timeWindow
+ if(timeWindow){el('peakView').title='恢复完整时间轴';el('peakView').setAttribute('aria-label',el('peakView').title)}
  el('signalVal').textContent=printSignal(c,sample(c,current()))+' '+c.unit
 }
 function refresh(){
@@ -340,9 +364,21 @@ view.onMeasure=d=>notify('两点距离  '+d.toFixed(6)+' m',9000)
 toggle('labels',v=>view.annotations=markers.enabled=v)
 toggle('full',v=>{el('workspace').classList.toggle('full',v);el('full').innerHTML=icon(v?'Minimize2':'Maximize2')})
 on('focus',()=>view.orient('focus'))
+on('frequency',()=>{
+ const active=!el('frequency').classList.contains('active')
+ if(active&&def.id==='spin'&&['spectrum','rms','centroid'].includes(sel('signal').value))sel('signal').value='measured'
+ setFrequency(active);refresh()
+})
+on('peakView',()=>{if(el('frequency').classList.contains('active'))el('peakView').classList.toggle('active');else timeWindow=undefined;plot()})
+on('downloadSpectrum',()=>{
+ const c=def.channels.find(c=>c.key===sel('signal').value)!
+ const result=spectra(frames,index,c,pinned)
+ if(!result.length)return notify('还没有足够的连续样本。')
+ download('-'+c.key+'-psd.csv',spectrumCSV(result))
+})
 on('pin',()=>{
- if(!pinned.length&&frames.length<2){notify('请先运行一次实验。');return}
- pinned=pinned.length?[]:frames.slice(0,index+1);el('pin').classList.toggle('active',!!pinned.length)
+ if(!pinned.length&&index<1){notify('请先运行一次实验。');return}
+ pinned=pinned.length?[]:frames.slice(0,index+1).map(({time,tick,values})=>({time,tick,values}));el('pin').classList.toggle('active',!!pinned.length)
  notify(pinned.length?'已固定本次曲线，虚线表示参照组。':'已解除对比');plot()
 })
 pop('orient','views',[['home','默认视角'],['front','正视图'],['top','俯视图'],['side','侧视图'],['pad','基站全景']].map(([k,title])=>['view-'+k,title,()=>{
@@ -354,7 +390,17 @@ pop('orient','views',[['home','默认视角'],['front','正视图'],['top','俯�
  view.orient(k)
 }]))
 chart.onpointermove=e=>{hover=e.offsetX;plot()};chart.onpointerleave=()=>{hover=-1;plot()}
-chart.onclick=e=>{const d=plotBounds;if(d)go((e.offsetX-d.x0)/(d.x1-d.x0)*d.time/lab.dt)}
+chart.onclick=e=>{const d=plotBounds;if(d)go((d.origin+(e.offsetX-d.x0)/(d.x1-d.x0)*d.time)/lab.dt)}
+chart.ondblclick=()=>{timeWindow=undefined;el('peakView').classList.remove('active');plot()}
+chart.onwheel=e=>{
+ const d=plotBounds
+ if(!d||e.ctrlKey)return
+ e.preventDefault()
+ const alpha=Math.max(0,Math.min(1,(e.offsetX-d.x0)/(d.x1-d.x0)))
+ const span=Math.min(d.maxTime,Math.max(lab.dt*8,d.time*Math.exp(Math.sign(e.deltaY)*.28)))
+ const lo=Math.max(0,Math.min(d.maxTime-span,d.origin+alpha*(d.time-span)))
+ timeWindow=span===d.maxTime?undefined:[lo,lo+span];plot()
+}
 new ResizeObserver(()=>{if(def)plot()}).observe(chart)
 new ResizeObserver(()=>{if(def)renderData=true}).observe(el('timeline'))
 document.fonts.ready.then(()=>{renderData=true})

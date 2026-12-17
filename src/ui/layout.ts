@@ -7,7 +7,7 @@ export function icon(name:Icon,size=16){
 }
 export const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 export const btn=(id:string,i:Icon,title:string,label='',cl='')=>'<button id="'+id+'" class="'+cl+'" aria-label="'+title+'" title="'+title+'">'+icon(i,17)+label+'</button>'
-export const sceneIcons:Record<string,Icon>={thermal:'BatteryCharging',endurance:'Drone',aerial:'Drone',survey:'ScanLine',drop:'Orbit',elastic:'Magnet',projectile:'Route',stack:'Boxes',incline:'TriangleRight',wall:'ScanLine',rotor:'Axis3d',uav:'Drone',takeoff:'Move3d',prop:'Wind',landing:'Drone',shell:'Layers3',mpm:'Grid3x3',beam:'Activity',solid:'Boxes',fracture:'ScanLine',ugv:'Car',usv:'Ship',humanoid:'PersonStanding',quadruped:'Dog',fluid:'Waves',hertz:'Scan',pendulum:'Orbit',double:'Waypoints',gears:'Settings2',spring:'Activity'}
+export const sceneIcons:Record<string,Icon>={spin:'Activity',thermal:'BatteryCharging',endurance:'Drone',aerial:'Drone',survey:'ScanLine',drop:'Orbit',elastic:'Magnet',projectile:'Route',stack:'Boxes',incline:'TriangleRight',wall:'ScanLine',rotor:'Axis3d',uav:'Drone',takeoff:'Move3d',prop:'Wind',landing:'Drone',shell:'Layers3',mpm:'Grid3x3',beam:'Activity',solid:'Boxes',fracture:'ScanLine',ugv:'Car',usv:'Ship',humanoid:'PersonStanding',quadruped:'Dog',fluid:'Waves',hertz:'Scan',pendulum:'Orbit',double:'Waypoints',gears:'Settings2',spring:'Activity'}
 export function layout(){
  el('app').innerHTML=`
  <header>
@@ -44,7 +44,7 @@ export function layout(){
    <div id="legend" hidden><span></span><div><b></b><i></i><b></b></div></div>
    <section id="volumeTools" hidden aria-label="热场切片">
     <div><label class="select"><select id="volumeSlice" aria-label="查看热场切片"></select>${icon('ChevronDown',12)}</label>
-    ${btn('volumeSplit','Layers3','切换分层与原位','分层','active')}${btn('volumePeak','Crosshair','定位最热网格','热点')}</div>
+    ${btn('volumeFocus','Focus','仅观察机内电芯','近观')}${btn('volumeSplit','Layers3','切换分层与原位','分层','active')}${btn('volumePeak','Crosshair','定位最热网格','热点')}</div>
     <output id="volumePoint" hidden></output>
    </section>
    <div id="component" hidden></div>
@@ -74,7 +74,10 @@ export function layout(){
    <section id="analysis">
     <div class="chartTitle">
      <label class="select"><select id="signal" aria-label="选择测量曲线"></select>${icon('ChevronDown',12)}</label>
-     <span id="signalVal"></span>
+     <span id="signalVal"></span><span id="spectralInfo" hidden></span>
+     ${btn('frequency','Activity','切换时域曲线和 Welch 功率谱','频谱')}
+     ${btn('peakView','Focus','放大主峰附近的频带')}
+     ${btn('downloadSpectrum','Download','导出频谱和窗口信息 · CSV')}
      ${btn('pin','ChartNoAxesCombined','固定当前结果，再运行一次即可对比','对比')}
      ${btn('hideAnalysis','ChevronDown','收起曲线')}
     </div>

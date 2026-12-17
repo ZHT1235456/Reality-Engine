@@ -1,10 +1,11 @@
 import {el,icon} from './layout.ts'
 import {format,sample} from './plot.ts'
+import {traceIndices} from '../sensors/trace.ts'
 import {theme} from './themes.ts'
 import type {Channel,Frame,Experiment,Action} from '../experiments/lab.ts'
 
 const preferred:Record<string,string[]>={
- thermal:['peak','current','voltage','weakest'],endurance:['y','lift','minV','driveGain'],aerial:['y','estError','attError','power'],survey:['vx','stopGap','estError','laserHits'],usv:['surge','roll','draft','liters'],
+ spin:['rpm','tipZ','spectrum','modeHz'],thermal:['peak','current','voltage','weakest'],endurance:['y','lift','minV','driveGain'],aerial:['y','estError','attError','power'],survey:['vx','stopGap','estError','laserHits'],usv:['surge','roll','draft','liters'],
  quadruped:['comV','height','support','torque'],humanoid:['comV','distance','tilt','support'],
  uav:['y','rpm','lift','soc'],takeoff:['y','speed','rpm','soc'],ugv:['vx','distance','normal','tilt'],
  landing:['y','peak','armSet','fractures'],prop:['rpm','force','power','amps']
@@ -48,6 +49,12 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
  })
  return (frames:Frame[],i:number)=>{
   const scheme=theme(),m=frames[i].values
+  if(d.id==='spin'){
+   const error=m.invalid?'已越过小挠度范围 · 结果仅供诊断':m.clips?'加速度计超量程 · 削顶 '+m.clips+' 次':null
+   const title=error??(m.cutoff?'驱动断开 · 自由滑转':caption)
+   if(description.textContent!==title)description.textContent=title
+   description.classList.toggle('warning',!!error)
+  }
   if(bars.length){
    const total=bars.reduce((s,b)=>s+Math.max(0,m[b.key]),0)
    const alert=energy?(m.trip?'热保护已断开':m.weakest<1e-8?'最低电量已耗尽':m.limited?'限流中 · 上限 '+m.limit.toFixed(2)+' A':m.connected===0?'负载已断开':null):base==='water'?(m.displaced>0&&m.mass>m.capacity?'排水容量不足':Math.abs(m.roll)>80?'大角度倾覆':m.quayLoad>0?'接触码头':m.bedImpulse>0&&m.contacts?'水底接触':m.holeArea>0?'开口 '+m.holeArea.toFixed(1)+' cm² · '+m.inflow.toFixed(2)+' L/s':null):m.tripped?'倾倒保护 · 驱动已停':m.broken?'传动轴断裂 × '+m.broken:m.offline?'局部断电':m.active===0?'驱动已停':null
@@ -66,9 +73,10 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
    const p=context(trace)
    if(!p||i<1)continue
    const {w,h,c}=p
-   const count=Math.min(i,Math.ceil(w)),step=Math.min(i,Math.max(1,Math.round(i/frames[i].time*(d.speed??1)*2)))/count
+   const seconds=d.id==='spin'&&['rpm','tipZ'].includes(signal.key)?.08:2*(d.speed??1)
+   const span=Math.min(i,Math.max(1,Math.round(i/frames[i].time*seconds)))
    let lo=Infinity,hi=-Infinity
-   const values=Array.from({length:count+1},(_,j)=>v(Math.max(0,Math.round(i-(count-j)*step))))
+   const indices=traceIndices(i-span,i,w,v),values=indices.map(v),count=indices.length-1
    for(const x of values)if(Number.isFinite(x)){lo=Math.min(lo,x);hi=Math.max(hi,x)}
    if(!Number.isFinite(lo))continue
    const range=Math.max(2*10**-signal.digits,hi-lo)
@@ -78,8 +86,9 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
    g.addColorStop(0,color+'16');g.addColorStop(1,color+'d2')
    c.strokeStyle=g;c.lineWidth=1.25;c.beginPath()
    for(let j=0;j<=count;j++)if(Number.isFinite(values[j])){
-    if(!j||!Number.isFinite(values[j-1]))c.moveTo((w-3)*j/count,y(values[j]))
-    else c.lineTo((w-3)*j/count,y(values[j]))
+    const x=(w-3)*(1-(i-indices[j])/span)
+    if(!j||!Number.isFinite(values[j-1]))c.moveTo(x,y(values[j]))
+    else c.lineTo(x,y(values[j]))
    }
    c.stroke()
    if(Number.isFinite(values[count])){c.fillStyle=color;c.beginPath();c.arc(w-3,y(values[count]),2,0,2*Math.PI);c.fill()}

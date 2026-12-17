@@ -31,6 +31,7 @@ export class Viewport{
  field?:FieldView;ocean?:OceanView
  stage=new T.Group()
  mode:Mode='solid';follow=false;traces=true;grid=true;followOffset=new T.Vector3()
+ volumeFocus?:{target:T.Vector3;eye:T.Vector3;body:T.Vector3}
  lab!:Lab;primary='';span=1;eye:V=[1,1,1];look:V=[0,0,0]
  selected='';part='';onPick?:(id:string,part?:string)=>void;onMeasure?:(length:number)=>void;onCell?:(index:number)=>void
  boxHelper=new T.Box3Helper(new T.Box3(),0x6feed7)
@@ -98,6 +99,7 @@ export class Viewport{
   this.camera.updateProjectionMatrix();this.dirty=true
  }
  load(lab:Lab){
+  this.volumeFocus=undefined
   this.field?.dispose();dispose(this.world);this.world=new T.Group();this.scene.add(this.world)
   this.contactArrows=[];this.helpers.clear();this.objects.clear();this.shells.clear();this.colliders.clear();this.paths.clear();this.vectors.clear()
   this.lab=lab;this.primary=lab.rig.primary.id;this.selected='';this.part='';this.section=false;this.renderer.localClippingEnabled=false;this.lastFrame=undefined
@@ -148,11 +150,14 @@ export class Viewport{
   }
   const grid=lab.rig.grid
   this.field=grid?new FieldView(grid,grid.owner?this.shells.get(grid.owner)!:this.world,this.span):undefined
+  if(this.field?.grid.skin)for(const m of [this.field.paint,this.field.plain,this.field.wire])m.clippingPlanes=[this.sectionPlane]
   this.guidance=lab.def.id==='aerial'&&lab.rig.field?new Guidance(this.world,lab.rig.field()):undefined
   this.scan=lab.rig.sensors?new ScanOverlay(this.world,lab.rig.sensors.config):undefined
   this.stage.visible=this.grid;this.setMode(this.mode);this.orient('home');this.update(lab.frame(),[],0)
  }
  setMode(mode:Mode){
+  const showPack=!!this.field?.grid.overlay&&!!this.field.volume&&(mode.startsWith('field:')||mode.startsWith('glyph:'))
+  if(!showPack&&this.volumeFocus)this.inspectVolume(false)
   this.mode=mode
   for(const [id,g] of this.shells){
    g.visible=mode!=='collision'
@@ -161,26 +166,50 @@ export class Viewport{
    g.traverse(o=>{if(o instanceof T.Mesh){
     const m=o.material as T.MeshStandardMaterial
     if(!('originalOpacity' in m.userData)){m.userData.originalOpacity=m.opacity;m.userData.originalTransparent=m.transparent;m.userData.originalWrite=m.depthWrite}
-    const alpha=mode==='xray'||m.userData.originalTransparent
+    const packContext=showPack&&!!o.userData.part
+    const alpha=mode==='xray'||packContext||m.userData.originalTransparent
      if(m.transparent!==alpha)m.needsUpdate=true
      m.wireframe=mode==='wire';m.transparent=alpha
-    m.opacity=mode==='xray'?.3:m.userData.originalOpacity
-    m.depthWrite=mode==='xray'?false:m.userData.originalWrite
+    m.opacity=packContext?.105:mode==='xray'?.3:m.userData.originalOpacity
+    m.depthWrite=packContext||mode==='xray'?false:m.userData.originalWrite
    }})
   }
   this.dirty=true
  }
+ volumeCenter(f:Frame){
+  const b=f.bodies[this.primary]
+  return new T.Vector3(...this.field!.volume!.spec.center).applyQuaternion(new T.Quaternion(...b.q)).add(new T.Vector3(...b.p))
+ }
+ inspectVolume(active:boolean){
+  const f=this.lastFrame,u=this.field?.volume
+  if(!f||!u||active===!!this.volumeFocus)return
+  const body=new T.Vector3(...f.bodies[this.primary].p)
+  if(active){
+   this.volumeFocus={target:this.controls.target.clone(),eye:this.camera.position.clone(),body}
+   this.orient('home')
+  }else if(this.volumeFocus){
+   const b=this.volumeFocus,off=this.follow?body.sub(b.body):new T.Vector3()
+   this.camera.position.copy(b.eye).add(off);this.controls.target.copy(b.target).add(off)
+   this.controls.update();this.volumeFocus=undefined
+  }
+  this.dirty=true
+ }
  orient(view:string){
-  const target=new T.Vector3(...this.look),eye=new T.Vector3(...this.eye),dist=eye.distanceTo(target)
+  const target=new T.Vector3(...this.look),eye=new T.Vector3(...this.eye)
+  let dist=eye.distanceTo(target)
   if(this.lab.def.follow&&this.lastFrame&&view!=='pad'){
    const point=new T.Vector3(...this.lastFrame.bodies[this.primary].p).add(this.followOffset)
    eye.add(point.clone().sub(target));target.copy(point)
+  }
+  if(this.volumeFocus&&this.lastFrame&&this.field?.volume){
+   target.copy(this.volumeCenter(this.lastFrame));dist=2.05*Math.max(...this.field.volume.spec.size)
+   eye.set(-.26,.9,1).normalize().multiplyScalar(dist).add(target)
   }
   if(view==='pad'&&this.guidance){target.set(0,.86,0);eye.set(5.4,11.68,9.65)}
   if(view==='top')eye.copy(target).add(new T.Vector3(0,dist,.00001))
   if(view==='front')eye.copy(target).add(new T.Vector3(0,.0001,dist))
   if(view==='side')eye.copy(target).add(new T.Vector3(dist,.0001,0))
-  if(view==='focus'&&this.objects.has(this.selected||this.primary)){
+  if(view==='focus'&&!this.volumeFocus&&this.objects.has(this.selected||this.primary)){
    const box=new T.Box3().setFromObject(this.selectedObject()??this.shells.get(this.primary)!)
    if(!box.isEmpty()){
     box.getCenter(target)
@@ -190,6 +219,7 @@ export class Viewport{
   this.controls.target.copy(target);this.camera.position.copy(eye);this.controls.update();this.dirty=true
  }
  selectedObject(){
+  if(this.field?.grid.skin?.part===this.part&&this.field?.group.visible&&this.field.shaded?.visible)return this.field.shaded
   return (this.part?this.cad.get(this.selected)?.entries.find(e=>e.part.name===this.part)?.mesh:undefined)??this.shells.get(this.selected)
  }
  select(id:string,part=''){this.selected=id;this.part=part;this.dirty=true}
@@ -206,7 +236,9 @@ export class Viewport{
   const objects=[...group.values()].filter(o=>o.parent!.visible)
   if(this.measuring&&this.stage.visible)objects.push(this.stage)
   const volume=this.field?.volume
-  const hit=this.ray.intersectObjects(objects,true).find(h=>{
+  const hits=this.ray.intersectObjects(objects,true)
+  const through=!!volume&&this.field?.group.visible&&this.field?.grid.overlay&&volume.tiles.visible&&this.mode!=='collision'
+  const hit=(through?hits.find(h=>h.object===volume.tiles):undefined)??hits.find(h=>{
    if(!(h.object instanceof T.Mesh)||this.section&&h.object.userData.part&&this.sectionPlane.distanceToPoint(h.point)<0)return false
    for(let t:T.Object3D|null=h.object;t;t=t.parent)if(!t.visible)return false
    return h.object!==this.field?.arrows
@@ -239,10 +271,21 @@ export class Viewport{
    this.sectionPlane.setFromNormalAndCoplanarPoint(new T.Vector3(0,0,-1).applyQuaternion(new T.Quaternion(...base.q)),new T.Vector3(...base.p))
   }
   for(const [id,s] of this.cad)s.update(this.explode,this.hiddenParts,this.cut,this.lab.rig.motion?.(id,f.extra))
+  if(this.field?.grid.skin){
+   const {skin,owner}=this.field.grid
+   const e=this.cad.get(owner!)?.entries.find(x=>x.part.name===skin.part)
+   this.field.group.visible=!!e?.mesh.visible&&!this.explode
+   if(this.field.group.visible&&e?.part.stock.kind==='tube'){
+    // Keep the original tube inside the support. From its end on,
+    // geometry comes from the deformed beam sections.
+    e.mesh.scale.y=skin.clampLength/e.part.stock.length
+    e.mesh.translateY((skin.clampLength-e.part.stock.length)/2)
+   }else this.field.legend=undefined
+  }
   if(this.field?.volume&&this.field.group.visible){
    const g=this.field.grid
    for(const e of this.cad.get(g.owner!)?.entries??[]){
-    if(!g.overlay||e.part.name==='电池与供电 · 4S 3300 mAh')e.mesh.visible=false
+    if(!g.overlay||this.volumeFocus||e.part.name==='电池与供电 · 4S 3300 mAh')e.mesh.visible=false
    }
   }
   for(const [id,g] of this.objects){
@@ -278,7 +321,7 @@ export class Viewport{
    }
    const line=this.paths.get(id)
    if(line){
-    line.visible=g.visible&&this.traces&&index>0&&(!this.cad.size||id===(this.selected||this.primary))
+    line.visible=g.visible&&!this.volumeFocus&&this.traces&&index>0&&(!this.cad.size||id===(this.selected||this.primary))
     if(line.visible){
      const step=Math.max(1,Math.ceil(index/640)),points=line.geometry.getAttribute('position')
      let count=0
@@ -294,8 +337,8 @@ export class Viewport{
    a.visible=true;a.position.set(...e.x);a.setDirection(new T.Vector3(...e.n));a.setColor(0xff9671)
    a.setLength(this.span*.15*Math.tanh(e.jn*2))
   })
-  if(this.follow){
-   const target=new T.Vector3(...f.bodies[this.primary].p).add(this.followOffset)
+  if(this.follow||this.volumeFocus){
+   const target=this.volumeFocus?this.volumeCenter(f):new T.Vector3(...f.bodies[this.primary].p).add(this.followOffset)
    this.camera.position.add(target.clone().sub(this.controls.target));this.controls.target.copy(target)
   }
   this.lastFrame=f;this.dirty=true

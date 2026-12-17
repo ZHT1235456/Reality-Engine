@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {surface} from './cad.ts'
 import {VolumeView} from './volume.ts'
 import {TankView} from './tank.ts'
 import {gridRange,type Scalar,type FieldFrame,type Grid} from '../experiments/fields.ts'
@@ -36,8 +37,13 @@ export class FieldView{
     for(const m of [this.plain,this.paint]){m.polygonOffset=true;m.polygonOffsetFactor=-3;m.polygonOffsetUnits=-4}
    }
    if(!g.faces)throw Error('Missing grid boundary')
+   if(g.skin){
+    this.geom.setAttribute('uv',new T.Float32BufferAttribute(g.skin.uv,2))
+    this.plain.dispose();this.plain=surface('carbon',0x595f69);this.plain.side=T.DoubleSide
+   }
    this.geom.setIndex(g.faces)
    const s=this.shaded=new T.Mesh(this.geom,this.plain)
+   if(g.skin)s.userData.part=g.skin.part
    s.castShadow=s.receiveShadow=true
    const pairs=new Set<string>(),segments:number[]=[]
    const links=(i:number,j:number)=>{
@@ -70,6 +76,7 @@ export class FieldView{
  }
  dispose(){
   this.cloud?.dispose();this.arrows?.dispose();this.volume?.tiles.dispose()
+  this.plain.map?.dispose()
   for(const m of [this.plain,this.paint,this.wire])m.dispose()
  }
  update(f:FieldFrame,mode:string){
@@ -114,6 +121,9 @@ export class FieldView{
    this.cloud.boundingSphere=null;this.cloud.boundingBox=null
   }
   if(this.shaded&&this.edges){
+   if(g.skin&&!m&&mode!=='wire'){
+    this.geom.computeVertexNormals()
+   }
    this.shaded.material=m?this.paint:this.plain
    this.plain.transparent=mode==='xray'||mode==='mesh'
    this.plain.opacity=mode==='mesh'?.1:mode==='xray'?.27:1;this.plain.depthWrite=!this.plain.transparent
@@ -126,17 +136,19 @@ export class FieldView{
    const arrows=this.arrows
    arrows.visible=!!(magnitude&&v)
    if(magnitude&&v){
+    let maxFlow=0
+    if(this.volume)for(const m of magnitude)maxFlow=Math.max(maxFlow,m)
     const up=new T.Vector3(0,1,0),q=new T.Quaternion(),p=new T.Vector3(),d=new T.Vector3(),r=new T.Vector3()
     const a=f.vectors![v.key]
     let n=0
     for(let i=0;i<g.count;i++){
      if(this.volume&&!this.volume.included(i))continue
      const scale=this.volume?this.volume.spec.size[0]*.51/Math.max(1,this.volume.spec.dims[0]/12):this.span
-     const length=scale*.16*(this.volume?Math.tanh(Math.sqrt(v.scale*magnitude[i])):Math.tanh(v.scale*magnitude[i]))
+     const length=this.volume&&maxFlow?scale*(this.volume.slice?.24:.14)*(magnitude[i]/maxFlow)**.25:scale*.16*Math.tanh(v.scale*magnitude[i])
      if(length<this.span*.00001)continue
      p.fromArray(f.x,3*i);this.volume?.place(p,i);d.fromArray(a,3*i).normalize()
      q.setFromUnitVectors(up,d)
-     const thickness=clamp(length,scale*.055,scale*.112)
+     const thickness=this.volume?.slice?Math.min(1.5*length,scale*.226):clamp(length,scale*.055,scale*.112)
      matrix.compose(p,q,r.set(thickness,length,thickness))
      arrows.setMatrixAt(n,matrix);arrows.setColorAt(n++,c.fromBufferAttribute(this.rgb,i))
     }
