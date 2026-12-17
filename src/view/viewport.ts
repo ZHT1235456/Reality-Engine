@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {FieldView} from './fields.ts'
 import {theme,monochrome} from '../ui/themes.ts'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {illuminate,floorGrid,dropBench} from './studio.ts'
@@ -7,7 +8,7 @@ import type {Lab,Frame} from '../experiments/lab.ts'
 import type {V} from '../math/linear.ts'
 import {CadView,mechanismMotion,gearModel,linkModel} from './cad.ts'
 
-export type Mode='solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'
+export type Mode='solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|`field:${string}`|`glyph:${string}`
 export class Viewport{
  scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,.001,200)
  renderer:T.WebGLRenderer;controls:OrbitControls;host:HTMLElement
@@ -19,6 +20,7 @@ export class Viewport{
  paths=new Map<string,T.Line>()
  vectors=new Map<string,T.ArrowHelper>()
  helpers=new Map<string,T.AxesHelper>()
+ field?:FieldView
  stage=new T.Group()
  mode:Mode='solid';follow=false;traces=true;grid=true
  lab!:Lab;primary='';span=1;eye:V=[1,1,1];look:V=[0,0,0]
@@ -64,7 +66,7 @@ export class Viewport{
   if(w&&h){this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.dirty=true}
  }
  load(lab:Lab){
-  dispose(this.world);this.world=new T.Group();this.scene.add(this.world)
+  this.field?.dispose();dispose(this.world);this.world=new T.Group();this.scene.add(this.world)
   this.contactArrows=[];this.helpers.clear();this.objects.clear();this.shells.clear();this.colliders.clear();this.paths.clear();this.vectors.clear()
   this.lab=lab;this.primary=lab.rig.primary.id;this.selected='';this.part='';this.section=false;this.renderer.localClippingEnabled=false;this.lastFrame=undefined
   this.cad.clear();this.hiddenParts.clear();this.explode=0;this.cut=false;this.motion=mechanismMotion(this.world,lab.def.id)
@@ -104,10 +106,14 @@ export class Viewport{
    const helper=new T.AxesHelper(span*.09);g.add(helper);this.helpers.set(v.id,helper)
    const arrow=new T.ArrowHelper(new T.Vector3(0,1,0),new T.Vector3(),1,0x61efc9);this.vectors.set(v.id,arrow);this.world.add(arrow)
    if(b.mass>0){
-    const line=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:v.id===this.primary?theme().chart:theme().compare,transparent:true,opacity:.68}))
+    const geometry=new T.BufferGeometry()
+    geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(642*3),3).setUsage(T.DynamicDrawUsage))
+    const line=new T.Line(geometry,new T.LineBasicMaterial({color:v.id===this.primary?theme().chart:theme().compare,transparent:true,opacity:.68}))
     line.frustumCulled=false;this.paths.set(v.id,line);this.world.add(line)
    }
   }
+  const grid=lab.rig.grid
+  this.field=grid?new FieldView(grid,grid.owner?this.shells.get(grid.owner)!:this.world,this.span):undefined
   this.stage.visible=this.grid;this.setMode(this.mode);this.orient('home');this.update(lab.frame(),[],0)
  }
  setMode(mode:Mode){
@@ -171,6 +177,7 @@ export class Viewport{
  }
  update(f:Frame,history:Frame[],index:number){
   this.motion?.(f)
+  if(f.field)this.field?.update(f.field,this.mode)
   this.renderer.localClippingEnabled=this.section
   if(this.section){
    const base=f.bodies[this.primary]
@@ -189,11 +196,12 @@ export class Viewport{
    }
    const line=this.paths.get(id)
    if(line){
-    line.visible=g.visible&&this.traces&&index>0
+    line.visible=g.visible&&this.traces&&index>0&&(!this.cad.size||id===(this.selected||this.primary))
     if(line.visible){
-     const points:T.Vector3[]=[],step=Math.max(1,Math.floor(index/640))
-     for(let i=0;i<index;i+=step){const s=history[i].bodies[id];if(s)points.push(new T.Vector3(...s.p))}
-     points.push(g.position.clone());line.geometry.dispose();line.geometry=new T.BufferGeometry().setFromPoints(points)
+     const step=Math.max(1,Math.ceil(index/640)),points=line.geometry.getAttribute('position')
+     let count=0
+     for(let i=0;i<index;i+=step){const s=history[i].bodies[id];if(s)points.setXYZ(count++,...s.p)}
+     points.setXYZ(count++,...b.p);points.needsUpdate=true;line.geometry.setDrawRange(0,count)
     }
    }
   }

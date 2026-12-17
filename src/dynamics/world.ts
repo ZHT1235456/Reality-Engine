@@ -5,9 +5,9 @@ import {firstTOI} from '../collision/ccd.ts'
 import {ContactRow,contacts,type Cache,type ContactEvent,type Constraint,type Point} from '../constraints/contact.ts'
 
 export interface WorldOptions{
- gravity:V;iterations:number;positionIterations:number;skin:number;slop:number;bounceThreshold:number;maxSplits:number;ccd:boolean;warmStart:boolean
+ gravity:V;iterations:number;positionIterations:number;skin:number;slop:number;bounceThreshold:number;maxSplits:number;midpointConstraints:boolean;ccd:boolean;warmStart:boolean
 }
-const defaults:WorldOptions={gravity:[0,-9.81,0],iterations:24,positionIterations:4,skin:0.0004,slop:1e-5,bounceThreshold:0.06,maxSplits:32,ccd:true,warmStart:true}
+const defaults:WorldOptions={gravity:[0,-9.81,0],iterations:24,positionIterations:4,skin:0.0004,slop:1e-5,bounceThreshold:0.06,maxSplits:32,midpointConstraints:false,ccd:true,warmStart:true}
 export type Snapshot={time:number;tick:number;bodies:Record<string,BodyState>;cache:[string,import('../constraints/contact.ts').CachePoint[]][];previousH:number}
 export class World{
  options:WorldOptions
@@ -18,6 +18,7 @@ export class World{
  cache:Cache=new Map()
  time=0;tick=0;previousH=0
  events:ContactEvent[]=[]
+ afterSubstep?: (dt:number,t:number)=>void
  frame?:MovingFrame
  stats={candidates:0,contacts:0,splits:0,maxDepth:0}
  constructor(options:Partial<WorldOptions>={}){
@@ -72,6 +73,7 @@ export class World{
     for(const j of joints)j.solve()
     for(const r of rows)r.solve()
   }
+  for(const r of rows)r.measure()
   for(let i=0;i<positionIterations;i++)for(const r of rows)r.project(slop)
   if(!instant){this.cache.clear();this.previousH=h}
   for(const r of rows){
@@ -113,13 +115,27 @@ export class World{
    const constrained=new Set<Body>()
    for(const p of active){constrained.add(p.a);constrained.add(p.b)}
    for(const j of this.constraints)for(const b of j.bodies)constrained.add(b)
+   const initial=o.midpointConstraints?new Map<Body,{v:V;L:V}>():undefined
+   if(initial){
+    for(const b of constrained)if(b.invMass)initial.set(b,{v:b.v,L:b.L})
+    for(const j of this.constraints)j.beginMidpoint?.()
+   }
    for(const b of dynamic)b.kick(acc.get(b)!,constrained.has(b)?h:h/2)
    this.solve(active,h,false)
    for(const b of dynamic){
-    if(norm2(b.v)||norm2(b.L))b.drift(h)
+    const old=initial?.get(b)
+    if(old){
+     const endV=b.v,endL=b.L
+     b.v=scale(add(old.v,endV),.5);b.L=scale(add(old.L,endL),.5);b.sync()
+     b.drift(h)
+     b.v=endV;b.L=endL;b.sync()
+    }else if(norm2(b.v)||norm2(b.L))b.drift(h)
     if(!constrained.has(b))b.kick(acc.get(b)!,h/2)
    }
-   this.time+=h;remaining-=h;points=this.detect()
+   this.time+=h;remaining-=h
+   for(const j of this.constraints)j.complete?.(h,this.time)
+   this.afterSubstep?.(h,this.time)
+   points=this.detect()
   }
   if(points.some(p=>p.pre< -o.bounceThreshold))this.solve(points,0,true)
  }

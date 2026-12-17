@@ -5,7 +5,7 @@ import {buildQuad,footY,armGroups,type QuadDesign} from '../models/quad.ts'
 import {bodyFromAssembly} from '../geometry/assembly.ts'
 import {FlightComputer} from '../control/flight.ts'
 import {Avionics,type Navigation} from '../sensors/sample.ts'
-import {add,sub,scale,norm,zero,identity,Y,rotate,unrotate,expQ,cross,mul,clamp,type V,type Q} from '../math/linear.ts'
+import {add,sub,scale,norm,zero,identity,Y,rotate,unrotate,expQ,cross,mul,clamp,dot,type V,type Q} from '../math/linear.ts'
 import {propeller,drag,radToRPM,bemt,effectivePolar} from '../aero/propeller.ts'
 import {floor} from './rigid.ts'
 import {param,gravity,channel,type Values,type Experiment,type Rig} from './lab.ts'
@@ -14,6 +14,7 @@ type Motion=NonNullable<Rig['motion']>
 export class FlightSystem{
  world:World;primary:Body;design:QuadDesign;flight:FlightComputer;avionics:Avionics
  battery=new Battery();rotors:Rotor[];nav?:Navigation;params:Values
+ mount?:(i:number)=>{body:Body;point:V;axis:V}
  running:boolean;cutoff=false;nextControl=0;controlTime=0
  lift=0;power=0;wind=0;commandWind=0;gustUntil=0;impulse=0;lastImpulse=0
  arms=Array.from({length:4},()=>({rotation:identity(),offset:zero(),detached:false}))
@@ -70,22 +71,21 @@ export class FlightSystem{
   let amps=voltage>0?4.5/voltage:0
   this.rotors.forEach((rotor,i)=>{
    const geo=this.design.rotors[i],arm=this.arms[i]
-   const mount=add(geo.pivot,arm.offset),point=b.world(sub(mount,this.design.model.props.center))
-   const axis=rotate(mul(b.q,arm.rotation),Y)
-   const axial=unrotate(mul(b.q,arm.rotation),sub(b.velocityAt(point),[this.wind,0,p.crosswind??0]))[1]
+   const {body,point,axis}=this.mount?.(i)??{body:b,point:b.world(sub(add(geo.pivot,arm.offset),this.design.model.props.center)),axis:rotate(mul(b.q,arm.rotation),Y)}
+   const axial=dot(axis,sub(body.velocityAt(point),[this.wind,0,p.crosswind??0]))
    const spinning=this.running&&!this.cutoff&&!arm.detached
    const r=rotor.step(spinning?this.flight.targets[i]:0,h,voltage,p.rho,axial,point[1],p.ambient??25)
    amps+=r.busCurrent
    this.actualRPM[i]=rotor.omega*radToRPM
    this.induced[i]=r.induced;this.thrusts[i]=arm.detached?0:r.thrust
-   const F=scale(axis,this.thrusts[i])
+   const F=scale(axis,r.thrust)
    this.loads[i]=F
-   if(!arm.detached){
-    b.applyForce(F,point)
+   if(!arm.detached||body!==b){
+    body.applyForce(F,point)
     // Equal and opposite motor torque plus gyroscopic transport of rotor spin.
-    const gyro=cross(b.w,scale(axis,geo.hand*rotor.inertia*rotor.omega))
-    b.applyTorque(sub(scale(axis,-geo.hand*r.shaft),gyro))
-    this.lift+=F[1]
+    const gyro=cross(body.w,scale(axis,geo.hand*rotor.inertia*rotor.omega))
+    body.applyTorque(sub(scale(axis,-geo.hand*r.shaft),gyro))
+    if(!arm.detached)this.lift+=F[1]
    }
   })
   this.battery.step(amps,h);this.power=amps*this.battery.voltage

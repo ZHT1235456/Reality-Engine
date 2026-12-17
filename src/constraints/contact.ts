@@ -6,8 +6,8 @@ import type {Proxy} from '../collision/bvh.ts'
 export type Point=Hit & {a:Body;b:Body;tagA:string;tagB:string;key:string;pre:number}
 export type CachePoint={localA:V;localB:V;n:V;normal:number;tangent:V}
 export type Cache=Map<string,CachePoint[]>
-export interface Constraint{prepare(h:number):void;solve():void; bodies:Body[]}
-export type ContactEvent={time:number;duration:number;a:string;b:string;tagA:string;tagB:string;x:V;n:V;depth:number;jn:number;jt:V;before:number;after:number;impact:boolean}
+export interface Constraint{beginMidpoint?():void;prepare(h:number):void;solve():void; complete?(h:number,t:number):void; bodies:Body[]}
+export type ContactEvent={time:number;duration:number;a:string;b:string;tagA:string;tagB:string;x:V;n:V;depth:number;jn:number;jt:V;before:number;after:number;impact:boolean;work:number}
 const relative=(a:Body,b:Body,x:V)=>sub(b.velocityAt(x),a.velocityAt(x))
 export function contacts(pairs:[Proxy,Proxy][],skin:number){
  const out:Point[]=[]
@@ -38,9 +38,10 @@ export class ContactRow{
  p:Point;target:number;normal=0;friction=zero();spin=0;roll=zero()
  t:V;u:V;kn:number;kt:number;ku:number
  mus:number;mud:number;mr:number;ms:number;impact:boolean
- la:V;lb:V
+ la:V;lb:V;initialV:V;initialW:V;work=0
  constructor(p:Point,threshold:number,cache?:CachePoint[]){
   const {a,b,x,n,pre}=p
+  this.initialV=relative(a,b,x);this.initialW=sub(b.w,a.w)
   this.p=p;this.t=tangent(n);this.u=cross(n,this.t)
   this.kn=1/inverseMass(a,b,x,n)
   this.kt=1/inverseMass(a,b,x,this.t)
@@ -91,6 +92,12 @@ export class ContactRow{
    }
   }
  }
+ /** Impulse work with both velocities sampled before changing configuration. */
+ measure(){
+  const {a,b,x,n}=this.p
+  this.work=.5*(dot(plus(this.friction,n,this.normal),add(this.initialV,relative(a,b,x)))+
+   dot(plus(this.roll,n,this.spin),add(this.initialW,sub(b.w,a.w))))
+ }
  /** Nonlinear position projection with no extra separating speed. */
  project(slop:number){
   const {a,b,x,n,depth}=this.p
@@ -109,6 +116,6 @@ export class ContactRow{
  }
  event(time:number,duration:number):ContactEvent{
   const {a,b,tagA,tagB,x,n,pre,depth}=this.p
-  return {time,duration,a:a.id,b:b.id,tagA,tagB,x,n,depth,jn:this.normal,jt:this.friction,before:pre,after:dot(relative(a,b,x),n),impact:this.impact}
+  return {time,duration,a:a.id,b:b.id,tagA,tagB,x,n,depth,jn:this.normal,jt:this.friction,work:this.work,before:pre,after:dot(relative(a,b,x),n),impact:this.impact}
  }
 }

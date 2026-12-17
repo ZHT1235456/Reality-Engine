@@ -53,7 +53,7 @@
       "id": "al6061",
       "name": "铝合金",
       "grade": "6061-T6 / T651",
-      "condition": "AA 典型值，ν 为资料估算。导热率约 25 °C，线膨胀系数为 20–100 °C 平均值，伸长率对应 1/16 in 试样。",
+      "condition": "AA 典型值，ν 为资料估算。导热率约 25 °C，线膨胀系数为 20–100 °C 平均值，伸长率对应 1/16 in 试样。KIC 为 TL 取向。",
       "source": "https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=MA6061T6",
       "model": "isotropic",
       "rho": 2700,
@@ -64,7 +64,8 @@
       "k": 167,
       "cp": 896,
       "alpha": 0.0000236,
-      "failureStrain": 0.12
+      "failureStrain": 0.12,
+      "Kic": 29000000
     },
     {
       "id": "ti64",

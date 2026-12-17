@@ -1,3 +1,4 @@
+import {gridVtk,type Grid} from './fields.ts'
 import type {Frame,Recipe} from './lab.ts'
 function csvCell(value:unknown){
  const s=value===undefined?'':String(value)
@@ -12,10 +13,14 @@ export function bodyCsv(frames:Frame[]){
  const header='tick,time_s,id,mass_kg,x,y,z,vx,vy,vz,ax,ay,az,qx,qy,qz,qw,wx,wy,wz,Lx,Ly,Lz'
  return [header,...frames.flatMap(f=>Object.entries(f.bodies).map(([id,b])=>[f.tick,f.time,id,b.mass,...b.p,...b.v,...b.a,...b.q,...b.w,...b.L].map(csvCell).join(',')))].join('\r\n')+'\r\n'
 }
-export function vtk(frame:Frame){
+export function vtk(frame:Frame,grid?:Grid){
+ if(grid&&frame.field)return gridVtk(grid,frame.field,frame.time)
  const entries=Object.entries(frame.bodies),b=entries.map(e=>e[1]),n=b.length
  const lines=['# vtk DataFile Version 3.0','Reality Engine - SI - '+frame.time+' s','ASCII','DATASET POLYDATA','POINTS '+n+' double',...b.map(v=>v.p.join(' ')),'VERTICES '+n+' '+n*2,...b.map((_,i)=>'1 '+i),'POINT_DATA '+n,'SCALARS mass double 1','LOOKUP_TABLE default',...b.map(v=>v.mass)]
  for(const k of ['v','w','a','L'] as const)lines.push('VECTORS '+k+' double',...b.map(v=>v[k].join(' ')))
  return lines.join('\n')+'\n'
 }
-export function json(recipe:Recipe,frames:Frame[]){return JSON.stringify({schema:'reality-engine/1',units:'SI',recipe,frames})+'\n'}
+export function json(recipe:Recipe,frames:Frame[],grid?:Grid){
+ const expand=(_key:string,x:unknown)=>x instanceof Float64Array||x instanceof Float32Array?Array.from(x):x
+ return JSON.stringify({schema:'reality-engine/1',units:'SI',recipe,grid,frames},grid?expand:undefined)+'\n'
+}

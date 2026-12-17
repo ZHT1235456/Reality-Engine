@@ -22,3 +22,11 @@ src/multibody/joints.ts 在世界坐标系装配逐行约束，用于闭链和�
 src/models/quad.ts 建立 Q-470 的装配、轴线、手性、脚点和转动惯量。src/sensors/sample.ts 对物理真值采样，在独立队列中注入仪器误差。src/control/flight.ts 仅接收测量、已知设计量、重力和密度。油门目标经 src/dynamics/power.ts 的电池、电机、热容再进入 src/aero/propeller.ts 的负载模型。src/experiments/flight.ts 以真实作用点给刚体施加载荷，积分后记录事件和观测。飞行动力默认每秒 480 步，导航接收机 20 Hz，IMU 与姿态仪 240 Hz，磁强计 50 Hz，控制目标 120 Hz。
 
 物理线程没有网格对象。快照 extra 保存轴转角和相对安装变换。主线程在 CAD 部件上重建姿态，剖切和拆解只改变当前显示。物理线程处理同一帧的动作后立即同步该帧，待处理请求独立计数。测量 CSV 对所有时刻的字段取并集，早于第一次传感器交付的原始数值留空。
+
+## 结构与场数据
+
+- src/math/sparse.ts 保存 CSR 与组装、Dirichlet 消元、共轭梯度、小系统 Cholesky 分解和低阶特征模态。src/math/band.ts 为固定带宽的对称直接法。src/fem/assembly.ts 根据单元自由度编号自动选择带存储或 CSR，数值同为双精度。带宽 b 的分解时间 O(n b²)，存储 O(n b)。大带宽时采用对角预条件共轭梯度，每次迭代 O(nnz)。
+- src/fem/beam.ts、tetra.ts、shaft.ts 分别处理一维梁、三维实体和圆轴网格。adapt.ts 以恢复应力差标记单元并对共边单元统一二分，返回父单元与新增节点映射。时间积分、材料内部变量和应力恢复分开。增量迭代期间不写入塑性历史。
+- src/damage 处理内聚区、弯曲连接、疲劳和历史场。Q-470 落架与机臂从初始时刻就是独立刚体。破坏使约束与碰撞过滤变化。src/dynamics/system.ts 对当下仍连接的刚体计算整机惯量，同时保留所有已脱开部件。src/multibody/pair.ts 联立解锚点的三向平动与三向转动，消除约束间的局部耦合后再解非线性弯曲关系。
+- src/soft 下的 XPBD、离散壳、MLS-MPM 拥有独立状态。薄壳和试验球一起参与接触投影，试验球帧由 XPBD 输出。刚体场景的几何代理不对这些自由度再积分。
+- Rig.grid 是随实验定义传输的拓扑，Rig.field() 是可回放的节点与单元数值快照。节点坐标按世界米制存放，场通道用 SI，显示倍率只影响量程标签。src/view/fields.ts 负责顶点缓冲复用和图例。JSON 保留拓扑与逐帧数组。VTK 按体单元、三角形或点集写出。刚体表另用 CSV 导出。

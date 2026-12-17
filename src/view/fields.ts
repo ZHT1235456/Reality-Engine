@@ -1,0 +1,115 @@
+import * as T from 'three'
+import {gridRange,type Scalar,type FieldFrame,type Grid} from '../experiments/fields.ts'
+import {clamp} from '../math/linear.ts'
+
+const ramps={sequential:['#172c55','#245c88','#198b99','#57bfa6','#b0dc97','#f7f6b6'],
+ diverging:['#314e9c','#4ba4c9','#eef0eb','#e4816f','#8f294b']}
+export const ramp=(m:Scalar)=>m.signed?ramps.diverging:ramps.sequential
+export function colorAt(palette:T.Color[],alpha:number,to:T.Color){
+ const u=clamp(alpha,0,1)*(palette.length-1),i=Math.min(palette.length-2,Math.floor(u))
+ return to.copy(palette[i]).lerp(palette[i+1],u-i)
+}
+export type Legend={label:string;unit:string;lo:number;hi:number;colors:string[]}
+export class FieldView{
+ grid:Grid;group=new T.Group();geom=new T.BufferGeometry()
+ plain=new T.MeshStandardMaterial({color:0xc7cbd0,roughness:.39,metalness:.34,side:T.DoubleSide,flatShading:true})
+ paint=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false})
+ wire=new T.LineBasicMaterial({color:0xe9ecf0,transparent:true,opacity:.7})
+ shaded?:T.Mesh;edges?:T.LineSegments;cloud?:T.InstancedMesh
+ symbols=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({color:0xe9ecf0,toneMapped:false}))
+ glyphs:T.BufferAttribute;xyz:T.BufferAttribute;rgb:T.BufferAttribute
+ span:number;legend?:Legend
+ constructor(g:Grid,parent:T.Object3D,span:number){
+  this.grid=g;this.span=span
+  parent.add(this.group)
+  this.xyz=new T.BufferAttribute(new Float32Array(g.count*3),3).setUsage(T.DynamicDrawUsage)
+  this.rgb=new T.BufferAttribute(new Float32Array(g.count*3),3).setUsage(T.DynamicDrawUsage)
+  this.geom.setAttribute('position',this.xyz);this.geom.setAttribute('color',this.rgb)
+  if(g.type==='surface'){
+   if(!g.faces)throw Error('Missing grid boundary')
+   this.geom.setIndex(g.faces)
+   const s=this.shaded=new T.Mesh(this.geom,this.plain)
+   s.castShadow=s.receiveShadow=true
+   const pairs=new Set<string>(),segments:number[]=[]
+   const links=(i:number,j:number)=>{
+    const key=Math.min(i,j)+'/'+Math.max(i,j)
+    if(!pairs.has(key)){pairs.add(key);segments.push(i,j)}
+   }
+   for(let i=0;i<g.faces.length;i+=3)for(let j=0;j<3;j++)links(g.faces[i+j],g.faces[i+(j+1)%3])
+   if(g.tets)for(let i=0;i<g.tets.length;i+=4)for(let j=0;j<4;j++)for(let k=j+1;k<4;k++)links(g.tets[i+j],g.tets[i+k])
+   const edges=new T.BufferGeometry();edges.setAttribute('position',this.xyz);edges.setIndex(segments)
+   this.edges=new T.LineSegments(edges,this.wire);this.edges.frustumCulled=false
+   this.group.add(s,this.edges)
+  }else{
+   const c=this.cloud=new T.InstancedMesh(new T.SphereGeometry(g.radius??span*.006,g.count>2048?6:16,g.count>2048?4:8),new T.MeshBasicMaterial({toneMapped:false}),g.count)
+   c.instanceMatrix.setUsage(T.DynamicDrawUsage);c.frustumCulled=false
+   if(g.type==='probes'){c.material.depthTest=false;c.material.depthWrite=false;c.material.transparent=true;c.renderOrder=8}
+   c.castShadow=g.type!=='probes';this.group.add(c)
+  }
+  this.glyphs=new T.BufferAttribute(new Float32Array(18*g.count),3).setUsage(T.DynamicDrawUsage)
+  this.symbols.geometry.setAttribute('position',this.glyphs);this.symbols.frustumCulled=false
+  this.group.add(this.symbols)
+ }
+ dispose(){
+  this.cloud?.dispose()
+  for(const m of [this.plain,this.paint,this.wire])m.dispose()
+ }
+ update(f:FieldFrame,mode:string){
+  const g=this.grid,v=g.glyphs?.find(v=>'glyph:'+v.key===mode)
+  const m=g.scalars.find(m=>'field:'+m.key===mode)??(v?g.scalars[0]:undefined)
+  this.group.visible=g.type!=='probes'||!!m||!!v
+  this.legend=undefined
+  if(!this.group.visible)return
+  this.xyz.set(f.x);this.xyz.needsUpdate=true
+  const c=new T.Color(0xebeef3),matrix=new T.Matrix4()
+  if(m){
+   const [lo,hi]=gridRange(m,f.scalars[m.key]),pal=ramp(m),colors=pal.map(t=>new T.Color(t))
+   this.legend={label:m.label,unit:m.unit,lo:lo*(m.factor??1),hi:hi*(m.factor??1),colors:pal}
+   const width=hi-lo
+   for(let i=0;i<g.count;i++){
+    colorAt(colors,width?((f.scalars[m.key][i]-lo)/width):(m.signed?.5:0),c)
+    this.rgb.setXYZ(i,c.r,c.g,c.b)
+    this.cloud?.setColorAt(i,c)
+   }
+   this.rgb.needsUpdate=true
+  }
+  if(this.cloud){
+   for(let i=0;i<g.count;i++){
+    this.cloud.setMatrixAt(i,matrix.makeTranslation(f.x[3*i],f.x[3*i+1],f.x[3*i+2]))
+    if(!m)this.cloud.setColorAt(i,c)
+   }
+   this.cloud.instanceMatrix.needsUpdate=true;this.cloud.instanceColor!.needsUpdate=true
+   this.cloud.boundingSphere=null;this.cloud.boundingBox=null
+  }
+  if(this.shaded&&this.edges){
+   this.shaded.material=m?this.paint:this.plain
+   this.plain.transparent=mode==='xray'||mode==='mesh'
+   this.plain.opacity=mode==='mesh'?.1:mode==='xray'?.27:1;this.plain.depthWrite=!this.plain.transparent
+   this.shaded.visible=mode!=='wire'
+   this.geom.computeBoundingSphere();this.geom.computeBoundingBox()
+   this.edges.visible=mode==='mesh'||mode==='wire'
+   this.edges.geometry.boundingBox=null;this.edges.geometry.boundingSphere=null
+  }
+  this.symbols.visible=!!v
+  if(v){
+   const data=f.vectors![v.key],p=new T.Vector3(),d=p.clone(),head=p.clone(),wing=p.clone(),z=p.clone(),side=p.clone()
+   let count=0
+   const line=(a:T.Vector3,b:T.Vector3)=>{this.glyphs.setXYZ(count++,a.x,a.y,a.z);this.glyphs.setXYZ(count++,b.x,b.y,b.z)}
+   const stride=Math.max(1,Math.ceil(g.count/400))
+   for(let i=0;i<g.count;i+=stride){
+    p.fromArray(f.x,3*i);d.fromArray(data,3*i)
+    const length=d.length()
+    if(length<1e-12)continue
+    d.multiplyScalar((v.axes?v.scale:this.span*.08*Math.tanh(v.scale*length))/length)
+    head.copy(p).add(d)
+    if(v.axes){line(head,p.sub(d));continue}
+    line(p,head)
+    side.set(0,1,0)
+    if(Math.abs(d.y)>.95*d.length())side.set(1,0,0)
+    wing.crossVectors(d,side).normalize().multiplyScalar(.11*d.length())
+    z.copy(head).addScaledVector(d,-.24);line(head,z.add(wing));line(head,z.addScaledVector(wing,-2))
+   }
+   this.glyphs.needsUpdate=true;this.symbols.geometry.setDrawRange(0,count)
+  }
+ }
+}

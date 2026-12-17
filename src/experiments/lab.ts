@@ -2,6 +2,7 @@ import {World} from '../dynamics/world.ts'
 import type {Body} from '../dynamics/body.ts'
 import type {V,Q} from '../math/linear.ts'
 import type {AssemblyModel} from '../geometry/assembly.ts'
+import type {Grid,FieldFrame} from './fields.ts'
 export type Values=Record<string,number>
 export type Input={key:string;label:string;unit:string;initial:number;min:number;max:number;step:number;live?:boolean}
 export const param=(key:string,label:string,unit:string,initial:number,min:number,max:number,step:number,live=false):Input=>({key,label,unit,initial,min,max,step,live})
@@ -9,10 +10,14 @@ export type Channel={key:string;label:string;unit:string;digits:number}
 export const channel=(key:string,label:string,unit:string,digits=3):Channel=>({key,label,unit,digits})
 export type Visual={id:string;label:string;color:number;style?:string;hidden?:boolean}
 export type BodyFrame={p:V;q:Q;v:V;w:V;a:V;L:V;mass:number}
-export type Frame={time:number;tick:number;bodies:Record<string,BodyFrame>;values:Values;extra:Values;events:World['events']}
+export type Frame={field?:FieldFrame;time:number;tick:number;bodies:Record<string,BodyFrame>;values:Values;extra:Values;events:World['events']}
 export type Rig={
+ grid?:Grid;field?:()=>FieldFrame
+ /** State from a coupled solver, keyed by matching geometry proxies. */
+ bodyFrames?:()=>Record<string,BodyFrame>
  assemblies?:Record<string,AssemblyModel>
- motion?:(body:string,extra:Values)=>Record<string,{pivot:V;q:Q;offset?:V;visible?:boolean}>
+ motion?:(body:string,extra:Values)=>Record<string,{pivot:V;q:Q;offset?:V;visible?:boolean;stretch?:V}>
+ substeps?:number|(()=>number)
  world:World;primary:Body;visuals:Visual[];before?:(dt:number)=>void;after?:(dt:number)=>void
  read?:()=>Values;extra?:()=>Values;command?:(name:string,arg:number)=>void
 }
@@ -47,7 +52,7 @@ export class Lab{
  step(){
   if(this.p.g!==undefined)this.w.options.gravity=[0,-this.p.g,0]
   this.rig.before?.(this.dt)
-  this.w.step(this.dt)
+  this.w.step(this.dt,typeof this.rig.substeps==='function'?this.rig.substeps():this.rig.substeps??1)
   this.rig.after?.(this.dt)
  }
  read():Values{
@@ -57,7 +62,8 @@ export class Lab{
  frame():Frame{
   const bodies:Record<string,BodyFrame>={}
   for(const b of this.w.bodies)bodies[b.id]={p:[...b.p],q:[...b.q],v:[...b.v],w:[...b.w],L:[...b.L],a:[...b.a],mass:b.mass}
-  return {tick:this.w.tick,time:this.w.time,bodies,values:this.read(),events:this.w.events,extra:this.rig.extra?.()??{}}
+  if(this.rig.bodyFrames)Object.assign(bodies,this.rig.bodyFrames())
+  return {tick:this.w.tick,time:this.w.time,bodies,field:this.rig.field?.(),values:this.read(),events:this.w.events,extra:this.rig.extra?.()??{}}
  }
  act(id:string,arg:number){
   const f=this.def.inputs.find(f=>f.key===id&&f.live)

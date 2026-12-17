@@ -4,12 +4,20 @@
 /// No directory read or write command is exposed to the webview.
 #[tauri::command]
 async fn save_experiment(name: String, payload: String) -> Result<bool, String> {
-    if name.is_empty() || name.len() > 160 || name.contains("..") ||
-        !name.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c)) {
+    if name.is_empty()
+        || name.len() > 160
+        || name.contains("..")
+        || !name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c))
+    {
         return Err("Invalid file name".to_string());
     }
     let ext = name.rsplit('.').next().unwrap_or_default();
-    if !matches!(ext, "csv" | "json" | "vtk" | "obj" | "stl" | "gltf" | "urdf" | "xml") {
+    if !matches!(
+        ext,
+        "csv" | "json" | "vtk" | "obj" | "stl" | "gltf" | "urdf" | "xml"
+    ) {
         return Err("Unsupported export format".to_string());
     }
     let dialog = rfd::AsyncFileDialog::new()
@@ -17,7 +25,9 @@ async fn save_experiment(name: String, payload: String) -> Result<bool, String> 
         .add_filter(ext, &[ext])
         .set_file_name(&name);
     if let Some(file) = dialog.save_file().await {
-        file.write(payload.as_bytes()).await.map_err(|err| err.to_string())?;
+        file.write(payload.as_bytes())
+            .await
+            .map_err(|err| err.to_string())?;
         Ok(true)
     } else {
         Ok(false)

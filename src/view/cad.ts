@@ -126,11 +126,13 @@ export class CadView{
   for(const e of this.entries){
    e.mesh.visible=!hidden.has(e.part.group)&&!hidden.has(e.part.name)&&!(cut&&e.part.role==='cover')
    e.mesh.position.copy(e.home);e.mesh.quaternion.copy(e.orientation)
-   const change=motion[e.part.group]
+   e.mesh.scale.set(1,1,1)
+   const change=motion[e.part.name]??motion[e.part.group]
    if(change){
     const origin=new T.Vector3(...sub(change.pivot,this.model.props.center))
     const q=new T.Quaternion(...change.q)
     e.mesh.position.sub(origin).applyQuaternion(q).add(origin)
+    if(change.stretch)e.mesh.scale.set(...change.stretch)
     if(change.offset)e.mesh.position.add(new T.Vector3(...change.offset))
     e.mesh.quaternion.premultiply(q)
     if(change.visible===false)e.mesh.visible=false

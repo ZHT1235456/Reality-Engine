@@ -1,0 +1,43 @@
+[
+  {
+    "id": "landing",
+    "params": {
+      "height": 0.005,
+      "tilt": 0
+    },
+    "seconds": 2.8,
+    "actions": [
+      {
+        "tick": 384,
+        "id": "restart",
+        "arg": 1
+      }
+    ]
+  },
+  {
+    "id": "landing",
+    "seconds": 2.8,
+    "actions": [
+      {
+        "tick": 384,
+        "id": "restart",
+        "arg": 1
+      }
+    ]
+  },
+  {
+    "id": "landing",
+    "params": {
+      "height": 1.3,
+      "tilt": 15
+    },
+    "seconds": 2.8,
+    "actions": [
+      {
+        "tick": 384,
+        "id": "restart",
+        "arg": 1
+      }
+    ]
+  }
+]

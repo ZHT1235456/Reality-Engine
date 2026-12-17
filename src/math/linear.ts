@@ -22,16 +22,23 @@ export const diag=(x:number,y=x,z=x):M=>[x,0,0,0,y,0,0,0,z]
 export const transpose=(m:M):M=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]]
 export const mv=(a:M,v:V):V=>[a[0]*v[0]+a[1]*v[1]+a[2]*v[2],a[3]*v[0]+a[4]*v[1]+a[5]*v[2],a[6]*v[0]+a[7]*v[1]+a[8]*v[2]]
 export const row=(a:M,i:number):V=>[a[3*i],a[3*i+1],a[3*i+2]]
-export const rows=(x:V,y:V,z:V):M=>[...x,...y,...z]
+export const rows=(x:V,y:V,z:V):M=>[x[0],x[1],x[2],y[0],y[1],y[2],z[0],z[1],z[2]]
 export const outer=(a:V,b:V):M=>rows(scale(b,a[0]),scale(b,a[1]),scale(b,a[2]))
-export const madd=(a:M,b:M,s=1):M=>a.map((x,i)=>x+s*b[i]) as M
-export const times=(a:M,s:number):M=>a.map(x=>x*s) as M
+export const madd=(a:M,b:M,s=1):M=>[a[0]+s*b[0],a[1]+s*b[1],a[2]+s*b[2],a[3]+s*b[3],a[4]+s*b[4],a[5]+s*b[5],a[6]+s*b[6],a[7]+s*b[7],a[8]+s*b[8]]
+export const times=(a:M,s:number):M=>[a[0]*s,a[1]*s,a[2]*s,a[3]*s,a[4]*s,a[5]*s,a[6]*s,a[7]*s,a[8]*s]
 export const trace=(m:M)=>m[0]+m[4]+m[8]
 export function mm(a:M,b:M):M{
- const t=transpose(b)
- return rows(mv(t,row(a,0)),mv(t,row(a,1)),mv(t,row(a,2)))
+ return [a[0]*b[0]+a[1]*b[3]+a[2]*b[6],
+  a[0]*b[1]+a[1]*b[4]+a[2]*b[7],
+  a[0]*b[2]+a[1]*b[5]+a[2]*b[8],
+  a[3]*b[0]+a[4]*b[3]+a[5]*b[6],
+  a[3]*b[1]+a[4]*b[4]+a[5]*b[7],
+  a[3]*b[2]+a[4]*b[5]+a[5]*b[8],
+  a[6]*b[0]+a[7]*b[3]+a[8]*b[6],
+  a[6]*b[1]+a[7]*b[4]+a[8]*b[7],
+  a[6]*b[2]+a[7]*b[5]+a[8]*b[8]]
 }
-export const det=(a:M)=>dot(row(a,0),cross(row(a,1),row(a,2)))
+export const det=(a:M)=>a[0]*(a[4]*a[8]-a[5]*a[7])+a[1]*(a[5]*a[6]-a[3]*a[8])+a[2]*(a[3]*a[7]-a[4]*a[6])
 export function inverse(a:M):M{
  const x=row(a,0),y=row(a,1),z=row(a,2),c=cross(y,z),d=dot(x,c)
  if(!Number.isFinite(d)||Math.abs(d)<=1e-14*norm(x)*norm(y)*norm(z))throw Error('Singular matrix')

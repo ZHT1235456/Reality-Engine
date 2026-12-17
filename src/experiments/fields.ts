@@ -1,0 +1,66 @@
+import type {Values} from './lab.ts'
+
+export type GridArray=Float64Array|Float32Array
+export type Scalar={key:string;label:string;unit:string;factor?:number;range?:[number,number];signed?:boolean}
+export type Glyph={key:string;label:string;scale:number;axes?:boolean}
+export type Grid={
+ owner?:string
+ type:'surface'|'particles'|'probes'
+ count:number
+ faces?:number[]
+ tets?:number[]
+ radius?:number
+ scalars:Scalar[]
+ glyphs?:Glyph[]
+ defaultMode?:string
+}
+export type FieldFrame={
+ /** Coordinates and fields in SI, including sub-element data where available. */
+ x:GridArray;scalars:Record<string,GridArray>;vectors?:Record<string,GridArray>;cells?:Record<string,GridArray>
+}
+export const scalar=(key:string,label:string,unit:string,factor=1,range?:[number,number],signed=false):Scalar=>({key,label,unit,factor,range,signed})
+export function validField(grid:Grid,f:FieldFrame){
+ const validate=(a:GridArray,n:number,key:string)=>{
+  if(a?.length!==n||a.some(x=>!Number.isFinite(x)))throw Error('Invalid field '+key)
+ }
+ validate(f.x,3*grid.count,'x')
+ for(const {key} of grid.scalars)validate(f.scalars[key],grid.count,key)
+ for(const {key} of grid.glyphs??[])validate(f.vectors?.[key]!,3*grid.count,key)
+ const cells=grid.tets?grid.tets.length/4:grid.faces?grid.faces.length/3:grid.count
+ for(const [key,v] of Object.entries(f.cells??{}))validate(v,cells,key)
+}
+export function gridRange(m:Scalar,x:GridArray):[number,number]{
+ if(m.range)return m.range
+ let lo=Infinity,hi=-Infinity
+ for(let i=0;i<x.length;i++){lo=Math.min(lo,x[i]);hi=Math.max(hi,x[i])}
+ if(m.signed){hi=Math.max(Math.abs(lo),Math.abs(hi));lo=-hi}
+ return [lo,hi]
+}
+export function measureNodes(grid:Grid,field:FieldFrame,n:number):Values{
+ if(n<0||n>=grid.count||!Number.isInteger(n))throw Error('Unknown mesh node')
+ return Object.fromEntries(grid.scalars.map(m=>[m.key,field.scalars[m.key][n]]))
+}
+export function gridVtk(g:Grid,f:FieldFrame,time:number){
+ validField(g,f)
+ const lines=['# vtk DataFile Version 3.0','Reality Engine / SI / '+time+' s','ASCII','DATASET UNSTRUCTURED_GRID']
+ function triples(v:GridArray){
+  for(let i=0;i<v.length;i+=3)lines.push(v[i]+' '+v[i+1]+' '+v[i+2])
+ }
+ const type=g.tets?10:g.faces?5:1,m=g.tets?4:g.faces?3:1,ids=g.tets??g.faces??Array.from({length:g.count},(_,i)=>i)
+ const n=ids.length/m
+ lines.push('POINTS '+g.count+' double');triples(f.x)
+ lines.push('CELLS '+n+' '+(m+1)*n)
+ for(let i=0;i<n;i++)lines.push(m+' '+ids.slice(i*m,i*m+m).join(' '))
+ lines.push('CELL_TYPES '+n)
+ for(let i=0;i<n;i++)lines.push(String(type))
+ function append(values:Record<string,GridArray>){
+  for(const [k,a] of Object.entries(values)){
+   lines.push('SCALARS '+k+' double 1','LOOKUP_TABLE default')
+   for(const v of a)lines.push(String(v))
+  }
+ }
+ lines.push('POINT_DATA '+g.count);append(f.scalars)
+ for(const [k,v] of Object.entries(f.vectors??{})){lines.push('VECTORS '+k+' double');triples(v)}
+ if(f.cells){lines.push('CELL_DATA '+n);append(f.cells)}
+ return lines.join('\n')+'\n'
+}

@@ -33,3 +33,11 @@ Connection(a,b,{type,anchor,axis,...}) 的 anchor 和 axis 初始化为世界量
 - `propeller(omega, rho, axial, height, tipFraction)` 使用 rad/s、kg/m³、m/s、m 和无量纲半径比，返回推力、阻矩、功率、系数、地效因子和外推标记。`bemt(omega,rho,axial,polar)` 另给逐环结果。标定参数由 `effectivePolar(rpm)` 取得。
 - `Sampled(hz, seed, options).sample(time, truth)` 的返回值可能缺失，按采样时间戳读取。传感器输出 nav_p、nav_v、nav_q、nav_w、nav_accel、nav_mag 以从 0 起的数字为分量后缀。导航位置和速度为世界系，角速度、比力与磁场为机体系。磁场为假设环境，单位 μT。time 字段单位 s。
 - `new Lab(flight).act('gust',6)` 施加横向阵风。`fail` 的参数 0 指首个旋翼。restore 只恢复电气连接。输入序列可由 Lab.recipe 保存，Lab.restore 在同一版本重建闭环。
+
+## 结构与后处理
+
+`new Beam(L,n,rectangle(w,t,E,rho),'cantilever',tipKg)` 可调用 static、section、modes，`beamDynamics` 提供 Newmark 状态。`new Tetrahedra(regularBox(size,counts),rho)` 的 linear、response、equilibrium 返回位移、反力或单元场。先评估再调用 commit 接受不可逆变量。每个三分量向量按 xyz 连排，位移边界为自由度整数到 SI 位移的 Map。markStress 与 bisect 用于应力指示量驱动的局部加密。PhaseField.step 求解一个准静态加载增量。
+
+`Lab.frame().field` 的 x、scalars、vectors、cells 为可选场快照。拓扑在 `lab.rig.grid`。使用 `vtk(frame, lab.rig.grid)` 写场网格，省略第二个参数得到刚体质心。JSON 的第三个参数同为 Grid。外部求解器可用 rig.bodyFrames() 将自身物理状态映射到对应几何体。刚体世界不再推进这些外部自由度。
+
+CLI 的 batch 数组元素支持 `id`、`params`、`seconds`、`hz`、`actions`。单项 actions 为按 tick 升序排列的 `{tick,id,arg}`，第 k 步求解完成后、第 k+1 步开始前施加。也能在单独运行时给 `actions=操作记录.json`。见 [跌落批次](data/landing-batch.json)。

@@ -64,12 +64,38 @@ function transport(){
 }
 function pause(){playing=false;debt=0;transport()}
 function post(r:Request){waiting++;worker.postMessage(r)}
+const modes=sel('mode').innerHTML
+function fieldModes(newScene:boolean){
+ const menu=sel('mode'),grid=lab.rig.grid,was=menu.value
+ menu.innerHTML=modes
+ if(grid){
+  if(grid.owner&&!lab.rig.visuals.some(v=>v.id!==grid.owner&&v.id!=='floor'&&lab.w.get(v.id).mass>0)){
+   for(const o of [...menu.options])if(!['solid','wire','xray'].includes(o.value))o.remove()
+  }
+  if(grid.type==='surface')menu.add(new Option('有限元网格','mesh'))
+  for(const c of grid.scalars)menu.add(new Option(c.label,'field:'+c.key))
+  for(const c of grid.glyphs??[])menu.add(new Option(c.label,'glyph:'+c.key))
+ }
+ const previous=[...menu.options].some(o=>o.value===was)
+ menu.value=newScene||!previous?grid?.defaultMode??'solid':was
+ view.mode=menu.value as Mode
+}
+function drawLegend(){
+ const m=view.field?.legend,e=el('legend')
+ e.hidden=!m
+ if(!m)return
+ const val=(v:number)=>v===0?'0':String(+v.toPrecision(4))
+ e.querySelector('span')!.textContent=m.label+(m.unit?' · '+m.unit:'')
+ const [lo,hi]=e.querySelectorAll('b')
+ lo.textContent=val(m.lo);hi.textContent=val(m.hi)
+ e.querySelector('i')!.style.background=m.lo!==m.hi?'linear-gradient(90deg,'+m.colors.join(',')+')':m.colors[0]
+}
 function openScene(id:string,params:Values={},hz?:number,restore?:Recipe){
  const old=def?.id
  def=getExperiment(id);playing=false;debt=0;waiting=0;index=0
  if(old!==id){pinned=[];el('pin').classList.remove('active');sel('speed').value=def.duration<.1?'0.01×':'1×'}
  lab=new Lab(def,params,hz);frames=[lab.frame()];recipe=restore??lab.recipe()
- view.load(lab)
+ fieldModes(old!==id);view.load(lab)
  renderPanels();transport();refresh()
  post({op:'init',epoch:++epoch,recipe})
  history.replaceState(null,'','#'+id)
@@ -158,7 +184,7 @@ function renderPanels(){
  el('commands').innerHTML=(def.commands??[]).map((c,i)=>btn('cmd'+i,'Plus',c.name,c.name)).join('')
  def.commands?.forEach((c,i)=>on('cmd'+i,()=>{if(act(c.id,c.arg))notify('已施加 · '+c.name)}))
  const hz=sel('hz')
- hz.innerHTML=[...new Set([120,240,480,960,def.hz/2,def.hz,def.hz*2,recipe.hz])].filter(x=>x>=def.hz/4&&x<=24000).sort((a,b)=>a-b).map(x=>'<option value="'+x+'">'+x+' Hz</option>').join('')
+ hz.innerHTML=[...new Set([120,240,480,960,def.hz/2,def.hz,def.hz*2,recipe.hz])].filter(x=>Number.isInteger(x)&&x>=Math.max(30,def.hz/4)&&x<=24000).sort((a,b)=>a-b).map(x=>'<option value="'+x+'">'+x+' Hz</option>').join('')
  hz.value=String(recipe.hz)
  el('rate').textContent=hz.value+' Hz  ·  Δt '+(1000*lab.dt).toFixed(3)+' ms'
  const signal=sel('signal'),was=signal.value
@@ -182,7 +208,7 @@ function plot(){
 }
 function refresh(){
  renderData=false;const f=current()
- view.update(f,frames,index)
+ view.update(f,frames,index);drawLegend()
  transport()
  seek.max=String(Math.max(1,frames.length-1));seek.value=String(index);fill(seek)
  el('clock').textContent=f.time.toFixed(4)+' s'
@@ -235,9 +261,9 @@ function download(ext:string,content:string){
 pop('export','exports',[
  ['expCsv','测量值 · CSV',()=>download('.csv',csv(frames.slice(0,index+1)))],
  ['expBodies','刚体真值 · CSV',()=>download('-bodies.csv',bodyCsv(frames.slice(0,index+1)))],
- ['expJson','完整记录 · JSON',()=>download('.json',json(archive(),frames.slice(0,index+1)))],
+ ['expJson','完整记录 · JSON',()=>download('.json',json(archive(),frames.slice(0,index+1),lab.rig.grid))],
  ['expBom','装配清单 · CSV',()=>{if(view.cad.size)download('-BOM.csv','\ufeff'+assemblyCsv(lab));else notify('本实验没有零部件装配。')}],
- ['expVtk','当前质心 · VTK',()=>download('.vtk',vtk(current()))]
+ ['expVtk','当前场数据 · VTK',()=>download('.vtk',vtk(current(),lab.rig.grid))]
 ])
 const slot='reality-lab/1'
 on('save',()=>{pause();try{localStorage.setItem(slot,JSON.stringify(archive()));notify('进度已存入此浏览器 · '+current().time.toFixed(4)+' s')}catch{download('-archive.json',JSON.stringify(archive()))}})
