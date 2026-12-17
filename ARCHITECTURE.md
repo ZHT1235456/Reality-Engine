@@ -50,3 +50,10 @@ src/models/quad.ts 建立 Q-470 的装配、轴线、手性、脚点和转动惯
 
 - `fluid/mac.ts`、`liquid.ts`、`advection.ts`、`capillary.ts`、`remap.ts` 实现交错投影与粒子网格传递。`fluid/neighbors.ts` 和 `sph.ts` 独立完成邻域积分、弱可压缩和双投影。共享的 `state.ts` 只统计量，不改变求解。计算代价约 O(P + G + I W) 与 O(P + I P k)，P 是点数，G 是矩形网格单元数，W 为湿单元数，I 为迭代数，k 为支撑内平均邻居数。
 - `experiments/tank.ts` 在槽体坐标系组装加速度，场快照每点 9 个 FP32 量，由 Worker 转移专属缓冲，求解状态保留 FP64。UI 用 `geometry/liquid-surface.ts` 体积分布重建双网格，仅在展示液面时执行。三角形不参与压力和质量计算。交互端给水槽全量场历史留 256 MiB 上限，CLI 可以指定采样间隔。
+
+## 无人艇
+
+- `models/hulls.ts` 与 `models/vessel.ts` 将放样外壳、内腔、碰撞凸包、横梁、推进器和舵装配到同一设计坐标系。组件质量与干态惯量来自装配，六个舱独立裁剪。
+- `hydro/section.ts` 以裁剪多面体的矩计算水线、排水体积和惯性。`statics.ts` 计算初始平衡与微扰刚度。`sea.ts`、`potential.ts`、`loads.ts` 和 `propulsion.ts` 给出入射场、双向辐射波、壳面载荷、附加惯量与双桨双舵。`michell.ts` 仅作稳态离线参考。
+- `experiments/marine.ts` 先采样测深与导航，由 `control/course.ts` 驱动差动油门与舵角。在约束前计算流体载荷和附加惯量的冲量响应。用 `contactFilter` 将正面码头的艏部接触交给 `crush.ts`。每个子步后先重建压溃舱，再由 `opening.ts` 与 `flood.ts` 求净流量、通量动量、重心和惯量，更新碰撞代理及辐射波。
+- 设计坐标与当前质心之间的变化用 `Rig.frameOffset` 同步，艏部永久变形用绕肋板的轴向缩放表示。Worker 记录模态系数，显示端 `hydro/wavegrid.ts` 作二维逆变换，`view/ocean.ts` 将辐射波与同一入射解叠加并计算反射。回放不独立推进水面。

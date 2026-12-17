@@ -4,10 +4,13 @@ import type {Experiment} from '../experiments/lab.ts'
 
 const spaces=['sim','cad','data'] as const
 type Space=typeof spaces[number]
-const icons:Record<string,Icon>={gust:'Wind',push:'Move3d',jump:'ArrowUpFromLine',off:'Power',impulse:'Move3d',fail:'Unplug',restore:'PlugZap',land:'ArrowDownToLine',takeoff:'ArrowUpFromLine',stop:'Power',coast:'Route',restart:'Play',resume:'Play'}
+const icons:Record<string,Icon>={patch:'Layers3',breachPort:'Waves',gust:'Wind',push:'Move3d',jump:'ArrowUpFromLine',off:'Power',impulse:'Move3d',fail:'Unplug',restore:'PlugZap',land:'ArrowDownToLine',takeoff:'ArrowUpFromLine',stop:'Power',coast:'Route',restart:'Play',resume:'Play'}
 export function renderCommands(d:Experiment,act:(k:string,v:number)=>boolean){
  const box=el('commands')
- box.innerHTML=(d.commands??[]).map((c,i)=>btn('cmd'+i,icons[c.id]??'Plus',c.name,c.name)).join('')
+ box.innerHTML=(d.commands??[]).map((c,i)=>{
+  const symbol=c.id==='blackout'?c.arg?'Unplug':'PlugZap':c.id==='cutoff'?c.arg?'Power':'Play':icons[c.id]??'Plus'
+  return btn('cmd'+i,symbol,c.name,c.name)
+ }).join('')
  d.commands?.forEach((c,i)=>el('cmd'+i).onclick=()=>act(c.id,c.arg))
 }
 
@@ -96,7 +99,7 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
   active=d;extend()
   el('sceneIndex').textContent='EXP '+String(catalog.indexOf(d)+1).padStart(2,'0')
   el('category').textContent=d.category
-  const machines:Record<string,string>={uav:'Q-470',takeoff:'Q-470',landing:'Q-470',ugv:'R-620',quadruped:'K-12',humanoid:'H-24'}
+  const machines:Record<string,string>={uav:'Q-470',takeoff:'Q-470',landing:'Q-470',ugv:'R-620',usv:'M-140',quadruped:'K-12',humanoid:'H-24'}
   const platform=machines[d.id]??''
   el('platform').textContent=platform
   el('title').textContent=d.name;el('desc').textContent=platform?d.description.replace(platform,'').replace(/^[ /·]+/,''):d.description

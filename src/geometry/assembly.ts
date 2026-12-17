@@ -1,11 +1,13 @@
 import {add,sub,rotate,mul,identity,diag,transform,zero,fromTo,norm,scale,Y,expQ,type Q,type V} from '../math/linear.ts'
-import {combine,collider,box,sphere,part,type MassPart,type Collider,type Convex} from './shapes.ts'
+import type {Skin} from './loft.ts'
+import {polyMass,combine,collider,box,sphere,part,type MassPart,type Collider,type Convex} from './shapes.ts'
 import {property} from '../materials/database.ts'
 import type {BodySpec} from '../dynamics/body.ts'
 
 export type Point2=[number,number]
 export type Hole={x:number;z:number;r:number}
 export type Stock=
+ |{kind:'skin';skin:Skin}
  |{kind:'block';size:V;round?:number}
  |{kind:'tube';r:number;inner:number;length:number;sides?:number}
  |{kind:'ball';r:number}
@@ -21,6 +23,7 @@ export type PartDef={
 export type Component=PartDef & {props:MassPart;volume:number;basis:'density'|'design'|'visual'}
 export type AssemblyModel={parts:Component[];props:MassPart;groups:string[];colliders:Collider[]}
 type Position={p:V;q:Q}
+export const skin=(poly:Skin):Stock=>({kind:'skin',skin:poly})
 export const block=(x:number,y:number,z:number,round=0):Stock=>({kind:'block',size:[x,y,z],round})
 export const tube=(r:number,length:number,inner=0,sides?:number):Stock=>({kind:'tube',r,length,inner,sides})
 export const lathe=(profile:Point2[],sides=64):Stock=>({kind:'lathe',profile,sides})
@@ -59,6 +62,7 @@ export function plateMoments(poly:Point2[],holes:Hole[]){
 }
 /** Unit-density integrals in the part frame. Circular stock and plates are aligned with Y. */
 export function stockProperties(s:Stock):MassPart{
+ if(s.kind==='skin')return polyMass({...s.skin,kind:'hull'},1)
  if(s.kind==='lathe'){
   // Integrate signed solid-of-revolution strips exactly with three Gauss points.
   const profile=s.profile
@@ -111,6 +115,7 @@ function proxy(s:Stock):Convex{
  case 'block':return box(...s.size)
  case 'ball':return sphere(s.r)
  case 'tube':return box(2*s.r,s.length,2*s.r)
+ case 'skin':throw Error('Shell needs a convex proxy')
  case 'lathe':
  case 'blade':
  case 'wire':throw Error('Flexible part needs an explicit collision proxy')

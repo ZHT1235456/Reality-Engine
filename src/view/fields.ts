@@ -30,6 +30,9 @@ export class FieldView{
   this.rgb=new T.BufferAttribute(new Float32Array(g.count*3),3).setUsage(T.DynamicDrawUsage)
   this.geom.setAttribute('position',this.xyz);this.geom.setAttribute('color',this.rgb)
   if(g.type==='surface'){
+   if(g.overlay){
+    for(const m of [this.plain,this.paint]){m.polygonOffset=true;m.polygonOffsetFactor=-3;m.polygonOffsetUnits=-4}
+   }
    if(!g.faces)throw Error('Missing grid boundary')
    this.geom.setIndex(g.faces)
    const s=this.shaded=new T.Mesh(this.geom,this.plain)
@@ -74,7 +77,7 @@ export class FieldView{
   }
   const m:Scalar|undefined=magnitude&&v?{key:v.key,label:v.label+'幅值',unit:v.unit??''}:
    g.scalars.find(m=>'field:'+m.key===mode)??(v?g.scalars[0]:undefined)
-  this.group.visible=g.type!=='probes'||!!m||!!v
+  this.group.visible=(!g.overlay&&g.type!=='probes')||!!m||!!v||!!g.overlay&&mode==='mesh'
   this.legend=undefined
   if(!this.group.visible)return
   if(this.tank){

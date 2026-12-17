@@ -18,6 +18,9 @@ export class World{
  cache:Cache=new Map()
  time=0;tick=0;previousH=0
  events:ContactEvent[]=[]
+ /** Called once per nominal substep. The callback owns clearing any loads it replaces. */
+ contactFilter?:(p:Point)=>boolean
+ beforeSubstep?: (dt:number,t:number)=>void
  afterSubstep?: (dt:number,t:number)=>void
  frame?:MovingFrame
  stats={candidates:0,contacts:0,splits:0,maxDepth:0}
@@ -55,7 +58,7 @@ export class World{
  detect(){
   const {skin}=this.options,pairs=this.broad.pairs(this.bodies,skin,this.disabled)
   // Preserve near-coplanar support polygons, but do not support a lone point across an air gap.
-  const raw=contacts(pairs,skin)
+  const all=contacts(pairs,skin),raw=this.contactFilter?all.filter(this.contactFilter):all
   const touching=new Set(raw.filter(p=>p.depth>=-1e-8).map(p=>p.key))
   const points=raw.filter(p=>p.depth>=-1e-8||(touching.has(p.key)&&Math.abs(p.pre)<this.options.bounceThreshold))
   this.stats.candidates+=pairs.length;this.stats.contacts+=points.length
@@ -87,7 +90,7 @@ export class World{
   if(!(Number.isFinite(dt)&&dt>0&&Number.isInteger(substeps)&&substeps>0))throw Error('Invalid step')
   this.events=[];this.stats={candidates:0,contacts:0,splits:0,maxDepth:0}
   const dynamic=this.bodies.filter(b=>b.invMass)
-  if(!dynamic.length&&!this.constraints.length&&!this.afterSubstep){
+  if(!dynamic.length&&!this.constraints.length&&!this.afterSubstep&&!this.beforeSubstep){
    this.time+=dt;this.tick++
    this.cache.clear();this.previousH=0
    return
@@ -103,6 +106,7 @@ export class World{
   for(const b of this.bodies)b.clear()
  }
  private substep(dt:number,dynamic:Body[]){
+  this.beforeSubstep?.(dt,this.time)
   const o=this.options,acc=new Map<Body,V>()
   for(const b of dynamic){
    let a=plus(o.gravity,b.force,b.invMass)

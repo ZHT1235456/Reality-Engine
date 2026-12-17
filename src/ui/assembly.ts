@@ -77,6 +77,7 @@ function dimensions(part:Component){
   case 'ball':return 'Φ'+mm(2*s.r)
   case 'block':return s.size.map(mm).join(' × ')
   case 'tube':return 'Φ'+mm(2*s.r)+(s.inner?' / '+mm(2*s.inner):'')+' × '+mm(s.length)
+  case 'skin':return '截面放样 · '+s.skin.faces.length+' 面'
   case 'plate':return '厚 '+mm(s.thickness)
   case 'lathe':return 'Ø '+mm(2*Math.max(...s.profile.map(v=>v[0])))
   case 'blade':return 'R '+mm(s.sections.at(-1)![0])

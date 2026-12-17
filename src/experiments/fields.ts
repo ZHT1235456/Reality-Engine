@@ -6,6 +6,7 @@ export type Scalar={key:string;label:string;unit:string;factor?:number;range?:[n
 export type Glyph={key:string;label:string;scale:number;axes?:boolean;unit?:string}
 export type Grid={
  owner?:string
+ overlay?:boolean
  type:'surface'|'particles'|'probes'
  count:number
  liquid?:{lo:V;size:V;pitch:number}

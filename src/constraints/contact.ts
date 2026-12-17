@@ -17,22 +17,17 @@ export function contacts(pairs:[Proxy,Proxy][],skin:number){
  }
  return out
 }
-function k(b:Body,x:V,d:V){
- if(!b.invMass)return 0
- const r=cross(sub(x,b.p),d)
- return b.invMass+dot(r,mv(b.invI,r))
-}
-export const inverseMass=(a:Body,b:Body,x:V,d:V)=>k(a,x,d)+k(b,x,d)
+export const inverseMass=(a:Body,b:Body,x:V,d:V)=>a.contactResponse(x,d)+b.contactResponse(x,d)
 function push(a:Body,b:Body,x:V,j:V){
- a.impulse(scale(j,-1),x);b.impulse(j,x)
+ a.contactImpulse(scale(j,-1),x);b.contactImpulse(j,x)
 }
 function turn(a:Body,b:Body,j:V){
- a.angularImpulse(scale(j,-1));b.angularImpulse(j)
+ a.contactTurn(scale(j,-1));b.contactTurn(j)
 }
 function correction(b:Body,x:V,j:V){
  if(!b.invMass)return
- const angle=mv(b.invI,cross(sub(x,b.p),j))
- b.p=plus(b.p,j,b.invMass);b.q=qnorm(mul(expQ(angle),b.q));b.sync()
+ const m=b.contactMetric,angle=mv(m?.angular??b.invI,cross(sub(x,b.p),j))
+ b.p=m?add(b.p,mv(m.linear,j)):plus(b.p,j,b.invMass);b.q=qnorm(mul(expQ(angle),b.q));b.sync()
 }
 export class ContactRow{
  p:Point;target:number;normal=0;friction=zero();spin=0;roll=zero()
@@ -79,7 +74,7 @@ export class ContactRow{
   if(length>this.mus*next)trial=scale(trial,this.mud*next/length)
   push(a,b,x,sub(trial,this.friction));this.friction=trial
   if(this.mr||this.ms){
-   const step=(d:V)=>-dot(d,sub(b.w,a.w))/dot(d,add(mv(a.invI,d),mv(b.invI,d)))
+   const step=(d:V)=>-dot(d,sub(b.w,a.w))/dot(d,add(mv(a.contactMetric?.angular??a.invI,d),mv(b.contactMetric?.angular??b.invI,d)))
    if(this.ms){
     const limit=next*this.ms,s=clamp(this.spin+step(n),-limit,limit)
     turn(a,b,scale(n,s-this.spin));this.spin=s

@@ -19,3 +19,7 @@
 ## 自由液面
 
 `node scripts/bench.ts fluid` 的[默认水槽 CPU 计时](reports/bench-fluid.md)包括 3,456 个标记点的投影、迁移与配对重采样。60 Hz 共 120 步，均值 10.013 ms，P95 13.914 ms，RTF 1.66。无界面计时不含快照、液面三角化、透明渲染与 GPU 读回。不同采样间距的开销见 [stage-7.json](reports/stage-7.json)。
+
+## 无人艇
+
+[默认无界面复测](reports/bench-usv.md) 在 120 Hz 记录、240 Hz 物理子步、六段波源、B = 10 时每记录步均值 3.0938 ms，P95 为 3.7455 ms，实时因子 2.69。运行 `node scripts/bench.ts usv` 可复测。全高清浏览器横浪交互一次观察约 36 FPS，P95 约 33.4 ms，RTF 1.00。该窗口采样包含反射和回放记录，不能确认长期 60 FPS。面元波源、更宽频带、进水和高频压溃增加耗时。[逐工况时间](reports/marine.md) 含读数开销。

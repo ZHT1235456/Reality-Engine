@@ -1,0 +1,20 @@
+[
+ {"id":"usv","label":"闭环巡航","seconds":8,"params":{}},
+ {"id":"usv","label":"静水","seconds":2,"params":{"auto":0}},
+ {"id":"usv","label":"横倾恢复","seconds":8,"params":{"roll":14,"auto":0}},
+ {"id":"usv","label":"转向","seconds":10,"params":{"course":75}},
+ {"id":"usv","label":"恒舵回转","seconds":10,"params":{"auto":0,"rudder":-18,"throttle":58}},
+ {"id":"usv","label":"迎浪","seconds":5,"params":{"wave":0.09}},
+ {"id":"usv","label":"横浪","seconds":5,"params":{"auto":0,"wave":0.12,"waveDir":90}},
+ {"id":"usv","label":"左中舱","seconds":9,"params":{"auto":0,"breach":2}},
+ {"id":"usv","label":"左舷三舱","seconds":8,"params":{"auto":0,"breach":8,"hole":45}},
+ {"id":"usv","label":"六舱沉底","seconds":7,"params":{"auto":0,"breach":7,"hole":65}},
+ {"id":"usv","label":"码头冲击","seconds":4,"params":{"auto":0,"initial":3.4,"wall":1}},
+ {"id":"usv","label":"浅滩","seconds":8,"params":{"depth":0.55,"shoal":0.045,"target":1.25}},
+ {"id":"usv","label":"封堵与单桨","seconds":4,"params":{},"actions":[{"tick":48,"id":"breachPort","arg":2},{"tick":132,"id":"blackout","arg":1},{"tick":192,"id":"patch","arg":1}]},
+ {"id":"usv","label":"低速靠岸","seconds":1.25,"params":{"auto":0,"initial":0.45,"wall":0.9}},
+ {"id":"usv","label":"偏航撞击","seconds":2,"params":{"auto":0,"initial":2.8,"yaw":10,"wall":1}},
+ {"id":"usv","label":"随流静浮","seconds":2,"params":{"auto":0,"streamDir":0,"stream":1,"initial":1}},
+ {"id":"usv","label":"有噪声测速","seconds":3,"params":{"noise":1,"course":-35}},
+ {"id":"usv","label":"偏载海水","seconds":2,"params":{"auto":0,"rho":1025,"viscosity":1.05,"payload":12,"trim":-0.12}}
+]

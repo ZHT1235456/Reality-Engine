@@ -24,5 +24,6 @@ self.onmessage=(e:MessageEvent<Request>)=>{
   const a=frame.field!
   owned.push(...[a.x,...Object.values(a.scalars),...Object.values(a.vectors??{})].map(x=>x.buffer as ArrayBuffer))
  }
+ for(const frame of result.frames)if(frame.wave)owned.push(frame.wave.buffer as ArrayBuffer)
  self.postMessage(result,{transfer:owned})
 }

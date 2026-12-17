@@ -59,3 +59,10 @@ CLI 的 batch 数组元素支持 `id`、`params`、`seconds`、`hz`、`actions`�
 `new MAC({lo,cells,dx})` 定义均匀直角域，cells[2]=1 为二维。先 `setLiquid(level)`，负值为液相。用 `force(h,a)` 和 `project(h,rho,tolerance,maxIt)` 更新面速度。`pressure` 为表压 Pa，`wet.subarray(0,count)` 为求解单元。自设障碍后需 prepare()，粒子平流的壁面仅支持槽体。
 
 `new Liquid(region,{...freshwater,method:'apic'},seed,velocity?)` 或 `new SPH(region,{...sphWater,method:'dfsph'},seed,velocity?)`。调用 `advance(h,a)` 返回内部步数，`state(g)` 返回质量、体积、运动学和点平动能加势能。x、v 为连续 xyz 三元组。Liquid 的 dx 是格宽，SPH 则为粒距。Liquid 设 spacing=0 关闭重采样。测量当前占积先调用 mark()。SPH 的 `compressionEnergy()` 可另取压缩储能。液体默认值与材料来源见 MATERIAL_DATABASE.md。
+
+## 船舶
+
+- `new MarineSystem(parameters(marine, values))` 可访问初始静水解 `eq`、惯性框架刚体 `b`、推进器 `drives`、进水 `flood`、辐射波 `wake`。用 `new Lab(marine, values, 120)` 执行带子步调度的标准实验。方向为世界 +Y 向上，船首 +X，右舷 +Z。航向绕 +Y，入射波和水流的方位从 +X 向 +Z 为正。
+- `breachPort` 的参数 1–6 分别为左艉、中、艏，右艉、中、艏，7 为全舱，8 为左舷。命令 `patch` 封闭当前开口，`blackout` 控制左桨，`cutoff` 控制总动力。失电参数 1，恢复 0。
+- `read()` 包含 `draft` mm、`liters` L、`inflow` L/s、`GM` m、`residual` mm、`holeArea` cm²、`massError` 与 `externalError` kg、`waveBalance` J。`frame.wave` 为零频高程及每个模态的 ηcos、ηsin、φcos、φsin。`frame.field` 为艇体设计局部坐标，表压 Pa、舱容充液分数和艏部轴向永久压缩比，入射速度 m/s。
+- `immersed(mesh,n,d)` 保留 n·x ≤ d 一侧。闭合三角面须一致朝外，n 为单位向量。`equilibrium(shells, props, rho)` 求静浮解。`Wake.advance(patches,time,sinks,projected)` 的最后一项可由 `PanelSource.project` 给出。源项单位为本子步吸入体积 m³，排出为负。

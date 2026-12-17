@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {OceanView} from './ocean.ts'
 import {bearing} from './bearing.ts'
 import {buildTerrain} from './terrain.ts'
 import {FieldView} from './fields.ts'
@@ -24,7 +25,7 @@ export class Viewport{
  helpers=new Map<string,T.AxesHelper>()
  azimuth?:ReturnType<typeof bearing>;annotations=true
  terrain?:(depth?:Float32Array)=>void
- field?:FieldView
+ field?:FieldView;ocean?:OceanView
  stage=new T.Group()
  mode:Mode='solid';follow=false;traces=true;grid=true;followOffset=new T.Vector3()
  lab!:Lab;primary='';span=1;eye:V=[1,1,1];look:V=[0,0,0]
@@ -56,9 +57,15 @@ export class Viewport{
  }
  relight(){
   this.lights(this.look,this.span)
+  this.ocean?.dispose();this.ocean=undefined
   dispose(this.stage);this.stage=new T.Group();this.world.add(this.stage)
   this.terrain=undefined
-  if(this.lab.rig.terrain)this.terrain=buildTerrain(this.stage,this.lab.rig.terrain)
+  if(this.lab.rig.ocean){
+   const bed=new T.Group()
+   bed.position.y=-this.lab.rig.ocean.spec.depth;this.stage.add(bed)
+   floorGrid(bed,this.span)
+   this.ocean=new OceanView(this.stage,this.lab.rig.ocean)
+  }else if(this.lab.rig.terrain)this.terrain=buildTerrain(this.stage,this.lab.rig.terrain)
   else if(this.lab.def.id!=='incline')floorGrid(this.stage,this.span)
   if(this.lab.def.id==='drop')dropBench(this.stage,this.lab.p.h,this.lab.p.r,this.span)
   this.stage.visible=this.grid
@@ -66,6 +73,7 @@ export class Viewport{
   for(const cad of this.cad.values())cad.recolor()
   for(const [id,path] of this.paths)(path.material as T.LineBasicMaterial).color.set(id===this.primary?theme().chart:theme().compare)
   ;(this.boxHelper.material as T.LineBasicMaterial).color.set(theme().accent)
+  if(this.lastFrame&&this.ocean)this.ocean.update(this.lastFrame,this.mode,!!this.explode,!!this.objects.get('ship')?.visible)
   this.dirty=true
  }
  resize(){
@@ -123,6 +131,7 @@ export class Viewport{
      m.quaternion.set(...c.q)
     }
     const cmesh=mesh(coll,primitive(c.shape,false),new T.MeshBasicMaterial({color:0x62eddb,wireframe:true,transparent:true,opacity:.7}),c.offset)
+    cmesh.userData.tag=c.tag
     cmesh.quaternion.set(...c.q);cmesh.castShadow=false
    }
    const helper=new T.AxesHelper(span*.09);g.add(helper);this.helpers.set(v.id,helper)
@@ -200,7 +209,8 @@ export class Viewport{
  update(f:Frame,history:Frame[],index:number){
   this.motion?.(f);this.terrain?.(f.depth)
   this.azimuth?.(f,this.annotations&&this.mode==='solid'&&!this.explode&&this.host.parentElement?.dataset.space==='sim'&&!this.host.parentElement?.classList.contains('full'))
-  if(this.lab.rig.terrain)this.lights(f.bodies[this.primary].p,this.span)
+  this.ocean?.update(f,this.mode,!!this.explode||this.cut||this.section,!!this.objects.get('ship')?.visible)
+  if(this.lab.rig.terrain||this.ocean)this.lights(f.bodies[this.primary].p,this.span)
   if(f.field)this.field?.update(f.field,this.mode)
   this.renderer.localClippingEnabled=this.section
   if(this.section){
@@ -212,6 +222,27 @@ export class Viewport{
    const b=f.bodies[id]
    if(!b)continue
    g.position.set(...b.p);g.quaternion.set(...b.q)
+   const d=this.lab.rig.frameOffset?.(id,f.extra)
+   if(d){
+    this.shells.get(id)!.position.set(...d)
+    const coll=this.colliders.get(id)!
+    coll.position.set(...d)
+    if(id==='ship'&&this.ocean&&this.mode==='collision'){
+     const center=this.ocean.ocean.center
+     for(const m of coll.children){
+      const tag=m.userData.tag
+      const i=tag.startsWith('左')?0:1,cell=this.ocean.ocean.cells[3*i+2]
+      if(tag===cell.colliders[0].tag){
+       const s=f.extra['s'+i]
+       m.scale.x=s;m.position.x=(1-s)*cell.min-center[0]
+      }else if(tag.endsWith('平衡舵')){
+       const a=f.extra.rudder
+       m.rotation.y=a
+       m.position.set(-.727-.024*Math.cos(a)-center[0],-.029-center[1],(i?.258:-.258)+.024*Math.sin(a)-center[2])
+      }
+     }
+    }
+   }
    const v=this.mode==='velocity'?b.v:b.a,mag=Math.hypot(...v),a=this.vectors.get(id)!
    a.visible=g.visible&&(this.mode==='acceleration'||this.mode==='velocity')&&mag>1e-6
    if(a.visible){

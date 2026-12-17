@@ -4,6 +4,7 @@ import {theme} from './themes.ts'
 import type {Channel,Frame,Experiment,Action} from '../experiments/lab.ts'
 
 const preferred:Record<string,string[]>={
+ usv:['surge','roll','draft','liters'],
  quadruped:['comV','height','support','torque'],humanoid:['comV','distance','tilt','support'],
  uav:['y','rpm','lift','soc'],takeoff:['y','speed','rpm','soc'],ugv:['vx','distance','normal','tilt'],
  landing:['y','peak','armSet','fractures'],prop:['rpm','force','power','amps']
@@ -24,12 +25,12 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
  const list=(preferred[d.id]??[]).map(k=>d.channels.find(c=>c.key===k)).filter((x):x is Channel=>!!x)
  const channels=[...new Set([...list,...d.channels])].slice(0,4)
  const loads=el('supportLoads')
- const feet=d.id==='quadruped'?['左前','右前','左后','右后']:d.id==='humanoid'?['左足','右足']:d.id==='ugv'?['左前','右前','左后','右后']:[]
- const base=d.id==='ugv'?'load':'foot'
+ const feet=d.id==='quadruped'?['左前','右前','左后','右后']:d.id==='humanoid'?['左足','右足']:d.id==='ugv'?['左前','右前','左后','右后']:d.id==='usv'?['左舷','右舷']:[]
+ const base=d.id==='usv'?'water':d.id==='ugv'?'load':'foot'
  loads.hidden=!feet.length
- loads.innerHTML=feet.length?'<div><span>'+(base==='load'?'轮胎载荷':'足底载荷')+'</span><b></b><small>N</small></div>'+feet.map((l,i)=>'<button title="查看载荷 · '+l+'"><span>'+l+'</span><i><i></i></i><strong>'+i+'</strong></button>').join(''):''
+ loads.innerHTML=feet.length?'<div><span>'+(base==='water'?'舱内积水':base==='load'?'轮胎载荷':'足底载荷')+'</span><b></b><small>'+(base==='water'?'L':'N')+'</small></div>'+feet.map((l,i)=>'<button title="查看载荷 · '+l+'"><span>'+l+'</span><i><i></i></i><strong>'+i+'</strong></button>').join(''):''
  const bars=Array.from(loads.querySelectorAll('button')).map((el,i)=>{
-  const key=base+i
+  const key=base==='water'?['port','starboard'][i]:base+i
   el.onclick=()=>pick(key)
   return {value:el.querySelector('strong')!,bar:el.querySelector('i i') as HTMLElement,key}
  })
@@ -48,7 +49,7 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
   const scheme=theme(),m=frames[i].values
   if(bars.length){
    const total=bars.reduce((s,b)=>s+Math.max(0,m[b.key]),0)
-   const alert=m.tripped?'倾倒保护 · 驱动已停':m.broken?'传动轴断裂 × '+m.broken:m.offline?'局部断电':m.active===0?'驱动已停':null
+   const alert=base==='water'?(m.displaced>0&&m.mass>m.capacity?'排水容量不足':Math.abs(m.roll)>80?'大角度倾覆':m.quayLoad>0?'接触码头':m.bedImpulse>0&&m.contacts?'水底接触':m.holeArea>0?'开口 '+m.holeArea.toFixed(1)+' cm² · '+m.inflow.toFixed(2)+' L/s':null):m.tripped?'倾倒保护 · 驱动已停':m.broken?'传动轴断裂 × '+m.broken:m.offline?'局部断电':m.active===0?'驱动已停':null
    if(status){status.textContent=total.toFixed(1);status.classList.toggle('muted',total<1)}
    if(description.textContent!==(alert??caption))description.textContent=alert??caption
    description.classList.toggle('warning',!!alert)

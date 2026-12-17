@@ -1,0 +1,65 @@
+{
+  "hull": {
+    "name": "Wigley parabolic",
+    "length": 1,
+    "beam": 0.1,
+    "draft": 0.0625,
+    "units": "m"
+  },
+  "thin": {
+    "citation": "Tsai, Lin & Liao, Numerical Solution of the Neumann-Kelvin Problem and its Application to Ship Wave-Resistance Computations, Table 1, p. 253, column named Thin Ship Theory, attributed to 1979 workshop.",
+    "source": "https://homepage.ntu.edu.tw/~wttsai/Workshop1983.pdf",
+    "sha256": "418d7955714ff7e24e7d9c694c071846d5864c34c18a1da894c09cdd27404363",
+    "fn": [
+      0.22,
+      0.25,
+      0.266,
+      0.27,
+      0.28,
+      0.3,
+      0.313,
+      0.32,
+      0.348,
+      0.35,
+      0.36,
+      0.4,
+      0.452
+    ],
+    "cw1000": [
+      0.6534,
+      1.0641,
+      0.9458,
+      1.0881,
+      1.6056,
+      2.1441,
+      1.9133,
+      1.7136,
+      1.2396,
+      1.2475,
+      1.3738,
+      2.7273,
+      4.1797
+    ]
+  },
+  "total": {
+    "citation": "Determining Ship Resistance Using Computational Fluid Dynamics (CFD), Journal of Transport System Engineering 2:1, 20-25 (2015), Tables 1 and 5, reported experimental values only.",
+    "source": "https://jtse.utm.my/index.php/jtse/article/download/35/26/41",
+    "fn": [
+      0.25,
+      0.267,
+      0.289,
+      0.316,
+      0.354,
+      0.408
+    ],
+    "ct1000": [
+      5.92,
+      5.84,
+      6.16,
+      6.32,
+      6.12,
+      6.91
+    ],
+    "reportedArea": 0.135
+  }
+}

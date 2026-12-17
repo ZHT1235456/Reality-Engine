@@ -102,11 +102,11 @@ function fieldModes(newScene:boolean){
  const menu=sel('mode'),grid=lab.rig.grid,was=menu.value
  menu.innerHTML=modes
  if(grid){
-  if(grid.owner&&!lab.rig.visuals.some(v=>v.id!==grid.owner&&v.id!=='floor'&&lab.w.get(v.id).mass>0)){
+  if(grid.owner&&!grid.overlay&&!lab.rig.visuals.some(v=>v.id!==grid.owner&&v.id!=='floor'&&lab.w.get(v.id).mass>0)){
    for(const o of [...menu.options])if(!['solid','wire','xray'].includes(o.value))o.remove()
   }
   if(grid.liquid)menu.add(new Option('流体标记点','particles'))
-  if(grid.type==='surface')menu.add(new Option('有限元网格','mesh'))
+  if(grid.type==='surface')menu.add(new Option(grid.overlay?'壳面网格':'有限元网格','mesh'))
   for(const c of grid.scalars)menu.add(new Option(c.label,'field:'+c.key))
   for(const c of grid.glyphs??[])menu.add(new Option(c.label,'glyph:'+c.key))
  }
@@ -131,6 +131,7 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe){
  let prepared:Lab,initialFrame:Frame
  try{
   prepared=new Lab(next,params,hz);initialFrame=prepared.frame()
+  if(initialFrame.wave&&(1+Math.ceil(next.duration/prepared.dt))*(initialFrame.wave.byteLength+prepared.rig.grid!.count*36+3200)>256*1024**2)throw Error('波场全量回放将超过 256 MiB，请降低记录频率或辐射阶数。')
   if(prepared.rig.grid?.liquid&&(1+Math.ceil(next.duration/prepared.dt))*prepared.rig.grid.count*36>256*1024**2)throw Error('水槽全量回放将超过 256 MiB，请降低记录频率或分格数。命令行可逐步计算与导出。')
  }catch(e){
   if(!def||restore)throw e

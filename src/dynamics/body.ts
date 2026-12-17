@@ -1,4 +1,4 @@
-import { add,sub,cross,plus,scale,zero,identity,qnorm,expQ,mul,rotate,unrotate,diag,det,inverse,mv,transform,norm2,type V,type M,type Q } from '../math/linear.ts'
+import { add,sub,dot,cross,plus,scale,zero,identity,qnorm,expQ,mul,rotate,unrotate,diag,det,inverse,mv,transform,norm2,type V,type M,type Q } from '../math/linear.ts'
 import {collider,part,kinetic,type Collider,type Shape} from '../geometry/shapes.ts'
 
 export interface Surface {
@@ -20,6 +20,10 @@ export class Body{
  surface:Surface;layer:number;mask:number;ccd:boolean
  p:V;q:Q;v:V;L:V;w:V;a=zero();alpha=zero()
  force=zero(); torque=zero()
+ /** Optional inverse inertias for a contact coupled to a surrounding medium,
+  * in world coordinates, frozen for one substep. angularMap converts a
+  * total angular impulse into the portion acquired by this rigid body. */
+ contactMetric?:{linear:M;angular:M;angularMap:M}
  constructor(spec:BodySpec){
   const {id,mass}=spec
   if(!(id&&Number.isFinite(mass)&&mass>=0))throw Error('Invalid body id or mass')
@@ -66,6 +70,19 @@ export class Body{
  angularImpulse(t:V){
   if(!this.invMass)return
   this.L=add(this.L,t);this.w=mv(this.invI,this.L)
+ }
+ contactResponse(x:V,d:V){
+  if(!this.invMass)return 0
+  const r=cross(sub(x,this.p),d),metric=this.contactMetric
+  return (metric?dot(d,mv(metric.linear,d)):this.invMass)+dot(r,mv(metric?.angular??this.invI,r))
+ }
+ contactTurn(j:V){
+  this.angularImpulse(this.contactMetric?mv(this.contactMetric.angularMap,j):j)
+ }
+ contactImpulse(j:V,x:V){
+  const m=this.contactMetric
+  if(!m){this.impulse(j,x);return}
+  this.v=add(this.v,mv(m.linear,j));this.contactTurn(cross(sub(x,this.p),j))
  }
  impulse(j:V,x?:V){
   if(!this.invMass)return

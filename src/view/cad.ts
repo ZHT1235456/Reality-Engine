@@ -2,6 +2,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {type Stock,type AssemblyModel,type Point2,type Hole,type Finish,spurProfile,circlePattern} from '../geometry/assembly.ts'
+import {triangles,type Skin} from '../geometry/loft.ts'
 import {sub,type V} from '../math/linear.ts'
 import {theme,spectral,themes} from '../ui/themes.ts'
 import {mesh,texture,finish} from './resources.ts'
@@ -21,8 +22,19 @@ function plateGeometry(outline:Point2[],thickness:number,holes:Hole[],bevel:numb
  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*10,uv.getY(i)*10)
  return g
 }
+export function skinGeometry(s:Skin){
+ const g=new T.BufferGeometry(),points:number[]=[],uv:number[]=[]
+ triangles(s,(a,b,c)=>{
+  for(const p of [a,b,c]){points.push(...p);uv.push(9*p[0],9*(p[1]+p[2]))}
+ })
+ g.setAttribute('position',new T.Float32BufferAttribute(points,3))
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.computeVertexNormals()
+ return g
+}
 export function stockGeometry(s:Stock):T.BufferGeometry{
  switch(s.kind){
+ case 'skin':return skinGeometry(s.skin)
  case 'lathe':return new T.LatheGeometry([...s.profile,s.profile[0]].map(([r,y])=>new T.Vector2(r,y)),s.sides)
  case 'blade':{
   const pts:number[]=[],indices:number[]=[],uv:number[]=[],steps=32
@@ -111,9 +123,9 @@ export class CadView{
   this.model=model
   const mats=new Map<string,T.Material>(),geos=new Map<string,T.BufferGeometry>()
   for(const part of model.parts){
-   const key=part.finish+part.color+paintGroup(part)+(part.stock.kind==='blade'?'blade':''),stock=JSON.stringify(part.stock)
+   const key=part.finish+part.color+paintGroup(part)+(part.stock.kind==='blade'?'blade'+String(part.stock.sections.at(-1)![0]>.08):''),stock=JSON.stringify(part.stock)
    if(!mats.has(key)){
-    if(part.stock.kind==='blade'){
+    if(part.stock.kind==='blade'&&part.stock.sections.at(-1)![0]>.08){
      const map=texture(512,32,c=>{
       const g=c.createLinearGradient(0,0,0,32)
       g.addColorStop(0,'#454647');g.addColorStop(.23,'#242527');g.addColorStop(.98,'#36373a')
@@ -163,6 +175,7 @@ export class CadView{
    e.mesh.visible=!hidden.has(e.part.group)&&!hidden.has(e.part.name)&&!(cut&&e.part.role==='cover')
    e.mesh.position.copy(e.home);e.mesh.quaternion.copy(e.orientation)
    e.mesh.scale.set(1,1,1)
+   e.mesh.matrixAutoUpdate=true
    const change=motion[e.part.name]??motion[e.part.group]
    if(change){
     const origin=new T.Vector3(...sub(change.pivot,this.model.props.center))
@@ -176,6 +189,12 @@ export class CadView{
    if(explode){
     const amount=e.part.role==='fastener'?1.8:e.part.role==='cover'?1.4:1
     e.mesh.position.addScaledVector(e.home,explode*amount)
+   }
+   if(change?.scaleAtPivot){
+    const p=sub(change.pivot,this.model.props.center)
+    const S=new T.Matrix4().makeScale(...change.scaleAtPivot)
+    S.setPosition(...p.map((x,k)=>x*(1-change.scaleAtPivot![k])) as V)
+    e.mesh.updateMatrix();e.mesh.matrix.premultiply(S);e.mesh.matrixAutoUpdate=false
    }
   }
  }

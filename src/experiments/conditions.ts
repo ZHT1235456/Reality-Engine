@@ -4,6 +4,11 @@ import {parameters} from './lab.ts'
 type Condition=[string,Values]
 const flight:Condition[]=[['定点悬停',{}],['稳定侧风 · 5 m/s',{wind:5}],['水平移位 · 1 m',{goalX:1}],['偏载 · 20 mm',{shift:20}],['有噪声观测',{noise:1}]]
 export const conditions:Record<string,Condition[]>={
+ usv:[['闭环巡航',{}],['静水平衡',{auto:0}],['横倾释放 · 14°',{roll:14,auto:0}],['转向 · 75°',{course:75}],
+   ['恒舵回转 · 18°',{auto:0,rudder:-18,throttle:58}],['迎浪航行',{wave:.09}],['横浪 · 120 mm',{auto:0,wave:.12,waveDir:90}],
+   ['面元辐射 · 横浪',{auto:0,wave:.08,waveDir:90,panels:1,band:8}],
+   ['左中舱进水',{auto:0,breach:2}],['单舷进水 · 倾覆',{auto:0,breach:8,hole:45}],['全舱进水 · 沉底',{auto:0,breach:7,hole:65}],
+   ['码头碰撞 · 3.4 m/s',{auto:0,initial:3.4,wall:1}],['浅滩搁浅',{depth:.55,shoal:.045,target:1.25}]],
  fluid:[['单侧溃流',{}],['原始 APIC · 无重采样',{spacing:0}],['静水压平衡',{seed:1}],['横向晃荡 · 0.8 Hz',{seed:1,shake:62}],['两侧水柱对冲',{seed:2}],['FLIP 溃流',{method:1}],['DFSPH · 粒子法',{method:3,n:5}],['WCSPH · 弱可压缩',{method:4,n:5}]],
  uav:[...flight,['姿态恢复 · 16°',{tilt:16}]],
  takeoff:[['垂直起飞',{}],...flight.slice(1)],

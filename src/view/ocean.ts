@@ -1,0 +1,186 @@
+import * as T from 'three'
+import {Reflector} from 'three/examples/jsm/objects/Reflector.js'
+import {type V,dot,sub,tangent,cross,norm2} from '../math/linear.ts'
+import {type Frame,type Ocean} from '../experiments/lab.ts'
+import {WaveGrid} from '../hydro/wavegrid.ts'
+import {waterNormal} from '../hydro/flood.ts'
+import {compressed} from '../hydro/crush.ts'
+import {wetTriangles} from '../hydro/section.ts'
+import type {Skin} from '../geometry/loft.ts'
+import {spectral,monochrome} from '../ui/themes.ts'
+
+function waterMaterial(mirror:Reflector){
+ const r=mirror.material as T.ShaderMaterial
+ const mat=new T.MeshPhysicalMaterial({
+  color:monochrome()?0x313943:spectral()?0x123955:0x1c4564,
+  transparent:true,opacity:.72,roughness:.34,ior:1.333,metalness:0,side:T.DoubleSide,
+  envMapIntensity:.23,depthWrite:false
+ })
+ mat.forceSinglePass=true
+ const texture=r.uniforms.tDiffuse,M=r.uniforms.textureMatrix,fresnel={value:1}
+ mat.onBeforeCompile=(shader)=>{
+  shader.uniforms.rePlane=texture;shader.uniforms.reProjection=M;shader.uniforms.reReflection=fresnel
+  shader.vertexShader=`
+    varying vec3 reWater;
+    varying vec3 reNormal;
+    varying vec4 reUV;
+    uniform mat4 reProjection;
+   `+shader.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    reWater=(modelMatrix * vec4(position,1.)).xyz;
+    reNormal=mat3(modelMatrix)*normal;
+    reUV=reProjection*vec4(position,1.);
+   `)
+  shader.fragmentShader=`
+    uniform float reReflection;
+    uniform sampler2D rePlane;
+    varying vec3 reWater;
+    varying vec3 reNormal;
+    varying vec4 reUV;
+    float reLine(vec2 uv){
+      vec2 dp=max(fwidth(uv),vec2(0.00001));
+      vec2 dist=abs(fract(uv-.5)-.5)/dp;
+      return 1.0-smoothstep(0.0,.92,min(dist.x,dist.y));
+    }
+   `+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    vec2 world=reWater.xz;
+    vec3 n=normalize(reNormal);
+    vec3 toEye=normalize(cameraPosition-reWater);
+    float cosine=clamp(abs(dot(n,toEye)),0.,1.);
+    float f=.0204+.9796*pow(1.-cosine,5.);
+    float edge=smoothstep(.012,.32,cosine);
+    vec2 texel=reUV.xy/max(reUV.w,0.00001)+.082*(viewMatrix*vec4(n.x,0.,n.z,0.)).xy;
+    vec2 border=min(texel,1.-texel);
+    float valid=smoothstep(.0,.05,min(border.x,border.y));
+    vec3 reflection=texture2D(rePlane,clamp(texel,.001,.999)).rgb;
+    outgoingLight=mix(outgoingLight,reflection,min(.93,f/max(.09,diffuseColor.a))*valid*reReflection);
+    float s=length(cameraPosition-reWater);
+    float grid=reLine(world*5.)*.031*(1.-smoothstep(3.,8.,s))+reLine(world)*.074;
+    vec2 px=abs(fract(world-.5)-.5);
+    float tick=(1.-smoothstep(.015,.024,max(px.x,px.y)))*(1.-smoothstep(.001,.003,min(px.x,px.y)));
+    outgoingLight+=vec3(.27,.59,.84)*(grid+tick*.24)*edge*(1.-smoothstep(3.,16.,s));
+    diffuseColor.a=mix(diffuseColor.a,1.,f*reReflection);
+    #include <opaque_fragment>
+   `)
+ }
+ r.dispose();mirror.material=mat
+ return {mat,fresnel}
+}
+/** Wetted walls and the plane cutting a vented chamber. Intersection segments
+ * form oriented closed rings. Use planar triangulation for the free surface. */
+function fillTriangles(g:Skin,up:V,level:number,center:V,p:T.BufferAttribute){
+ const depth=g.vertices.map(v=>level-dot(v,up))
+ let index=0
+ const put=(v:V)=>p.setXYZ(index++,v[0]-center[0],v[1]-center[1],v[2]-center[2])
+ const links:[V,V][]=[]
+ wetTriangles(g,depth,(a,b,c,A,B,C)=>{
+  put(a);put(b);put(c)
+  if(!A&&!B)links.push([b,a])
+  if(!B&&!C)links.push([c,b])
+  if(!C&&!A)links.push([a,c])
+ })
+ const e=tangent(up),f=cross(up,e),same=(a:V,b:V)=>norm2(sub(a,b))<1e-20
+ while(links.length){
+  const [a,b]=links.pop()!,points=[a,b]
+  while(!same(a,points.at(-1)!)){
+   const k=links.findIndex(l=>same(l[0],points.at(-1)!))
+   if(k<0)break
+   const next=links.splice(k,1)[0][1]
+   if(!same(next,points.at(-1)!))points.push(next)
+  }
+  if(points.length<4)continue
+  points.pop()
+  const xy=points.map(v=>new T.Vector2(dot(v,e),dot(v,f)))
+  for(const t of T.ShapeUtils.triangulateShape(xy,[]))for(const j of t)put(points[j])
+ }
+ p.needsUpdate=true
+ return index
+}
+function ballast(){
+ const g=new T.BufferGeometry()
+ const p=new T.BufferAttribute(new Float32Array(3*2400),3).setUsage(T.DynamicDrawUsage)
+ g.setAttribute('position',p);g.setDrawRange(0,0)
+ const m=new T.MeshPhysicalMaterial({flatShading:true,color:0x28daf7,roughness:.24,metalness:.04,
+ emissive:0x065a73,emissiveIntensity:.46,side:T.DoubleSide,transparent:true,opacity:.78})
+ const mesh=new T.Mesh(g,m)
+ mesh.visible=false;mesh.frustumCulled=false;mesh.renderOrder=4
+ return {mesh,p}
+}
+const half=92,count=2*half+1
+function gridMesh(){
+ const g=new T.BufferGeometry()
+ const a=new T.BufferAttribute(new Float32Array(3*count*count),3).setUsage(T.DynamicDrawUsage)
+ const normal=new T.BufferAttribute(new Float32Array(3*count*count),3).setUsage(T.DynamicDrawUsage)
+ const idx:number[]=[]
+ for(let i=0;i<count-1;i++)for(let j=0;j<count-1;j++){
+  const k=i*count+j
+  idx.push(k,k+count,k+1,k+1,k+count,k+count+1)
+ }
+ g.setIndex(idx);g.setAttribute('position',a);g.setAttribute('normal',normal)
+ const mesh=new Reflector(g,{textureWidth:864,textureHeight:540,clipBias:.002,multisample:0})
+ mesh.rotation.x=-Math.PI/2;mesh.receiveShadow=true;mesh.frustumCulled=false
+ const {mat,fresnel}=waterMaterial(mesh)
+ mesh.renderOrder=-3
+ return {mesh,a,normal,mat,fresnel}
+}
+export class OceanView{
+ ocean:Ocean;grid:WaveGrid;surface=gridMesh();volumes:ReturnType<typeof ballast>[]
+ last?:Frame
+ indices=new Int32Array(count)
+ constructor(stage:T.Group,rig:Ocean){
+  this.grid=new WaveGrid(rig.spec,rig.wave)
+  this.ocean=rig
+  stage.add(this.surface.mesh)
+  this.volumes=rig.cells.map(()=>{
+   const v=ballast();stage.add(v.mesh)
+   return v
+  })
+  for(let i=0;i<count;i++){
+   const d=Math.abs(i-half)
+   this.indices[i]=Math.sign(i-half)*(d<=64?d:64+Math.round(.56*(d-64)**2))
+  }
+ }
+ dispose(){this.surface.mesh.getRenderTarget().dispose()}
+ update(f:Frame,mode:string,assembly:boolean,visible:boolean){
+  const b=f.bodies.ship,u=f.extra,{a,mesh,normal,mat,fresnel}=this.surface
+  const sub=b.p[1]<-.25
+  const analyze=mode!=='solid'||sub||assembly
+  mat.opacity=analyze?.18:.72;fresnel.value=analyze?.15:1
+  mesh.visible=mode!=='collision'&&!assembly
+  const n=waterNormal(b.q)
+  const offset=subOffset(this.ocean.center,u.dx,u.dy,u.dz)
+  for(const [i,v] of this.volumes.entries()){
+   const fill=u['fill'+i],show=visible&&fill>1e-9&&mode!=='collision'
+   if(show&&(!v.mesh.visible||this.last!==f)){
+    const c=this.ocean.cells[i],s=c.zone===2?u['s'+c.side]:1
+    const g=s===1?c.cavity.mesh:compressed(c.cavity.mesh,s)
+    const size=fillTriangles(g,n,u['water'+i],offset,v.p)
+    v.mesh.geometry.setDrawRange(0,size)
+    v.mesh.position.set(...b.p);v.mesh.quaternion.set(...b.q)
+   }
+   v.mesh.visible=show
+  }
+  if(this.last===f||!f.wave)return
+  this.last=f
+  const grid=this.grid
+  grid.reconstruct(f.wave)
+  const {step:d,incident:l,height,dx,dz}=grid,mask=grid.n-1,c=l.surface.current
+  const X=c[0]*f.time,Z=c[2]*f.time
+  const m=Math.round((b.p[0]-X)/d),r=Math.round((b.p[2]-Z)/d)
+  const ax=l.direction[0]*l.k,az=l.direction[2]*l.k
+  let k=0
+  for(const iz of this.indices){
+   const j=iz+r,z=j*d+Z,phase=z*az-l.frequency*f.time
+   const row=(j&mask)*grid.n
+   for(const ix of this.indices){
+    const i=m+ix,q=row+(i&mask),x=i*d+X
+    const w=phase+x*ax,eta=height[q]+l.amplitude*Math.cos(w)
+    const v=l.amplitude*Math.sin(w),sx=dx[q]-ax*v,sz=dz[q]-az*v
+    const u=1/Math.sqrt(1+sx*sx+sz*sz)
+    a.setXYZ(k,x,-z,eta);normal.setXYZ(k++,-sx*u,sz*u,u)
+   }
+  }
+  a.needsUpdate=true;normal.needsUpdate=true
+ }
+}
+function subOffset(center:V,x:number,y:number,z:number):V{return sub(center,[x,y,z])}

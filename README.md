@@ -44,3 +44,7 @@
 ### 自由液面水槽
 
 打开 [交互水槽](http://127.0.0.1:5173/#fluid)。可比较五种流体算法和单侧释放、静平衡、双侧对冲、底座晃动。执行 `npm.cmd test -- 7` 或 `node scripts/sim.ts batch file=data/tank-batch.json stride=12`。参阅[各项判定](reports/stage-7.md)、[公开水柱数据复测](reports/column.md)和[无界面基准](reports/bench-fluid.md)。
+
+### 无人艇与破舱
+
+打开 [M-140 双体无人艇](http://127.0.0.1:5173/#usv)。可切换横浪、回转、触底、破舱与靠岸撞击，在装配视图检查六个舱室。示例 `node scripts/sim.ts usv auto=0 initial=3.4 wall=1 seconds=4 stride=12`。执行 `node scripts/sim.ts batch file=data/marine-batch.json out=reports/runs/marine stride=24` 复算 18 个工况。见[整艇数值实验](reports/marine.md)、[零来流推进器](reports/t200.md)、[孔口复核](reports/flare.md)和[兴波阻力](reports/wave-drag.md)。`npm.cmd test -- 7` 同时检查水槽和船舶。整艇动力与受损表现未做同型实物验证。
