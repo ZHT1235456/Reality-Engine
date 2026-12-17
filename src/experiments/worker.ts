@@ -19,8 +19,8 @@ self.onmessage=(e:MessageEvent<Request>)=>{
  }catch(err){result.error=String(err)}
  result.ms=performance.now()-t
  const owned:Transferable[]=[]
- if(!result.error&&l?.rig.grid?.liquid)for(const frame of result.frames){
-  // Liquid field snapshots are private Float32 copies. Never detach solver storage.
+ if(!result.error&&(l?.rig.grid?.liquid||l?.rig.grid?.volume))for(const frame of result.frames){
+  // Liquid and thermal field snapshots are private Float32 copies. Never detach solver storage.
   const a=frame.field!
   owned.push(...[a.x,...Object.values(a.scalars),...Object.values(a.vectors??{})].map(x=>x.buffer as ArrayBuffer))
  }

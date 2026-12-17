@@ -14,16 +14,16 @@ export class PID{
 }
 /** Body Y up, X forward. Four full-rank rotor columns [thrust, Mx, My, Mz]. */
 export class FlightComputer{
- mass:number;inertia:M;allocation:number[][]
+ mass:number;inertia:M;allocation:number[][];positions:V[];compensateGround=false
  integral=zero();targets=[0,0,0,0];setpoint:V;yaw=0;requested=zero()
  constructor(mass:number,inertia:M,positions:V[],hands:number[],goal:V){
-  this.mass=mass;this.inertia=inertia;this.setpoint=goal
+  this.mass=mass;this.inertia=inertia;this.setpoint=goal;this.positions=positions
   const nominal=propeller(480,1.225),ratio=nominal.torque/nominal.thrust
   this.allocation=[hands.map(()=>1),positions.map(p=>-p[2]),hands.map(s=>-s*ratio),positions.map(p=>p[0])]
  }
- mix(thrust:number,torque:V,rho:number){
+ mix(thrust:number,torque:V,rho:number,heights?:number[]){
   const forces=solve(this.allocation,[thrust,...torque])
-  return forces.map(f=>rpmForThrust(Math.max(0,f),rho))
+  return forces.map((f,j)=>rpmForThrust(Math.max(0,f),rho,heights?.[j]))
  }
  update(t:number,h:number,state:Navigation|undefined,g:number,rho:number){
   if(!state)return this.targets
@@ -40,7 +40,9 @@ export class FlightComputer{
   const alpha:V=[120*angle[0]-19*w[0],26*angle[1]-7*w[1],120*angle[2]-19*w[2]]
   this.requested=mv(this.inertia,alpha)
   const thrust=this.mass*clamp(dot(acc,rotate(state.q,Y)),.36*g,1.65*g)
-  this.targets=this.mix(thrust,this.requested,rho)
+  // Heights are reconstructed from navigation and nominal rotor arms.
+  const heights=this.compensateGround?this.positions.map(x=>p[1]+rotate(state.q,x)[1]):undefined
+  this.targets=this.mix(thrust,this.requested,rho,heights)
   return this.targets
  }
 }

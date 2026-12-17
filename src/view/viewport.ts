@@ -32,9 +32,9 @@ export class Viewport{
  stage=new T.Group()
  mode:Mode='solid';follow=false;traces=true;grid=true;followOffset=new T.Vector3()
  lab!:Lab;primary='';span=1;eye:V=[1,1,1];look:V=[0,0,0]
- selected='';part='';onPick?:(id:string,part?:string)=>void;onMeasure?:(length:number)=>void
+ selected='';part='';onPick?:(id:string,part?:string)=>void;onMeasure?:(length:number)=>void;onCell?:(index:number)=>void
  boxHelper=new T.Box3Helper(new T.Box3(),0x6feed7)
- measuring=false;start?:T.Vector3;measureLine?:T.Line
+ measuring=false;startActual?:T.Vector3;start?:T.Vector3;measureLine?:T.Line
  ray=new T.Raycaster();pointer=new T.Vector2();dirty=true;lastFrame?:Frame
  axesCanvas:HTMLCanvasElement;contactArrows:T.ArrowHelper[]=[]
  constructor(host:HTMLElement,axes:HTMLCanvasElement){
@@ -161,7 +161,9 @@ export class Viewport{
    g.traverse(o=>{if(o instanceof T.Mesh){
     const m=o.material as T.MeshStandardMaterial
     if(!('originalOpacity' in m.userData)){m.userData.originalOpacity=m.opacity;m.userData.originalTransparent=m.transparent;m.userData.originalWrite=m.depthWrite}
-    m.wireframe=mode==='wire';m.transparent=mode==='xray'||m.userData.originalTransparent
+    const alpha=mode==='xray'||m.userData.originalTransparent
+     if(m.transparent!==alpha)m.needsUpdate=true
+     m.wireframe=mode==='wire';m.transparent=alpha
     m.opacity=mode==='xray'?.3:m.userData.originalOpacity
     m.depthWrite=mode==='xray'?false:m.userData.originalWrite
    }})
@@ -203,14 +205,23 @@ export class Viewport{
   const group=this.mode==='collision'?this.colliders:this.shells
   const objects=[...group.values()].filter(o=>o.parent!.visible)
   if(this.measuring&&this.stage.visible)objects.push(this.stage)
-  const hit=this.ray.intersectObjects(objects,true).find(h=>h.object instanceof T.Mesh&&h.object.visible&&(!this.section||!h.object.userData.part||this.sectionPlane.distanceToPoint(h.point)>=0))
+  const volume=this.field?.volume
+  const hit=this.ray.intersectObjects(objects,true).find(h=>{
+   if(!(h.object instanceof T.Mesh)||this.section&&h.object.userData.part&&this.sectionPlane.distanceToPoint(h.point)<0)return false
+   for(let t:T.Object3D|null=h.object;t;t=t.parent)if(!t.visible)return false
+   return h.object!==this.field?.arrows
+  })
   if(this.measuring&&hit){
-   if(!this.start){this.start=hit.point;if(this.measureLine)dispose(this.measureLine)}
+   const physical=volume?.physical(hit)??hit.point
+   if(!this.start){this.start=hit.point;this.startActual=physical;if(this.measureLine)dispose(this.measureLine)}
    else{
     this.measureLine=new T.Line(new T.BufferGeometry().setFromPoints([this.start,hit.point]),new T.LineBasicMaterial({color:theme().mark,depthTest:false}))
-    this.measureLine.renderOrder=12;this.world.add(this.measureLine);this.onMeasure?.(hit.point.distanceTo(this.start));this.start=undefined
+    this.measureLine.renderOrder=12;this.world.add(this.measureLine);this.onMeasure?.(physical.distanceTo(this.startActual!));this.start=undefined
    }
    this.dirty=true;return
+  }
+  if(volume&&hit&&hit.object===volume.tiles&&hit.instanceId!==undefined){
+   this.onCell?.(volume.indices[hit.instanceId]);return
   }
   let o:T.Object3D|null=hit?.object??null
   while(o&&!o.userData.body)o=o.parent
@@ -228,6 +239,12 @@ export class Viewport{
    this.sectionPlane.setFromNormalAndCoplanarPoint(new T.Vector3(0,0,-1).applyQuaternion(new T.Quaternion(...base.q)),new T.Vector3(...base.p))
   }
   for(const [id,s] of this.cad)s.update(this.explode,this.hiddenParts,this.cut,this.lab.rig.motion?.(id,f.extra))
+  if(this.field?.volume&&this.field.group.visible){
+   const g=this.field.grid
+   for(const e of this.cad.get(g.owner!)?.entries??[]){
+    if(!g.overlay||e.part.name==='电池与供电 · 4S 3300 mAh')e.mesh.visible=false
+   }
+  }
   for(const [id,g] of this.objects){
    const b=f.bodies[id]
    if(!b)continue

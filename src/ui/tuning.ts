@@ -3,10 +3,11 @@ import type {Experiment,Input,Values} from '../experiments/lab.ts'
 import {el,icon} from './layout.ts'
 type Update=(f:Input,value:number)=>boolean
 
+const menu=(choices:string[])=>choices.length>3||choices.join('').length>18
 function controls(f:Input,value:number){
  const label='<label for="p-'+f.key+'">'+(f.live?'<em title="实时调整"></em>':'')+f.label+'</label>'
  const binary=f.min===0&&f.max===1&&f.step===1
- if(f.choices&&f.choices.length>3){
+ if(f.choices&&menu(f.choices)){
   const options=f.choices.map((name,i)=>'<option value="'+(i+f.min)+'"'+(i+f.min===value?' selected':'')+'>'+name+'</option>').join('')
   return '<div class="param choices">'+label+'<label class="select"><select id="p-'+f.key+'">'+options+'</select>'+icon('ChevronDown',14)+'</label></div>'
  }
@@ -41,7 +42,7 @@ export function tuning(def:Experiment,p:Values,preset:(v:Values)=>void,update:Up
    if(accepted&&f.live)sync()
    return accepted
   }
-  if(f.choices&&f.choices.length>3){
+  if(f.choices&&menu(f.choices)){
    field.onchange=()=>{if(!set(Number(field.value)))field.value=String(p[key])}
   }else if(f.choices){
    field.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{

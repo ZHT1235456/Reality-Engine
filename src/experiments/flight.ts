@@ -1,6 +1,6 @@
 import {World} from '../dynamics/world.ts'
 import type {Body} from '../dynamics/body.ts'
-import {Battery,Rotor} from '../dynamics/power.ts'
+import {Battery,Rotor,type PropulsionBus} from '../dynamics/power.ts'
 import {buildQuad,mappingMount,footY,armGroups,type QuadDesign} from '../models/quad.ts'
 import {bodyFromAssembly} from '../geometry/assembly.ts'
 import {FlightComputer} from '../control/flight.ts'
@@ -13,6 +13,7 @@ import {param,gravity,channel,type Values,type Experiment,type Rig} from './lab.
 type Motion=NonNullable<Rig['motion']>
 export class FlightSystem{
  world:World;primary:Body;design:QuadDesign;flight:FlightComputer;avionics:Avionics
+ supply?:PropulsionBus
  battery=new Battery();rotors:Rotor[];nav?:Navigation;params:Values
  navigation?:()=>Navigation|undefined
  windVelocity?:V
@@ -62,7 +63,6 @@ export class FlightSystem{
    if(this.running&&!this.cutoff)this.flight.update(t,t-this.controlTime,this.nav,p.g,p.rho)
    this.controlTime=t;this.nextControl=t+1/120
   }
-  const voltage=this.battery.soc>0?this.battery.voltage:0
   const gust=t<this.gustUntil?this.commandWind:0
   const air:V=this.windVelocity?[...this.windVelocity]:[p.wind??0,0,p.crosswind??0]
   this.wind=air[0]+=gust
@@ -71,13 +71,17 @@ export class FlightSystem{
   b.applyForce(rotate(b.q,drag(vb,p.rho,.036)),b.world([0,.012,0]))
   b.applyTorque(scale(b.w,-.002-.001*norm(b.w)))
   this.lift=0
-  let amps=voltage>0?(4.5+(p.mapping?mappingMount.power:0))/voltage:0
+  const requested=(i:number)=>this.running&&!this.cutoff&&!this.arms[i].detached?this.flight.targets[i]:0
+  const hotel=4.5+(p.mapping?mappingMount.power:0)
+  const drives=this.supply?this.rotors.map((r,i)=>r.drive(requested(i),p.rho)):undefined
+  const {gain,auxiliary}=this.supply?.allocate(h,drives!,hotel,p.ambient??25,norm(rel),this.induced.reduce((s,x)=>s+x,0)/4)??{gain:1,auxiliary:hotel}
+  const voltage=this.supply?.voltage??(this.battery.soc>0?this.battery.voltage:0)
+  let amps=voltage>0?auxiliary/voltage:0
   this.rotors.forEach((rotor,i)=>{
    const geo=this.design.rotors[i],arm=this.arms[i]
    const {body,point,axis}=this.mount?.(i)??{body:b,point:b.world(sub(add(geo.pivot,arm.offset),this.design.model.props.center)),axis:rotate(mul(b.q,arm.rotation),Y)}
    const axial=dot(axis,sub(body.velocityAt(point),air))
-   const spinning=this.running&&!this.cutoff&&!arm.detached
-   const r=rotor.step(spinning?this.flight.targets[i]:0,h,voltage,p.rho,axial,point[1],p.ambient??25)
+   const r=rotor.step(requested(i),h,voltage,p.rho,axial,point[1],p.ambient??25,gain,drives?.[i])
    amps+=r.busCurrent
    this.actualRPM[i]=rotor.omega*radToRPM
    this.induced[i]=r.induced;this.thrusts[i]=arm.detached?0:r.thrust
@@ -91,15 +95,18 @@ export class FlightSystem{
     if(!arm.detached)this.lift+=F[1]
    }
   })
-  this.battery.step(amps,h);this.power=amps*this.battery.voltage
+  if(this.supply){
+   if(Math.abs(this.supply.amps-amps)>1e-7)throw Error('ESC bus current residual')
+  }else this.battery.step(amps,h)
+  this.power=amps*(this.supply??this.battery).voltage
  }
  after(){
   this.impulse=this.world.events.reduce((s,e)=>s+(e.impact?e.jn:0),0)
   if(this.impulse>0)this.lastImpulse=this.impulse
  }
  values():Values{
-  const b=this.primary,up=rotate(b.q,Y)
-  const data:Values={tilt:Math.acos(clamp(up[1],-1,1))*180/Math.PI,rpm:this.rotors.reduce((s,r)=>s+r.omega,0)*radToRPM/4,lift:this.lift,power:this.power,mass:b.mass,voltage:this.battery.voltage,current:this.battery.amps,soc:this.battery.soc*100,temperature:Math.max(...this.rotors.map(r=>r.temperature)),impulse:this.lastImpulse,
+  const b=this.primary,up=rotate(b.q,Y),battery=this.supply??this.battery
+  const data:Values={tilt:Math.acos(clamp(up[1],-1,1))*180/Math.PI,rpm:this.rotors.reduce((s,r)=>s+r.omega,0)*radToRPM/4,lift:this.lift,power:this.power,mass:b.mass,voltage:battery.voltage,current:battery.amps,soc:battery.soc*100,temperature:Math.max(...this.rotors.map(r=>r.temperature)),impulse:this.lastImpulse,
    error:norm(sub(b.p,this.flight.setpoint)),wind:this.wind,altError:b.p[1]-this.flight.setpoint[1],
    navError:this.nav?norm(sub(this.nav.p,b.p)):0,measuredHeight:this.nav?.p[1]??0,
    support:Math.min(...this.design.feet.map(f=>b.world(sub(f.p,this.design.model.props.center))[1]-.009))}

@@ -1,13 +1,13 @@
-import {Activity,Axis3d,Box,Boxes,ChartNoAxesCombined,ChevronDown,CircleHelp,Crosshair,Download,Eye,EyeOff,FolderOpen,Focus,Frame,Grid3x3,Layers3,ListTree,Magnet,Maximize2,Minimize2,Mouse,Move3d,Orbit,PanelLeft,PanelRight,Pause,Play,Plus,RefreshCcw,RotateCcw,Route,Ruler,Save,ScanLine,Settings2,SkipForward,SlidersHorizontal,SquareStack,Timer,TriangleRight,Upload,Wind,X,ChartSpline,View,Waypoints,Drone,Car,Ship,PersonStanding,Dog,Waves,FlaskConical,Scan,Clock3,Minus,Palette,LayoutGrid,Ellipsis,Tags,ArrowUpRight,ChevronRight,ChevronUp,Unplug,PlugZap,Power,ArrowDownToLine,ArrowUpFromLine,Search,MousePointer2} from 'lucide'
+import {BatteryCharging,Activity,Axis3d,Box,Boxes,ChartNoAxesCombined,ChevronDown,CircleHelp,Crosshair,Download,Eye,EyeOff,FolderOpen,Focus,Frame,Grid3x3,Layers3,ListTree,Magnet,Maximize2,Minimize2,Mouse,Move3d,Orbit,PanelLeft,PanelRight,Pause,Play,Plus,RefreshCcw,RotateCcw,Route,Ruler,Save,ScanLine,Settings2,SkipForward,SlidersHorizontal,SquareStack,Timer,TriangleRight,Upload,Wind,X,ChartSpline,View,Waypoints,Drone,Car,Ship,PersonStanding,Dog,Waves,FlaskConical,Scan,Clock3,Minus,Palette,LayoutGrid,Ellipsis,Tags,ArrowUpRight,ChevronRight,ChevronUp,Unplug,PlugZap,Power,ArrowDownToLine,ArrowUpFromLine,Search,MousePointer2} from 'lucide'
 
-const icons={Activity,Axis3d,Box,Boxes,ChartNoAxesCombined,ChevronDown,CircleHelp,Crosshair,Download,Eye,EyeOff,FolderOpen,Focus,Frame,Grid3x3,Layers3,ListTree,Magnet,Maximize2,Minimize2,Mouse,Move3d,Orbit,PanelLeft,PanelRight,Pause,Play,Plus,RefreshCcw,RotateCcw,Route,Ruler,Save,ScanLine,Settings2,SkipForward,SlidersHorizontal,SquareStack,Timer,TriangleRight,Upload,Wind,X,ChartSpline,View,Waypoints,Drone,Car,Ship,PersonStanding,Dog,Waves,FlaskConical,Scan,Clock3,Minus,Palette,LayoutGrid,Ellipsis,Tags,ArrowUpRight,ChevronRight,ChevronUp,Unplug,PlugZap,Power,ArrowDownToLine,ArrowUpFromLine,Search,MousePointer2}
+const icons={BatteryCharging,Activity,Axis3d,Box,Boxes,ChartNoAxesCombined,ChevronDown,CircleHelp,Crosshair,Download,Eye,EyeOff,FolderOpen,Focus,Frame,Grid3x3,Layers3,ListTree,Magnet,Maximize2,Minimize2,Mouse,Move3d,Orbit,PanelLeft,PanelRight,Pause,Play,Plus,RefreshCcw,RotateCcw,Route,Ruler,Save,ScanLine,Settings2,SkipForward,SlidersHorizontal,SquareStack,Timer,TriangleRight,Upload,Wind,X,ChartSpline,View,Waypoints,Drone,Car,Ship,PersonStanding,Dog,Waves,FlaskConical,Scan,Clock3,Minus,Palette,LayoutGrid,Ellipsis,Tags,ArrowUpRight,ChevronRight,ChevronUp,Unplug,PlugZap,Power,ArrowDownToLine,ArrowUpFromLine,Search,MousePointer2}
 export type Icon=keyof typeof icons
 export function icon(name:Icon,size=16){
  return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+icons[name].map(([tag,attrs])=>'<'+tag+' '+Object.entries(attrs).filter(([k])=>k!=='key').map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'
 }
 export const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 export const btn=(id:string,i:Icon,title:string,label='',cl='')=>'<button id="'+id+'" class="'+cl+'" aria-label="'+title+'" title="'+title+'">'+icon(i,17)+label+'</button>'
-export const sceneIcons:Record<string,Icon>={aerial:'Drone',survey:'ScanLine',drop:'Orbit',elastic:'Magnet',projectile:'Route',stack:'Boxes',incline:'TriangleRight',wall:'ScanLine',rotor:'Axis3d',uav:'Drone',takeoff:'Move3d',prop:'Wind',landing:'Drone',shell:'Layers3',mpm:'Grid3x3',beam:'Activity',solid:'Boxes',fracture:'ScanLine',ugv:'Car',usv:'Ship',humanoid:'PersonStanding',quadruped:'Dog',fluid:'Waves',hertz:'Scan',pendulum:'Orbit',double:'Waypoints',gears:'Settings2',spring:'Activity'}
+export const sceneIcons:Record<string,Icon>={thermal:'BatteryCharging',endurance:'Drone',aerial:'Drone',survey:'ScanLine',drop:'Orbit',elastic:'Magnet',projectile:'Route',stack:'Boxes',incline:'TriangleRight',wall:'ScanLine',rotor:'Axis3d',uav:'Drone',takeoff:'Move3d',prop:'Wind',landing:'Drone',shell:'Layers3',mpm:'Grid3x3',beam:'Activity',solid:'Boxes',fracture:'ScanLine',ugv:'Car',usv:'Ship',humanoid:'PersonStanding',quadruped:'Dog',fluid:'Waves',hertz:'Scan',pendulum:'Orbit',double:'Waypoints',gears:'Settings2',spring:'Activity'}
 export function layout(){
  el('app').innerHTML=`
  <header>
@@ -42,6 +42,11 @@ export function layout(){
     </div>
    </div>
    <div id="legend" hidden><span></span><div><b></b><i></i><b></b></div></div>
+   <section id="volumeTools" hidden aria-label="热场切片">
+    <div><label class="select"><select id="volumeSlice" aria-label="查看热场切片"></select>${icon('ChevronDown',12)}</label>
+    ${btn('volumeSplit','Layers3','切换分层与原位','分层','active')}${btn('volumePeak','Crosshair','定位最热网格','热点')}</div>
+    <output id="volumePoint" hidden></output>
+   </section>
    <div id="component" hidden></div>
    <button id="rightPanel" title="切换工具面板" aria-label="切换属性面板">${icon('PanelRight',18)}</button>
    <aside id="right">
@@ -81,7 +86,7 @@ export function layout(){
     </div>
     <div class="timedata"><span id="state"></span><strong id="clock">0.0000 s</strong></div>
     <div class="scrub"><canvas id="rulerTrack"></canvas><input id="seek" type="range" aria-label="实验回放" min="0" max="1" value="0" step="1"><span id="end"></span><span id="seekTip" hidden></span></div>
-    <label class="select speed"><select aria-label="播放速度" id="speed"><option>0.005×</option><option>0.01×</option><option>0.05×</option><option>0.1×</option><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option></select>${icon('ChevronDown',13)}</label>
+    <label class="select speed"><select aria-label="播放速度" id="speed"><option>0.005×</option><option>0.01×</option><option>0.05×</option><option>0.1×</option><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option><option>16×</option><option>64×</option><option>128×</option></select>${icon('ChevronDown',13)}</label>
     ${btn('chartToggle','ChartSpline','查看实时曲线')}
    </section>
    <div id="msg" role="status" hidden></div>

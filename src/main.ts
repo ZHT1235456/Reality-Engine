@@ -11,6 +11,8 @@ import './ui/colors.css'
 import './ui/style.css'
 import './ui/spectral.css'
 import './ui/sensing.css'
+import './ui/volume.css'
+import {VolumeTools} from './ui/volume.ts'
 import {SensorDesk} from './ui/sensing.ts'
 import {estimateRecording} from './sensors/rig.ts'
 import {lastSensors,depthPGM,rgbPPM,sweepPLY} from './sensors/export.ts'
@@ -41,7 +43,13 @@ let last=performance.now(),debt=0,lastStats=last,drawn=0,simTime=0,solveMs=0,tic
 let hover=-1,plotBounds:ReturnType<typeof drawPlot>,renderData=false
 let desiredTick=-1,estimatedStep=.15
 let live:ReturnType<typeof telemetry>
-const workspace=createWorkspace(id=>openScene(id),()=>{view.resize();refresh()})
+const workspace=createWorkspace(id=>openScene(id),()=>{
+ if(lab.rig.grid?.volume&&el('workspace').dataset.space==='cad'&&view.field?.group.visible){
+  sel('mode').value='solid';view.setMode('solid')
+ }
+ view.resize();refresh()
+})
+const volume=new VolumeTools(view,refresh)
 const markers=new Markers(view)
 const sensors=new SensorDesk(view,refresh,seekTo)
 new MutationObserver(()=>view.resize()).observe(el('workspace'),{attributes:true})
@@ -129,6 +137,7 @@ function fieldModes(newScene:boolean){
  }
  const previous=[...menu.options].some(o=>o.value===was)
  menu.value=newScene||!previous?grid?.defaultMode??'solid':was
+ if(grid?.volume&&el('workspace').dataset.space==='cad'&&newScene)menu.value='solid'
  view.mode=menu.value as Mode
 }
 function drawLegend(){
@@ -163,6 +172,7 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe){
  try{
   prepared=new Lab(next,params,hz);initialFrame=prepared.frame()
   if(prepared.rig.sensors&&estimateRecording(prepared.rig.sensors.config,next.duration,1/prepared.dt)>256*1024**2)throw Error('感知全量回放预计超过 256 MiB。请降低图像尺寸、扫描频率或列数。')
+  if(initialFrame.field&&prepared.rig.grid?.volume&&(1+Math.ceil(next.duration/prepared.dt))*(prepared.rig.grid.count*36+4096)>256*1024**2)throw Error('热场全量回放预计超过 256 MiB，请降低记录频率或热场分辨率。')
   if(initialFrame.wave&&(1+Math.ceil(next.duration/prepared.dt))*(initialFrame.wave.byteLength+prepared.rig.grid!.count*36+3200)>256*1024**2)throw Error('波场全量回放将超过 256 MiB，请降低记录频率或辐射阶数。')
   if(prepared.rig.grid?.liquid&&(1+Math.ceil(next.duration/prepared.dt))*prepared.rig.grid.count*36>256*1024**2)throw Error('水槽全量回放将超过 256 MiB，请降低记录频率或分格数。命令行可逐步计算与导出。')
  }catch(e){
@@ -172,12 +182,12 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe){
   return
  }
  def=next;playing=false;desiredTick=-1;estimatedStep=.15;debt=0;waiting=0;index=0
- if(old!==id){pinned=[];el('pin').classList.remove('active');sel('speed').value=def.duration<.1?'0.01×':'1×'}
+ if(old!==id){pinned=[];el('pin').classList.remove('active');sel('speed').value=def.duration<.1?'0.01×':(def.speed??1)+'×'}
  lab=prepared;frames=[initialFrame];recipe=restore??lab.recipe()
  if(old!==id&&innerWidth<880){el('hideTuning').click()}
  if(old!==id){view.follow=!!def.follow;el('follow').classList.toggle('active',view.follow)}
  el('view-pad').hidden=id!=='aerial'
- fieldModes(old!==id);view.load(lab);markers.bind(lab);impulse.bind()
+ fieldModes(old!==id);view.load(lab);volume.bind();markers.bind(lab);impulse.bind()
  renderPanels();view.resize();transport();refresh()
  post({op:'init',epoch:++epoch,recipe})
  history.replaceState(null,'','#'+id)
@@ -255,7 +265,7 @@ function renderPanels(){
  el('details').hidden=true
  renderCommands(def,(id,arg)=>{const ok=act(id,arg);if(ok)notify('已施加 · '+def.commands?.find(c=>c.id===id&&c.arg===arg)?.name,1800);return ok})
  const hz=sel('hz')
- hz.innerHTML=[...new Set([120,240,480,960,def.hz/2,def.hz,def.hz*2,recipe.hz])].filter(x=>Number.isInteger(x)&&x>=Math.max(30,def.minHz??0,def.hz/4)&&x<=24000).sort((a,b)=>a-b).map(x=>'<option value="'+x+'">'+x+' Hz</option>').join('')
+ hz.innerHTML=(def.rates??[...new Set([120,240,480,960,def.hz/2,def.hz,def.hz*2,recipe.hz])].filter(x=>Number.isInteger(x)&&x>=Math.max(30,def.minHz??0,def.hz/4)&&x<=24000)).sort((a,b)=>a-b).map(x=>'<option value="'+x+'">'+x+' Hz</option>').join('')
  hz.value=String(recipe.hz)
  el('rate').textContent=hz.value+' Hz  ·  Δt '+(1000*lab.dt).toFixed(3)+' ms'
  const signal=sel('signal'),was=signal.value
@@ -279,7 +289,7 @@ function plot(){
 }
 function refresh(){
  renderData=false;const f=current()
- view.update(f,frames,index);sensors.update(frames,index);drawLegend()
+ view.update(f,frames,index);volume.update(f);sensors.update(frames,index);drawLegend()
  transport()
  live(frames,index)
  seek.max=String(duration());seek.value=String(index);fill(seek)
@@ -376,7 +386,7 @@ on('save',()=>{pause();try{localStorage.setItem(slot,JSON.stringify(archive()));
 function loadArchive(text:string){
  try{
   const a=JSON.parse(text),r:Recipe=a.recipe??a,d=getExperiment(r.scene)
-  if(r.version!==1||!Number.isInteger(r.tick)||r.tick<0||r.tick>Math.ceil(d.duration*r.hz)||!Array.isArray(r.actions)||!Number.isInteger(r.hz)||r.hz>24000||r.hz<30)throw Error()
+  if(r.version!==1||!Number.isInteger(r.tick)||r.tick<0||r.tick>Math.ceil(d.duration*r.hz)||!Array.isArray(r.actions)||!Number.isInteger(r.hz)||r.hz>24000||r.hz<1)throw Error()
   openScene(d.id,r.values,r.hz,r);notify('正在按记录重演实验')
  }catch{notify('存档无效或版本不匹配')}
 }
@@ -402,7 +412,7 @@ function loop(now:number){
   else advance(Math.min(desiredTick-index,batch))
  }
  if(playing){
-  debt=Math.min(.25, debt+Math.min(.1,elapsed)*speed())
+  debt=Math.min(Math.max(.25,2*lab.dt,.1*speed()), debt+Math.min(.1,elapsed)*speed())
   const n=Math.min(batch,Math.floor(debt/lab.dt))
   if(!waiting&&n>0){advance(n);debt-=n*lab.dt}
   durations.push(elapsed*1000)

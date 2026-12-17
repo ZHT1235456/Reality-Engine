@@ -1,17 +1,19 @@
 import * as T from 'three'
+import {VolumeView} from './volume.ts'
 import {TankView} from './tank.ts'
 import {gridRange,type Scalar,type FieldFrame,type Grid} from '../experiments/fields.ts'
 import {clamp} from '../math/linear.ts'
 
 const ramps={sequential:['#172c55','#245c88','#198b99','#57bfa6','#b0dc97','#f7f6b6'],
  diverging:['#314e9c','#4ba4c9','#eef0eb','#e4816f','#8f294b']}
-export const ramp=(m:Scalar)=>m.signed?ramps.diverging:ramps.sequential
+export const ramp=(m:Scalar)=>m.key==='temperature'||m.key==='watts'?['#2248a2','#3265e3','#29c9e3','#69e7be','#d7fa76','#ffc65d','#ff6869','#e83066']:m.signed?ramps.diverging:ramps.sequential
 export function colorAt(palette:T.Color[],alpha:number,to:T.Color){
  const u=clamp(alpha,0,1)*(palette.length-1),i=Math.min(palette.length-2,Math.floor(u))
  return to.copy(palette[i]).lerp(palette[i+1],u-i)
 }
 export type Legend={label:string;unit:string;lo:number;hi:number;colors:string[]}
 export class FieldView{
+ volume?:VolumeView
  tank?:TankView
  grid:Grid;group=new T.Group();geom=new T.BufferGeometry()
  plain=new T.MeshStandardMaterial({color:0xc7cbd0,roughness:.39,metalness:.34,side:T.DoubleSide,flatShading:true})
@@ -47,6 +49,8 @@ export class FieldView{
    const edges=new T.BufferGeometry();edges.setAttribute('position',this.xyz);edges.setIndex(segments)
    this.edges=new T.LineSegments(edges,this.wire);this.edges.frustumCulled=false
    this.group.add(s,this.edges)
+  }else if(g.volume){
+   this.volume=new VolumeView(g.volume,g.count,this.group)
   }else{
    const c=this.cloud=new T.InstancedMesh(new T.SphereGeometry(g.radius??span*.006,g.count>2048?6:16,g.count>2048?4:8),new T.MeshBasicMaterial({toneMapped:false}),g.count)
    c.instanceMatrix.setUsage(T.DynamicDrawUsage);c.frustumCulled=false
@@ -55,7 +59,7 @@ export class FieldView{
   }
   this.glyphs=new T.BufferAttribute(new Float32Array(18*g.count),3).setUsage(T.DynamicDrawUsage)
   this.symbols.geometry.setAttribute('position',this.glyphs);this.symbols.frustumCulled=false
-  if(g.type==='probes'){
+  if(g.type==='probes'||g.volume){
    this.symbols.material.depthTest=false;this.symbols.material.transparent=true;this.symbols.renderOrder=10
    const profile=[[0,0],[.026,0],[.026,.73],[.088,.73],[0,1]].map(([x,y])=>new T.Vector2(x,y))
    const arrow=this.arrows=new T.InstancedMesh(new T.LatheGeometry(profile,12),new T.MeshBasicMaterial({toneMapped:false,transparent:true,opacity:.96,depthTest:false,depthWrite:false}),g.count)
@@ -65,7 +69,7 @@ export class FieldView{
   this.group.add(this.symbols)
  }
  dispose(){
-  this.cloud?.dispose();this.arrows?.dispose()
+  this.cloud?.dispose();this.arrows?.dispose();this.volume?.tiles.dispose()
   for(const m of [this.plain,this.paint,this.wire])m.dispose()
  }
  update(f:FieldFrame,mode:string){
@@ -77,7 +81,7 @@ export class FieldView{
   }
   const m:Scalar|undefined=magnitude&&v?{key:v.key,label:v.label+'幅值',unit:v.unit??''}:
    g.scalars.find(m=>'field:'+m.key===mode)??(v?g.scalars[0]:undefined)
-  this.group.visible=(!g.overlay&&g.type!=='probes')||!!m||!!v||!!g.overlay&&mode==='mesh'
+  this.group.visible=g.volume?!!m||!!v:(!g.overlay&&g.type!=='probes')||!!m||!!v||!!g.overlay&&mode==='mesh'
   this.legend=undefined
   if(!this.group.visible)return
   if(this.tank){
@@ -98,6 +102,7 @@ export class FieldView{
    }
    this.rgb.needsUpdate=true
   }
+  this.volume?.paint(f,this.rgb,!!v)
   if(this.cloud){
    this.cloud.visible=!(this.arrows&&v)
    for(let i=0;i<g.count;i++){
@@ -125,11 +130,13 @@ export class FieldView{
     const a=f.vectors![v.key]
     let n=0
     for(let i=0;i<g.count;i++){
-     const length=this.span*.16*Math.tanh(v.scale*magnitude[i])
+     if(this.volume&&!this.volume.included(i))continue
+     const scale=this.volume?this.volume.spec.size[0]*.51/Math.max(1,this.volume.spec.dims[0]/12):this.span
+     const length=scale*.16*(this.volume?Math.tanh(Math.sqrt(v.scale*magnitude[i])):Math.tanh(v.scale*magnitude[i]))
      if(length<this.span*.00001)continue
-     p.fromArray(f.x,3*i);d.fromArray(a,3*i).normalize()
+     p.fromArray(f.x,3*i);this.volume?.place(p,i);d.fromArray(a,3*i).normalize()
      q.setFromUnitVectors(up,d)
-     const thickness=clamp(length,this.span*.055,this.span*.112)
+     const thickness=clamp(length,scale*.055,scale*.112)
      matrix.compose(p,q,r.set(thickness,length,thickness))
      arrows.setMatrixAt(n,matrix);arrows.setColorAt(n++,c.fromBufferAttribute(this.rgb,i))
     }

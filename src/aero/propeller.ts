@@ -21,12 +21,12 @@ export function propeller(omega:number,rho:number,axial=0,height=Infinity,tipFra
  const induced=D>0?Math.sqrt(Math.max(0,thrust)/(2*rho*area*(D/diameter)**2)):0
  return {thrust,torque,power:torque*omega,ct,cp,rpm,J,induced,ge,extrapolated:rpm<staticFit[0][0]-1e-7||rpm>staticFit.at(-1)![0]+1e-7||axial<0||J>=.65}
 }
-export function rpmForThrust(force:number,rho:number){
+export function rpmForThrust(force:number,rho:number,height=Infinity){
  if(force<=0)return 0
  let lo=0,hi=rpmLimit
  for(let j=0;j<21;j++){
   const rpm=(lo+hi)/2
-  if(propeller(rpm/radToRPM,rho).thrust<force)lo=rpm
+  if(propeller(rpm/radToRPM,rho,0,height).thrust<force)lo=rpm
   else hi=rpm
  }
  return (lo+hi)/2

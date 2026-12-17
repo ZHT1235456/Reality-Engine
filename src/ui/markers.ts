@@ -17,6 +17,11 @@ export class Markers{
   if(id==='aerial'){
    marks.push({id:'quad',part:'扫描与定位套件 · 测距光窗',title:'LiDAR',signal:'laserHits',unit:'点',digits:0},
     {id:'quad',part:'飞控与导航 · GNSS 陶瓷天线',title:'定位',signal:'estError',unit:'m',digits:3})
+  }else if(id==='endurance'){
+   marks.push({id:'quad',part:'电池与供电 · 4S 3300 mAh',title:'母线',signal:'voltage',unit:'V',digits:2},
+    {id:'quad',part:'转子 1 · 自锁螺帽',title:'M01',signal:'rpm0',unit:'rpm'})
+  }else if(id==='thermal'){
+   for(const i of [0,3])marks.push({id:'pack',part:'软包电芯 0'+(i+1)+' · 卷芯',title:'C0'+(i+1),signal:'cellT'+i,unit:'°C',digits:2})
   }else if(id==='uav'||id==='takeoff'){
    for(const i of [0,2])marks.push({id:'quad',part:'转子 '+(i+1)+' · 自锁螺帽',title:'M0'+(i+1),signal:'rpm'+i,unit:'rpm'})
   }else if(id==='usv'){

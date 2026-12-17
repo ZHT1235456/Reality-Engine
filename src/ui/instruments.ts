@@ -4,7 +4,7 @@ import {theme} from './themes.ts'
 import type {Channel,Frame,Experiment,Action} from '../experiments/lab.ts'
 
 const preferred:Record<string,string[]>={
- aerial:['y','estError','attError','power'],survey:['vx','stopGap','estError','laserHits'],usv:['surge','roll','draft','liters'],
+ thermal:['peak','current','voltage','weakest'],endurance:['y','lift','minV','driveGain'],aerial:['y','estError','attError','power'],survey:['vx','stopGap','estError','laserHits'],usv:['surge','roll','draft','liters'],
  quadruped:['comV','height','support','torque'],humanoid:['comV','distance','tilt','support'],
  uav:['y','rpm','lift','soc'],takeoff:['y','speed','rpm','soc'],ugv:['vx','distance','normal','tilt'],
  landing:['y','peak','armSet','fractures'],prop:['rpm','force','power','amps']
@@ -25,10 +25,11 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
  const list=(preferred[d.id]??[]).map(k=>d.channels.find(c=>c.key===k)).filter((x):x is Channel=>!!x)
  const channels=[...new Set([...list,...d.channels])].slice(0,4)
  const loads=el('supportLoads')
- const feet=d.id==='quadruped'?['左前','右前','左后','右后']:d.id==='humanoid'?['左足','右足']:d.id==='ugv'?['左前','右前','左后','右后']:d.id==='usv'?['左舷','右舷']:[]
- const base=d.id==='usv'?'water':d.id==='ugv'?'load':'foot'
+ const energy=d.id==='thermal'||d.id==='endurance'
+ const feet=energy?['01','02','03','04']:d.id==='quadruped'?['左前','右前','左后','右后']:d.id==='humanoid'?['左足','右足']:d.id==='ugv'?['左前','右前','左后','右后']:d.id==='usv'?['左舷','右舷']:[]
+ const base=energy?'cellV':d.id==='usv'?'water':d.id==='ugv'?'load':'foot'
  loads.hidden=!feet.length
- loads.innerHTML=feet.length?'<div><span>'+(base==='water'?'舱内积水':base==='load'?'轮胎载荷':'足底载荷')+'</span><b></b><small>'+(base==='water'?'L':'N')+'</small></div>'+feet.map((l,i)=>'<button title="查看载荷 · '+l+'"><span>'+l+'</span><i><i></i></i><strong>'+i+'</strong></button>').join(''):''
+ loads.innerHTML=feet.length?'<div><span>'+(energy?'电芯电压':base==='water'?'舱内积水':base==='load'?'轮胎载荷':'足底载荷')+'</span><b></b><small>'+(energy?'V':base==='water'?'L':'N')+'</small></div>'+feet.map((l,i)=>'<button title="'+(energy?'查看片压':'查看载荷')+' · '+l+'"><span>'+l+'</span><i><i></i></i><strong>'+i+'</strong></button>').join(''):''
  const bars=Array.from(loads.querySelectorAll('button')).map((el,i)=>{
   const key=base==='water'?['port','starboard'][i]:base+i
   el.onclick=()=>pick(key)
@@ -49,14 +50,14 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
   const scheme=theme(),m=frames[i].values
   if(bars.length){
    const total=bars.reduce((s,b)=>s+Math.max(0,m[b.key]),0)
-   const alert=base==='water'?(m.displaced>0&&m.mass>m.capacity?'排水容量不足':Math.abs(m.roll)>80?'大角度倾覆':m.quayLoad>0?'接触码头':m.bedImpulse>0&&m.contacts?'水底接触':m.holeArea>0?'开口 '+m.holeArea.toFixed(1)+' cm² · '+m.inflow.toFixed(2)+' L/s':null):m.tripped?'倾倒保护 · 驱动已停':m.broken?'传动轴断裂 × '+m.broken:m.offline?'局部断电':m.active===0?'驱动已停':null
-   if(status){status.textContent=total.toFixed(1);status.classList.toggle('muted',total<1)}
+   const alert=energy?(m.trip?'热保护已断开':m.weakest<1e-8?'最低电量已耗尽':m.limited?'限流中 · 上限 '+m.limit.toFixed(2)+' A':m.connected===0?'负载已断开':null):base==='water'?(m.displaced>0&&m.mass>m.capacity?'排水容量不足':Math.abs(m.roll)>80?'大角度倾覆':m.quayLoad>0?'接触码头':m.bedImpulse>0&&m.contacts?'水底接触':m.holeArea>0?'开口 '+m.holeArea.toFixed(1)+' cm² · '+m.inflow.toFixed(2)+' L/s':null):m.tripped?'倾倒保护 · 驱动已停':m.broken?'传动轴断裂 × '+m.broken:m.offline?'局部断电':m.active===0?'驱动已停':null
+   if(status){status.textContent=total.toFixed(energy?2:1);status.classList.toggle('muted',total<1)}
    if(description.textContent!==(alert??caption))description.textContent=alert??caption
    description.classList.toggle('warning',!!alert)
    for(const {value,bar,key} of bars){
     const f=Math.max(0,m[key])
-    bar.style.transform='scaleX('+(total>=.001?f/total:0)+')'
-    value.textContent=f.toFixed(f<100?1:0)
+    bar.style.transform='scaleX('+(energy?Math.min(1,Math.max(0,(f-3)/1.2)):total>=.001?f/total:0)+')'
+    value.textContent=f.toFixed(energy?2:f<100?1:0)
    }
   }
   for(const {signal,value,trace} of entries){
@@ -65,7 +66,7 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
    const p=context(trace)
    if(!p||i<1)continue
    const {w,h,c}=p
-   const count=Math.min(i,Math.ceil(w)),step=Math.min(i,Math.max(1,Math.round(i/frames[i].time*2)))/count
+   const count=Math.min(i,Math.ceil(w)),step=Math.min(i,Math.max(1,Math.round(i/frames[i].time*(d.speed??1)*2)))/count
    let lo=Infinity,hi=-Infinity
    const values=Array.from({length:count+1},(_,j)=>v(Math.max(0,Math.round(i-(count-j)*step))))
    for(const x of values)if(Number.isFinite(x)){lo=Math.min(lo,x);hi=Math.max(hi,x)}

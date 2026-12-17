@@ -19,21 +19,39 @@ export class Battery{
 }
 export const motor920={kv:920,resistance:.142,idle:.5,imax:15,maxPower:220}
 const ke=radToRPM/motor920.kv
+/** All powers at the DC input, phase currents after the ESC. */
+export type Drive={
+ emf:number;resistance:number;request:number;thermal:number
+}
+export function windingCurrent(d:Drive,V:number){
+ const limit=Math.min(motor920.imax,motor920.maxPower/Math.max(1,V))
+ return Math.max(0,Math.min(d.request,limit*d.thermal,(V-d.emf)/d.resistance))
+}
+export function inputPower(d:Drive,V:number,gain=1){
+ const i=windingCurrent(d,V)*gain
+ return (d.emf+d.resistance*i)*i/.97
+}
+export interface PropulsionBus{
+ voltage:number;amps:number;soc:number
+ allocate(h:number,drives:Drive[],hotel:number,ambient:number,speed:number,wash:number):{gain:number;auxiliary:number}
+}
 export class Rotor{
  omega=0;angle=0;temperature=25;current=0;duty=0;enabled=true;spanFraction=1
  inertia:number
  constructor(inertia:number){this.inertia=inertia}
- step(target:number,h:number,V:number,rho:number,axial:number,height:number,ambient:number){
+ drive(target:number,rho:number):Drive{
   const omega=this.omega,set=clamp(target,0,rpmLimit)/radToRPM
-  const aero=propeller(omega,rho,axial,height,this.spanFraction)
-  const idle=motor920.idle*Math.min(omega/110,1)
   const R=motor920.resistance*(1+.00393*(this.temperature-25))
   const feed=propeller(set,rho).torque/ke+motor920.idle*Math.min(set/110,1)
   const desired=feed+(set-omega)*this.inertia/(.023*ke)
   const thermal=clamp((130-this.temperature)/30,0,1)
-  const limit=Math.min(motor920.imax,motor920.maxPower/Math.max(1,V))
-  const maxCurrent=Math.min(limit*thermal,Math.max(0,(V-ke*omega)/R))
-  this.current=this.enabled&&V>0&&set>0?clamp(desired,0,maxCurrent):0
+  return {emf:ke*omega,resistance:R,request:this.enabled&&set>0?desired:0,thermal}
+ }
+ step(target:number,h:number,V:number,rho:number,axial:number,height:number,ambient:number,gain=1,drive=this.drive(target,rho)){
+  const omega=this.omega,R=drive.resistance
+  const aero=propeller(omega,rho,axial,height,this.spanFraction)
+  const idle=motor920.idle*Math.min(omega/110,1)
+  this.current=windingCurrent(drive,V)*gain
   this.duty=this.current?clamp((ke*omega+this.current*R)/V,0,1):0
   const shaft=ke*(this.current-idle)
   const net=shaft-aero.torque

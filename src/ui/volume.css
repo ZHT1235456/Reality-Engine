@@ -1,0 +1,30 @@
+#volumeTools{
+ position:absolute;top:calc(var(--head) + 85px);left:50%;transform:translateX(-50%);z-index:4;
+ display:flex;flex-direction:column;align-items:center;gap:5px;
+}
+#volumeTools>div,#volumePoint{
+ display:flex;align-items:center;gap:4px;padding:4px;white-space:nowrap;
+ backdrop-filter:blur(20px);box-shadow:var(--elev);background:var(--glass);border:1px solid var(--rim);border-radius:12px;
+}
+#volumeTools button,#volumeTools select{font-size:11.5px;font-family:inherit;height:28px}
+#volumeTools select{color:var(--ink);padding-inline:9px 23px}
+#volumeTools button{padding:3px 8px;gap:5px;color:var(--secondary);border-radius:9px}
+#volumeTools button svg{width:14px}
+#volumeTools button:hover,#volumeTools button.active{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}
+#volumePoint{font:11px var(--mono);color:var(--ink);padding:5px 12px;border-radius:9px}
+#workspace:has(#component:not([hidden])) #volumeTools{top:calc(var(--head) + 152px)}
+#workspace.full #volumeTools{display:none}
+@media(max-width:879px){
+ #volumeTools{top:calc(var(--head) + 15px);left:auto;right:var(--gutter);transform:none}
+ #volumeTools button svg{display:none}
+ #workspace:has(#volumeTools:not([hidden])) #legend{bottom:calc(var(--base) + var(--dock) + 108px)}
+ #workspace:not(.folded) #volumeTools{display:none}
+}
+@media(max-width:580px){
+ #workspace.folded #volumeTools{top:calc(var(--head) + 85px);right:auto;left:var(--gutter)}
+}
+
+#workspace #desc.warning{color:var(--accent)}
+#workspace:has(#volumeTools:not([hidden])) #stage:before{display:none}
+#workspace:has(#volumeTools:not([hidden])) #stage:after{background:linear-gradient(90deg,#050b14b8,transparent 19%,transparent 74%,#050b1466)}
+#volumeTools .select select{padding-right:30px}

@@ -108,7 +108,7 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
   }
   el('sceneIndex').textContent='EXP '+String(catalog.indexOf(d)+1).padStart(2,'0')
   el('category').textContent=d.category
-  const machines:Record<string,string>={aerial:'Q-470',survey:'R-620',uav:'Q-470',takeoff:'Q-470',landing:'Q-470',ugv:'R-620',usv:'M-140',quadruped:'K-12',humanoid:'H-24'}
+  const machines:Record<string,string>={thermal:'4S-33',endurance:'Q-470',aerial:'Q-470',survey:'R-620',uav:'Q-470',takeoff:'Q-470',landing:'Q-470',ugv:'R-620',usv:'M-140',quadruped:'K-12',humanoid:'H-24'}
   const platform=machines[d.id]??''
   el('platform').textContent=platform
   el('title').textContent=d.name;el('desc').textContent=platform?d.description.replace(platform,'').replace(/^[ /·]+/,''):d.description
