@@ -93,3 +93,4 @@ const out=keys.map(key=>{
 })
 if(keys.length>1)writeFileSync('reports/jeplo.json',JSON.stringify({offsets,out})+'\n')
 else writeFileSync(dir+'development.json',JSON.stringify({offsets,out})+'\n')
+export type LegReport={offsets:number[];out:typeof out}

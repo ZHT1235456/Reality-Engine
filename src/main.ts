@@ -105,6 +105,14 @@ on('benchReport',async()=>{
   if(host.isConnected)await showBenchmarks(host,def.id,(id,params)=>{dialog.close();openScene(id,params)})
  }catch(e){host.textContent=String(e)}
 })
+on('walkingReport',async()=>{
+ modal('科学验证　/　步态与定位','<div id="walkReport">读取本地记录…</div>')
+ const host=el('walkReport')
+ try{
+  const {showLocomotion}=await import('./ui/locomotion.ts')
+  if(host.isConnected)await showLocomotion(host,def.id,(id,params)=>{dialog.close();openScene(id,params)})
+ }catch(e){host.textContent=String(e)}
+})
 on('thermalReport',async()=>{
  modal('科学验证　/　实测对照','<div id="pouchReport">读取本地记录…</div>')
  const host=el('pouchReport')

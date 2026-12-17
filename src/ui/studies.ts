@@ -12,7 +12,7 @@ type MotorReport={thrust:{settings:{curve:string;held:Stats;heldReference:Stats;
  signals:{scores:{id:string;quality:string;timestamp:string;run:string;measured:{df:number;peak:number;rms:number;centroid:number};bins:number[]}[]}}
 type SpinReport={results:{input:Values;rpm:number;zAC:number;final:ReturnType<SpinBench['values']>}[]}
 type Sheet={title:string;sub:string;stats:[string,string][];chart:BenchPlot;note:string;ref:string;open?:[string,Values]}
-type Study={tab:string;name:string;options:string[];render:(i:number)=>Sheet}
+export type Study={tab:string;name:string;options:string[];render:(i:number)=>Sheet}
 const paper='Özer 等　·　Shock and Vibration　2015　/　10.1155/2015/154892　/　CC BY　图线读数'
 const rig='Albaraj 等　·　Zenodo　/　10.5281/zenodo.24144742　/　CC BY 4.0　换算及频谱处理'
 const f=(x:number,n=2)=>x.toFixed(n)
@@ -81,7 +81,11 @@ export type OpenTrial=(id:string,params:Values)=>void
 export async function showBenchmarks(host:HTMLElement,start:string,open:OpenTrial){
  const [a,p,s]=await Promise.all([import('../../reports/absorber.json?raw'),import('../../reports/propulsion.json?raw'),import('../../reports/spin.json?raw')])
  if(!host.isConnected)return
- const list=analyses(JSON.parse(a.default),JSON.parse(p.default),JSON.parse(s.default)),state=list.map(()=>0)
+ const list=analyses(JSON.parse(a.default),JSON.parse(p.default),JSON.parse(s.default))
+ showStudies(host,list,start==='spin'?2:0,open)
+}
+export function showStudies(host:HTMLElement,list:Study[],initial:number,open:OpenTrial){
+ const state=list.map(()=>0)
  host.className='bx'
  host.innerHTML='<nav aria-label="对照项目"></nav><div class="bx-heading"><div><small></small><h3></h3></div><label><span></span><select aria-label="对照工况"></select></label></div><div class="bx-stats"></div><div class="bx-view"></div><p></p><section class="bx-source"><small></small><button>重置并打开此实验 ↗</button></section>'
  const tabs=host.querySelector('nav')!,select=host.querySelector('select')!,launch=host.querySelector('.bx-source button') as HTMLButtonElement
@@ -104,5 +108,5 @@ export async function showBenchmarks(host:HTMLElement,start:string,open:OpenTria
   launch.onclick=()=>{if(d.open)open(...d.open)}
   dispose?.();dispose=benchPlot(host.querySelector('.bx-view')!,d.chart)
  }
- change(start==='spin'?2:0)
+ change(initial)
 }

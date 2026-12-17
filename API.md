@@ -103,3 +103,9 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 - `BranchedBeam(spec)` 的 `M,K` 为约束消元后的对称 CSR 矩阵。`modes(k)` 返回前 k 个对称模态的频率、质量归一化向量、迭代次数和相对残差。`expand(u)` 重建截面位移及转角。`resolvent(K,M,C,hz,f)` 使用频率 Hz 和实数力向量，返回实部、虚部及归一化残差。
 - `BranchMotion(structure,h,zeta,preload,gravity=9.81,hz=8)` 在静挠度附近积分。`step(force)` 取下一端点竖直力 N，`residual` 以 J 记录功和耗散的结算差。命令 `tap` 请求一个半正弦脉冲，`driver` 为持续激励的开关。
 - `node scripts/sim.ts absorber inset=80 arm=215 pull=2 amplitude=0 seconds=5` 复算内移接头的预载卸除。`node scripts/absorber.ts` 输出 [台架对照](reports/absorber.md)。
+
+### 足式环境反馈
+
+- `new Trail(human,p,dt)`，通过 `parameters(human ? stair : trail, overrides)` 获得 p。用 `rig()` 注册。也可用 `new Lab(stair, ...)` 按通用接口操作。示例 `node scripts/sim.ts stair guarded=1 rise=-42 firstStep=0.55 seed=7 seconds=7 stride=12`。参数 `policy=1` 表示全宽踏面，`odometry=1` 表示滚动足垫，2 为点接触，0 为外部跟踪。指令 `feed` 的参数为 0 或 1。
+- `ElevationFrame` 按 `ix * nz + iz` 存储，`x0,z0` 为首格中心，`spacing,mean,sigma` 为 m。无数据以 sigma 为零标识，不按实测零高处理。地图内部估计与曲线的真值误差独立，地图导出为 PLY。
+- `SplitLegOdometry.push(t,feet,acceleration)` 接受时间递增的样本。位置和速度为在固定系表达的相对基座量，角速度为绝对量，`acceleration` 是旋转并补偿重力后的导航系量。足底载荷与门限使用同一单位。机载估计与点云回放流程分列于[接触协议](reference/JEPLO_PROTOCOL.md)与[逐点配准协议](reference/REGISTRATION_PROTOCOL.md)。依次运行其中的 Python 与 Node 命令后用 `node scripts/jeplo-report.ts` 导出对照。

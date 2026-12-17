@@ -75,3 +75,9 @@ src/models/quad.ts 建立 Q-470 的装配、轴线、手性、脚点和转动惯
 `thermal/heat.ts` 只接收体元热容量、方向热导率、接触和边界及热源。`dynamics/series.ts` 处理四片电路可行域与热源记账，`thermal/pack.ts` 区分内部峰值、表面温度和仪表读数。`experiments/energy.ts` 将电源接到外部飞行步，跨步汇总热量，携带上次热场求解时间。体元关联主刚体局部坐标。CPU 使用双精度，视图复用实例几何。
 
 `fem/rotor.ts` 与 `fem/branch.ts` 独立实现弹性转子和对称分支台架。二者都由场景定义台架尺寸，将求解结果映射到网格截面、运动组和未截断历史。机臂用一段蒙皮，支臂使用多片分区以保持装配选取。通用频谱 `sensors/spectrum.ts` 被 ADC、信号分析及数据复算共用。外部报告 JSON 按需加载到 `ui/studies.ts` 和 `ui/pouch-chart.ts`，不在仿真步内读取实验曲线。静态报告的重置按钮仅传递可编辑的初值。
+
+### 落足测绘与离线定位
+
+场景 `trail`、`stair` 调用 `RobotSystem.attachFeedback`，通过 `TerrainNavigator` 替换无延迟地形探头。三角面光学环境与接触地面共用几何定义，机载仪器参与质量积分。测量质量、延迟队列、机身状态估计和地图各自管理时间。控制端只接收标定、深度、置信度、回波和机身估计记录。实际地形仅交给触地求解、光线测量和控制后评分。地图快照与光学记录一同稀疏传送，渲染和回放只读。
+
+`robotics/odometry.ts` 共用滚动接触速度公式，`go2.ts` 适配外部录制硬件，`sensors/legs.ts` 适配 K-12 与 H-24。离线 `sensors/scan-motion.ts` 和 `registration.ts` 在机身增量上做逐点校正和体素平面配准。实测动捕只用于初始化对齐与评分。UI 按需载入统计曲线，实测轨迹不驱动仿真。

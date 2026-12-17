@@ -2,7 +2,7 @@ import {theme} from './themes.ts'
 import {clamp} from '../math/linear.ts'
 
 export type Point=[number,number]
-export type PlotLine={name:string;points:Point[];markers?:boolean;unit?:string;digits?:number}
+export type PlotLine={maxGap?:number;name:string;points:Point[];markers?:boolean;unit?:string;digits?:number}
 export type BenchPlot={lines:PlotLine[];range:[number,number];unit:string;yLabel:string;log?:boolean;
  highlight?:{start:number;end:number;name:string};peaks?:{x:number;line:number}[];start?:number}
 
@@ -17,14 +17,18 @@ export function benchPlot(root:HTMLElement,p:BenchPlot){
  const t=(u:number)=>log?Math.log10(Math.max(1e-15,u)):u
  const points=all.filter(v=>v[0]>=a&&v[0]<=b)
  let min=log?Math.floor(Math.min(...points.map(v=>t(v[1])))):Math.min(0,...points.map(v=>v[1]))
- let max=log?Math.ceil(Math.max(...points.map(v=>t(v[1])))):Math.max(...points.map(v=>v[1]))*1.07
+ let max=log?Math.ceil(Math.max(...points.map(v=>t(v[1])))):Math.max(0,...points.map(v=>v[1]))*1.07
  if(max===min){max++;min--}
  const f=(u:number)=>String(+u.toPrecision(4))
  let w=0,h=0
  const left=57,right=37,top=20,bottom=28
  const x=(v:number)=>left+(v-a)*(w-left-right)/(b-a),y=(v:number)=>h-bottom-(v-min)*(h-bottom-top)/(max-min)
  const nearest=(s:Point[],v:number)=>s.reduce((q,r)=>Math.abs(r[0]-v)<Math.abs(q[0]-v)?r:q)
- const at=(s:PlotLine,v:number)=>v<s.points[0][0]||v>s.points.at(-1)![0]?undefined:nearest(s.points,v)
+ const at=(s:PlotLine,v:number)=>{
+  if(v<s.points[0][0]||v>s.points.at(-1)![0])return
+  const t=nearest(s.points,v)
+  return s.maxGap&&Math.abs(t[0]-v)>s.maxGap*.5?undefined:t
+ }
  const current=p.lines[0].points.filter(row=>row[0]>=a&&row[0]<=b)
  let cursor=current.indexOf(nearest(current,p.start??a))
  const position=()=>{
@@ -69,10 +73,17 @@ export function benchPlot(root:HTMLElement,p:BenchPlot){
   }
   result+='<g clip-path="url(#bxCurveMask)">'
   for(const [j,s] of p.lines.entries()){
-   const d=s.points.map((q,k)=>(k?'L':'M')+x(q[0])+' '+y(t(q[1]))).join('')
-   const a=s.points[0],b=s.points.at(-1)!
-   if(j===0)result+='<path d="'+d+'L'+x(b[0])+' '+(h-bottom)+'H'+x(a[0])+'Z" fill="url(#bxTint)"/>'
-   result+='<path d="'+d+'" stroke="'+colors[j]+'" stroke-width="'+(j===0?2.15:1.75)+'" stroke-linejoin="round" fill="none" '+(j===2?'stroke-dasharray="5 4"':'')+'/>'
+   const segments:Point[][]=[]
+   for(const q of s.points){
+    if(!segments.length||s.maxGap&&q[0]-segments.at(-1)!.at(-1)![0]>s.maxGap)segments.push([])
+    segments.at(-1)!.push(q)
+   }
+   for(const seg of segments){
+    const d=seg.map((q,k)=>(k?'L':'M')+x(q[0])+' '+y(t(q[1]))).join('')
+    const a=seg[0],b=seg.at(-1)!
+    if(j===0)result+='<path d="'+d+'L'+x(b[0])+' '+(h-bottom)+'H'+x(a[0])+'Z" fill="url(#bxTint)"/>'
+    result+='<path d="'+d+'" stroke="'+colors[j]+'" stroke-width="'+(j===0?2.15:1.75)+'" stroke-linejoin="round" fill="none" '+(j===2?'stroke-dasharray="5 4"':'')+'/>'
+   }
   }
   result+='</g>'
   p.lines.forEach((s,j)=>{
