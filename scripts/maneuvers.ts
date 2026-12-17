@@ -64,8 +64,8 @@ function evaluate(d:Run,s?:TrialModel){
 }
 
 type FitData={model:TrialModel;vars:{name:string;min:number;max:number}[];result:{active:string[];trace:number[];calls:number;reason:string}}
-function study(key:Series,test:boolean){
- const data=readTracks(key,test),runs=data.map(frames)
+export function study(key:Series,test:boolean,data=readTracks(key,test)){
+ const runs=data.map(frames)
  const trained=JSON.parse(readFileSync('data/maneuver/'+key+'.json','utf8')) as {baseline:FitData;full:FitData}
  const total={hold:cols(),diag:cols(),model:cols(),freeDiag:cols(),free:cols()}
  let clipped=0
