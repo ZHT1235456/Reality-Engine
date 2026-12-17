@@ -72,3 +72,7 @@ CLI 的 batch 数组元素支持 `id`、`params`、`seconds`、`hz`、`actions`�
 `Rig.sensors.config` 含相机内参、主动量程参数、基线、激光仰角、安装位姿和物体名表。刚体质心和安装位姿坐标用 m，四元数 xyzw，时间用 s。通过 `lastSensors(frames,i)` 取得回放时已到达的数据。相机 `truth` 与 `depth` 为轴深，左上原点、行优先，零为缺失。激光 `range` 和 `truth` 为射线距离，按方位列 × 垂直通道排列。id 从 0 开始，objects 中 0 表示无参考表面。`start,end,available` 对应采集起止和最早可用时刻。扫描每列的发射位姿存于 poses 的七个相邻浮点数。强度为相对量，confidence 为 0 至 255 的代理评估。
 
 CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次接收。none 也省略 JSON 原始包。其他模式保留每次到达，stride 抽帧时位于间隔内的包进入顶层 sensorArrivals，按 tick 与 frames 归并。JSON 的 sensors 内类型化数组编码为 {dtype,length,byteOrder,base64}，其余量保持普通 JSON。Python 使用 base64.b64decode 后以指定 numpy dtype 和字节序读取。PLY 包含世界坐标、强度、实测和参考距离、发射时刻、列、线、参考物体索引。PGM 为 P2 毫米，RGB 为 P3 sRGB。
+
+### InertialFilter
+
+从 `sensors/inertial.ts` 创建 `estimateInitial(core,time,sigma,input)`。core 含 p、v、q、bg、ba。初始五项标准差单位依次为 m、m/s、rad、rad/s、m/s²。调用 `new InertialFilter(initial,gravity,noise,horizon)`，用 `step(now,packets)` 交付已抵达的消息。消息 time 使用实际采样秒数，type 区分 imu、position、velocity、field、height 和 distance，同类同一时标可用整数 channel 区别。imu 更新下一段的机体系比力与角速度保持值。lever 为 IMU 到观测点的机体系向量。P 为 15 × 15 行主序双精度误差协方差。返回值为历史维护对象，应只读访问。

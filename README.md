@@ -52,3 +52,7 @@
 ### 感知与自主停车
 
 打开 [感知试验道](http://127.0.0.1:5173/#survey)。点击顶部感知，再采集首圈。运行中可切换图像、深度与点云，并回看每条射线。命令 `npm.cmd test -- 8` 执行[感知与控制回归](reports/stage-8.md)，`node scripts/survey.ts` 复现[控制、误差与灵敏度对照](reports/survey.md)，`node scripts/sim.ts survey seconds=1 stride=12 sensors=all` 输出全套测量。另见 [实景图像对照](reports/stereo.md) 和[湿空气对照](reports/air.md)。
+
+### 惯性导航复算
+
+[EuRoC 动捕与 IMU 对照](reports/euroc.md) 使用 [ETH Zürich 研究数据存档](https://doi.org/10.3929/ethz-b-000690084) 的六个 Vicon 序列。数据仅供原授权范围内的非商业研究，本仓库不附原始记录。研究环境执行 `python reference/mocap.py --extra` 与 `node scripts/euroc.ts`。常规回归不需要联网下载。

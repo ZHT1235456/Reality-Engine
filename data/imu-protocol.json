@@ -1,0 +1,36 @@
+{
+  "training": "V1_02_medium",
+  "validation": [
+    "V1_03_difficult",
+    "V2_01_easy",
+    "V2_02_medium",
+    "V2_03_difficult"
+  ],
+  "g": [
+    0,
+    0,
+    -9.80665
+  ],
+  "stride": 20,
+  "fixedLatency": 0.065,
+  "sigma": 0.012,
+  "initialSigmas": [
+    0.01,
+    0.18,
+    0.015,
+    0.012,
+    0.11
+  ],
+  "noise": {
+    "gyro": 0.005,
+    "accel": 0.08,
+    "gyroWalk": 0.00008,
+    "accelWalk": 0.003
+  },
+  "retest": {
+    "priorWindow": 12,
+    "delaySearchMax": 0.4,
+    "exclude": 12.6,
+    "extra": "V1_01_easy"
+  }
+}
