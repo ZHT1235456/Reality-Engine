@@ -26,9 +26,12 @@ export class MarineSystem{
  panels?:PanelSource
  radiation:ReturnType<typeof designAdded>;addedEnergy=0;dragWork=0;wakeWork=0;dryCapacity=0
  wave:WaveSpec;visuals:Visual[];initialVolume=0;maxRoll=0;maxPitch=0;maxDraft=0;path=0;contactImpulse=0;firstContact=-1
- constructor(p:Values){
+ instrument?:{antenna:V;seed:number}
+ autopilot?:(h:number,t:number)=>void
+ constructor(p:Values,instrument?:{antenna:V;seed:number}){
+  this.instrument=instrument
   this.p=p
-  const vessel=this.vessel=catamaran(p.payload,p.trim,p.wallT*.001)
+  const vessel=this.vessel=catamaran(p.payload,p.trim,p.wallT*.001,!!instrument)
   const {model,cells}=vessel
   const u=rad(p.streamDir)
   const s=this.fluid={...calm,g:p.g,depth:p.depth,rho:p.rho,current:[p.stream*Math.cos(u),0,p.stream*Math.sin(u)],band:p.band,spread:p.spread*.001||(p.panels?.045:calm.spread)}
@@ -55,7 +58,7 @@ export class MarineSystem{
    world.add({id:'shelf',mass:0,shape:box(12,.18,12),p:[1+length+6,-p.shoal-.09,0],surface:surf})
    this.visuals.push({id:'slope',label:'浅滩坡面',color:0x778278},{id:'shelf',label:'浅滩平台',color:0x778278})
   }
-  this.helm=new Helm(14120,p.noise)
+  this.helm=new Helm(instrument?.seed??14120,p.noise)
   this.radiation=designAdded(model.props)
   const flood=this.flood=new Flooding(cells,model.props,s.rho,p.discharge?this.nu:undefined)
   if(p.breach>0)this.puncture(p.breach)
@@ -98,7 +101,7 @@ export class MarineSystem{
   const height=x[1]+depth-(shoal?clamp((x[0]-1)/4.8,0,1)*(depth-shoal):0)
   const normal=waterNormal(b.q)
   const echo=normal[1]>1e-6?Math.max(0,height/normal[1]):0
-  this.helm.sense(t,b,this.world.options.gravity,echo)
+  this.helm.sense(t,b,this.world.options.gravity,echo,this.instrument?designPoint(b,this.center,this.instrument.antenna):undefined)
   this.maxRoll=Math.max(this.maxRoll,Math.abs(deg*Math.atan2(-normal[2],normal[1])))
   this.maxPitch=Math.max(this.maxPitch,Math.abs(deg*Math.asin(clamp(normal[0],-1,1))))
   this.maxDraft=Math.max(this.maxDraft,planeLevel(b,this.center,normal))
@@ -107,7 +110,8 @@ export class MarineSystem{
   const {b,helm,p,incident,drives,wake}=this
   b.clear()
   this.observe(t)
-  helm.control(h,!!p.auto,p.target,rad(p.course),.01*p.throttle,rad(p.rudder))
+  if(this.autopilot)this.autopilot(h,t)
+  else helm.control(h,!!p.auto,p.target,rad(p.course),.01*p.throttle,rad(p.rudder))
   drives.duty=[helm.port,helm.starboard]
   const r=this.loads=this.pressure(t)
   this.dragWork+=r.dragPower*h;this.wakeWork+=r.wavePower*h

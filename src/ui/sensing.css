@@ -104,3 +104,12 @@
  #workspace[data-space=sense] .pointControls button{padding-inline:5px}
  #workspace>#probe{bottom:calc(var(--dock) + var(--base) + 80px);width:286px}
 }
+
+#senseSelector{padding:4px;margin-bottom:20px}
+#senseSelector button{min-height:35px;font-weight:560}
+#hydroScale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:7px 0}
+#echo{height:clamp(118px,26vh,334px)}
+#echoPane .threeValues{margin:15px 0 18px}
+#echoPane .threeValues strong{font-size:clamp(12px,.88vw,16px)}
+#recordBeam{color:var(--accent)}
+#beamActions button{white-space:nowrap}

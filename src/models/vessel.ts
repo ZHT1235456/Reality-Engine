@@ -149,10 +149,40 @@ function bridge(a:Assembly,payload:number,shift:number){
   for(const s of [-1,1])strut('任务载荷','固定杆 '+s,[-.059,.032,.073*s],[-.059,.077,.073*s],.006)
  }
 }
-export function catamaran(payload=0,shift=0,thickness=hullT){
+export const pingFace:V=[.29,-.064,0],antennaCenter:V=[-.129,.542,0]
+export const bowLenses:V=[.36,.348,-.04],sweepAxis:V=[-.129,.635,0]
+
+function bathymetry(a:Assembly){
+ const {part,c,bolt,cable}=fittings(a)
+ const s='声学测深阵列',g='前视立体相机'
+ a.group(s,pingFace)
+ part(s,'收发阵面',plate(filletRect(.076,.103,.013),.006,[],.0015),[0,.003,0],c.rubber,'electronics','rubber',.086,identity(),'sensor',true)
+ part(s,'密封主机',plate(filletRect(.088,.118,.017),.035,[],.003),[0,.0235,0],c.graphite,'al6061','matte',.247,identity(),'sensor',true)
+ part(s,'端盖',plate(filletRect(.084,.111,.017),.004),[0,.043,0],c.gun)
+ part(s,'支管',tube(.014,.252,.012),[0,.171,0],c.carbon,'cfrp','carbon',undefined,identity(),'load',true)
+ part(s,'支管座',tube(.026,.018,.014),[0,.054,0],c.silver)
+ part(s,'夹箍',tube(.026,.085,.021),[0,.326,0],c.gun,'al6061','brushed',undefined,axisZ)
+ part(s,'套筒',tube(.019,.023,.014),[0,.291,0],c.silver)
+ for(const h of [-1,1]){
+  for(const j of [-1,1])bolt(s,'M3 / '+h+' / '+j,[.031*h,.047,.044*j],.003)
+  part(s,'密封胶条 '+h,block(.049,.002,.001),[0,.029,.0595*h],0xd2fb65,'epdm','rubber',.00011)
+ }
+ cable(s,'数据总线',[[0,.045,0],[0,.29,0],[.032,.32,.021],[.028,.359,.028],[0,.373,.028]],.003,c.rubber,.043)
+ a.group(g,[.316,.348,0])
+ part(g,'安装支架',block(.037,.034,.083,.004),[-.003,-.016,0],c.gun)
+ part(g,'隔水壳',plate(filletRect(.033,.133,.01),.042,[],.003),[.018,0,0],c.frost,'pom','paint',.135,identity(),'sensor',true)
+ for(const h of [-1,1]){
+  const q=fromTo(Y,X)
+  part(g,'镜筒 '+h,tube(.016,.009),[.039,0,.04*h],c.rubber,'pom','matte',.014,q,'sensor')
+  part(g,'物镜 '+h,tube(.012,.002),[.043,0,.04*h],c.lens,'electronics','glass',.007,q,'sensor')
+  bolt(g,'安装螺栓 '+h,[.036,0,.018*h],.0028,q)
+ }
+}
+export function catamaran(payload=0,shift=0,thickness=hullT,survey=false){
  const a=new Assembly(),cells=hulls(a,thickness)
  for(const side of [0,1]){drive(a,side);internals(a,side)}
  bridge(a,payload,shift)
+ if(survey)bathymetry(a)
  const model=a.build()
  model.colliders.push(...mountProxies(cells,model.props.center))
  return {model,cells}

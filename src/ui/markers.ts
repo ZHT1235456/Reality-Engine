@@ -31,6 +31,9 @@ export class Markers{
    for(const i of [0,3])marks.push({id:'pack',part:'软包电芯 0'+(i+1)+' · 卷芯',title:'C0'+(i+1),signal:'cellT'+i,unit:'°C',digits:2})
   }else if(id==='uav'||id==='takeoff'){
    for(const i of [0,2])marks.push({id:'quad',part:'转子 '+(i+1)+' · 自锁螺帽',title:'M0'+(i+1),signal:'rpm'+i,unit:'rpm'})
+  }else if(id==='shoal'){
+   marks.push({id:'ship',part:'声学测深阵列 · 收发阵面',title:'回波',signal:'beams',unit:'束',digits:0},
+    {id:'ship',part:'观测桅杆 · 雷达视窗',title:'LiDAR',signal:'laserHits',unit:'点',digits:0})
   }else if(id==='usv'){
    marks.push({id:'ship',part:'左舷甲板 · 旋锁盖 1',title:'左舷',signal:'port',unit:'L',digits:2},
     {id:'ship',part:'右舷甲板 · 旋锁盖 1',title:'右舷',signal:'starboard',unit:'L',digits:2})

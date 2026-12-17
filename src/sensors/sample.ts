@@ -42,9 +42,9 @@ export class Avionics{
   this.ahrs=new Sampled(240,seed+2,{sigma:.0009*noise,delay:.002})
   this.mag=new Sampled(50,seed+3,{sigma:.02*noise,delay:.008})
  }
- sense(t:number,b:Body,g:V):Navigation|undefined{
+ sense(t:number,b:Body,g:V,antenna?:V):Navigation|undefined{
   const imu=this.imu.sample(t,[...unrotate(b.q,b.w),...unrotate(b.q,sub(b.a,g))])
-  const gps=this.gnss.sample(t,[...b.p,...b.v])
+  const gps=this.gnss.sample(t,antenna?[...antenna,...b.velocityAt(antenna)]:[...b.p,...b.v])
   // Orientation instrument emulator. Only perturbation channels carry instrument noise.
   const att=this.ahrs.sample(t,[...zero(),...b.q],3)
   const field=this.mag.sample(t,unrotate(b.q,[22,-42,1]))

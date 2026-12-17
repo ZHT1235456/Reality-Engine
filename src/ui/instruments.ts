@@ -5,13 +5,13 @@ import {theme} from './themes.ts'
 import type {Channel,Frame,Experiment,Action} from '../experiments/lab.ts'
 
 const preferred:Record<string,string[]>={
- trail:['comV','available','mapMAE','tilt'],stair:['distance','available','planError','tilt'],
+ shoal:['surge','bottom','beams','cloudRMSE'],trail:['comV','available','mapMAE','tilt'],stair:['distance','available','planError','tilt'],
  absorber:['dynamic','f1','f2','absorber'],spin:['rpm','tipZ','spectrum','modeHz'],thermal:['peak','current','voltage','weakest'],endurance:['y','lift','minV','driveGain'],aerial:['y','estError','attError','power'],survey:['vx','stopGap','estError','laserHits'],usv:['surge','roll','draft','liters'],
  quadruped:['comV','height','support','torque'],humanoid:['comV','distance','tilt','support'],
  uav:['y','rpm','lift','soc'],takeoff:['y','speed','rpm','soc'],ugv:['vx','distance','normal','tilt'],
  landing:['y','peak','armSet','fractures'],prop:['rpm','force','power','amps']
 }
-export const printSignal=(c:Channel,v:number)=>(c.key==='first'||c.key==='toi'||['stopGap','trueGap','laserAge','imageAge','gpsAge','gpsError','ageAtDetection','mapAge','gnssAge','uwbAge','imuAge'].includes(c.key)&&v===-1)&&v<0?'—':format(v,c.digits)
+export const printSignal=(c:Channel,v:number)=>(c.key==='first'||c.key==='toi'||['bottom','quayGap','ttl','limit','laserGap','stopTime','stopGap','trueGap','laserAge','imageAge','gpsAge','gpsError','ageAtDetection','mapAge','gnssAge','uwbAge','imuAge'].includes(c.key)&&v===-1)&&v<0?'—':format(v,c.digits)
 function context(el:HTMLCanvasElement){
  const w=el.clientWidth,h=el.clientHeight
  if(!w||!h)return
@@ -28,8 +28,8 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
  const channels=[...new Set([...list,...d.channels])].slice(0,4)
  const loads=el('supportLoads')
  const energy=d.id==='thermal'||d.id==='endurance'
- const feet=energy?['01','02','03','04']:(d.id==='quadruped'||d.id==='trail')?['左前','右前','左后','右后']:(d.id==='humanoid'||d.id==='stair')?['左足','右足']:d.id==='ugv'?['左前','右前','左后','右后']:d.id==='usv'?['左舷','右舷']:[]
- const base=energy?'cellV':d.id==='usv'?'water':d.id==='ugv'?'load':'foot'
+ const feet=energy?['01','02','03','04']:(d.id==='quadruped'||d.id==='trail')?['左前','右前','左后','右后']:(d.id==='humanoid'||d.id==='stair')?['左足','右足']:d.id==='ugv'?['左前','右前','左后','右后']:(d.id==='usv'||d.id==='shoal')?['左舷','右舷']:[]
+ const base=energy?'cellV':(d.id==='usv'||d.id==='shoal')?'water':d.id==='ugv'?'load':'foot'
  loads.hidden=!feet.length
  loads.innerHTML=feet.length?'<div><span>'+(energy?'电芯电压':base==='water'?'舱内积水':base==='load'?'轮胎载荷':'足底载荷')+'</span><b></b><small>'+(energy?'V':base==='water'?'L':'N')+'</small></div>'+feet.map((l,i)=>'<button title="'+(energy?'查看片压':'查看载荷')+' · '+l+'"><span>'+l+'</span><i><i></i></i><strong>'+i+'</strong></button>').join(''):''
  const bars=Array.from(loads.querySelectorAll('button')).map((el,i)=>{
@@ -51,6 +51,9 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
  return (frames:Frame[],i:number)=>{
   const scheme=theme(),m=frames[i].values
   let subtitle=caption
+  if(d.id==='shoal'){
+   subtitle=m.bedImpulse>0?'水底接触 · 累积法向冲量 '+m.bedImpulse.toFixed(1)+' N·s':m.stopCause?(m.stopCause===1?'测深':'雷达')+'触发驻停 · 航线横差 '+m.trackError.toFixed(2)+' m':m.stale?'测深观测中断 · 已收 '+m.pings+' 帧':m.pings?'纵坡 '+m.grade.toFixed(1)+'%　/　发射至今 '+Math.round(m.ttl*1000)+' ms　/　'+m.soundings+' 测点':caption
+  }
   if(d.id==='trail'||d.id==='stair'){
    subtitle=m.blind?'建图已暂停 · 保留传感器采集':!m.mapEnabled?'平面基准 · 高程不参与控制':m.mapAge<0&&i>0?'等待地形观测':m.mapAge>.5?'地形观测中断 · '+m.mapAge.toFixed(1)+' s':m.validAge<0&&i>0?'测量覆盖不足 · 等待建图':m.validAge>.55?'前方观测已过期':m.odometry?(m.odometry===1?'滚动接触':'点接触')+' · 机载定位偏差 '+m.odoError.toFixed(1)+' mm':m.limited?'探测到台阶 · 限速 '+m.allowed.toFixed(2)+' m/s':caption
   }

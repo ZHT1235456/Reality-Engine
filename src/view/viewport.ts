@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {fixtureMaterial,ScanOverlay} from './range.ts'
+import {Bathymetry} from './bathymetry.ts'
 import {ElevationView} from './elevation.ts'
 import {Guidance} from './guidance.ts'
 import {OceanView} from './ocean.ts'
@@ -14,7 +15,7 @@ import type {Lab,Frame} from '../experiments/lab.ts'
 import type {V} from '../math/linear.ts'
 import {CadView,mechanismMotion,gearModel,linkModel} from './cad.ts'
 
-export type Mode=`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'particles'|`field:${string}`|`glyph:${string}`
+export type Mode=`sonar:${string}`|`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'particles'|`field:${string}`|`glyph:${string}`
 export class Viewport{
  scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,.001,200)
  renderer:T.WebGLRenderer;controls:OrbitControls;host:HTMLElement
@@ -27,7 +28,7 @@ export class Viewport{
  vectors=new Map<string,T.ArrowHelper>()
  helpers=new Map<string,T.AxesHelper>()
  azimuth?:ReturnType<typeof bearing>;annotations=true
- scan?:ScanOverlay;guidance?:Guidance;elevation?:ElevationView
+ scan?:ScanOverlay;sonar?:Bathymetry;guidance?:Guidance;elevation?:ElevationView
  terrain?:(depth?:Float32Array,film?:number)=>void
  field?:FieldView;ocean?:OceanView
  stage=new T.Group()
@@ -154,6 +155,8 @@ export class Viewport{
   if(this.field?.grid.skin||this.field?.grid.panels)for(const m of [this.field.paint,this.field.plain,this.field.wire])m.clippingPlanes=[this.sectionPlane]
   this.guidance=lab.def.id==='aerial'&&lab.rig.field?new Guidance(this.world,lab.rig.field()):undefined
   const spacing=lab.rig.sensors?.config.mapSpacing
+  const sonar=lab.rig.sensors?.config.sonar
+  this.sonar=sonar?new Bathymetry(this.world,sonar,lab.p.depth):undefined
   this.elevation=spacing?new ElevationView(this.world,spacing,lab.def.id==='stair'):undefined
   this.scan=lab.rig.sensors?new ScanOverlay(this.world,lab.rig.sensors.config):undefined
   this.stage.visible=this.grid;this.setMode(this.mode);this.orient('home');this.update(lab.frame(),[],0)
@@ -269,6 +272,7 @@ export class Viewport{
   this.azimuth?.(f,this.annotations&&this.mode==='solid'&&!this.explode&&this.host.parentElement?.dataset.space==='sim'&&!this.host.parentElement?.classList.contains('full'))
   this.ocean?.update(f,this.mode,!!this.explode||this.cut||this.section,!!this.objects.get('ship')?.visible)
   this.elevation?.update(f,history,index,this.mode)
+  this.sonar?.update(f,history,index,this.mode,this.traces)
   this.guidance?.update(f,history,index,this.mode==='navigation',this.traces)
   if(f.field)this.field?.update(f.field,this.mode)
   this.renderer.localClippingEnabled=this.section

@@ -1,14 +1,16 @@
 import type {Frame,Lab} from '../experiments/lab.ts'
 import {frameDepth,type CameraFrame} from '../sensors/camera.ts'
 import {lidarPoint,rayPose,sampleTime,type Sweep} from '../sensors/lidar.ts'
-import {lastSensors} from '../sensors/export.ts'
+import {type EchoFrame} from '../sensors/sonar.ts'
+import {bedColor,scaleBed} from '../view/bathymetry.ts'
+import {lastEcho,lastSensors} from '../sensors/export.ts'
 import type {SensorConfig} from '../sensors/rig.ts'
 import {type Probe,type ColorBy,type ScanFlags,ramp,normalized,scanValue} from '../view/range.ts'
 import type {Viewport} from '../view/viewport.ts'
 import {el,icon,btn} from './layout.ts'
 
 type Layer='rgb'|'depth'|'truth'|'error'|'confidence'|'right'
-type Stream='optic'|'spin'
+type Stream='optic'|'spin'|'echo'
 const layers:Record<Layer,string>={rgb:'彩色',depth:'深度',truth:'真值',error:'绝对误差',confidence:'置信度',right:'右目'}
 const mode=(id:string)=>el<HTMLSelectElement>(id)
 const set=(id:string,value:string)=>{const n=el(id);if(n.textContent!==value)n.textContent=value}
@@ -55,6 +57,21 @@ function panorama(s:Sweep,k:SensorConfig,by:ColorBy){
  })
  colorbar('spinScale',by==='range'?k.laser.range.far+' m · 对数':by==='error'?'22 mm':'1 · 对数')
 }
+function bottom(f:EchoFrame,k:SensorConfig,error:boolean,max:number){
+ const mode=error?'sonar:error':'sonar:depth'
+ const l=scaleBed(mode,max),s=k.sonar!
+ const colors=l.colors.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)))
+ paint('echo',s.columns,s.rows,(rgba,i)=>{
+  const j=(s.rows-1-Math.floor(i/s.columns))*s.columns+i%s.columns
+  if(!f.time[j])return
+  const a=Math.max(0,Math.min(1,bedColor(f,j,mode,l)))*(colors.length-1)
+  const b=Math.min(colors.length-2,Math.floor(a))
+  for(let c=0;c<3;c++)rgba[4*i+c]=colors[b][c]+(a-b)*(colors[b+1][c]-colors[b][c])
+ })
+ const scale=el('echoScale')
+ scale.querySelector('i')!.style.background='linear-gradient(90deg,'+l.colors.join(',')+')'
+ scale.firstChild!.textContent=String(l.lo);colorbar('echoScale',l.hi+' '+l.unit)
+}
 function cursor(stream:Stream,x:number,y:number){
  const node=el(stream+'Cursor')
  node.hidden=false
@@ -70,6 +87,10 @@ export class SensorDesk{
  private focus?:{stream:Stream;x:number;y:number}
  private image?:CameraFrame
  private scan?:Sweep
+ private bath?:EchoFrame
+ private bathView=false
+ private bathError=false
+ private depth=1
  private k?:SensorConfig
  private refresh:()=>void
  private seek:(tick:number)=>void
@@ -80,6 +101,20 @@ export class SensorDesk{
   el('sensing').innerHTML=`
    <h2>传感器 <b id="sensorTag"></b>${btn('hideSensors','ChevronRight','收起感知面板')}</h2>
    <div class="scroll scopes">
+    <div id="senseSelector" class="scopeTabs" hidden><button id="showEcho">水下测绘</button><button id="showLight">水上感知</button></div>
+    <section id="echoPane" hidden>
+     <div class="scopeHead"><span>${icon('Waves')} <strong>前视多波束</strong></span><time id="echoTime"></time></div>
+     <div id="hydroScale"><span>左舷</span><span>前方 +72°</span><span>右舷</span></div>
+     ${surface('echo','海床测高扇面 · 上方为前视波束')}${scale('echo')}
+     <div class="scopeSummary"><span id="echoFormat"></span><span id="echoQuality"></span></div>
+     <div class="scopeHead"><span>${icon('ScanLine')} <strong>测深记录</strong></span><time id="echoLag"></time></div>
+     <div class="threeValues"><div>反算声速<strong id="measuredC"></strong></div><div>测高 RMSE<strong id="pingError"></strong></div><div>累计点数<strong id="measuredN"></strong></div></div>
+     <div id="beamActions" class="pointControls">
+      <button id="depthBeam">水深</button><button id="errorBeam">高程差</button>
+      <button id="recordBeam" title="推进至下一次测深回波预计抵达时刻">${icon('Scan',13)}下一帧</button>
+     </div>
+    </section>
+    <section id="lightPane">
     <div class="scopeHead"><span>${icon('Frame')} <strong id="cameraName"></strong></span><time id="opticTime"></time></div>
     <div id="sensorLayers" class="scopeTabs"></div>
     ${surface('optic','相机像素与深度')}${scale('optic')}
@@ -93,6 +128,7 @@ export class SensorDesk{
      ${btn('cloud','Box','显示三维点云','点云')}${btn('deskew','Waypoints','按各列发射时的仿真真值姿态校正点云运动畸变','真值校正')}
     </div>
     <button id="recordSpin" class="accent">${icon('ScanLine')}采集首圈</button>
+    </section>
     <div id="sampleHelp">${icon('Crosshair')} 点选图像或扫描图，检查单次测量</div>
     <section id="probe" hidden><div class="scopeHead"><span id="probeTarget"></span>${btn('noProbe','X','清除测量点')}</div>
      <div class="threeValues"><div>测量值<strong id="actual"></strong></div><div>真值<strong id="ideal"></strong></div><div>误差<strong id="delta"></strong></div></div>
@@ -117,11 +153,25 @@ export class SensorDesk{
    const end=this.tick*this.dt-k.latency
    this.seek(Math.ceil((k.latency+(Math.max(0,Math.floor(end*k.hz+1e-8))+1)/k.hz)/this.dt-1e-8))
   }
+  el('showEcho').onclick=()=>{this.bathView=true;this.swap();refresh()}
+  el('showLight').onclick=()=>{this.bathView=false;this.swap();refresh()}
+  for(const id of ['depthBeam','errorBeam']){
+   el(id).onclick=()=>{
+    mode('mode').value=id==='depthBeam'?'sonar:depth':'sonar:error'
+    mode('mode').dispatchEvent(new Event('change'))
+   }
+  }
+  el('recordBeam').onclick=()=>{
+   const s=this.k!.sonar!
+   const emitted=Math.max(0,Math.floor((this.tick*this.dt-s.latency-2*s.maximum/s.c)*s.hz+1e-6))
+   const time=(emitted+1)/s.hz+s.latency+2.1*s.maximum/s.c
+   this.seek(Math.ceil(time/this.dt+1e-7))
+  }
   el('noProbe').onclick=()=>{this.focus=undefined;refresh()}
-  for(const stream of ['optic','spin'] as const){
+  for(const stream of ['optic','spin','echo'] as const){
    const surface=el<HTMLCanvasElement>(stream)
    const select=(x:number,y:number)=>{
-    if(stream==='optic'?!this.image||this.layer==='right':!this.scan)return
+    if(stream==='optic'?!this.image||this.layer==='right':stream==='echo'?!this.bath:!this.scan)return
     const show=!this.focus
     this.focus={stream,x:Math.max(0,Math.min(surface.width-1,Math.floor(x))),y:Math.max(0,Math.min(surface.height-1,Math.floor(y)))}
     refresh()
@@ -139,6 +189,18 @@ export class SensorDesk{
    }
   }
  }
+ private swap(){
+  this.focus=undefined
+  const wet=this.bathView
+  el('senseSelector').hidden=!this.k?.sonar
+  el('lightPane').hidden=wet;el('echoPane').hidden=!wet
+  for(const [key,ready] of [['showEcho',wet],['showLight',!wet]] as const){
+   el(key).classList.toggle('active',ready)
+   el(key).setAttribute('aria-pressed',String(ready))
+  }
+  if(this.k)set('sensorTag',wet?'MBES':this.k.camera.matcher?'STEREO':'RGB-D')
+  el('sensing').querySelector('.scopes')!.scrollTop=0
+ }
  private choose(layer:Layer){
   this.layer=layer
   if(layer==='right'&&this.focus?.stream==='optic')this.focus=undefined
@@ -151,9 +213,12 @@ export class SensorDesk{
  }
  bind(lab:Lab){
   this.k=lab.rig.sensors?.config
-  this.image=this.scan=this.focus=undefined
+  this.image=this.scan=this.focus=this.bath=undefined
   for(const id of ['expImage','expRight','expDepth','expTruth','expCloud','expSensor'])el(id).hidden=!this.k||id==='expRight'&&!this.k.camera.matcher
   el('expMap').hidden=!this.k?.mapSpacing
+  el('expEcho').hidden=!this.k?.sonar
+  this.bathView=!!this.k?.sonar;this.depth=lab.p.depth
+  this.swap()
   if(!this.k)return
   el('sensing').querySelector('.scopes')!.scrollTop=0
   this.dt=lab.dt
@@ -162,7 +227,7 @@ export class SensorDesk{
   el('sensorLayers').innerHTML=visible.map(k=>'<button data-layer="'+k+'">'+layers[k]+'</button>').join('')
   for(const n of el('sensorLayers').querySelectorAll('button'))n.onclick=()=>{this.choose(n.dataset.layer as Layer);this.refresh()}
   this.choose(visible.includes(this.layer)?this.layer:'rgb')
-  set('sensorTag',c.matcher?'STEREO':'RGB-D')
+  if(this.k.sonar)set('echoFormat',this.k.sonar.rows+' × '+this.k.sonar.columns+' · '+this.k.sonar.hz+' Hz')
   set('cameraName',c.matcher?'双目相机 · '+c.matcher.directions+' 路':'深度相机')
   set('laserName',s.angles.length+' 线'+(s.sector?'扇扫雷达':'激光雷达'))
   for(const option of mode('pastLaser').options)option.textContent=option.value+(s.sector?' 帧':' 圈')
@@ -174,14 +239,21 @@ export class SensorDesk{
  }
  private probe(s:Sweep|undefined,f:CameraFrame|undefined):Probe|undefined{
   const k=this.k!,u=this.focus
-  el('opticCursor').hidden=el('spinCursor').hidden=true
-  const active=!!u&&!!(u.stream==='optic'?f:s)
+  el('opticCursor').hidden=el('spinCursor').hidden=el('echoCursor').hidden=true
+  const active=!!u&&!!(u.stream==='optic'?f:u.stream==='echo'?this.bath:s)
   el('probe').hidden=!active
   el('sampleHelp').hidden=active
   if(!u||!active)return
   let id:number,t:number,p:number,a:number,b:number,label:string,extra:string,hit:Probe|undefined
   const {x,y,stream}=u
-  if(stream==='optic'&&f){
+  if(stream==='echo'&&this.bath&&k.sonar){
+   const w=this.bath,g=k.sonar,row=g.rows-y-1
+   p=x+row*g.columns;id=0;t=w.start
+   a=w.time[p]?-w.point[3*p+1]:0;b=-w.truth[3*p+1]
+   if(w.time[p])hit={origin:w.position,point:[w.point[p*3],w.point[p*3+1],w.point[p*3+2]]}
+   label='静水面测深 · '+((g.aft+(g.front-g.aft)*row/(g.rows-1))*180/Math.PI).toFixed(0)+'° / '+((2*x/(g.columns-1)-1)*g.halfBeam*180/Math.PI).toFixed(0)+'°'
+   extra='往返 '+(w.time[p]?(w.time[p]*1e3).toFixed(3)+' ms · '+w.range[p].toFixed(3)+' m':'无回波')
+  }else if(stream==='optic'&&f){
    p=x+y*k.camera.intrinsics.width;id=f.objects[p];t=f.start
    a=f.depth[p];b=f.truth[p]
    const truth=this.layer==='truth'
@@ -199,7 +271,7 @@ export class SensorDesk{
    extra='量程 · 强度 '+s.intensity[p].toPrecision(3)
   }else return
   cursor(stream,x,y)
-  set('probeTarget',(id?k.objects[id]:'无参考表面')+' · '+label)
+  set('probeTarget',stream==='echo'?label:(id?k.objects[id]:'无参考表面')+' · '+label)
   set('actual',fmt(a));set('ideal',fmt(b));set('delta',a&&b?((a-b)*1000).toFixed(1)+' mm':'—')
   set('probeData',clock(t)+' · '+extra)
   return hit
@@ -210,6 +282,21 @@ export class SensorDesk{
   if(el('workspace').dataset.space!=='sense'){scan.root.visible=false;return}
   const f=frames[index],{image,sweep}=lastSensors(frames,index),v=f.values
   this.tick=f.tick
+  if(k.sonar){
+   const e=lastEcho(frames,index),err=this.view.mode==='sonar:error'
+   if(e&&(this.bath!==e||this.bathError!==err))bottom(e,k,err,this.depth)
+   this.bath=e;this.bathError=err
+   el('echo').style.visibility=e?'visible':'hidden'
+   el('echoNo').hidden=!!e;el('echoScale').hidden=!e
+   el('depthBeam').classList.toggle('active',this.view.mode==='sonar:depth')
+   el('errorBeam').classList.toggle('active',err)
+   set('echoTime',e?'#'+px(e.id)+'   '+clock(e.start):'等待发射')
+   set('echoQuality',e?e.valid+' / '+e.time.length+' 束':'')
+   set('echoLag',e?(v.stale?'过期或无效 · ':'')+((f.time-e.start)*1000).toFixed(0)+' ms':'—')
+   set('measuredC',v.cUsed.toFixed(1)+' m/s')
+   set('measuredN',String(v.soundings))
+   set('pingError',v.beams?v.pingRMSE.toFixed(2)+' mm':'—')
+  }
   if(image&&this.image!==image)inspection(image,k,this.layer)
   if(sweep&&this.scan!==sweep)panorama(sweep,k,this.flags.color)
   this.image=image;this.scan=sweep
@@ -228,10 +315,10 @@ export class SensorDesk{
   el('spinQuality').title='有效点数与量程平均绝对误差'
   el('opticQuality').title='有几何参考的像素中测量有效的比例与平均绝对误差。无参考误测 '+v.depthPhantom+' 点'
   if(!this.focus){
-   const msg=!!image&&!!k.camera.matcher&&this.layer==='error'?'红色为无参考误测 · '+v.depthPhantom+' 点 · '+v.depthPhantomRate.toFixed(1)+'%':'点选图像或扫描图，检查单次测量'
+   const msg=this.bathView?'点选波束，检查水深、传播时间和斜距':!!image&&!!k.camera.matcher&&this.layer==='error'?'红色为无参考误测 · '+v.depthPhantom+' 点 · '+v.depthPhantomRate.toFixed(1)+'%':'点选图像或扫描图，检查单次测量'
    const node=el('sampleHelp')
    if(node.dataset.msg!==msg){node.innerHTML=icon('Crosshair')+' '+msg;node.dataset.msg=msg}
   }
-  scan.show(this.flags,sweep,image,frames,index,this.probe(sweep,image))
+  scan.show(this.bathView?{...this.flags,cloud:false}:this.flags,sweep,image,frames,index,this.probe(sweep,image))
  }
 }

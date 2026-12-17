@@ -16,12 +16,12 @@ export class Helm{
   this.nav=new Avionics(seed,noise)
   this.depth=new Sampled(12,seed+13,{sigma:.006*noise,delay:.045,resolution:.001*noise,dropout:.015*noise})
  }
- sense(t:number,b:Body,gravity:V,echo:number){
+ sense(t:number,b:Body,gravity:V,echo:number,antenna?:V){
   const depth=this.depth.sample(t,[echo])
   this.clearance=depth?.value[0]??0
   if(this.lastUpdate>=0&&t<this.lastUpdate+.004-1e-9)return
   this.lastUpdate=t
-  this.feedback=this.nav.sense(t,b,gravity)
+  this.feedback=this.nav.sense(t,b,gravity,antenna)
  }
  /** Speed over ground in forward axis, PI with conditional integration.
   * Heading PD uses wrapped AHRS error and gyro yaw rate. */

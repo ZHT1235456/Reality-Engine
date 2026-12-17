@@ -1,3 +1,4 @@
+import type {EchoFrame,EchoSpec} from './sonar.ts'
 import type {ElevationFrame} from './elevation.ts'
 import {type SensorBundle,type SensorConfig} from './rig.ts'
 import {type LaserSpec,type Sweep,lidarPoint,sampleTime} from './lidar.ts'
@@ -10,6 +11,23 @@ export function lastSensors(frames:{sensors?:SensorBundle}[],index=frames.length
   if(b){a.sweep??=b.sweep;a.image??=b.image}
  }
  return a
+}
+export function lastEcho(frames:{sensors?:SensorBundle}[],index=frames.length-1){
+ for(let i=index;i>=0;i--){
+  const m=frames[i]?.sensors?.echo
+  if(m)return m
+ }
+}
+export function echoPLY(s:EchoSpec,f:EchoFrame){
+ const rows:string[]=[]
+ for(let i=0;i<f.time.length;i++)if(f.time[i]){
+  rows.push([f.point[3*i],f.point[3*i+1],f.point[3*i+2],f.time[i],f.range[i],f.errors[i],Math.floor(i/s.columns),i%s.columns].join(' '))
+ }
+ return ['ply','format ascii 1.0','comment Reality Engine. Measured seabed. World m. Y up. ID '+f.id,
+  'comment Emission '+f.start+' s. Delivered after '+f.available+' s. Estimated sound speed '+s.estimate+' m/s',
+  'comment reference_error_y_m = measured world Y minus reference world Y. Invalid returns omitted.',
+  'element vertex '+rows.length,'property float x','property float y','property float z','property float tof_s','property float range_m',
+  'property float reference_error_y_m','property ushort row','property ushort column','end_header',...rows,''].join('\n')
 }
 export function lastElevation(frames:{sensors?:SensorBundle}[],index=frames.length-1){
  for(let i=index;i>=0;i--){
@@ -67,6 +85,7 @@ export function sensorFiles(c:SensorConfig,p:SensorBundle,save:(name:string,text
   save(k+'.pgm',depthPGM(c.camera.intrinsics,image))
   save(k+'-reference.pgm',depthPGM(c.camera.intrinsics,image,true))
  }
+ if(p.echo&&c.sonar)save('-sonar-'+p.echo.id+'.ply',echoPLY(c.sonar,p.echo))
  if(p.elevation)save('-map-'+p.elevation.id+'.ply',elevationPLY(p.elevation))
  if(sweep)save('-scan-'+sweep.id+'.ply',sweepPLY(c.laser,sweep))
 }
