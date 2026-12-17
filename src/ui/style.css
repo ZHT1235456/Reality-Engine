@@ -480,3 +480,5 @@ dialog::backdrop{background:#07070777;backdrop-filter:blur(10px)}
 #right.expanded #supportLoads{display:none}
 @media(max-height:849px),(max-width:1100px){#supportLoads{display:none}}
 @media(min-height:850px) and (max-height:929px){#supportLoads{gap:4px 14px}}
+
+.choices label.select select{font:12px var(--mono);width:140px;color:var(--accent)}

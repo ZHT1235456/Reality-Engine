@@ -53,3 +53,9 @@ CLI 的 batch 数组元素支持 `id`、`params`、`seconds`、`hz`、`actions`�
 `RobotSystem(human, parameters(human ? humanoid : quadruped, overrides), dt)` 构建完整系统。实验 id 为 `quadruped` 和 `humanoid`，CLI 另见 [17 个工况](data/legged-batch.json)。`step(dt)` 执行一个输出间隔，`read()` 提供基座、质心、时域、功、触觉、屈服与控制量。`command('push'|'stop'|'resume'|'fail'|'restore'|'off')`、四足专用 `jump`。重放使用 `Lab.act(name,1)` 或 `Lab.push({body,point,vector})`。
 
 `FloatingTree` 的第 0 段是基座，后续段 i 对应第 i−1 个关节，广义速度下标 i+5。体标识为 `base` 或 `link` 加段号。基座的 `s.p` 是关节基点，帧内的 `bodies.base.p` 是该段质心。真值通道 q、qd、tau、cmd、wind、shaft、limit、travel 加 0 起的关节号，分别为 rad、rad/s、N·m、N·m、A、rad、N·m 和 rad。encoder、measTau 为传感量。foot、footSensor、knee 加足号。人形左右，四足左前、右前、左后、右后。诊断 `zmpValid=0` 时原始 x、z 占位数为零，导出后应跳过这些点。`tripped` 是传感倾倒保护锁存，`fall` 为基座首次达到 62° 的真值时刻，未达到为 −1。坐标以世界 Y 向上，Z 为横向。载荷显示分别为轮胎法向力和支撑垫世界竖直分量。
+
+## 流体
+
+`new MAC({lo,cells,dx})` 定义均匀直角域，cells[2]=1 为二维。先 `setLiquid(level)`，负值为液相。用 `force(h,a)` 和 `project(h,rho,tolerance,maxIt)` 更新面速度。`pressure` 为表压 Pa，`wet.subarray(0,count)` 为求解单元。自设障碍后需 prepare()，粒子平流的壁面仅支持槽体。
+
+`new Liquid(region,{...freshwater,method:'apic'},seed,velocity?)` 或 `new SPH(region,{...sphWater,method:'dfsph'},seed,velocity?)`。调用 `advance(h,a)` 返回内部步数，`state(g)` 返回质量、体积、运动学和点平动能加势能。x、v 为连续 xyz 三元组。Liquid 的 dx 是格宽，SPH 则为粒距。Liquid 设 spacing=0 关闭重采样。测量当前占积先调用 mark()。SPH 的 `compressionEnergy()` 可另取压缩储能。液体默认值与材料来源见 MATERIAL_DATABASE.md。

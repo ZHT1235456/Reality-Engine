@@ -1,0 +1,74 @@
+[
+  {
+    "id": "fluid",
+    "params": {},
+    "seconds": 2
+  },
+  {
+    "id": "fluid",
+    "params": {
+      "spacing": 0
+    },
+    "seconds": 2
+  },
+  {
+    "id": "fluid",
+    "params": {
+      "method": 1
+    },
+    "seconds": 1
+  },
+  {
+    "id": "fluid",
+    "params": {
+      "method": 2
+    },
+    "seconds": 1
+  },
+  {
+    "id": "fluid",
+    "params": {
+      "method": 3,
+      "n": 5
+    },
+    "seconds": 1
+  },
+  {
+    "id": "fluid",
+    "params": {
+      "method": 4,
+      "n": 5
+    },
+    "seconds": 0.5
+  },
+  {
+    "id": "fluid",
+    "params": {
+      "seed": 1
+    },
+    "seconds": 1
+  },
+  {
+    "id": "fluid",
+    "params": {
+      "seed": 1,
+      "shake": 62
+    },
+    "seconds": 2
+  },
+  {
+    "id": "fluid",
+    "params": {
+      "seed": 2
+    },
+    "seconds": 1
+  },
+  {
+    "id": "fluid",
+    "params": {
+      "seed": 2,
+      "sigma": 72
+    },
+    "seconds": 1
+  }
+]

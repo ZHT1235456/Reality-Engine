@@ -105,6 +105,7 @@ function fieldModes(newScene:boolean){
   if(grid.owner&&!lab.rig.visuals.some(v=>v.id!==grid.owner&&v.id!=='floor'&&lab.w.get(v.id).mass>0)){
    for(const o of [...menu.options])if(!['solid','wire','xray'].includes(o.value))o.remove()
   }
+  if(grid.liquid)menu.add(new Option('流体标记点','particles'))
   if(grid.type==='surface')menu.add(new Option('有限元网格','mesh'))
   for(const c of grid.scalars)menu.add(new Option(c.label,'field:'+c.key))
   for(const c of grid.glyphs??[])menu.add(new Option(c.label,'glyph:'+c.key))
@@ -115,7 +116,9 @@ function fieldModes(newScene:boolean){
 }
 function drawLegend(){
  const m=view.field?.legend,e=el('legend')
+ const change=e.hidden===!!m
  e.hidden=!m
+ if(change)view.resize()
  if(!m)return
  const val=(v:number)=>v===0?'0':String(+v.toPrecision(4))
  e.querySelector('span')!.textContent=m.label+(m.unit?' · '+m.unit:'')
@@ -128,6 +131,7 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe){
  let prepared:Lab,initialFrame:Frame
  try{
   prepared=new Lab(next,params,hz);initialFrame=prepared.frame()
+  if(prepared.rig.grid?.liquid&&(1+Math.ceil(next.duration/prepared.dt))*prepared.rig.grid.count*36>256*1024**2)throw Error('水槽全量回放将超过 256 MiB，请降低记录频率或分格数。命令行可逐步计算与导出。')
  }catch(e){
   if(!def||restore)throw e
   notify(e instanceof Error?e.message:String(e),6400)

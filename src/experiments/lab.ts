@@ -5,7 +5,7 @@ import type {AssemblyModel} from '../geometry/assembly.ts'
 import type {TerrainSpec} from '../environment/terrain.ts'
 import type {Grid,FieldFrame} from './fields.ts'
 export type Values=Record<string,number>
-export type Input={key:string;label:string;unit:string;initial:number;min:number;max:number;step:number;live?:boolean;choices?:string[]}
+export type Input={key:string;label:string;unit:string;initial:number;min:number;max:number;step:number;live?:boolean;choices?:string[];active?:(p:Values)=>boolean}
 export const param=(key:string,label:string,unit:string,initial:number,min:number,max:number,step:number,live=false):Input=>({key,label,unit,initial,min,max,step,live})
 export type Channel={key:string;label:string;unit:string;digits:number}
 export const channel=(key:string,label:string,unit:string,digits=3):Channel=>({key,label,unit,digits})

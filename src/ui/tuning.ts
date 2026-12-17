@@ -6,6 +6,10 @@ type Update=(f:Input,value:number)=>boolean
 function controls(f:Input,value:number){
  const label='<label for="p-'+f.key+'">'+(f.live?'<em title="实时调整"></em>':'')+f.label+'</label>'
  const binary=f.min===0&&f.max===1&&f.step===1
+ if(f.choices&&f.choices.length>3){
+  const options=f.choices.map((name,i)=>'<option value="'+(i+f.min)+'"'+(i+f.min===value?' selected':'')+'>'+name+'</option>').join('')
+  return '<div class="param choices">'+label+'<label class="select"><select id="p-'+f.key+'">'+options+'</select>'+icon('ChevronDown',14)+'</label></div>'
+ }
  if(f.choices){
   const buttons=f.choices.map((name,j)=>'<button aria-pressed="'+(f.min+j===value)+'">'+name+'</button>').join('')
   return '<div class="param choices">'+label+'<div id="p-'+f.key+'" role="group" aria-label="'+f.label+'">'+buttons+'</div></div>'
@@ -25,8 +29,9 @@ export function tuning(def:Experiment,p:Values,preset:(v:Values)=>void,update:Up
  const sync=()=>{if(select)select.value=String(conditionIndex(def,p))}
  if(select){sync();select.onchange=()=>preset(opts[Number(select.value)][1])}
  const host=el('parameters')
- host.innerHTML=def.inputs.map(f=>controls(f,p[f.key])).join('')
- for(const f of def.inputs){
+ const active=def.inputs.filter(f=>!f.active||f.active(p))
+ host.innerHTML=active.map(f=>controls(f,p[f.key])).join('')
+ for(const f of active){
   const key=f.key,field=el<HTMLInputElement>('p-'+key)
   const set=(v:number)=>{
    if(!Number.isFinite(v)||v<f.min||v>f.max||(f.step===1&&!Number.isInteger(v))){
@@ -36,7 +41,9 @@ export function tuning(def:Experiment,p:Values,preset:(v:Values)=>void,update:Up
    if(accepted&&f.live)sync()
    return accepted
   }
-  if(f.choices){
+  if(f.choices&&f.choices.length>3){
+   field.onchange=()=>{if(!set(Number(field.value)))field.value=String(p[key])}
+  }else if(f.choices){
    field.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{
     if(set(f.min+j)&&f.live)field.querySelectorAll('button').forEach(v=>v.setAttribute('aria-pressed',String(b===v)))
    })

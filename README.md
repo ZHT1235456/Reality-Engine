@@ -40,3 +40,7 @@
 ### 足式机器人
 
 打开 [K-12 四足](http://127.0.0.1:5173/#quadruped) 或 [H-24 人形](http://127.0.0.1:5173/#humanoid)，在实验参数区选择工况。适合从原地站立和横向冲量开始，再观察步行、失稳、关节损伤和足底反力。执行 `npm.cmd test -- 6` 或 `npm.cmd run sim -- batch file=data/legged-batch.json stride=16 out=reports/runs/legged`。见[数值验收](reports/stage-6.md)与[逐工况数据](reports/stage-6.json)。两种机器人都是参数化设计样机。
+
+### 自由液面水槽
+
+打开 [交互水槽](http://127.0.0.1:5173/#fluid)。可比较五种流体算法和单侧释放、静平衡、双侧对冲、底座晃动。执行 `npm.cmd test -- 7` 或 `node scripts/sim.ts batch file=data/tank-batch.json stride=12`。参阅[各项判定](reports/stage-7.md)、[公开水柱数据复测](reports/column.md)和[无界面基准](reports/bench-fluid.md)。

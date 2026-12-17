@@ -1,3 +1,4 @@
+import type {V} from '../math/linear.ts'
 import type {Values} from './lab.ts'
 
 export type GridArray=Float64Array|Float32Array
@@ -7,6 +8,7 @@ export type Grid={
  owner?:string
  type:'surface'|'particles'|'probes'
  count:number
+ liquid?:{lo:V;size:V;pitch:number}
  faces?:number[]
  tets?:number[]
  radius?:number

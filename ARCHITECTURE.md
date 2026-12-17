@@ -45,3 +45,8 @@ src/models/quad.ts 建立 Q-470 的装配、轴线、手性、脚点和转动惯
 - `sensors/legs.ts` 产生带时间戳的观测，`control/gait.ts` 与 `balance.ts` 规划足端和侧向支撑，`centroidal.ts` 预测支撑力，`wholeBody.ts` 生成转矩请求。外部控制读取观测与设计参数。真值只用于积分、能量和误差评估及自主机电特性。
 - `experiments/legged.ts` 默认输出 240 Hz，反馈 480 Hz，转矩和接触最少 960 Hz，加密时最少 3840 Hz。非默认输出频率将内层采样提升到整倍数。世界代理不重复积分，`bodyFrames` 从关节树发出逐段状态，`Rig.impulse` 负责用户施力。Worker 按固定步重放完整指令。
 - `experiments/conditions.ts` 保存可复现实验参数组合。配方不含轨迹。UI 的 `tuning.ts` 将枚举与布尔量映射到选项与开关，`instruments.ts` 从当前物理快照读数。图表可掩去不存在的零力矩点。
+
+## 水槽与流体场
+
+- `fluid/mac.ts`、`liquid.ts`、`advection.ts`、`capillary.ts`、`remap.ts` 实现交错投影与粒子网格传递。`fluid/neighbors.ts` 和 `sph.ts` 独立完成邻域积分、弱可压缩和双投影。共享的 `state.ts` 只统计量，不改变求解。计算代价约 O(P + G + I W) 与 O(P + I P k)，P 是点数，G 是矩形网格单元数，W 为湿单元数，I 为迭代数，k 为支撑内平均邻居数。
+- `experiments/tank.ts` 在槽体坐标系组装加速度，场快照每点 9 个 FP32 量，由 Worker 转移专属缓冲，求解状态保留 FP64。UI 用 `geometry/liquid-surface.ts` 体积分布重建双网格，仅在展示液面时执行。三角形不参与压力和质量计算。交互端给水槽全量场历史留 256 MiB 上限，CLI 可以指定采样间隔。

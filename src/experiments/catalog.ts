@@ -8,7 +8,8 @@ import {trampoline} from './shell.ts'
 import {materialPoints} from './mpm.ts'
 import {vehicle} from './vehicle.ts'
 import {quadruped,humanoid} from './legged.ts'
-export const catalog=[...rigidExperiments,hertzExperiment,...mechanisms,...flightExperiments,landing,...structural,trampoline,materialPoints,vehicle,quadruped,humanoid]
+import {tank} from './tank.ts'
+export const catalog=[...rigidExperiments,hertzExperiment,...mechanisms,...flightExperiments,landing,...structural,trampoline,materialPoints,vehicle,quadruped,humanoid,tank]
 export function getExperiment(id:string){
  const def=catalog.find(d=>d.id===id)
  if(!def)throw Error('Unknown experiment '+id)

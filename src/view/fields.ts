@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {TankView} from './tank.ts'
 import {gridRange,type Scalar,type FieldFrame,type Grid} from '../experiments/fields.ts'
 import {clamp} from '../math/linear.ts'
 
@@ -11,6 +12,7 @@ export function colorAt(palette:T.Color[],alpha:number,to:T.Color){
 }
 export type Legend={label:string;unit:string;lo:number;hi:number;colors:string[]}
 export class FieldView{
+ tank?:TankView
  grid:Grid;group=new T.Group();geom=new T.BufferGeometry()
  plain=new T.MeshStandardMaterial({color:0xc7cbd0,roughness:.39,metalness:.34,side:T.DoubleSide,flatShading:true})
  paint=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false})
@@ -23,6 +25,7 @@ export class FieldView{
  constructor(g:Grid,parent:T.Object3D,span:number){
   this.grid=g;this.span=span
   parent.add(this.group)
+  if(g.liquid)this.tank=new TankView(this.group,g.liquid)
   this.xyz=new T.BufferAttribute(new Float32Array(g.count*3),3).setUsage(T.DynamicDrawUsage)
   this.rgb=new T.BufferAttribute(new Float32Array(g.count*3),3).setUsage(T.DynamicDrawUsage)
   this.geom.setAttribute('position',this.xyz);this.geom.setAttribute('color',this.rgb)
@@ -74,8 +77,12 @@ export class FieldView{
   this.group.visible=g.type!=='probes'||!!m||!!v
   this.legend=undefined
   if(!this.group.visible)return
+  if(this.tank){
+   this.tank.update(f.x,mode)
+   if(this.tank.water.visible){this.cloud!.visible=false;this.symbols.visible=false;return}
+  }
   this.xyz.set(f.x);this.xyz.needsUpdate=true
-  const c=new T.Color(0xebeef3),matrix=new T.Matrix4()
+  const c=new T.Color(this.tank?0x53c8f0:0xebeef3),matrix=new T.Matrix4()
   if(m){
    const values=magnitude??f.scalars[m.key]
    const [lo,hi]=gridRange(m,values),pal=magnitude?['#5d85ed','#31caff','#51f8da','#caff66','#fff9b3']:ramp(m),colors=pal.map(t=>new T.Color(t))

@@ -15,3 +15,7 @@
 ## 足式机器人
 
 执行 `node scripts/bench.ts quadruped humanoid`，见 [CPU 测量](reports/bench-quadruped-humanoid.md)。默认 240 Hz 输出、每输出步 4 个物理子步，720 步计时。K-12 均值 1.274 ms，P95 1.924 ms，RTF 3.27。H-24 均值 2.203 ms，P95 3.042 ms，RTF 1.89。含支撑力优化，不含 Worker 往返和渲染。冲击加密、跌倒接触及高分辨率求解会降低该比值。表中的刚体数包含地形与按段显示的代理。
+
+## 自由液面
+
+`node scripts/bench.ts fluid` 的[默认水槽 CPU 计时](reports/bench-fluid.md)包括 3,456 个标记点的投影、迁移与配对重采样。60 Hz 共 120 步，均值 10.013 ms，P95 13.914 ms，RTF 1.66。无界面计时不含快照、液面三角化、透明渲染与 GPU 读回。不同采样间距的开销见 [stage-7.json](reports/stage-7.json)。

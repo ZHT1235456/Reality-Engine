@@ -37,7 +37,7 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
  el('hideAnalysis').onclick=()=>change('sim')
  el('chartToggle').onclick=()=>change(space==='data'?'sim':'data')
  const extend=()=>{
-  const b=el('expandParams'),n=active.inputs.length
+  const b=el('expandParams'),n=el('parameters').childElementCount||active.inputs.length
   b.setAttribute('aria-expanded',String(expanded))
   panel.classList.toggle('expanded',expanded)
   b.innerHTML='<span>'+(expanded?'仅常用参数':'全部参数与求解器')+'</span>'+(expanded?'':'<small>'+n+'</small>')+icon(expanded?'ChevronUp':'ChevronDown',15)

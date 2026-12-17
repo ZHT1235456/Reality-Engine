@@ -4,6 +4,7 @@ import {parameters} from './lab.ts'
 type Condition=[string,Values]
 const flight:Condition[]=[['定点悬停',{}],['稳定侧风 · 5 m/s',{wind:5}],['水平移位 · 1 m',{goalX:1}],['偏载 · 20 mm',{shift:20}],['有噪声观测',{noise:1}]]
 export const conditions:Record<string,Condition[]>={
+ fluid:[['单侧溃流',{}],['原始 APIC · 无重采样',{spacing:0}],['静水压平衡',{seed:1}],['横向晃荡 · 0.8 Hz',{seed:1,shake:62}],['两侧水柱对冲',{seed:2}],['FLIP 溃流',{method:1}],['DFSPH · 粒子法',{method:3,n:5}],['WCSPH · 弱可压缩',{method:4,n:5}]],
  uav:[...flight,['姿态恢复 · 16°',{tilt:16}]],
  takeoff:[['垂直起飞',{}],...flight.slice(1)],
  landing:[['倾斜硬着陆',{}],['轻触 · 5 mm',{height:.005,tilt:0}],['平落 · 350 mm',{height:.35,tilt:0}],['偏斜冲击 · 1.3 m',{height:1.3,tilt:15}]],

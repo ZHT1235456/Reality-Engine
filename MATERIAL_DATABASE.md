@@ -33,3 +33,5 @@
 ## 数据审查
 
 已将 g/cm³、MPa、GPa、psi、kJ/(kg·K)、mPa·s 换算至 SI。土体采用标准重力下的湿容重换算体密度范围。橡胶预设选择密度单位可核查的 EPDM 表。空气与液体只对应所列温度、盐度与压力，当前不作跨状态外推。高分子长期蠕变、强化玻璃残余应力层以及土体含水率耦合仍缺。
+
+水槽沿用 [Smits 表 C.3](https://courses.washington.edu/me431/handouts/Smits_text_part1.pdf#page=309) 的 20 °C 淡水密度 998.2 kg/m³ 与运动黏度 1.004×10⁻⁶ m²/s，与上述另一张表舍入精度略有差别。水槽默认关闭毛细项。独立球滴考题取给定 0.072 N/m。实际温度关系见 [IAPWS 2014](https://iapws.org/public/documents/CH-L9/Surf-H2O-2014.pdf)。

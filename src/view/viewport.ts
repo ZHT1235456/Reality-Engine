@@ -10,7 +10,7 @@ import type {Lab,Frame} from '../experiments/lab.ts'
 import type {V} from '../math/linear.ts'
 import {CadView,mechanismMotion,gearModel,linkModel} from './cad.ts'
 
-export type Mode='solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|`field:${string}`|`glyph:${string}`
+export type Mode='solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'particles'|`field:${string}`|`glyph:${string}`
 export class Viewport{
  scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,.001,200)
  renderer:T.WebGLRenderer;controls:OrbitControls;host:HTMLElement
@@ -76,7 +76,8 @@ export class Viewport{
   const full=root.classList.contains('full'),panel=!full&&!root.classList.contains('folded')&&w>640
   const right=panel?document.getElementById('right')!.getBoundingClientRect().left:w
   const left=full||w<680?0:space==='sim'?Math.min(w*.18,284):Math.min(w*.09,150)
-  const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)
+  const legend=document.getElementById('legend')
+  const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)+((this.mode.startsWith('glyph:')||this.mode.startsWith('field:'))&&legend&&w>=880?62:0)
   const bottom=full?h:document.querySelector('.viewbar')!.getBoundingClientRect().top
   const width=right-left,room=bottom-top
   const cx=(left+right)/2,cy=(top+bottom)/2
