@@ -51,9 +51,9 @@ function panorama(s:Sweep,k:SensorConfig,by:ColorBy){
  const n=k.laser.angles.length
  paint('spin',k.laser.columns,n,(a,i)=>{
   const j=(i%k.laser.columns)*n+n-1-Math.floor(i/k.laser.columns)
-  if(s.range[j])ramp(normalized(scanValue(s,j,by),by),a,4*i)
+  if(s.range[j])ramp(normalized(scanValue(s,j,by),by,k.laser.range.far),a,4*i)
  })
- colorbar('spinScale',by==='range'?'25 m · 对数':by==='error'?'22 mm':'1 · 对数')
+ colorbar('spinScale',by==='range'?k.laser.range.far+' m · 对数':by==='error'?'22 mm':'1 · 对数')
 }
 function cursor(stream:Stream,x:number,y:number){
  const node=el(stream+'Cursor')

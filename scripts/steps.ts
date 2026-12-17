@@ -22,7 +22,7 @@ const variations:Record<string,Values>={
  higher:{frequency:50},medium:{frequency:39}
 }
 export function trial(job:StepCase){
- const p=parameters(stair,job.params),h=1/240
+ const p=parameters(stair,{guarded:0,...job.params}),h=1/240
  const sys=new Trail(true,p,h),r=sys.robot
  if(job.variation){
   const {frequency,...tuning}=job.variation
@@ -61,5 +61,10 @@ export function trial(job:StepCase){
 }
 const develop=process.argv.includes('--development')
 const scan=Object.entries(variations).flatMap(([group,variation])=>examples.map(params=>({series:'搜索',group,variation,params:{...params,lower:0},duration:6})))
-const results=await batch(import.meta.url,develop?scan:jobs,trial,Number(process.env.RE_WORKERS??3))
-if(results)writeFileSync('reports/'+(develop?'step-search':'stair')+'.json',JSON.stringify(results)+'\n')
+const phase=process.argv.includes('--phase')
+const transfer=[.46,.55,.60,.68].flatMap(firstStep=>[-42,-32,32,42].flatMap(rise=>[7,1739].map(seed=>({firstStep,rise,seed}))))
+const extension=[.29,.32,.36].flatMap(tread=>[-40,40].map(rise=>({firstStep:.56,rise,seed:2309,tread})))
+const both=(series:string,list:Values[])=>list.flatMap(params=>[0,1].map(guarded=>({series,group:guarded?'跨距限速':'原反馈',params:{...params,guarded,lower:30},duration:8})))
+const phaseJobs=[...both('复核',transfer),...both('踏面变化',extension),...both('已见工况',holdout)]
+const results=await batch(import.meta.url,phase?phaseJobs:develop?scan:jobs,trial,Number(process.env.RE_WORKERS??3))
+if(results)writeFileSync('reports/'+(phase?'step-transfer':develop?'step-search':'stair')+'.json',JSON.stringify(results)+'\n')

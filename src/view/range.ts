@@ -30,7 +30,7 @@ export function fixtureMaterial(color:number,style?:string){
 }
 export type ColorBy='range'|'intensity'|'error'
 export const scanValue=(s:Sweep,i:number,by:ColorBy)=>by==='range'?s.range[i]:by==='error'?Math.abs(s.range[i]-s.truth[i])*1000:s.intensity[i]
-export const normalized=(v:number,by:ColorBy)=>by==='range'?Math.log1p(v)/Math.log(26):by==='error'?v/22:Math.log1p(v*3000)/Math.log(3001)
+export const normalized=(v:number,by:ColorBy,far:number)=>by==='range'?Math.log1p(v)/Math.log1p(far):by==='error'?v/22:Math.log1p(v*3000)/Math.log(3001)
 const stops=[[216,255,92],[64,240,188],[55,194,255],[116,116,255],[201,109,255]]
 export function ramp(t:number,out:Uint8Array|Uint8ClampedArray,i:number){
  const a=clamp(t,0,1)*4,b=Math.min(3,Math.floor(a)),u=a-b
@@ -86,7 +86,7 @@ export class ScanOverlay{
     for(let i=0;i<scan.range.length;i++){
      const p=lidarPoint(scan,this.config.laser,i,false,f.deskew)
      if(!p)continue
-     ramp(normalized(scanValue(scan,i,f.color),f.color),temp,0)
+     ramp(normalized(scanValue(scan,i,f.color),f.color,this.config.laser.range.far),temp,0)
      color.setRGB(temp[0]/255,temp[1]/255,temp[2]/255,T.SRGBColorSpace).multiplyScalar(1/(1+.31*age))
      x.setXYZ(n,...p);rgb.setXYZ(n++,color.r,color.g,color.b)
     }

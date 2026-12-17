@@ -5,6 +5,13 @@ export type Trace=Pick<Frame,'time'|'tick'|'values'>
 /** Mask undefined measurements. Zero may be a valid, observed value. */
 export function sample(signal:Channel,f:Trace){
  const k=signal.key,v=f.values[k]
+ if(f.values.mapAge!==undefined){
+  if((k==='mapAge'&&v<0)||(k==='validAge'&&v<0))return NaN
+  if(!f.values.mapN&&['mapMAE','mapRMSE','mapPeak','mapIn2','mapBias'].includes(k))return NaN
+  if(f.values.mapAge<0&&['planError','forecast','known'].includes(k))return NaN
+  if(!f.values.placement&&['odoError','odoDrift','speedError'].includes(k))return NaN
+  if((!f.values.odometry&&(k==='loadedPads'||k==='odoScatter'))||(k==='odoScatter'&&f.values.loadedPads<2))return NaN
+ }
  if((k==='zmpX'||k==='zmpZ')&&!f.values.zmpValid)return NaN
  if(f.values.samples!==undefined&&['spectrum','rms','centroid'].includes(k)&&v<0)return NaN
  if(k==='measured'&&f.values.samples===0)return NaN

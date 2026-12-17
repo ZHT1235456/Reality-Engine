@@ -9,6 +9,7 @@ import {WalkingGround} from '../environment/walking-ground.ts'
 import {terrainInstruments} from '../models/terrain-head.ts'
 import {type V,sub,scale,norm,rotate,Y} from '../math/linear.ts'
 import type {ElevationFrame} from '../sensors/elevation.ts'
+import {read3} from '../multibody/floating.ts'
 import {lens} from '../sensors/camera.ts'
 
 const DEG=Math.PI/180
@@ -16,12 +17,19 @@ const empty=()=>({mapN:0,mapMAE:0,mapRMSE:0,mapPeak:0,mapBias:0,mapIn2:0,planErr
 export class Trail{
  p:Values;robot:RobotSystem;env:WalkingGround;air:Weather;eye:Perception;nav:TerrainNavigator
  host:number;latest?:SensorBundle;error=empty()
- allowed=0
+ allowed=0;limiting=false;crossSpeed=.22;carry=.20
  constructor(human:boolean,p:Values,h:number){
   const r=this.robot=new RobotSystem(human,p,h,true),m=r.model
   this.p=p
   r.walking.stairs=!!p.policy
-  if(human)r.brain.gait.kneeFlexion=p.lower*.001
+  if(p.odometry)r.sense.installOdometry(m.initial.p[1]+p.drop,p.start,p.odometry===1)
+  if(human){
+   const g=r.brain.gait
+   g.kneeFlexion=p.lower*.001
+   if(p.guarded&&p.policy){
+    g.strideLimit=.39;g.frontGuard=.009;g.rearGuard=-.005
+   }
+  }
   const index=this.host=human?m.tree.links.length-1:0
   const settings:SensorOptions={seed:p.seed,mode:p.optics,resolution:p.pixels,noise:p.depthNoise,
    rate:p.scanRate,loss:p.loss,latency:p.latency,columns:p.columns,exposure:1}
@@ -66,7 +74,8 @@ export class Trail{
    const head=robot.model.tree.pose(s.state)[this.host]
    nav.history.append(s.time,head)
   }
-  this.allowed=nav.safeSpeed(t,speed,!!this.p.caution)
+  this.limiting=!!(this.p.guarded&&nav.map.enabled&&nav.map.treads?.transition(s.state.p[0],this.carry))
+  this.allowed=nav.safeSpeed(t,this.limiting?Math.min(speed,this.crossSpeed):speed,!!this.p.caution)
   return this.allowed
  }
  /** Reference heights enter diagnostics only. All feedback was already
@@ -115,10 +124,14 @@ export class Trail{
  }
  values(){
   const r=this.robot,q=this.nav.quality,nav=this.nav,t=r.plant.time
+  const est=r.sense.estimate.state,od=r.sense.odometer
   const s:Values={...r.read(),...this.eye.diagnostics(),...this.error,placement:+r.sense.estimate.ready,
+   estX:est.p[0],estY:est.p[1],estZ:est.p[2],estVX:est.u[0],estVY:est.u[1],estVZ:est.u[2],
+   odoError:1000*norm(sub(est.p,r.plant.s.p)),speedError:norm(sub(read3(est.u),read3(r.plant.s.u))),
+   odoDrift:1000*(est.p[1]-r.plant.s.p[1]),loadedPads:od?.loaded??0,odoScatter:od?.spread??0,
    horizonDistance:q.ahead,observed:100*q.observed,density:q.count,available:100*q.known,
-   mapAge:nav.latest?t-nav.latest.start:-1,updateCount:nav.map.grid.updates,poseReject:nav.noPose,
-   allowed:this.allowed,pelvisDrop:r.brain.gait.pelvisShift*1000,blind:+nav.frozen,skipped:nav.skipped,mapEnabled:+nav.map.enabled,
+   odometry:this.p.odometry,validAge:nav.lastValid>=0?t-nav.lastValid:-1,mapAge:nav.latest?t-nav.latest.start:-1,updateCount:nav.map.grid.updates,poseReject:nav.noPose,
+   allowed:this.allowed,limited:+this.limiting,pelvisDrop:r.brain.gait.pelvisShift*1000,blind:+nav.frozen,skipped:nav.skipped,mapEnabled:+nav.map.enabled,
    windZ:this.air.windVelocity[2],rho:this.air.rho,film:1000*this.air.surface.height,wetGrip:r.env.spec.road.grip}
   for(const [j,f] of r.brain.gait.feet.entries()){
    const x=f.swing?f.goal:f.p
@@ -148,7 +161,9 @@ function fieldTest(human:boolean):Experiment{
   inputs:[p('target'),p(primary),param('vision','使用高程反馈','',1,0,1,1),
    {...param('source','建图来源','',0,0,2,1),choices:['相机 + 雷达','仅相机','仅雷达']},
    {...param('policy','地形先验','',human?1:0,0,1,1),choices:['局部曲面','横向等高踏面']},
-   ...(human?[{...param('lower','骨盆目标下调','mm',30,0,55,1),active:(p:Values)=>!!p.policy}]:[]),
+   ...(human?[{...param('guarded','踏面限速与跨距','',0,0,1,1),active:(p:Values)=>!!p.policy},
+   {...param('lower','骨盆目标下调','mm',30,0,55,1),active:(p:Values)=>!!p.policy}]:[]),
+   {...param('odometry','机身定位','',0,0,2,1),choices:['光学跟踪','足垫滚动 + IMU','足端点接触 + IMU']},
    param('caution','观测失效时停步','',1,0,1,1,true),
    param('spacing','高程格距','mm',16,10,32,1),
    param('deskew','逐列姿态校正','',1,0,1,1),
@@ -164,9 +179,11 @@ function fieldTest(human:boolean):Experiment{
    channel('mapPeak','格点最大偏差','mm',1),channel('mapN','参与评分的格点','个',0),
    channel('planError','预瞄高度 MAE','mm',2),channel('forecast','平面基准 MAE','mm',2),
    channel('known','预瞄位置可估','%',1),channel('allowed','限速后目标','m/s',2),
-   channel('mapAge','距上次更新','s',3),channel('updateCount','建图累计更新','次',0),channel('poseReject','无姿态配准','次',0),
+   channel('odoError','在线位置误差','mm',2),channel('odoDrift','竖向位置偏差','mm',2),channel('speedError','在线速度误差','m/s',3),
+   channel('loadedPads','里程计承重垫数','个',0),channel('odoScatter','接触速度离散','m/s',3),
+   channel('mapAge','距上次更新','s',3),channel('validAge','距充分观测','s',3),channel('updateCount','建图累计更新','次',0),channel('poseReject','无姿态配准','次',0),
    channel('windZ','横向风速','m/s',2),channel('film','地面积水','mm',4),channel('wetGrip','实际摩擦系数','',3),
-   ...(human?[channel('pelvisDrop','控制器目标下调','mm',1)]:[]),...sensorChannels,...base.channels],
+   ...(human?[channel('limited','踏面限速中','',0),channel('pelvisDrop','控制器目标下调','mm',1)]:[]),...sensorChannels,...base.channels],
   commands:[{id:'feed',name:'暂停建图',arg:0},{id:'feed',name:'恢复建图',arg:1},...base.commands!.filter(x=>['kick','stop','resume','fail','restore'].includes(x.id))],
   setup:(p,h)=>new Trail(human,p,h).rig()
  }

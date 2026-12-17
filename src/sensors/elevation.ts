@@ -122,9 +122,10 @@ export class ElevationMap{
  * Riser locations, tread spacing and step height are not inputs. It pools
  * the visible 46 cm wide corridor and preserves large changes in level. */
 export class TreadProfile{
- start=0;last=0;spacing=0
+ start=0;last=0;spacing=0;updated=-Infinity
  heights=new Float64Array(0);support=new Uint8Array(0)
  update(g:ElevationMap,x:number,z:number){
+  this.updated=g.time
   const d=this.spacing=g.config.spacing
   this.start=Math.round((x-.61)/d)
   const n=Math.ceil(2.35/d)+1
@@ -162,6 +163,20 @@ export class TreadProfile{
    h.fill(s/(j-k),k,j);k=j
   }
  }
+ /** A lead/trail band in the estimated profile only. Require support
+  * on both sides of a change so unknown cells do not create phantom stairs. */
+ transition(x:number,rear=.20,front=1.08){
+  if(!this.spacing)return false
+  const k=Math.round(x/this.spacing)-this.start,n=this.heights.length
+  const a=Math.max(0,k-Math.round(rear/this.spacing)),b=Math.min(n,k+Math.round(front/this.spacing))
+  let lo=Infinity,hi=-Infinity
+  for(let i=a;i<b;i++)if(this.support[i]){
+   const v=this.heights[i]
+   lo=Math.min(lo,v);hi=Math.max(hi,v)
+   if(hi-lo>.010)return true
+  }
+  return false
+ }
  sample(x:number){
   if(!this.spacing)return undefined
   const v=this.heights[Math.round(x/this.spacing)-this.start]
@@ -177,7 +192,7 @@ export class WalkingMap{
   if(stairs)this.treads=new TreadProfile()
  }
  sample(x:number,z:number){
-  return this.treads?this.treads.sample(x):this.grid.sample(x,z)
+  return this.treads?(this.grid.time-this.treads.updated<=this.grid.config.retention?this.treads.sample(x):undefined):this.grid.sample(x,z)
  }
  height(x:number,z:number){
   if(!this.enabled)return 0
