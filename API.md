@@ -84,3 +84,9 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 ### 热网格
 
 `new HeatGrid(size, dims, cell, contact?)` 的长度为 m，尺寸和整数格数按 X、Y、Z 排列，以网格中心为原点，X 最快。cell 的 volumetric 为 J/(m³ K)，k 为三个方向 W/(m K)，temperature 为 °C，也可传入分区函数。`boundary(face => wall)` 支持环境温度 ambient、对流 h、发射率 emissivity、辐射环境 radiant、向内输入 inward 和外层热阻 resistance，或独立的 prescribed。空条件为绝热。用 `advance(dt, rates, theta)` 给定每格 W，返回净向外功率和热平衡残差。t 数组为单元中心温度，heatFlux() 返回 cell × xyz 通量向量。只读使用现有网格状态。`PouchSurface` 为实测电流与端电压驱动的深度积分比较类。
+
+### 电热耦合
+
+`src/dynamics/series.ts` 导出的 `series(cells,h,load,limits)` 做一次不改变输入的负载求解。电流指令 `{type:'current',request:20}` 用 A，功率指令 `{type:'power',request:250}` 用 W，电调请求包含 `drives` 和 `hotel`。用 `new ThermalPack(options)` 创建四片电池，`advance(h,load,ambient,film)` 接收秒、负载、摄氏度、W/(m² K)。`flush()` 在离线区间结束时结算剩余热量，`values()` 返回含单位见实验通道的遥测。原始场使用 `grid.t`、`grid.heatFlux()`，体元顺序 X 最快。`ThermalPack` 可接入 `FlightSystem.supply`。
+
+体积分格使用 `Grid.volume`，`size, dims, center` 都在 owner 质心坐标系定义，导出 VTK STRUCTURED_POINTS 的 `CELL_DATA`，坐标为局部 SI，时间为最近热解时间。`FieldFrame.time` 可早于 `Frame.time`。两次热解之间体场数组只读共享，JSON 重复帧以 `fieldTick` 指向最近导出该场的帧。电量场与热解同步，每步电量另见 `values.soc0…3`。命令行示例 `node scripts/sim.ts thermal tab=16 amps=28 seconds=72`，长期对照 `node scripts/energy.ts` 后执行 `node scripts/energy-report.ts`。

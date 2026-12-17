@@ -25,7 +25,13 @@ export function vtk(frame:Frame,grid?:Grid){
 export function* jsonParts(recipe:Recipe,frames:Frame[],grid?:Grid,sensorConfig?:SensorConfig,intermediate:Pick<Frame,'sensors'|'tick'|'time'>[]=[]){
  const expand=(key:string,x:unknown)=>key==='sensors'&&x?binaryFrame(x):x instanceof Float64Array||x instanceof Float32Array?Array.from(x):x
  yield JSON.stringify({schema:'reality-engine/1',units:'SI',recipe,grid,sensorConfig}).slice(0,-1)+',"frames":['
- for(let i=0;i<frames.length;i++)yield (i?',':'')+JSON.stringify(frames[i],expand)
+ let previous=-1
+ for(let i=0;i<frames.length;i++){
+  const f=frames[i],repeat=previous>=0&&f.field?.time!==undefined&&f.field.time===frames[previous].field?.time
+  const record=repeat?{...f,field:undefined,fieldTick:frames[previous].tick}:f
+  if(!repeat)previous=i
+  yield (i?',':'')+JSON.stringify(record,expand)
+ }
  if(intermediate.length){
   yield '],"sensorArrivals":['
   for(let i=0;i<intermediate.length;i++)yield (i?',':'')+JSON.stringify(intermediate[i],expand)

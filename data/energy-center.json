@@ -1,0 +1,133 @@
+{
+  "source": "404f90f",
+  "checks": [
+    {
+      "recipe": {
+        "version": 1,
+        "scene": "thermal",
+        "hz": 1,
+        "values": {
+          "mode": 0,
+          "amps": 28,
+          "watts": 300,
+          "initialSOC": 85,
+          "ambient": 24,
+          "initialT": 24,
+          "bms": 52,
+          "cool": 9,
+          "cell": 1,
+          "capacity": 100,
+          "unbalance": 0,
+          "rFactor": 1,
+          "tab": 16,
+          "biasT": 0,
+          "reading": 0,
+          "resolution": 1
+        },
+        "tick": 72,
+        "actions": []
+      },
+      "peak": 54.66295142274285,
+      "heat": 1515.0378948448356,
+      "Wh": 7.8774203405068315,
+      "restricted": 50,
+      "probe": 54.6
+    },
+    {
+      "recipe": {
+        "version": 1,
+        "scene": "thermal",
+        "hz": 1,
+        "values": {
+          "mode": 0,
+          "amps": 28,
+          "watts": 300,
+          "initialSOC": 85,
+          "ambient": 24,
+          "initialT": 24,
+          "bms": 52,
+          "cool": 9,
+          "cell": 1,
+          "capacity": 100,
+          "unbalance": 0,
+          "rFactor": 1,
+          "tab": 16,
+          "biasT": 0,
+          "reading": 0,
+          "resolution": 2
+        },
+        "tick": 72,
+        "actions": []
+      },
+      "peak": 59.96016881843342,
+      "heat": 1594.1311797433084,
+      "Wh": 8.080783119240468,
+      "restricted": 61,
+      "probe": 54.2
+    },
+    {
+      "recipe": {
+        "version": 1,
+        "scene": "thermal",
+        "hz": 1,
+        "values": {
+          "mode": 0,
+          "amps": 28,
+          "watts": 300,
+          "initialSOC": 85,
+          "ambient": 24,
+          "initialT": 24,
+          "bms": 52,
+          "cool": 9,
+          "cell": 1,
+          "capacity": 100,
+          "unbalance": 0,
+          "rFactor": 1,
+          "tab": 16,
+          "biasT": 0,
+          "reading": 0,
+          "resolution": 3
+        },
+        "tick": 72,
+        "actions": []
+      },
+      "peak": 62.44866565080361,
+      "heat": 1633.4794104556715,
+      "Wh": 8.17960773391075,
+      "restricted": -1,
+      "probe": 53.7
+    },
+    {
+      "recipe": {
+        "version": 1,
+        "scene": "thermal",
+        "hz": 1,
+        "values": {
+          "mode": 0,
+          "amps": 28,
+          "watts": 300,
+          "initialSOC": 85,
+          "ambient": 24,
+          "initialT": 24,
+          "bms": 52,
+          "cool": 9,
+          "cell": 1,
+          "capacity": 100,
+          "unbalance": 0,
+          "rFactor": 1,
+          "tab": 16,
+          "biasT": 0,
+          "reading": 0,
+          "resolution": 4
+        },
+        "tick": 72,
+        "actions": []
+      },
+      "peak": 62.744829440249035,
+      "heat": 1633.477236332476,
+      "Wh": 8.179608359563543,
+      "restricted": -1,
+      "probe": 53.1
+    }
+  ]
+}

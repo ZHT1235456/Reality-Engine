@@ -9,7 +9,7 @@ export type Grid={
  overlay?:boolean
  type:'surface'|'particles'|'probes'|'volume'
  /** Structured cell centers, X fastest. Display spacing is never exported. */
- volume?:{size:V;dims:V;center:V;layers:number;gap:number}
+ volume?:{period:number;size:V;dims:V;center:V;layers:number;gap:number}
  count:number
  liquid?:{lo:V;size:V;pitch:number}
  faces?:number[]
@@ -20,6 +20,8 @@ export type Grid={
  defaultMode?:string
 }
 export type FieldFrame={
+ /** Timestamp of the actual solve if held across faster physics ticks. */
+ time?:number
  /** Coordinates and fields in SI, including sub-element data where available. */
  x:GridArray;scalars:Record<string,GridArray>;vectors?:Record<string,GridArray>;cells?:Record<string,GridArray>
 }
@@ -52,7 +54,7 @@ export function measureNodes(grid:Grid,field:FieldFrame,n:number):Values{
 }
 export function gridVtk(g:Grid,f:FieldFrame,time:number){
  validField(g,f)
- const lines=['# vtk DataFile Version 3.0','Reality Engine / SI / '+time+' s','ASCII','DATASET UNSTRUCTURED_GRID']
+ const lines=['# vtk DataFile Version 3.0','Reality Engine / SI / '+(f.time??time)+' s','ASCII','DATASET UNSTRUCTURED_GRID']
  function triples(v:GridArray){
   for(let i=0;i<v.length;i+=3)lines.push(v[i]+' '+v[i+1]+' '+v[i+2])
  }

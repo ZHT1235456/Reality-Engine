@@ -172,7 +172,11 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe){
  try{
   prepared=new Lab(next,params,hz);initialFrame=prepared.frame()
   if(prepared.rig.sensors&&estimateRecording(prepared.rig.sensors.config,next.duration,1/prepared.dt)>256*1024**2)throw Error('感知全量回放预计超过 256 MiB。请降低图像尺寸、扫描频率或列数。')
-  if(initialFrame.field&&prepared.rig.grid?.volume&&(1+Math.ceil(next.duration/prepared.dt))*(prepared.rig.grid.count*36+4096)>256*1024**2)throw Error('热场全量回放预计超过 256 MiB，请降低记录频率或热场分辨率。')
+  if(prepared.rig.grid?.volume){
+   const g=prepared.rig.grid
+   const snapshots=1+Math.ceil(next.duration/Math.max(prepared.dt,g.volume!.period))
+   if(snapshots*g.count*36+(1+Math.ceil(next.duration/prepared.dt))*4096>256*1024**2)throw Error('热场全量回放预计超过 256 MiB，请降低记录频率或热场分辨率。')
+  }
   if(initialFrame.wave&&(1+Math.ceil(next.duration/prepared.dt))*(initialFrame.wave.byteLength+prepared.rig.grid!.count*36+3200)>256*1024**2)throw Error('波场全量回放将超过 256 MiB，请降低记录频率或辐射阶数。')
   if(prepared.rig.grid?.liquid&&(1+Math.ceil(next.duration/prepared.dt))*prepared.rig.grid.count*36>256*1024**2)throw Error('水槽全量回放将超过 256 MiB，请降低记录频率或分格数。命令行可逐步计算与导出。')
  }catch(e){
@@ -225,6 +229,13 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
  waiting=Math.max(0,waiting-1)
  if(r.error){pause();notify(r.error,12000);el('engine').textContent='求解停止';return}
  if(r.recipe)recipe=r.recipe
+ if(lab.rig.grid?.volume){
+  let held=r.init?undefined:frames.at(-1)?.field
+  for(const f of r.frames){
+   held=f.field??held
+   f.field=held
+  }
+ }
  if(r.init){
   frames=r.frames;index=frames.length-1
   for(const a of recipe.actions)if(def.inputs.some(f=>f.live&&f.key===a.id))lab.p[a.id]=a.arg

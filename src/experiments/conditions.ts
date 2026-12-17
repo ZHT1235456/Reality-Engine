@@ -4,7 +4,7 @@ import {parameters} from './lab.ts'
 type Condition=[string,Values]
 const flight:Condition[]=[['定点悬停',{}],['稳定侧风 · 5 m/s',{wind:5}],['水平移位 · 1 m',{goalX:1}],['偏载 · 20 mm',{shift:20}],['有噪声观测',{noise:1}]]
 export const conditions:Record<string,Condition[]>={
- thermal:[['恒流放电 · 20 A',{}],['恒功率 · 420 W',{mode:1,watts:420}],['极耳接触异常',{tab:16,amps:28}],['2 号容量衰减',{capacity:63}],['热启动 · 64 °C',{initialT:64,cool:42}],['恒流充电 · 6 A',{amps:-6,initialSOC:76}],['低温 · 内阻敏感性',{reading:1,initialT:-8,ambient:-8}],['分辨率加倍',{resolution:2}]],
+ thermal:[['恒流放电 · 20 A',{}],['恒功率 · 420 W',{mode:1,watts:420}],['极耳接触异常',{tab:16,amps:28}],['2 号容量衰减',{capacity:63}],['热启动 · 64 °C',{initialT:64,cool:42}],['恒流充电 · 6 A',{amps:-6,initialSOC:76}],['低温 · 内阻敏感性',{reading:1,initialT:-8,ambient:-8}],['粗网格对照',{resolution:1}]],
  endurance:[['额定供电',{}],['2 号电量偏低',{initialSOC:4,unbalance:3}],['限流 6 A',{bms:6}],['高温启动',{initialT:59,ambient:45}],['极耳高阻 · 载重',{payload:.42,tab:34,rFactor:4,initialSOC:25}],['电量低 · 侧风',{initialSOC:2.3,wind:4}]],
  aerial:[['联合定位',{}],['六基站 · 无卫星',{source:1}],['卫星延迟 · 300 ms',{source:0,gpsLatency:300}],
   ['卫星延迟 · 关闭回溯',{source:0,gpsLatency:300,rewind:0}],['撤去外部定位',{source:3}],

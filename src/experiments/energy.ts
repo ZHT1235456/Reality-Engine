@@ -5,7 +5,7 @@ import {World} from '../dynamics/world.ts'
 import {add,sub,scale,zero,type V} from '../math/linear.ts'
 import {FlightSystem,flight,flightInputs} from './flight.ts'
 import {type Rig,type Values,type Experiment,channel,param} from './lab.ts'
-import {scalar} from './fields.ts'
+import {scalar,type FieldFrame} from './fields.ts'
 
 const packInputs=[
  param('initialSOC','组初电量','%',85,0,100,.1),
@@ -22,7 +22,7 @@ const packInputs=[
 export function packOptions(p:Values):PackOptions{
  return {soc:p.initialSOC/100,initial:p.initialT,ambient:p.ambient,cooling:p.cool,limit:p.bms,index:p.cell,
   capacity:p.capacity/100,unbalance:p.unbalance/100,resistance:p.rFactor,dcScale:p.reading?alternateFactor:1,
-  tab:p.tab*.001,sensorBias:p.biasT,refine:p.resolution??1,thermalPeriod:.05}
+  tab:p.tab*.001,sensorBias:p.biasT,refine:p.resolution??2,thermalPeriod:.05}
 }
 const packChannels=[
  channel('peak','最高温度','°C',2),channel('current','母线电流','A',2),channel('voltage','母线电压','V',3),
@@ -44,15 +44,17 @@ function couple(r:Rig,p:Values,stack:ThermalPack,center:V,bench:boolean){
   step?.(h)
  }
  r.grid={type:'volume',owner:r.primary.id,overlay:!bench,count:g.n,
-  volume:{dims:g.dims,size:g.size,center,layers:4,gap:bench?.018:0},
+  volume:{period:stack.options.thermalPeriod,dims:g.dims,size:g.size,center,layers:4,gap:bench?.018:0},
   scalars:[scalar('temperature','温度分布','°C'),scalar('watts','体积热源','kW/m³',.001),scalar('fill','电量分布','%',100,[0,1])],
   glyphs:[{key:'flow',label:'传导热流',scale:.002,unit:'W/m²'}],
   defaultMode:bench?'field:temperature':'solid'}
+ let snapshot:FieldFrame|undefined
  const local=Float32Array.from(g.xyz,(v,i)=>v+center[i%3])
  r.field=()=>{
+  if(snapshot?.time===g.time)return snapshot
   const fill=new Float32Array(g.n)
-  for(let i=0;i<g.n;i++)fill[i]=stack.cells[Math.floor(i/g.dims[0]/(g.dims[1]/4))%4].soc
-  return {x:local.slice(),scalars:{temperature:new Float32Array(g.t),watts:Float32Array.from(stack.rates,x=>x/g.volume),fill},
+  for(let i=0;i<g.n;i++)fill[i]=stack.sampledCharge[Math.floor(i/g.dims[0]/(g.dims[1]/4))%4]
+  return snapshot={time:g.time,x:local,scalars:{temperature:new Float32Array(g.t),watts:Float32Array.from(stack.rates,x=>x/g.volume),fill},
    vectors:{flow:new Float32Array(g.heatFlux())}}
  }
  return r
@@ -65,7 +67,7 @@ export const thermal:Experiment={
   {...param('amps','请求电流','A',20,-6.6,72,.1,true),active:p=>!p.mode},
   {...param('watts','请求功率','W',300,-105,900,1,true),active:p=>!!p.mode},
   ...packInputs,
-  {...param('resolution','热场分辨率','',1,1,4,1),choices:['12 × 8 × 4','24 × 16 × 8','36 × 24 × 12','48 × 32 × 16 · 离线']}
+  {...param('resolution','热场分辨率','',2,1,4,1),choices:['12 × 8 × 4','24 × 16 × 8','36 × 24 × 12','48 × 32 × 16 · 离线']}
  ],channels:packChannels,
  commands:[{id:'cutoff',name:'断开负载',arg:1},{id:'cutoff',name:'接入负载',arg:0}],
  camera:()=>({eye:[-.103,.181,.26],look:[0,.055,0],span:.243}),

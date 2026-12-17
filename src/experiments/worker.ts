@@ -2,14 +2,14 @@ import {getExperiment} from './catalog.ts'
 import {Lab,type Recipe,type Frame,type AppliedImpulse} from './lab.ts'
 export type Request={epoch:number} & ({op:'init';recipe:Recipe}|{op:'advance';n:number}|{op:'act';id:string;arg:number;impulse?:AppliedImpulse})
 export type Response={epoch:number;frames:Frame[];ms:number;error?:string;recipe?:Recipe;init:boolean;replace?:boolean}
-let l:Lab,epoch=0
+let l:Lab,epoch=0,fieldTime:number|undefined
 self.onmessage=(e:MessageEvent<Request>)=>{
  const r=e.data
  const result:Response={epoch:r.epoch,frames:[],ms:0,init:r.op==='init'}
  const t=performance.now()
  try{
   if(r.op==='init'){
-   epoch=r.epoch
+   epoch=r.epoch;fieldTime=undefined
    l=Lab.restore(getExperiment(r.recipe.scene),r.recipe,f=>result.frames.push(f))
   }else if(epoch!==r.epoch)return
   else if(r.op==='advance'){
@@ -19,8 +19,14 @@ self.onmessage=(e:MessageEvent<Request>)=>{
  }catch(err){result.error=String(err)}
  result.ms=performance.now()-t
  const owned:Transferable[]=[]
- if(!result.error&&(l?.rig.grid?.liquid||l?.rig.grid?.volume))for(const frame of result.frames){
-  // Liquid and thermal field snapshots are private Float32 copies. Never detach solver storage.
+ if(!result.error&&l?.rig.grid?.volume)for(const frame of result.frames){
+  // Structured clone each new immutable thermal state once. Subsequent
+  // physics ticks hold the latest state. Never detach the cached field.
+  if(frame.field?.time===fieldTime)frame.field=undefined
+  else fieldTime=frame.field?.time
+ }
+ if(!result.error&&l?.rig.grid?.liquid)for(const frame of result.frames){
+  // Liquid field snapshots are private Float32 copies. Never detach solver storage.
   const a=frame.field!
   owned.push(...[a.x,...Object.values(a.scalars),...Object.values(a.vectors??{})].map(x=>x.buffer as ArrayBuffer))
  }

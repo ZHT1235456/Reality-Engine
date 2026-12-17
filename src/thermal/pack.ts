@@ -23,8 +23,10 @@ const interval=(lo:number,hi:number,a:number,b:number)=>Math.max(0,Math.min(b,hi
 export class ThermalPack implements PropulsionBus{
  readonly grid:HeatGrid;readonly options:PackOptions;readonly cells:ElectricalState[]
  private ids:Uint8Array;private weights:Float64Array;private probeWeights:Float64Array
+ private taps:(()=>number)[][]=[[],[],[],[]]
  private joules=new Float64Array(4);private tabs=new Float64Array(4)
  private pending=0;private pendingFilm=0;private pendingAir=0
+ sampledCharge:number[]
  readonly rates:Float64Array;readonly initialEnergy:number
  readonly probe:Sampled;private measured:number[];probeTime=0
  voltage:number;amps=0;time=0;work=0;heat=0;tabHeat=0;power=0;heatRate=0;tabRate=0
@@ -43,6 +45,7 @@ export class ThermalPack implements PropulsionBus{
   this.cells=Array.from({length:4},(_,j)=>j===o.index?
    newCell(clamp(o.soc-o.unbalance,0,1),o.capacity,o.resistance*o.dcScale,o.tab,o.initial):
    newCell(o.soc,1,o.dcScale,.00075,o.initial))
+  this.sampledCharge=this.cells.map(c=>c.soc)
   this.endV=this.cells.map(c=>cellVoltage(c.soc))
   this.minV=Math.min(...this.endV);this.voltage=this.endV.reduce((a,b)=>a+b,0)
   this.initialEnergy=totalStored(this.cells)
@@ -60,6 +63,17 @@ export class ThermalPack implements PropulsionBus{
    if(z>0&&(Math.floor(i/dims[0])%(2*k))===2*k-1)caps[j]+=this.probeWeights[i]=w*foot
   }
   for(let i=0;i<g.n;i++){this.weights[i]/=sums[this.ids[i]];this.probeWeights[i]/=caps[this.ids[i]]}
+  // A sensor bonded to the +Y surface of each pouch must sample the
+  // interface itself at every mesh spacing. In series with the thermal
+  // contact, the half-cell drop is q_y * dy/(2*k_y), on the lower side.
+  const half=.5*g.dx[1]/.52
+  for(const {i,j,axis,G} of g.links)if(axis===1&&this.probeWeights[i]){
+   const w=this.probeWeights[i],ratio=half*G/g.area[1]
+   this.taps[this.ids[i]].push(()=>w*(g.t[i]-(g.t[i]-g.t[j])*ratio))
+  }
+  for(const f of g.faces)if(f.axis===1&&f.sign>0&&this.probeWeights[f.i]){
+   this.taps[this.ids[f.i]].push(()=>this.probeWeights[f.i]*(g.t[f.i]-f.half*f.flux))
+  }
   this.probe=new Sampled(5,109,{resolution:.1,delay:.2,bias:o.sensorBias})
   this.peak=o.initial
   // Sample-and-hold startup reference from an equilibrated pack before t=0.
@@ -83,10 +97,12 @@ export class ThermalPack implements PropulsionBus{
   for(let i=0;i<g.n;i++){
    const j=this.ids[i],t=g.t[i]
    mean[j]+=t
-   this.measured[j]+=this.probeWeights[i]*t
    if(t>this.peak){this.peak=t;this.peakIndex=i}
   }
-  for(let j=0;j<4;j++)this.cells[j].temperature=mean[j]*4/g.n
+  for(let j=0;j<4;j++){
+   this.cells[j].temperature=mean[j]*4/g.n
+   this.measured[j]=this.taps[j].reduce((s,value)=>s+value(),0)
+  }
  }
  private deposit(dt:number,air:number,film:number,bulk:Float64Array,tab:Float64Array){
   const {grid:g,rates}=this
@@ -103,7 +119,7 @@ export class ThermalPack implements PropulsionBus{
  }
  flush(){
   const t=this.pending
-  if(t)this.deposit(t,this.pendingAir/t,this.pendingFilm/t,this.joules,this.tabs)
+  if(t){this.deposit(t,this.pendingAir/t,this.pendingFilm/t,this.joules,this.tabs);this.sampledCharge=this.cells.map(c=>c.soc)}
  }
  advance(h:number,load:Load,ambient=this.options.ambient,film=this.options.cooling){
   if(!(h>0&&Number.isFinite(h)&&ambient>=-50&&ambient<=120&&film>=0&&film<=500))throw Error('Invalid thermal step')
@@ -134,6 +150,7 @@ export class ThermalPack implements PropulsionBus{
    const s=a.steps[j]
    this.cells[j].soc=s.soc;this.cells[j].vp=s.vp;this.endV[j]=s.end
   }
+  if(!this.pending)this.sampledCharge=this.cells.map(c=>c.soc)
   this.minV=Math.min(...this.endV)
   const sample=this.probe.sample(this.time,this.measured)
   if(sample){this.probeMax=Math.max(...sample.value);this.probeTime=sample.time}

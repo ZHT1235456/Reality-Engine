@@ -1,5 +1,6 @@
 import {experiment} from './harness.ts'
 import {thermal,endurance} from '../src/experiments/energy.ts'
+import {json,vtk} from '../src/experiments/io.ts'
 import {Lab,type Values} from '../src/experiments/lab.ts'
 import {gridVtk,validField} from '../src/experiments/fields.ts'
 import {ThermalPack} from '../src/thermal/pack.ts'
@@ -120,6 +121,26 @@ export function testEnergy(){
   try{new Lab(endurance,{},1)}catch{rejected=true}
   check('低频台架不能替代飞行频率',Number(!rejected),0)
   return {actions:l.actions,cells:g.count,parts:l.rig.assemblies!.pack.parts.length}
+ })
+ experiment(8,'热电多速率 · 同帧复用、同步重算与测点收敛',check=>{
+  const l=new Lab(endurance)
+  const frames=[l.frame()]
+  for(let k=0;k<24;k++){l.step();frames.push(l.frame())}
+  const times=frames.map(f=>f.field!.time!)
+  const data=JSON.parse(json(l.recipe(),frames,l.rig.grid))
+  check('20 Hz 热场解计数',Math.abs(new Set(times).size-3),0)
+  check('缓存对象唯一数',Math.abs(new Set(frames.map(f=>f.field)).size-3),0)
+  check('存档引用覆盖到上次热解',Number(data.frames[23].fieldTick!==12||data.frames[11].fieldTick!==0||data.frames[24].fieldTick!==undefined),0)
+  check('VTK 时间为热场时刻',Number(!vtk(frames[19],l.rig.grid).includes('/ '+times[12]+' s')),0)
+  const samples=[]
+  for(const refine of [1,2]){
+   const s=new ThermalPack({refine,tab:.016})
+   for(let j=0;j<72;j++)s.advance(1,{type:'current',request:28})
+   samples.push({refine,thermistor:s.probeMax,peak:s.peak,limit:s.limitTime})
+  }
+  check('同一界面测温网格差',Math.abs(samples[0].thermistor-samples[1].thermistor),1,'K')
+  check('无提前限流',Math.max(...samples.map(s=>s.limit)),0,'s')
+  return {samples,times}
  })
  experiment(8,'Q-470 供电到飞行的闭环 · 低电量与重载触地',check=>{
   const rows=[]

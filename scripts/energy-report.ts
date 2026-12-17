@@ -29,4 +29,13 @@ lines.push('','原网格 1 Hz 相对 8 Hz 峰温差 '+f(coarse.peak-time.peak,5)
  '| Hz | 首限 s | 触地 s | 触地时差 ms |','|---:|---:|---:|---:|')
 for(const a of [call('2 号电量偏低'),call('弱片 · 480 Hz'),high])lines.push('| '+[a.hz,t(a.restricted),t(a.contact),f(1000*(a.contact-high.contact),4)].join(' | ')+' |')
 lines.push('','电源保护逻辑与负载工况均供敏感性研究。电量截止采用单片下界，电压限值用于保守预测。热保护只接受滞后的极耳温度读数。飞控电子负载有优先权，供电不足时电调增益归零。没有模拟处理器重启、实际 BMS 固件、电池滥用、故障电弧或热失控。仿真阈值不用于设定真实设备保护参数。热传导算例与[独立仪器对照](pouch.md)属于不同电芯。')
+const before: {source:string;checks:{peak:number;probe:number;restricted:number}[]}=JSON.parse(readFileSync('data/energy-center.json','utf8'))
+lines.push('','## 测点定位修正','','[旧版回算](../data/energy-center.json)可在 '+before.source+' 版运行相同的 72 s 工况重现。当时直接使用极耳覆盖范围内、最靠近接触面的体心层。体心到安装面的距离随网格细化改变，影响限流逻辑。现采用上表面半体元的实际热流重建单片侧温度，在相同的极耳面积上求平均。内部峰温是另一项指标。','',
+ '| 加密倍率 | 原末读数 °C | 新末读数 °C | 原首限 s | 新首限 s | 原峰温 °C | 新峰温 °C |',
+ '|---|---:|---:|---:|---:|---:|---:|')
+for(let j=0;j<before.checks.length;j++){
+ const was=before.checks[j],now=call('接触高阻 · '+(j+1)+' 倍网格 · 1 Hz')
+ lines.push('| '+[j+1,f(was.probe,1),f(now.log.at(-1)!.probeT,1),t(was.restricted),t(now.restricted),f(was.peak),f(now.peak)].join(' | ')+' |')
+}
+lines.push('','默认 24 × 16 × 8 网格与 48 × 32 × 16 网格的离散峰值仍相差 '+f(Math.abs(ref.peak-call('接触高阻 · 2 倍网格 · 1 Hz').peak))+' K。热源边界与不同网格的对齐方式有变化，误差未必单调。测点信号与内部峰温的差异来自几何位置、有限面积、量化及延迟。')
 writeFileSync('reports/energy.md',lines.join('\n')+'\n')
