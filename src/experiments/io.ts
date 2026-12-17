@@ -1,3 +1,5 @@
+import {binaryFrame} from '../sensors/export.ts'
+import type {SensorConfig} from '../sensors/rig.ts'
 import {gridVtk,type Grid} from './fields.ts'
 import type {Frame,Recipe} from './lab.ts'
 function csvCell(value:unknown){
@@ -20,7 +22,16 @@ export function vtk(frame:Frame,grid?:Grid){
  for(const k of ['v','w','a','L'] as const)lines.push('VECTORS '+k+' double',...b.map(v=>v[k].join(' ')))
  return lines.join('\n')+'\n'
 }
-export function json(recipe:Recipe,frames:Frame[],grid?:Grid){
- const expand=(_key:string,x:unknown)=>x instanceof Float64Array||x instanceof Float32Array?Array.from(x):x
- return JSON.stringify({schema:'reality-engine/1',units:'SI',recipe,grid,frames},grid?expand:undefined)+'\n'
+export function* jsonParts(recipe:Recipe,frames:Frame[],grid?:Grid,sensorConfig?:SensorConfig,intermediate:Pick<Frame,'sensors'|'tick'|'time'>[]=[]){
+ const expand=(key:string,x:unknown)=>key==='sensors'&&x?binaryFrame(x):x instanceof Float64Array||x instanceof Float32Array?Array.from(x):x
+ yield JSON.stringify({schema:'reality-engine/1',units:'SI',recipe,grid,sensorConfig}).slice(0,-1)+',"frames":['
+ for(let i=0;i<frames.length;i++)yield (i?',':'')+JSON.stringify(frames[i],expand)
+ if(intermediate.length){
+  yield '],"sensorArrivals":['
+  for(let i=0;i<intermediate.length;i++)yield (i?',':'')+JSON.stringify(intermediate[i],expand)
+ }
+ yield ']}\n'
+}
+export function json(recipe:Recipe,frames:Frame[],grid?:Grid,sensorConfig?:SensorConfig){
+ return Array.from(jsonParts(recipe,frames,grid,sensorConfig)).join('')
 }

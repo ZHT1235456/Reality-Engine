@@ -5,7 +5,7 @@ export type RoadSpec={
 }
 export type SoilSpec={x0:number;z0:number;nx:number;nz:number;dx:number;modulus:number;exponent:number;tau:number;limit:number}
 export type Stairs={first:number;pitch:number;rise:number;count:number}
-export type TerrainSpec={road:RoadSpec;stairs?:Stairs;stones?:number;soil?:SoilSpec;extent:number;style?:'road'|'lab'|'gravel'}
+export type TerrainSpec={road:RoadSpec;stairs?:Stairs;stones?:number;soil?:SoilSpec;extent:number;style?:'road'|'lab'|'gravel'|'range'}
 export const flatRoad=():RoadSpec=>({grade:0,bank:0,height:0,halfWidth:.28,location:1.7,single:false,grip:1})
 export const looseLayer=():SoilSpec=>({x0:-.9,z0:-.93,nx:151,nz:32,dx:.06,modulus:850000,exponent:1.05,tau:.035,limit:.045})
 export type Footprint={id:number;w:number}[]

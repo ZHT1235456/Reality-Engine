@@ -12,8 +12,9 @@ export const channel=(key:string,label:string,unit:string,digits=3):Channel=>({k
 export type Visual={id:string;label:string;color:number;style?:string;hidden?:boolean}
 export type BodyFrame={p:V;q:Q;v:V;w:V;a:V;L:V;mass:number}
 export type Ocean={spec:import('../hydro/sea.ts').SurfaceSpec;wave:import('../hydro/sea.ts').WaveSpec;cells:import('../models/hulls.ts').HullCell[];center:V}
-export type Frame={wave?:Float32Array;depth?:Float32Array;field?:FieldFrame;time:number;tick:number;bodies:Record<string,BodyFrame>;values:Values;extra:Values;events:World['events']}
+export type Frame={sensors?:import('../sensors/rig.ts').SensorBundle;wave?:Float32Array;depth?:Float32Array;field?:FieldFrame;time:number;tick:number;bodies:Record<string,BodyFrame>;values:Values;extra:Values;events:World['events']}
 export type Rig={
+ sensors?:import('../sensors/rig.ts').MountedSensors
  /** Delegated inertial response for systems in reduced coordinates. */
  impulse?:{apply:(hit:AppliedImpulse)=>number;inverseMass:(frame:Frame,body:string,point:V,dir:V)=>number}
  terrain?:TerrainSpec;depth?:()=>Float32Array|undefined
@@ -30,7 +31,7 @@ export type Rig={
  read?:()=>Values;extra?:()=>Values;command?:(name:string,arg:number)=>void
 }
 export type Experiment={
- id:string;follow?:boolean;stage:number;name:string;description:string;category:string;duration:number;hz:number
+ id:string;follow?:boolean;sensors?:boolean;stage:number;name:string;description:string;category:string;duration:number;hz:number
  inputs:Input[];channels:Channel[];camera:(p:Values)=>{eye:V;look:V;span:number;followOffset?:V}
  setup:(p:Values,dt:number)=>Rig
  commands?:{id:string;name:string;arg:number}[]
@@ -72,7 +73,7 @@ export class Lab{
   const bodies:Record<string,BodyFrame>={}
   for(const b of this.w.bodies)bodies[b.id]={p:[...b.p],q:[...b.q],v:[...b.v],w:[...b.w],L:[...b.L],a:[...b.a],mass:b.mass}
   if(this.rig.bodyFrames)Object.assign(bodies,this.rig.bodyFrames())
-  return {tick:this.w.tick,time:this.w.time,bodies,wave:this.rig.wave?.(),depth:this.rig.depth?.(),field:this.rig.field?.(),values:this.read(),events:this.w.events,extra:this.rig.extra?.()??{}}
+  return {tick:this.w.tick,time:this.w.time,bodies,sensors:this.rig.sensors?.read(),wave:this.rig.wave?.(),depth:this.rig.depth?.(),field:this.rig.field?.(),values:this.read(),events:this.w.events,extra:this.rig.extra?.()??{}}
  }
  /** Local point coordinates are relative to the center of mass. The impulse is in world axes. */
  push(hit:AppliedImpulse){

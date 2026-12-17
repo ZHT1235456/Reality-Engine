@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {terrainHeight,type TerrainSpec} from '../environment/terrain.ts'
+import {linearRGB,pigment,srgb} from '../sensors/optics.ts'
 import {mesh,texture} from './resources.ts'
 import {theme,spectral,themes} from '../ui/themes.ts'
 
@@ -35,6 +36,22 @@ function asphalt(loose:boolean){
     c.fillRect(256*i+128,y-5,1.3,11);c.fillRect(256*i+123,y,11,1.3)
    }
   }
+ })
+ map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping
+ return map
+}
+/** Hold the same lane paint locations and grain as the optical sensor plane. */
+function instrumentTrack(){
+ const p={style:'road' as const,rgb:linearRGB(0x38465b),ir:.19}
+ const map=texture(512,512,c=>{
+  const data=c.createImageData(512,512)
+  for(let j=0;j<512;j++)for(let i=0;i<512;i++){
+   const m=pigment(p,[2.4*(i+.5)/512,0,4*(.5-(j+.5)/512)],1)
+   const pixel=(j*512+i)*4
+   for(let k=0;k<3;k++)data.data[pixel+k]=srgb(m.color[k]*m.f)
+   data.data[pixel+3]=255
+  }
+  c.putImageData(data,0,0)
  })
  map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping
  return map
@@ -75,11 +92,11 @@ export function buildTerrain(parent:T.Group,spec:TerrainSpec){
   for(let j=-1;j<=2*s.nz-1;j++)az.push(s.z0+j*.5*s.dx)
  }
  const xs=points(ax),zs=points(az),indices:number[]=[],position:number[]=[],uv:number[]=[],n=zs.length
- const mat=new T.MeshStandardMaterial({map:asphalt(!!s||!!spec.stones),roughness:.985,metalness:.035,envMapIntensity:.04,side:T.DoubleSide})
+ const mat=new T.MeshStandardMaterial({map:spec.style==='range'?instrumentTrack():asphalt(!!s||!!spec.stones),roughness:.985,metalness:.035,envMapIntensity:.04,side:T.DoubleSide})
  if(spec.style==='lab')mat.color.setHex(theme().grid)
  for(let i=0;i<xs.length;i++)for(let j=0;j<n;j++){
   const x=xs[i],z=zs[j],a=i*n+j
-  position.push(x,terrainHeight(spec,x,z),z);uv.push(x/4,z/4+.5)
+  position.push(x,terrainHeight(spec,x,z),z);uv.push(x/(spec.style==='range'?2.4:4),z/4+.5)
   if(i&&j)indices.push(a-n-1,a-n,a,a-n-1,a,a-1)
  }
  const xyz=new T.Float32BufferAttribute(position,3),g=new T.BufferGeometry()
@@ -89,7 +106,11 @@ export function buildTerrain(parent:T.Group,spec:TerrainSpec){
  plane.castShadow=false
  if(s)xyz.setUsage(T.DynamicDrawUsage)
  let last:Float32Array|undefined
- return (depth?:Float32Array)=>{
+ return (depth?:Float32Array,film=0)=>{
+  if(spec.style==='range'){
+   const wet=1-Math.exp(-film)
+   mat.roughness=.93-.71*wet;mat.envMapIntensity=.04+.33*wet;mat.color.setScalar(1-.44*wet)
+  }
   if(!s||!depth||last===depth)return
   last=depth
   for(let i=0;i<xs.length;i++)for(let j=0;j<n;j++)xyz.setY(i*n+j,terrainHeight(spec,xs[i],zs[j],depth))

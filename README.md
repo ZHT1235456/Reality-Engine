@@ -48,3 +48,7 @@
 ### 无人艇与破舱
 
 打开 [M-140 双体无人艇](http://127.0.0.1:5173/#usv)。可切换横浪、回转、触底、破舱与靠岸撞击，在装配视图检查六个舱室。示例 `node scripts/sim.ts usv auto=0 initial=3.4 wall=1 seconds=4 stride=12`。执行 `node scripts/sim.ts batch file=data/marine-batch.json out=reports/runs/marine stride=24` 复算 18 个工况。见[整艇数值实验](reports/marine.md)、[零来流推进器](reports/t200.md)、[孔口复核](reports/flare.md)和[兴波阻力](reports/wave-drag.md)。`npm.cmd test -- 7` 同时检查水槽和船舶。整艇动力与受损表现未做同型实物验证。
+
+### 感知与自主停车
+
+打开 [感知试验道](http://127.0.0.1:5173/#survey)。点击顶部感知，再采集首圈。运行中可切换图像、深度与点云，并回看每条射线。命令 `npm.cmd test -- 8` 执行[感知与控制回归](reports/stage-8.md)，`node scripts/survey.ts` 复现[控制、误差与灵敏度对照](reports/survey.md)，`node scripts/sim.ts survey seconds=1 stride=12 sensors=all` 输出全套测量。另见 [实景图像对照](reports/stereo.md) 和[湿空气对照](reports/air.md)。

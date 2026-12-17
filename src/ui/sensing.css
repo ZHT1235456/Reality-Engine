@@ -1,0 +1,106 @@
+#workspace[data-space=sense]{
+ --panelW:min(calc(100vw - 2 * var(--gutter)),clamp(340px,min(33vw,50vh),572px))
+}
+#workspace[data-space=sense] #sensing{display:flex;animation:enter .25s ease-out}
+#workspace[data-space=sense] #right{bottom:calc(var(--base) + var(--dock) + 13px)}
+#workspace[data-space=sense] :is(#telemetry,#details,#commands,#component,#markers){display:none}
+#workspace[data-space=sense]:not(.folded):not(.full) #axes{right:calc(var(--gutter) + var(--panelW) + 13px);bottom:calc(var(--base) + var(--dock) + 17px)}
+#sensing h2 b{font-size:10.5px;letter-spacing:.08em}
+.scopes{padding:0 clamp(13px,1.25vw,23px) 20px;flex:1;--sense-gap:clamp(8px,1.2vh,16px)}
+.scopeHead,.scopeHead>span,.scopeTabs,.scopeSummary,.pointControls,#sampleHelp,.spectrum,.threeValues{display:flex;align-items:center}
+.scopeHead{gap:8px;justify-content:space-between;margin-bottom:var(--sense-gap)}
+.scopeHead>span{gap:8px;font-size:13px;color:var(--ink)}
+.scopeHead strong{font-weight:570}
+.scopeHead>span>svg{color:var(--tone,var(--accent))}
+.scopeHead time{font:12px var(--mono);color:var(--muted);white-space:pre}
+.scopeTabs,.pointControls{gap:3px}
+.scopeTabs{margin-bottom:var(--sense-gap);background:var(--tile);border-radius:10px;padding:3px}
+.scopeTabs button{flex:1;padding:3px;min-height:29px;border-radius:8px;font-size:12px}
+.scopeTabs button.active{background:var(--button);color:var(--on-button);font-weight:600;box-shadow:var(--shadow)}
+.sensorMap{border-radius:11px;overflow:hidden;position:relative;background:var(--inset);outline:1px solid var(--rim)}
+.sensorMap canvas{display:block;width:100%;cursor:crosshair;image-rendering:pixelated}
+.sensorMap .noProbe{cursor:default}
+.sensorMap:has(:focus-visible){outline:2px solid var(--accent)}
+#optic{aspect-ratio:16/9}
+#spin{height:clamp(48px,7vh,92px)}
+.sensorMap>span{position:absolute;inset:0;display:grid;place-content:center;color:var(--muted);letter-spacing:.03em;font-size:13px;background:repeating-linear-gradient(0deg,var(--tile) 0 1px,transparent 1px 21px),repeating-linear-gradient(90deg,var(--tile) 0 1px,transparent 1px 21px)}
+.sensorMap>div{position:absolute;width:20px;height:20px;border-radius:50%;transform:translate(-50%,-50%);border:1.5px solid white;box-shadow:0 0 2px 1px #0007,inset 0 0 3px 0 #000c;pointer-events:none}
+.sensorMap>div:after,.sensorMap>div:before{content:"";position:absolute;background:white;top:50%;left:50%;width:2px;height:12px;box-shadow:0 0 2px #000a;transform:translate(-50%,-50%)}
+.sensorMap>div:after{transform:translate(-50%,-50%) rotate(90deg)}
+.scopeSummary{font:12px var(--mono);justify-content:space-between;color:var(--muted);gap:6px;margin:8px 0 11px}
+.scopeSummary>span+span{color:var(--tone,var(--ink))}
+.scopeSummary+.scopeHead{padding-top:clamp(12px,1.8vh,22px);border-top:1px solid var(--rim);margin-top:clamp(12px,1.8vh,22px)}
+.spectrum{font:11px var(--mono);color:var(--secondary);gap:8px;margin:6px 0}
+.spectrum i{height:4px;flex:1;background:linear-gradient(90deg,#d8ff5c,#40f0bc,#37c2ff,#7474ff,#c96dff);border-radius:3px}
+.pointControls{gap:5px}
+.pointControls label,.pointControls button{flex:1;justify-content:center;border-radius:9px;background:var(--tile);font-size:12px}
+.pointControls button,.pointControls select{padding:4px 7px;gap:5px;min-height:32px}
+.pointControls label>svg{right:5px}
+.pointControls select{width:100%;padding-right:18px;text-align:center}
+.pointControls button{border:1px solid transparent}
+.pointControls button.active{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);border-color:color-mix(in srgb,var(--accent) 22%,transparent)}
+.pointControls button:hover,.pointControls select:hover{background:var(--hover)}
+#recordSpin{width:100%;margin-top:13px;background:var(--button);color:var(--on-button)}
+#recordSpin:hover{filter:brightness(1.08)}
+#sampleHelp,#probe{margin-top:var(--sense-gap);min-height:44px}
+#sampleHelp{justify-content:center;gap:7px;color:var(--secondary);font-size:12px}
+#probe{border-top:1px solid var(--rim)}
+#probe .scopeHead{margin:4px 0}
+#probe .scopeHead span{font-weight:600}
+.threeValues{gap:10px}
+.threeValues>div{flex:1;font-size:12px;color:var(--muted)}
+.threeValues strong{display:block;color:var(--ink);font:clamp(12px,.9vw,15px) var(--mono);white-space:nowrap}
+.threeValues>div:first-child strong{color:var(--accent)}
+#probeData{display:block;font:12px var(--mono);color:var(--muted);margin-top:9px}
+#exports{max-height:calc(100vh - var(--head) - 12px);overflow-y:auto;scrollbar-width:thin}
+#exports button{flex:none}
+#exports #expImage{margin-top:6px;border-top:1px solid var(--rim);border-radius:0}
+@media(max-height:830px),(max-width:1199px){
+ .scopes{padding-inline:13px;--sense-gap:7px}
+ .scopeSummary{font-size:11px;margin:6px 0}
+ .scopeSummary+.scopeHead{padding-top:10px;margin-top:9px}
+ .pointControls button>svg{display:none}
+ .scopeTabs button{min-height:24px}
+ #spin{height:43px}
+ #sensing h2{padding-block:7px;min-height:44px}
+ .scopeHead time{font-size:11px}
+ #sampleHelp,#probe{margin-top:6px;min-height:32px}
+}
+@media(max-width:1000px){
+ #workspace[data-space=sense]:not(.folded) #axes{display:none}
+ #workspace[data-space=sense]:not(.folded) #right{bottom:calc(var(--base) + var(--dock) + 69px)}
+}
+@media(max-width:790px){
+ #sensing{background:var(--chrome)}
+ #workspace[data-space=sense]:not(.folded) .caption{display:none}
+}
+@media(max-width:1150px){
+ header:has(#senseSpace:not([hidden])) .spaces button{padding-inline:11px}
+}
+@media(max-width:1019px){
+ header:has(#senseSpace:not([hidden])) .spaces button svg{display:none}
+}
+@media(max-width:580px){
+ header:has(#senseSpace:not([hidden])) .spaces button{font-size:0;gap:0;padding:5px 8px}
+ header:has(#senseSpace:not([hidden])) .spaces button svg{display:block}
+}
+
+#workspace:not([data-space=sense])>#probe,#workspace.full>#probe{display:none}
+#workspace>#probe{position:absolute;left:var(--gutter);bottom:calc(var(--dock) + var(--base) + 90px);background:var(--glass);box-shadow:var(--elev);backdrop-filter:blur(22px);border:1px solid var(--rim);z-index:3;border-radius:17px;padding:8px 17px 14px;width:clamp(307px,22vw,384px);animation:enter .2s ease-out}
+#workspace>#probe .scopeHead{margin:0 -6px 6px 0}
+#workspace>#probe .scopeHead span:before{content:"";width:7px;height:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 9px var(--accent)}
+#workspace>#probe #probeData{font-size:11px}
+#workspace>#probe .threeValues strong{margin-top:2px}
+@media(min-width:900px) and (max-height:810px){
+ #workspace[data-space=sense]:not(.folded) #right{top:calc(var(--head) + 5px);bottom:calc(var(--base) + var(--dock) + 11px)}
+ #workspace[data-space=sense]{--panelW:clamp(315px,46vh,372px)}
+ #workspace[data-space=sense] .scopeSummary+.scopeHead{padding-top:4px;margin-top:3px}
+ #workspace[data-space=sense] .scopes{--sense-gap:5px;padding-bottom:9px}
+ #workspace[data-space=sense] .spectrum{margin:3px 0}
+ #workspace[data-space=sense] .scopeSummary{margin:4px 0}
+ #workspace[data-space=sense] #sampleHelp{min-height:20px;margin-top:6px}
+ #workspace[data-space=sense] #recordSpin{margin-top:6px}
+ #workspace[data-space=sense] .pointControls{gap:4px}
+ #workspace[data-space=sense] .pointControls button{padding-inline:5px}
+ #workspace>#probe{bottom:calc(var(--dock) + var(--base) + 80px);width:286px}
+}

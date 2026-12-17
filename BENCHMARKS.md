@@ -23,3 +23,7 @@
 ## 无人艇
 
 [默认无界面复测](reports/bench-usv.md) 在 120 Hz 记录、240 Hz 物理子步、六段波源、B = 10 时每记录步均值 3.0938 ms，P95 为 3.7455 ms，实时因子 2.69。运行 `node scripts/bench.ts usv` 可复测。全高清浏览器横浪交互一次观察约 36 FPS，P95 约 33.4 ms，RTF 1.00。该窗口采样包含反射和回放记录，不能确认长期 60 FPS。面元波源、更宽频带、进水和高频压溃增加耗时。[逐工况时间](reports/marine.md) 含读数开销。
+
+## 感知试验道
+
+[车载传感器无界面计时](reports/bench-survey.md) 用 `node scripts/bench.ts survey` 生成。120 Hz，160 × 90 主动成像，360 列 × 16 线激光，二者各 10 Hz。360 步均值 4.1136 ms、P95 为 18.1135 ms、RTF 2.03。相机离散曝光使长尾高于平均。多种尺寸和双目算法的端到端时间另见[试验道报告](reports/survey.md)。

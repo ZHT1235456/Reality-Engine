@@ -6,6 +6,7 @@ import {thermalStep} from '../thermal/lumped.ts'
 export const brushless={gear:8,ke:.042,R:.093,limit:42,efficiency:.91,bridge:.96}
 export const drivePack={cells:10,capacityAh:21,resistance:.031,emptyV:2.9,fullV:3.6}
 export class DriveAxle{
+ ambient=24;cooling=3
  current=0;motorSpeed=0;temperature=24;loss=0;power=0;torque=0
  /** Current-regulated quasi-static equivalent. The open differential imposes
   * equal output torques at unequal speeds. A braking chopper rejects reverse power. */
@@ -22,7 +23,7 @@ export class DriveAxle{
   const heat=R*this.current**2
   this.power=Math.max(0,mech+heat)/m.bridge
   this.loss+=h*(this.power-mech*geared)
-  this.temperature=thermalStep(this.temperature,24,heat,360,3,h)
+  this.temperature=thermalStep(this.temperature,this.ambient,heat,360,this.cooling,h)
   return this.torque
  }
 }

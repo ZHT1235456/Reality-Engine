@@ -6,7 +6,7 @@ import {box,plane,combine} from '../geometry/shapes.ts'
 import {bodyFromAssembly,type AssemblyModel} from '../geometry/assembly.ts'
 import {buildRover,corners,corner,track,wheelbase,radius,hubHeight} from '../models/rover.ts'
 import {Driver} from '../control/drive.ts'
-import {Avionics,Sampled} from '../sensors/sample.ts'
+import {Avionics,Sampled,type Navigation} from '../sensors/sample.ts'
 import {ackermann} from '../vehicle/tire.ts'
 import {pneumatic,WheelContact} from '../vehicle/contact.ts'
 import {bracket,WheelGuide,stroke} from '../vehicle/suspension.ts'
@@ -18,6 +18,7 @@ const sum=(a:number[])=>a.reduce((s,x)=>s+x,0)
 const max=(a:number[])=>Math.max(...a.map(Math.abs))
 export class VehicleSystem{
  design:ReturnType<typeof buildRover>;driver=new Driver()
+ navigation?:()=>Navigation|undefined;windVelocity?:V
  nav:Avionics;enc:Sampled;sample:number[]=[]
  world:World;chassis:Body;guard:Body;rail:CrushRail;guides:WheelGuide[]=[];contacts:WheelContact[]=[]
  visuals:Visual[]=[];models:Record<string,AssemblyModel>={};road:Terrain
@@ -108,7 +109,7 @@ export class VehicleSystem{
   }
   this.currentSteps=Math.max(this.steps,Math.ceil(h*target-1e-9))
   this.currentHz=this.currentSteps/h;this.peakHz=Math.max(this.peakHz,this.currentHz)
-  const nav=this.nav.sense(w.time,c,w.options.gravity)
+  const nav=this.navigation?this.navigation():this.nav.sense(w.time,c,w.options.gravity)
   const spin=this.guides.map(g=>g.spin)
   this.sample=this.enc.sample(w.time,spin)?.value??[]
   d.update(h,{target:p.target,steer:p.steer*DEG,brake:this.handbrake?1:p.brake*.01,auto:!!p.auto&&!this.off,throttle:this.off?0:p.throttle*.01},nav,this.sample,spin)
@@ -118,7 +119,7 @@ export class VehicleSystem{
    g.drive=d.axles[i>>1].torque
    g.brake=d.brake*(i<2?22:14)
   })
-  const local=unrotate(c.q,sub(c.v,[0,0,p.wind]))
+  const local=unrotate(c.q,sub(c.v,this.windVelocity??[0,0,p.wind]))
   const drag=rotate(c.q,local.map((x,i)=>-.5*p.rho*[.121,.292,.25][i]*Math.abs(x)*x) as V)
   c.applyForce(drag,c.world([.01,.047,0]));this.windWork+=h*dot(drag,c.velocityAt(c.world([.01,.047,0])))
  }

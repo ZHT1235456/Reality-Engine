@@ -4,6 +4,10 @@ import {parameters} from './lab.ts'
 type Condition=[string,Values]
 const flight:Condition[]=[['定点悬停',{}],['稳定侧风 · 5 m/s',{wind:5}],['水平移位 · 1 m',{goalX:1}],['偏载 · 20 mm',{shift:20}],['有噪声观测',{noise:1}]]
 export const conditions:Record<string,Condition[]>={
+ survey:[['测距停车',{}],['双目视差 · 测距停车',{optics:1}],['双目 · 不筛弱纹理',{optics:1,quality:0}],['双目 · 高分辨率',{optics:2,pixels:2,scanRate:6}],['四向纹理匹配 · 静置',{optics:1,wall:2,target:0,offset:0}],
+  ['湿路侧风',{film:1.5,rain:60,wind:6,gust:2}],['GNSS 延迟 · 300 ms',{gpsLatency:300}],['停用回溯',{rewind:0}],
+  ['随机丢帧 · 38%',{loss:38}],['浓雾限速',{initial:3,target:4,visibility:2.1,reflectivity:.03}],
+  ['浓雾 · 停用限速',{initial:3,target:4,visibility:2.1,reflectivity:.03,caution:0}],['无障碍直道',{wall:0,initial:5,visibility:16}]],
  usv:[['闭环巡航',{}],['静水平衡',{auto:0}],['横倾释放 · 14°',{roll:14,auto:0}],['转向 · 75°',{course:75}],
    ['恒舵回转 · 18°',{auto:0,rudder:-18,throttle:58}],['迎浪航行',{wave:.09}],['横浪 · 120 mm',{auto:0,wave:.12,waveDir:90}],
    ['面元辐射 · 横浪',{auto:0,wave:.08,waveDir:90,panels:1,band:8}],

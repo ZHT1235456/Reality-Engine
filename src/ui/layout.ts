@@ -7,7 +7,7 @@ export function icon(name:Icon,size=16){
 }
 export const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 export const btn=(id:string,i:Icon,title:string,label='',cl='')=>'<button id="'+id+'" class="'+cl+'" aria-label="'+title+'" title="'+title+'">'+icon(i,17)+label+'</button>'
-export const sceneIcons:Record<string,Icon>={drop:'Orbit',elastic:'Magnet',projectile:'Route',stack:'Boxes',incline:'TriangleRight',wall:'ScanLine',rotor:'Axis3d',uav:'Drone',takeoff:'Move3d',prop:'Wind',landing:'Drone',shell:'Layers3',mpm:'Grid3x3',beam:'Activity',solid:'Boxes',fracture:'ScanLine',ugv:'Car',usv:'Ship',humanoid:'PersonStanding',quadruped:'Dog',fluid:'Waves',hertz:'Scan',pendulum:'Orbit',double:'Waypoints',gears:'Settings2',spring:'Activity'}
+export const sceneIcons:Record<string,Icon>={survey:'ScanLine',drop:'Orbit',elastic:'Magnet',projectile:'Route',stack:'Boxes',incline:'TriangleRight',wall:'ScanLine',rotor:'Axis3d',uav:'Drone',takeoff:'Move3d',prop:'Wind',landing:'Drone',shell:'Layers3',mpm:'Grid3x3',beam:'Activity',solid:'Boxes',fracture:'ScanLine',ugv:'Car',usv:'Ship',humanoid:'PersonStanding',quadruped:'Dog',fluid:'Waves',hertz:'Scan',pendulum:'Orbit',double:'Waypoints',gears:'Settings2',spring:'Activity'}
 export function layout(){
  el('app').innerHTML=`
  <header>
@@ -15,7 +15,7 @@ export function layout(){
    <button id="leftPanel" aria-label="切换实验库" aria-haspopup="dialog" title="实验库 · Ctrl K">${icon('LayoutGrid',16)}<span>实验库</span><kbd>⌃ K</kbd></button>
   </div>
   <nav class="spaces" aria-label="工作区">
-   ${btn('simSpace','Orbit','仿真视图','仿真','active')}${btn('cadSpace','Boxes','装配视图','装配')}${btn('dataSpace','ChartSpline','分析视图','分析')}
+   ${btn('simSpace','Orbit','仿真视图','仿真','active')}${btn('cadSpace','Boxes','装配视图','装配')}${btn('senseSpace','ScanLine','感知视图','感知')}${btn('dataSpace','ChartSpline','分析视图','分析')}
   </nav>
   <div class="actions">
    <div class="dropdown">${btn('palette','Palette','界面配色')}<div class="popup" id="themes" hidden></div></div>
@@ -57,6 +57,7 @@ export function layout(){
      <h2>场景与装配<b id="nbody"></b>${btn('hideTree','ChevronRight','收起装配面板')}</h2>
      <div id="objects" class="scroll"></div>
     </section>
+    <section id="sensing" class="sideview"></section>
     <section id="measurements" class="sideview">
      <h2>测量通道<b id="nchannels"></b>${btn('hideMetrics','ChevronRight','收起测量面板')}</h2>
      <div id="values" class="scroll"></div>

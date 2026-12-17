@@ -9,6 +9,10 @@ import {Markers} from './ui/markers.ts'
 import './ui/colors.css'
 import './ui/style.css'
 import './ui/spectral.css'
+import './ui/sensing.css'
+import {SensorDesk} from './ui/sensing.ts'
+import {estimateRecording} from './sensors/rig.ts'
+import {lastSensors,depthPGM,rgbPPM,sweepPLY} from './sensors/export.ts'
 import {desktop,attachDesktop,saveNative} from './ui/desktop.ts'
 import {themes,restoreTheme,setTheme,type Theme} from './ui/themes.ts'
 import {el,icon,btn,layout} from './ui/layout.ts'
@@ -38,6 +42,7 @@ let desiredTick=-1,estimatedStep=.15
 let live:ReturnType<typeof telemetry>
 const workspace=createWorkspace(id=>openScene(id),()=>{view.resize();refresh()})
 const markers=new Markers(view)
+const sensors=new SensorDesk(view,refresh,seekTo)
 new MutationObserver(()=>view.resize()).observe(el('workspace'),{attributes:true})
 const impulse=new ImpulseTool(view,()=>{
  if(index!==frames.length-1||desiredTick>=0){notify('请回到已记录的最后一帧再施加冲量');return}
@@ -84,6 +89,7 @@ on('help',()=>modal('实验室操作说明',`
  <dl><dt>空格</dt><dd>运行 / 暂停</dd><dt>→ / ←</dt><dd>单步 / 上一帧</dd><dt>R</dt><dd>按当前设置复位</dd><dt>F</dt><dd>聚焦所选零件或主刚体</dd><dt>I / Shift 拖动</dt><dd>在运动刚体的受力点绘制冲量箭头，方向在相机平面内。拖动 180 像素对应施加约束前，沿箭头方向的受力点速度增量 1 m/s。松开鼠标施加，Esc 取消。</dd><dt>1 ～ 4</dt><dd>默认、正视、俯视、侧视</dd></dl>
  <p>左键旋转，右键平移，滚轮缩放。点击三维对象检查真值。测量工具依次点选两个网格表面点，读数为世界坐标直线距离。冲量箭头使用压缩长度以显示大小趋势。</p>
  <p>点击关键读数可查看实时曲线。拖动刻度尺可回看已计算帧或继续计算到选定时刻，白色小三角标记输入操作。回放时按运行会先播放记录，再继续求解。对比按钮固定本次数据，同场景修改参数后虚线显示此前结果。存档保存初值、步数和操作记录，读取时由求解器重演。</p>
+ <p>配有相机和激光雷达的实验可进入感知视图。点击采集首圈或运行实验。点击图像或扫描图定位三维射线，方向键逐点移动。彩色数据下方显示有参考表面的有效率与平均绝对误差。黑色表示深度或激光缺测，误差图中红色为无参考表面的额外测量。点云真值校正使用发射时姿态，关闭后整圈使用最后一列姿态。</p>
  <p>物理模型的工程假设和适用范围见项目文档。接触冲量不代表峰值力。未独立验证的参数请勿用于安全判定。</p>`))
 function transport(){
  const replay=index<frames.length-1,end=index>=duration()
@@ -131,6 +137,7 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe){
  let prepared:Lab,initialFrame:Frame
  try{
   prepared=new Lab(next,params,hz);initialFrame=prepared.frame()
+  if(prepared.rig.sensors&&estimateRecording(prepared.rig.sensors.config,next.duration,1/prepared.dt)>256*1024**2)throw Error('感知全量回放预计超过 256 MiB。请降低图像尺寸、扫描频率或列数。')
   if(initialFrame.wave&&(1+Math.ceil(next.duration/prepared.dt))*(initialFrame.wave.byteLength+prepared.rig.grid!.count*36+3200)>256*1024**2)throw Error('波场全量回放将超过 256 MiB，请降低记录频率或辐射阶数。')
   if(prepared.rig.grid?.liquid&&(1+Math.ceil(next.duration/prepared.dt))*prepared.rig.grid.count*36>256*1024**2)throw Error('水槽全量回放将超过 256 MiB，请降低记录频率或分格数。命令行可逐步计算与导出。')
  }catch(e){
@@ -207,7 +214,7 @@ function renderParams(){
 }
 function fill(s:HTMLInputElement){s.style.setProperty('--pct',(s.valueAsNumber-Number(s.min))/(Number(s.max)-Number(s.min)||1)*100+'%')}
 function renderPanels(){
- workspace.setup(def);renderParams()
+ workspace.setup(def);renderParams();sensors.bind(lab)
  live=telemetry(def,key=>{if(key)sel('signal').value=key;workspace.change('data')})
  el('nbody').textContent=String(lab.rig.visuals.length)
  el('objects').innerHTML=lab.rig.visuals.map(v=>`<div class="object" id="row-${v.id}">${btn('obj-'+v.id,v.style==='ground'?'Grid3x3':'Box',v.label,v.label)}${btn('eye-'+v.id,v.hidden?'EyeOff':'Eye','切换可见性')}</div>`).join('')
@@ -246,7 +253,7 @@ function plot(){
 }
 function refresh(){
  renderData=false;const f=current()
- view.update(f,frames,index);drawLegend()
+ view.update(f,frames,index);sensors.update(frames,index);drawLegend()
  transport()
  live(frames,index)
  seek.max=String(duration());seek.value=String(index);fill(seek)
@@ -304,12 +311,32 @@ function download(ext:string,content:string){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:'application/octet-stream'}))
  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
+function sensorData(what:'cloud'|'image'|'right'|'sensor'|'depth'|'truth'){
+ const c=lab.rig.sensors?.config
+ if(!c)return
+ const {image,sweep}=lastSensors(frames,index)
+ if(what==='sensor')return download('-calibration.json',JSON.stringify(c,null,2))
+ if(what==='cloud'){
+  if(!sweep)return notify('尚未收到完整扫描。请先在感知视图中采集。')
+  return download('-scan-'+sweep.id+'.ply',sweepPLY(c.laser,sweep,el('deskew').classList.contains('active')))
+ }
+ if(!image)return notify('尚未收到相机帧。请先推进实验。')
+ const suffix='-camera-'+image.id+'-'+what
+ if(what==='image'||what==='right')return download(suffix+'.ppm',rgbPPM(c.camera.intrinsics,image,what==='right'))
+ download(suffix+'.pgm',depthPGM(c.camera.intrinsics,image,what==='truth'))
+}
 pop('export','exports',[
  ['expCsv','测量值 · CSV',()=>download('.csv',csv(frames.slice(0,index+1)))],
  ['expBodies','刚体真值 · CSV',()=>download('-bodies.csv',bodyCsv(frames.slice(0,index+1)))],
- ['expJson','完整记录 · JSON',()=>download('.json',json(archive(),frames.slice(0,index+1),lab.rig.grid))],
+ ['expJson','完整记录 · JSON',()=>download('.json',json(archive(),frames.slice(0,index+1),lab.rig.grid,lab.rig.sensors?.config))],
  ['expBom','装配清单 · CSV',()=>{if(view.cad.size)download('-BOM.csv','\ufeff'+assemblyCsv(lab));else notify('本实验没有零部件装配。')}],
- ['expVtk','当前场数据 · VTK',()=>download('.vtk',vtk(current(),lab.rig.grid))]
+ ['expVtk','当前场数据 · VTK',()=>download('.vtk',vtk(current(),lab.rig.grid))],
+ ['expImage','彩色图 · PPM',()=>sensorData('image')],
+ ['expRight','右目图 · PPM',()=>sensorData('right')],
+ ['expDepth','测量深度 · PGM',()=>sensorData('depth')],
+ ['expTruth','真值深度 · PGM',()=>sensorData('truth')],
+ ['expCloud','点云 · PLY',()=>sensorData('cloud')],
+ ['expSensor','传感器标定 · JSON',()=>sensorData('sensor')]
 ])
 const slot='reality-lab/1'
 on('save',()=>{pause();try{localStorage.setItem(slot,JSON.stringify(archive()));notify('进度已存入此浏览器 · '+current().time.toFixed(4)+' s')}catch{download('-archive.json',JSON.stringify(archive()))}})

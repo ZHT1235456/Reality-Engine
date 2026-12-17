@@ -16,7 +16,7 @@ async fn save_experiment(name: String, payload: String) -> Result<bool, String> 
     let ext = name.rsplit('.').next().unwrap_or_default();
     if !matches!(
         ext,
-        "csv" | "json" | "vtk" | "obj" | "stl" | "gltf" | "urdf" | "xml"
+        "csv" | "json" | "vtk" | "ply" | "ppm" | "pgm" | "obj" | "stl" | "gltf" | "urdf" | "xml"
     ) {
         return Err("Unsupported export format".to_string());
     }

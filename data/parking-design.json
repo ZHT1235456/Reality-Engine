@@ -1,0 +1,101 @@
+{
+  "notes": "Numerical design comparison only. Originally nearest pair per azimuth, then minimum. Old brake latch at 0.012 m. Same 7 s drive. No experimental data.",
+  "misses": [
+    {
+      "seed": 41,
+      "error": 0.027052446776054118,
+      "parked": 1,
+      "impulse": 0
+    },
+    {
+      "seed": 53,
+      "error": 0.027010677193665678,
+      "parked": 1,
+      "impulse": 0
+    },
+    {
+      "seed": 67,
+      "error": 0.025960097306439223,
+      "parked": 1,
+      "impulse": 0
+    },
+    {
+      "seed": 71,
+      "error": 0.026881423867108345,
+      "parked": 1,
+      "impulse": 0
+    },
+    {
+      "seed": 97,
+      "error": 0.02597522573793698,
+      "parked": 1,
+      "impulse": 0
+    },
+    {
+      "seed": 103,
+      "error": 0.028292863911826394,
+      "parked": 1,
+      "impulse": 0
+    },
+    {
+      "seed": 109,
+      "error": 0.03054906252069356,
+      "parked": 1,
+      "impulse": 0
+    },
+    {
+      "seed": 127,
+      "error": 0.027283624717459154,
+      "parked": 1,
+      "impulse": 0
+    },
+    {
+      "seed": 137,
+      "error": 0.02541005678783248,
+      "parked": 1,
+      "impulse": 0
+    },
+    {
+      "seed": 149,
+      "error": 0.024071107322132135,
+      "parked": 1,
+      "impulse": 0
+    },
+    {
+      "seed": 163,
+      "error": 0.02374432814555527,
+      "parked": 1,
+      "impulse": 0
+    },
+    {
+      "seed": 179,
+      "error": 0.025453472083132644,
+      "parked": 1,
+      "impulse": 0
+    },
+    {
+      "seed": 193,
+      "error": 0.026133304609137098,
+      "parked": 1,
+      "impulse": 0
+    },
+    {
+      "seed": 221,
+      "error": 0.024826874445233016,
+      "parked": 1,
+      "impulse": 0
+    },
+    {
+      "seed": 229,
+      "error": 0.0253700527387396,
+      "parked": 1,
+      "impulse": 0
+    },
+    {
+      "seed": 233,
+      "error": 0.023641267928370957,
+      "parked": 1,
+      "impulse": 0
+    }
+  ]
+}

@@ -2,9 +2,9 @@ import {btn,el,icon,sceneIcons,type Icon} from './layout.ts'
 import {catalog} from '../experiments/catalog.ts'
 import type {Experiment} from '../experiments/lab.ts'
 
-const spaces=['sim','cad','data'] as const
+const spaces=['sim','cad','sense','data'] as const
 type Space=typeof spaces[number]
-const icons:Record<string,Icon>={patch:'Layers3',breachPort:'Waves',gust:'Wind',push:'Move3d',jump:'ArrowUpFromLine',off:'Power',impulse:'Move3d',fail:'Unplug',restore:'PlugZap',land:'ArrowDownToLine',takeoff:'ArrowUpFromLine',stop:'Power',coast:'Route',restart:'Play',resume:'Play'}
+const icons:Record<string,Icon>={gnss:'Orbit',outlier:'Crosshair',ranging:'ScanLine',patch:'Layers3',breachPort:'Waves',gust:'Wind',push:'Move3d',jump:'ArrowUpFromLine',off:'Power',impulse:'Move3d',fail:'Unplug',restore:'PlugZap',land:'ArrowDownToLine',takeoff:'ArrowUpFromLine',stop:'Power',coast:'Route',restart:'Play',resume:'Play'}
 export function renderCommands(d:Experiment,act:(k:string,v:number)=>boolean){
  const box=el('commands')
  box.innerHTML=(d.commands??[]).map((c,i)=>{
@@ -19,6 +19,7 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
  let space:Space='sim',active:Experiment,expanded=false
  function change(to:Space){
   if(host.classList.contains('full'))el('full').click()
+  if(to==='sense'&&el('senseSpace').hidden)return
   space=to;host.dataset.space=space
   for(const k of spaces){
    el(k+'Space').classList.toggle('active',k===space)
@@ -97,9 +98,17 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
    el('objects').scrollTop=0
   }
   active=d;extend()
+  const instrument=!!d.sensors
+  el('senseSpace').hidden=!instrument
+  if(!instrument&&space==='sense'){
+   space='sim';host.dataset.space=space
+   el('senseSpace').classList.remove('active');el('simSpace').classList.add('active')
+   el('simSpace').setAttribute('aria-pressed','true');el('senseSpace').setAttribute('aria-pressed','false')
+   fold(compact.matches)
+  }
   el('sceneIndex').textContent='EXP '+String(catalog.indexOf(d)+1).padStart(2,'0')
   el('category').textContent=d.category
-  const machines:Record<string,string>={uav:'Q-470',takeoff:'Q-470',landing:'Q-470',ugv:'R-620',usv:'M-140',quadruped:'K-12',humanoid:'H-24'}
+  const machines:Record<string,string>={survey:'R-620',uav:'Q-470',takeoff:'Q-470',landing:'Q-470',ugv:'R-620',usv:'M-140',quadruped:'K-12',humanoid:'H-24'}
   const platform=machines[d.id]??''
   el('platform').textContent=platform
   el('title').textContent=d.name;el('desc').textContent=platform?d.description.replace(platform,'').replace(/^[ /·]+/,''):d.description

@@ -66,3 +66,9 @@ CLI 的 batch 数组元素支持 `id`、`params`、`seconds`、`hz`、`actions`�
 - `breachPort` 的参数 1–6 分别为左艉、中、艏，右艉、中、艏，7 为全舱，8 为左舷。命令 `patch` 封闭当前开口，`blackout` 控制左桨，`cutoff` 控制总动力。失电参数 1，恢复 0。
 - `read()` 包含 `draft` mm、`liters` L、`inflow` L/s、`GM` m、`residual` mm、`holeArea` cm²、`massError` 与 `externalError` kg、`waveBalance` J。`frame.wave` 为零频高程及每个模态的 ηcos、ηsin、φcos、φsin。`frame.field` 为艇体设计局部坐标，表压 Pa、舱容充液分数和艏部轴向永久压缩比，入射速度 m/s。
 - `immersed(mesh,n,d)` 保留 n·x ≤ d 一侧。闭合三角面须一致朝外，n 为单位向量。`equilibrium(shells, props, rho)` 求静浮解。`Wake.advance(patches,time,sinks,projected)` 的最后一项可由 `PanelSource.project` 给出。源项单位为本子步吸入体积 m³，排出为负。
+
+## 感知数据
+
+`Rig.sensors.config` 含相机内参、主动量程参数、基线、激光仰角、安装位姿和物体名表。刚体质心和安装位姿坐标用 m，四元数 xyzw，时间用 s。通过 `lastSensors(frames,i)` 取得回放时已到达的数据。相机 `truth` 与 `depth` 为轴深，左上原点、行优先，零为缺失。激光 `range` 和 `truth` 为射线距离，按方位列 × 垂直通道排列。id 从 0 开始，objects 中 0 表示无参考表面。`start,end,available` 对应采集起止和最早可用时刻。扫描每列的发射位姿存于 poses 的七个相邻浮点数。强度为相对量，confidence 为 0 至 255 的代理评估。
+
+CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次接收。none 也省略 JSON 原始包。其他模式保留每次到达，stride 抽帧时位于间隔内的包进入顶层 sensorArrivals，按 tick 与 frames 归并。JSON 的 sensors 内类型化数组编码为 {dtype,length,byteOrder,base64}，其余量保持普通 JSON。Python 使用 base64.b64decode 后以指定 numpy dtype 和字节序读取。PLY 包含世界坐标、强度、实测和参考距离、发射时刻、列、线、参考物体索引。PGM 为 P2 毫米，RGB 为 P3 sRGB。

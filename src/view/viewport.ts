@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fixtureMaterial,ScanOverlay} from './range.ts'
 import {OceanView} from './ocean.ts'
 import {bearing} from './bearing.ts'
 import {buildTerrain} from './terrain.ts'
@@ -24,7 +25,8 @@ export class Viewport{
  vectors=new Map<string,T.ArrowHelper>()
  helpers=new Map<string,T.AxesHelper>()
  azimuth?:ReturnType<typeof bearing>;annotations=true
- terrain?:(depth?:Float32Array)=>void
+ scan?:ScanOverlay
+ terrain?:(depth?:Float32Array,film?:number)=>void
  field?:FieldView;ocean?:OceanView
  stage=new T.Group()
  mode:Mode='solid';follow=false;traces=true;grid=true;followOffset=new T.Vector3()
@@ -127,7 +129,7 @@ export class Viewport{
    for(const c of b.colliders){
     if(c.shape.kind==='plane')continue
     if(!custom){
-     const m=mesh(shell,primitive(c.shape),v.style==='ball'?testBall(v.color):finish(v.color),c.offset)
+     const m=mesh(shell,primitive(c.shape),v.style==='ball'?testBall(v.color):lab.rig.sensors?fixtureMaterial(v.color,v.style):finish(v.color),c.offset)
      m.quaternion.set(...c.q)
     }
     const cmesh=mesh(coll,primitive(c.shape,false),new T.MeshBasicMaterial({color:0x62eddb,wireframe:true,transparent:true,opacity:.7}),c.offset)
@@ -145,6 +147,7 @@ export class Viewport{
   }
   const grid=lab.rig.grid
   this.field=grid?new FieldView(grid,grid.owner?this.shells.get(grid.owner)!:this.world,this.span):undefined
+  this.scan=lab.rig.sensors?new ScanOverlay(this.world,lab.rig.sensors.config):undefined
   this.stage.visible=this.grid;this.setMode(this.mode);this.orient('home');this.update(lab.frame(),[],0)
  }
  setMode(mode:Mode){
@@ -207,7 +210,7 @@ export class Viewport{
   this.onPick?.(o?.userData.body??'',hit?.object.userData.part)
  }
  update(f:Frame,history:Frame[],index:number){
-  this.motion?.(f);this.terrain?.(f.depth)
+  this.motion?.(f);this.terrain?.(f.depth,f.values.film)
   this.azimuth?.(f,this.annotations&&this.mode==='solid'&&!this.explode&&this.host.parentElement?.dataset.space==='sim'&&!this.host.parentElement?.classList.contains('full'))
   this.ocean?.update(f,this.mode,!!this.explode||this.cut||this.section,!!this.objects.get('ship')?.visible)
   if(this.lab.rig.terrain||this.ocean)this.lights(f.bodies[this.primary].p,this.span)

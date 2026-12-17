@@ -18,7 +18,10 @@ import {testHydro} from '../tests/hydro.ts'
 import {testMarine} from '../tests/marine.ts'
 import {testResistance} from '../tests/wave-drag.ts'
 import {testPotential} from '../tests/potential.ts'
-const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testHydro();testResistance();testPotential();testMarine()}]
+import {testAir,testOptics} from '../tests/optics.ts'
+import {testEstimation} from '../tests/estimation.ts'
+import {testSurvey} from '../tests/survey.ts'
+const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testHydro();testResistance();testPotential();testMarine()},()=>{testAir();testOptics();testEstimation();testSurvey()}]
 const selected=Number(process.argv[2]??0)
 if(selected&& !stages[selected-1])throw Error('Unknown stage')
 stages.forEach((s,i)=>{if(!selected||i===selected-1)s()})
