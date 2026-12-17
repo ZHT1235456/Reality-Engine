@@ -204,5 +204,17 @@ export class InertialFilter{
   }
   return this.state
  }
+ /** Diagnostic pair at the filter's sample epoch, after any rewinds so far.
+  * The states are immutable references into this filter's finite history. */
+ observation(type:InertialFix['type'],time:number,channel=0){
+  for(let i=this.packets.length-1;i>=0;i--){
+   const m=this.packets[i]
+   if(m.time<time)break
+   if(m.time===time&&m.type===type&&(m.channel??0)===channel){
+    const prior=propagateInertial(i?this.posteriors[i-1]:this.initial,time,this.g,this.noise)
+    return {prior,posterior:this.posteriors[i]}
+   }
+  }
+ }
  get stored(){return this.packets.length}
 }

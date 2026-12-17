@@ -14,7 +14,10 @@ export class Markers{
   this.entries=[];el('markers').replaceChildren()
   const marks:Mark[]=[]
   const id=l.def.id
-  if(id==='uav'||id==='takeoff'){
+  if(id==='aerial'){
+   marks.push({id:'quad',part:'扫描与定位套件 · 测距光窗',title:'LiDAR',signal:'laserHits',unit:'点',digits:0},
+    {id:'quad',part:'飞控与导航 · GNSS 陶瓷天线',title:'定位',signal:'estError',unit:'m',digits:3})
+  }else if(id==='uav'||id==='takeoff'){
    for(const i of [0,2])marks.push({id:'quad',part:'转子 '+(i+1)+' · 自锁螺帽',title:'M0'+(i+1),signal:'rpm'+i,unit:'rpm'})
   }else if(id==='usv'){
    marks.push({id:'ship',part:'左舷甲板 · 旋锁盖 1',title:'左舷',signal:'port',unit:'L',digits:2},

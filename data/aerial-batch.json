@@ -1,0 +1,21 @@
+[
+ {"label":"联合定位","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4},"seconds":8,"hz":240,"actions":[]},
+ {"label":"理想仪表","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4,"noise":0,"bias":0},"seconds":8,"hz":240,"actions":[]},
+ {"label":"六站测距","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4,"source":1},"seconds":8,"hz":240,"actions":[]},
+ {"label":"卫星定位","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4,"source":0},"seconds":8,"hz":240,"actions":[]},
+ {"label":"卫星延迟 300 ms","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4,"source":0,"gpsLatency":300},"seconds":8,"hz":240,"actions":[]},
+ {"label":"300 ms 不回溯","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4,"source":0,"gpsLatency":300,"rewind":0},"seconds":8,"hz":240,"actions":[]},
+ {"label":"基站间歇","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4,"source":1},"seconds":8,"hz":240,"actions":[{"tick":240,"id":"beacons","arg":0},{"tick":960,"id":"beacons","arg":1}]},
+ {"label":"外援中断","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4,"source":3},"seconds":12,"hz":240,"actions":[]},
+ {"label":"无定位且无气压","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4,"source":3,"barometer":0},"seconds":10,"hz":240,"actions":[]},
+ {"label":"异常卫星加脉冲风","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4,"source":0},"seconds":8,"hz":240,"actions":[{"tick":240,"id":"outlier","arg":1},{"tick":480,"id":"pulse","arg":5}]},
+ {"label":"丢帧 35%","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4,"loss":35},"seconds":8,"hz":240,"actions":[]},
+ {"label":"联合定位横移","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4,"goalX":1.5,"goalZ":1,"wind":5,"gust":1.2},"seconds":8,"hz":240,"actions":[]},
+ {"label":"侧风与雾","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4,"wind":6,"gust":1,"visibility":3,"rain":45,"temp":17,"rh":90},"seconds":8,"hz":240,"actions":[]},
+ {"label":"大气压 83 kPa","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4,"pressure":83,"temp":23},"seconds":8,"hz":240,"actions":[]},
+ {"label":"动态更改目标","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4},"seconds":10,"hz":240,"actions":[{"tick":480,"id":"goalX","arg":-0.5},{"tick":480,"id":"goalZ","arg":1.4},{"tick":960,"id":"altitude","arg":1.8},{"tick":1320,"id":"goalZ","arg":-0.6}]},
+ {"label":"理想 480 Hz","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4,"noise":0,"bias":0},"seconds":8,"hz":480,"actions":[]},
+ {"label":"理想 960 Hz","id":"aerial","params":{"pixels":0,"columns":180,"scanRate":4,"noise":0,"bias":0},"seconds":8,"hz":960,"actions":[]},
+ {"label":"光学高采样","id":"aerial","params":{"pixels":1,"columns":270,"scanRate":8},"seconds":8,"hz":240,"actions":[]},
+ {"label":"双目四路","id":"aerial","params":{"pixels":1,"columns":270,"scanRate":8,"optics":1},"seconds":4,"hz":240,"actions":[]}
+]

@@ -56,3 +56,7 @@
 ### 惯性导航复算
 
 [EuRoC 动捕与 IMU 对照](reports/euroc.md) 使用 [ETH Zürich 研究数据存档](https://doi.org/10.3929/ethz-b-000690084) 的六个 Vicon 序列。数据仅供原授权范围内的非商业研究，本仓库不附原始记录。研究环境执行 `python reference/mocap.py --extra` 与 `node scripts/euroc.ts`。常规回归不需要联网下载。
+
+### 机载组合导航
+
+打开 [Q-470 传感套件](http://127.0.0.1:5173/#aerial)，从相机视角菜单选择基站全景，按空格运行。试着屏蔽定位并关闭基站，观察椭球和飞行误差。可用 `node scripts/aerial.ts` 复现 [35 项数值对照](reports/aerial.md)，或用 `node scripts/sim.ts batch file=data/aerial-batch.json stride=24 out=reports/runs/aerial` 导出 19 个工况的轨迹、连接场与光学记录。

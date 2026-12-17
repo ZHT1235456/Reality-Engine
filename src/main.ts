@@ -14,7 +14,7 @@ import {SensorDesk} from './ui/sensing.ts'
 import {estimateRecording} from './sensors/rig.ts'
 import {lastSensors,depthPGM,rgbPPM,sweepPLY} from './sensors/export.ts'
 import {desktop,attachDesktop,saveNative} from './ui/desktop.ts'
-import {themes,restoreTheme,setTheme,type Theme} from './ui/themes.ts'
+import {theme,themes,restoreTheme,setTheme,type Theme} from './ui/themes.ts'
 import {el,icon,btn,layout} from './ui/layout.ts'
 import {mountAssembly,showComponent,assemblyCsv} from './ui/assembly.ts'
 import {drawPlot,format,sample} from './ui/plot.ts'
@@ -107,6 +107,7 @@ const modes=sel('mode').innerHTML
 function fieldModes(newScene:boolean){
  const menu=sel('mode'),grid=lab.rig.grid,was=menu.value
  menu.innerHTML=modes
+ if(lab.def.id==='aerial')menu.add(new Option('组合导航 · 2σ','navigation'))
  if(grid){
   if(grid.owner&&!grid.overlay&&!lab.rig.visuals.some(v=>v.id!==grid.owner&&v.id!=='floor'&&lab.w.get(v.id).mass>0)){
    for(const o of [...menu.options])if(!['solid','wire','xray'].includes(o.value))o.remove()
@@ -122,7 +123,21 @@ function fieldModes(newScene:boolean){
 }
 function drawLegend(){
  const m=view.field?.legend,e=el('legend')
- const change=e.hidden===!!m
+ const active=view.mode==='navigation'&&!!view.guidance
+ const change=e.hidden===(!!m||active)
+ e.classList.toggle('navlegend',active)
+ if(active){
+  e.hidden=false
+  if(change)view.resize()
+  const {activeLinks,rmsCG}=current().values
+  e.querySelector('span')!.textContent='质心 2σ 椭球　·　基站 '+activeLinks+' / 6'
+  const [truth,est]=e.querySelectorAll('b')
+  truth.textContent='真值';est.textContent='估计　σ合 '+(rmsCG*1000).toFixed(1)+' mm'
+  truth.style.color=theme().chart;est.style.color=theme().compare
+  e.querySelector('i')!.style.background='linear-gradient(90deg,'+theme().chart+','+theme().compare+')'
+  return
+ }
+ for(const b of e.querySelectorAll('b'))b.style.color=''
  e.hidden=!m
  if(change)view.resize()
  if(!m)return
@@ -151,6 +166,7 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe){
  lab=prepared;frames=[initialFrame];recipe=restore??lab.recipe()
  if(old!==id&&innerWidth<880){el('hideTuning').click()}
  if(old!==id){view.follow=!!def.follow;el('follow').classList.toggle('active',view.follow)}
+ el('view-pad').hidden=id!=='aerial'
  fieldModes(old!==id);view.load(lab);markers.bind(lab);impulse.bind()
  renderPanels();view.resize();transport();refresh()
  post({op:'init',epoch:++epoch,recipe})
@@ -229,7 +245,7 @@ function renderPanels(){
  el('details').hidden=true
  renderCommands(def,(id,arg)=>{const ok=act(id,arg);if(ok)notify('已施加 · '+def.commands?.find(c=>c.id===id&&c.arg===arg)?.name,1800);return ok})
  const hz=sel('hz')
- hz.innerHTML=[...new Set([120,240,480,960,def.hz/2,def.hz,def.hz*2,recipe.hz])].filter(x=>Number.isInteger(x)&&x>=Math.max(30,def.hz/4)&&x<=24000).sort((a,b)=>a-b).map(x=>'<option value="'+x+'">'+x+' Hz</option>').join('')
+ hz.innerHTML=[...new Set([120,240,480,960,def.hz/2,def.hz,def.hz*2,recipe.hz])].filter(x=>Number.isInteger(x)&&x>=Math.max(30,def.minHz??0,def.hz/4)&&x<=24000).sort((a,b)=>a-b).map(x=>'<option value="'+x+'">'+x+' Hz</option>').join('')
  hz.value=String(recipe.hz)
  el('rate').textContent=hz.value+' Hz  ·  Δt '+(1000*lab.dt).toFixed(3)+' ms'
  const signal=sel('signal'),was=signal.value
@@ -298,7 +314,14 @@ on('pin',()=>{
  pinned=pinned.length?[]:frames.slice(0,index+1);el('pin').classList.toggle('active',!!pinned.length)
  notify(pinned.length?'已固定本次曲线，虚线表示参照组。':'已解除对比');plot()
 })
-pop('orient','views',[['home','默认视角'],['front','正视图'],['top','俯视图'],['side','侧视图']].map(([k,title])=>['view-'+k,title,()=>view.orient(k)]))
+pop('orient','views',[['home','默认视角'],['front','正视图'],['top','俯视图'],['side','侧视图'],['pad','基站全景']].map(([k,title])=>['view-'+k,title,()=>{
+ if(k==='pad'){
+  view.follow=false;el('follow').classList.remove('active')
+  sel('mode').value='navigation'
+  view.setMode('navigation');refresh()
+ }
+ view.orient(k)
+}]))
 chart.onpointermove=e=>{hover=e.offsetX;plot()};chart.onpointerleave=()=>{hover=-1;plot()}
 chart.onclick=e=>{const d=plotBounds;if(d)go((e.offsetX-d.x0)/(d.x1-d.x0)*d.time/lab.dt)}
 new ResizeObserver(()=>{if(def)plot()}).observe(chart)

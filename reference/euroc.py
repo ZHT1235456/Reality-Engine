@@ -188,7 +188,7 @@ def tables(seq):
                         x,
                         guess - window,
                         guess + window + 1800000,
-                        lambda d, e, name=a.filename.encode(): name in d,
+                        lambda d, e, member=a: member.filename.encode() in d,
                     )
                     break
                 except ValueError:

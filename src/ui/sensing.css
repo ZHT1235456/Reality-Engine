@@ -86,7 +86,7 @@
 }
 
 #workspace:not([data-space=sense])>#probe,#workspace.full>#probe{display:none}
-#workspace>#probe{position:absolute;left:var(--gutter);bottom:calc(var(--dock) + var(--base) + 90px);background:var(--glass);box-shadow:var(--elev);backdrop-filter:blur(22px);border:1px solid var(--rim);z-index:3;border-radius:17px;padding:8px 17px 14px;width:clamp(307px,22vw,384px);animation:enter .2s ease-out}
+#workspace>#probe{position:absolute;left:var(--gutter);bottom:calc(var(--dock) + var(--base) + 90px);background:var(--glass);box-shadow:var(--elev);backdrop-filter:blur(22px);border:1px solid var(--rim);z-index:3;border-radius:17px;padding:8px 17px 14px;width:clamp(307px,22vw,384px)}
 #workspace>#probe .scopeHead{margin:0 -6px 6px 0}
 #workspace>#probe .scopeHead span:before{content:"";width:7px;height:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 9px var(--accent)}
 #workspace>#probe #probeData{font-size:11px}

@@ -4,6 +4,10 @@ import {parameters} from './lab.ts'
 type Condition=[string,Values]
 const flight:Condition[]=[['定点悬停',{}],['稳定侧风 · 5 m/s',{wind:5}],['水平移位 · 1 m',{goalX:1}],['偏载 · 20 mm',{shift:20}],['有噪声观测',{noise:1}]]
 export const conditions:Record<string,Condition[]>={
+ aerial:[['联合定位',{}],['六基站 · 无卫星',{source:1}],['卫星延迟 · 300 ms',{source:0,gpsLatency:300}],
+  ['卫星延迟 · 关闭回溯',{source:0,gpsLatency:300,rewind:0}],['撤去外部定位',{source:3}],
+  ['双向移位 · 侧风',{goalX:1.5,goalZ:1,wind:5,gust:1.2}],['联合定位 · 丢帧 35%',{loss:35}],
+  ['双目视觉 · 横移',{optics:1,goalZ:1.2}],['理想仪表',{noise:0,bias:0}]],
  survey:[['测距停车',{}],['双目视差 · 测距停车',{optics:1}],['双目 · 不筛弱纹理',{optics:1,quality:0}],['双目 · 高分辨率',{optics:2,pixels:2,scanRate:6}],['四向纹理匹配 · 静置',{optics:1,wall:2,target:0,offset:0}],
   ['湿路侧风',{film:1.5,rain:60,wind:6,gust:2}],['GNSS 延迟 · 300 ms',{gpsLatency:300}],['停用回溯',{rewind:0}],
   ['随机丢帧 · 38%',{loss:38}],['浓雾限速',{initial:3,target:4,visibility:2.1,reflectivity:.03}],

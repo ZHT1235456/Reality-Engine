@@ -1,10 +1,11 @@
 import * as T from 'three'
 import {fixtureMaterial,ScanOverlay} from './range.ts'
+import {Guidance} from './guidance.ts'
 import {OceanView} from './ocean.ts'
 import {bearing} from './bearing.ts'
 import {buildTerrain} from './terrain.ts'
 import {FieldView} from './fields.ts'
-import {theme,monochrome} from '../ui/themes.ts'
+import {theme,monochrome,spectral} from '../ui/themes.ts'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {illuminate,floorGrid,dropBench} from './studio.ts'
 import {mesh,primitive,finish,testBall,dispose} from './resources.ts'
@@ -12,7 +13,7 @@ import type {Lab,Frame} from '../experiments/lab.ts'
 import type {V} from '../math/linear.ts'
 import {CadView,mechanismMotion,gearModel,linkModel} from './cad.ts'
 
-export type Mode='solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'particles'|`field:${string}`|`glyph:${string}`
+export type Mode='navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'particles'|`field:${string}`|`glyph:${string}`
 export class Viewport{
  scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,.001,200)
  renderer:T.WebGLRenderer;controls:OrbitControls;host:HTMLElement
@@ -25,7 +26,7 @@ export class Viewport{
  vectors=new Map<string,T.ArrowHelper>()
  helpers=new Map<string,T.AxesHelper>()
  azimuth?:ReturnType<typeof bearing>;annotations=true
- scan?:ScanOverlay
+ scan?:ScanOverlay;guidance?:Guidance
  terrain?:(depth?:Float32Array,film?:number)=>void
  field?:FieldView;ocean?:OceanView
  stage=new T.Group()
@@ -87,7 +88,7 @@ export class Viewport{
   const right=panel?document.getElementById('right')!.getBoundingClientRect().left:w
   const left=full||w<680?0:space==='sim'?Math.min(w*.18,284):Math.min(w*.09,150)
   const legend=document.getElementById('legend')
-  const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)+((this.mode.startsWith('glyph:')||this.mode.startsWith('field:'))&&legend&&w>=880?62:0)
+  const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)+((this.mode==='navigation'||this.mode.startsWith('glyph:')||this.mode.startsWith('field:'))&&legend&&w>=880?62:0)
   const bottom=full?h:document.querySelector('.viewbar')!.getBoundingClientRect().top
   const width=right-left,room=bottom-top
   const cx=(left+right)/2,cy=(top+bottom)/2
@@ -106,7 +107,7 @@ export class Viewport{
   this.followOffset.set(...(followOffset??[0,0,0]))
   this.eye=eye;this.look=look;this.span=span;this.lights(look,span)
   this.camera.near=Math.max(1e-5,span*.0004);this.camera.far=span*60;this.camera.updateProjectionMatrix()
-  this.controls.minDistance=span*.025;this.controls.maxDistance=span*8
+  this.controls.minDistance=span*.025;this.controls.maxDistance=span*(lab.def.id==='aerial'?20:8)
   this.relight()
   for(const v of lab.rig.visuals){
    if(v.style==='ground')continue
@@ -147,6 +148,7 @@ export class Viewport{
   }
   const grid=lab.rig.grid
   this.field=grid?new FieldView(grid,grid.owner?this.shells.get(grid.owner)!:this.world,this.span):undefined
+  this.guidance=lab.def.id==='aerial'&&lab.rig.field?new Guidance(this.world,lab.rig.field()):undefined
   this.scan=lab.rig.sensors?new ScanOverlay(this.world,lab.rig.sensors.config):undefined
   this.stage.visible=this.grid;this.setMode(this.mode);this.orient('home');this.update(lab.frame(),[],0)
  }
@@ -168,6 +170,11 @@ export class Viewport{
  }
  orient(view:string){
   const target=new T.Vector3(...this.look),eye=new T.Vector3(...this.eye),dist=eye.distanceTo(target)
+  if(this.lab.def.follow&&this.lastFrame&&view!=='pad'){
+   const point=new T.Vector3(...this.lastFrame.bodies[this.primary].p).add(this.followOffset)
+   eye.add(point.clone().sub(target));target.copy(point)
+  }
+  if(view==='pad'&&this.guidance){target.set(0,.86,0);eye.set(5.4,11.68,9.65)}
   if(view==='top')eye.copy(target).add(new T.Vector3(0,dist,.00001))
   if(view==='front')eye.copy(target).add(new T.Vector3(0,.0001,dist))
   if(view==='side')eye.copy(target).add(new T.Vector3(dist,.0001,0))
@@ -213,7 +220,7 @@ export class Viewport{
   this.motion?.(f);this.terrain?.(f.depth,f.values.film)
   this.azimuth?.(f,this.annotations&&this.mode==='solid'&&!this.explode&&this.host.parentElement?.dataset.space==='sim'&&!this.host.parentElement?.classList.contains('full'))
   this.ocean?.update(f,this.mode,!!this.explode||this.cut||this.section,!!this.objects.get('ship')?.visible)
-  if(this.lab.rig.terrain||this.ocean)this.lights(f.bodies[this.primary].p,this.span)
+  this.guidance?.update(f,history,index,this.mode==='navigation',this.traces)
   if(f.field)this.field?.update(f.field,this.mode)
   this.renderer.localClippingEnabled=this.section
   if(this.section){
@@ -280,6 +287,15 @@ export class Viewport{
   this.controls.update()
   if(!this.dirty)return false
   this.dirty=false
+  const dist=this.controls.getDistance()
+  if(this.lastFrame&&(this.lab.rig.terrain||this.ocean||this.guidance)){
+   const focus=dist>this.span*3?this.controls.target.toArray() as V:this.lastFrame.bodies[this.primary].p
+   this.lights(focus,Math.max(this.span,dist*.4))
+  }
+  // Studio haze adapts to the camera's scale, independently of simulated
+  // visibility in the optical transport model.
+  if(this.scene.fog instanceof T.FogExp2)this.scene.fog.density=(spectral()?.255:.185)/Math.max(this.span,dist*.82)
+  this.guidance?.scaleLabels(this.camera,this.annotations&&dist>2.5,this.host.clientHeight)
   const g=this.selectedObject()
   this.boxHelper.visible=!!g&&g.visible&&!!this.objects.get(this.selected)?.visible&&this.mode!=='collision'
   if(g&&this.boxHelper.visible)this.boxHelper.box.setFromObject(g).expandByScalar((this.part?.0015:.006)*this.span)

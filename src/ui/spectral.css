@@ -102,3 +102,8 @@
  @media(max-width:445px){.logo{width:22px}}
  @media(max-height:578px){#platform:not(:empty){display:none}}
 }
+
+#legend.navlegend div{white-space:nowrap}
+#legend.navlegend i{height:1px;min-width:26px}
+#legend.navlegend b{font-size:11px}
+#views [hidden]{display:none!important}

@@ -117,7 +117,7 @@ export const sensorChannels=[
  channel('cameraDrops','图像丢失','帧',0)
 ]
 export const survey:Experiment={
- id:'survey',sensors:true,stage:8,name:'感知与自主停车',category:'传感与控制',duration:8,hz:120,follow:true,
+ id:'survey',minHz:120,sensors:true,stage:8,name:'感知与自主停车',category:'传感与控制',duration:8,hz:120,follow:true,
  description:'R-620 · 16 线激光扫描、深度相机、惯性与卫星导航融合。按测得的前方距离制动。',
  camera:()=>({eye:[-1.91,1.46,1.83],look:[.17,.25,0],span:2.45,followOffset:[.21,.045,0]}),
  inputs:[param('target','巡航速度','m/s',2.4,0,6,.1,true),param('offset','目标横向位置','m',.25,-.55,.55,.01,true),

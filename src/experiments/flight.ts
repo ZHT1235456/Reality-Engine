@@ -1,7 +1,7 @@
 import {World} from '../dynamics/world.ts'
 import type {Body} from '../dynamics/body.ts'
 import {Battery,Rotor} from '../dynamics/power.ts'
-import {buildQuad,footY,armGroups,type QuadDesign} from '../models/quad.ts'
+import {buildQuad,mappingMount,footY,armGroups,type QuadDesign} from '../models/quad.ts'
 import {bodyFromAssembly} from '../geometry/assembly.ts'
 import {FlightComputer} from '../control/flight.ts'
 import {Avionics,type Navigation} from '../sensors/sample.ts'
@@ -14,6 +14,8 @@ type Motion=NonNullable<Rig['motion']>
 export class FlightSystem{
  world:World;primary:Body;design:QuadDesign;flight:FlightComputer;avionics:Avionics
  battery=new Battery();rotors:Rotor[];nav?:Navigation;params:Values
+ navigation?:()=>Navigation|undefined
+ windVelocity?:V
  mount?:(i:number)=>{body:Body;point:V;axis:V}
  running:boolean;cutoff=false;nextControl=0;controlTime=0
  lift=0;power=0;wind=0;commandWind=0;gustUntil=0;impulse=0;lastImpulse=0
@@ -24,7 +26,7 @@ export class FlightSystem{
   this.params=p
   this.world=new World({gravity:[0,-p.g,0],iterations:24,slop:2e-5})
   floor(this.world,.6)
-  this.design=buildQuad(p.radius??.235,(p.shift??0)*.001,p.payload??0)
+  this.design=buildQuad(p.radius??.235,(p.shift??0)*.001,p.payload??0,!!p.mapping)
   const {model,rotors}=this.design
   const q=expQ([0,0,1],(p.tilt??0)*Math.PI/180)
   const y=mode==='takeoff'?-footY:mode==='drop'?(p.height??1)-Math.min(...this.design.feet.map(f=>rotate(q,f.p)[1]-.009)):(p.initial??.6)-model.props.center[1]
@@ -54,7 +56,7 @@ export class FlightSystem{
  }
  step(h:number){
   const b=this.primary,w=this.world,p=this.params,t=w.time
-  this.nav=this.avionics.sense(t,b,w.options.gravity)
+  this.nav=this.navigation?this.navigation():this.avionics.sense(t,b,w.options.gravity)
   this.flight.setpoint=[this.baseGoal[0]+(p.goalX??0),p.altitude??this.baseGoal[1],this.baseGoal[2]]
   if(t+1e-10>=this.nextControl){
    if(this.running&&!this.cutoff)this.flight.update(t,t-this.controlTime,this.nav,p.g,p.rho)
@@ -62,17 +64,18 @@ export class FlightSystem{
   }
   const voltage=this.battery.soc>0?this.battery.voltage:0
   const gust=t<this.gustUntil?this.commandWind:0
-  this.wind=(p.wind??0)+gust
-  const rel=sub(b.v,[this.wind,0,p.crosswind??0])
+  const air:V=this.windVelocity?[...this.windVelocity]:[p.wind??0,0,p.crosswind??0]
+  this.wind=air[0]+=gust
+  const rel=sub(b.v,air)
   const vb=unrotate(b.q,rel)
   b.applyForce(rotate(b.q,drag(vb,p.rho,.036)),b.world([0,.012,0]))
   b.applyTorque(scale(b.w,-.002-.001*norm(b.w)))
   this.lift=0
-  let amps=voltage>0?4.5/voltage:0
+  let amps=voltage>0?(4.5+(p.mapping?mappingMount.power:0))/voltage:0
   this.rotors.forEach((rotor,i)=>{
    const geo=this.design.rotors[i],arm=this.arms[i]
    const {body,point,axis}=this.mount?.(i)??{body:b,point:b.world(sub(add(geo.pivot,arm.offset),this.design.model.props.center)),axis:rotate(mul(b.q,arm.rotation),Y)}
-   const axial=dot(axis,sub(body.velocityAt(point),[this.wind,0,p.crosswind??0]))
+   const axial=dot(axis,sub(body.velocityAt(point),air))
    const spinning=this.running&&!this.cutoff&&!arm.detached
    const r=rotor.step(spinning?this.flight.targets[i]:0,h,voltage,p.rho,axial,point[1],p.ambient??25)
    amps+=r.busCurrent

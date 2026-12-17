@@ -50,7 +50,7 @@ CLI 的 batch 数组元素支持 `id`、`params`、`seconds`、`hz`、`actions`�
 
 ## 足式机器人
 
-`RobotSystem(human, parameters(human ? humanoid : quadruped, overrides), dt)` 构建完整系统。实验 id 为 `quadruped` 和 `humanoid`，CLI 另见 [17 个工况](data/legged-batch.json)。`step(dt)` 执行一个输出间隔，`read()` 提供基座、质心、时域、功、触觉、屈服与控制量。`command('push'|'stop'|'resume'|'fail'|'restore'|'off')`、四足专用 `jump`。重放使用 `Lab.act(name,1)` 或 `Lab.push({body,point,vector})`。
+`RobotSystem(human, parameters(human ? humanoid : quadruped, overrides), dt)` 构建完整系统。实验 id 为 `quadruped` 和 `humanoid`，CLI 中实时参数 `push` 只设置冲量大小，动作 `kick` 施力，另见 [17 个工况](data/legged-batch.json)。`step(dt)` 执行一个输出间隔，`read()` 提供基座、质心、时域、功、触觉、屈服与控制量。`command('push'|'stop'|'resume'|'fail'|'restore'|'off')`、四足专用 `jump`。重放使用 `Lab.act(name,1)` 或 `Lab.push({body,point,vector})`。
 
 `FloatingTree` 的第 0 段是基座，后续段 i 对应第 i−1 个关节，广义速度下标 i+5。体标识为 `base` 或 `link` 加段号。基座的 `s.p` 是关节基点，帧内的 `bodies.base.p` 是该段质心。真值通道 q、qd、tau、cmd、wind、shaft、limit、travel 加 0 起的关节号，分别为 rad、rad/s、N·m、N·m、A、rad、N·m 和 rad。encoder、measTau 为传感量。foot、footSensor、knee 加足号。人形左右，四足左前、右前、左后、右后。诊断 `zmpValid=0` 时原始 x、z 占位数为零，导出后应跳过这些点。`tripped` 是传感倾倒保护锁存，`fall` 为基座首次达到 62° 的真值时刻，未达到为 −1。坐标以世界 Y 向上，Z 为横向。载荷显示分别为轮胎法向力和支撑垫世界竖直分量。
 
@@ -76,3 +76,7 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 ### InertialFilter
 
 从 `sensors/inertial.ts` 创建 `estimateInitial(core,time,sigma,input)`。core 含 p、v、q、bg、ba。初始五项标准差单位依次为 m、m/s、rad、rad/s、m/s²。调用 `new InertialFilter(initial,gravity,noise,horizon)`，用 `step(now,packets)` 交付已抵达的消息。消息 time 使用实际采样秒数，type 区分 imu、position、velocity、field、height 和 distance，同类同一时标可用整数 channel 区别。imu 更新下一段的机体系比力与角速度保持值。lever 为 IMU 到观测点的机体系向量。P 为 15 × 15 行主序双精度误差协方差。返回值为历史维护对象，应只读访问。
+
+### aerial
+
+`Lab(aerial, params, hz)` 最低 240 Hz。`source` 依次为卫星、六站测距、两者和两者均关。`rewind=1` 把样本放回采样时刻。`gnss` 与 `beacons` 动作取 0 或 1，`outlier` 取 1，`pulse` 取 5，实时参数 `gust` 是阵风均方根标度。每站从 0 编号。rangeN 量程、ageN 年龄、usedN 使用标志在无有效记录时为 −1。innovationN 单位 m，tagN0…2 为更新前的标签坐标。场中无效槽填零，配套 active 掩码，最后一个测点在机体质心，供误差箭头使用。Pij 为 IMU 位置协方差，Cij 为质心位置协方差，i 和 j 从 0 到 2。估计四元数 estQ0…3 按 xyzw 排列。`InertialFilter.observation(type,time,channel)` 返回尚在历史中的量测更新前后状态，只读使用。

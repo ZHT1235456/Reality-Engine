@@ -7,7 +7,12 @@ export const quadColors={black:0x22252b,bronze:0xa5734d,carbon:0x55575a,silver:0
 export const armGroups=(i:number)=>['机臂 '+(i+1),'电机 '+(i+1),'转子 '+(i+1),'桨叶 '+(i+1)]
 export const mountRadius=.235,footY=-.137
 export type QuadDesign=ReturnType<typeof buildQuad>
-export function buildQuad(R=mountRadius,batteryShift=0,payload=0){
+export const mappingMount={
+ imu:[0,.025,0] as V,gnss:[-.051,.074,0] as V,laser:[.032,.085,0] as V,
+ tag:[.032,.106,0] as V,camera:[.1235,-.024,0] as V,baseline:.072,
+ power:11.2
+}
+export function buildQuad(R=mountRadius,batteryShift=0,payload=0,mapping=false){
  const a=new Assembly(),C=quadColors
  const rotors:{pivot:V;root:V;axis:V;hand:number;inertia:number;end:V}[]=[]
  const feet:{p:V;anchor:V;group:string;tag:string}[]=[]
@@ -70,6 +75,29 @@ export function buildQuad(R=mountRadius,batteryShift=0,payload=0){
  addPart(camera,'相机外壳',block(.031,.033,.04,.006),[.094,-.024,0],C.black,'camera','matte',.034,identity(),'sensor',true)
  for(const [idx,r,len,x] of [[0,.015,.008,.11],[1,.012,.007,.117],[2,.010,.003,.122]]){
   addPart(camera,'镜头 '+idx,tube(r,len),[x,-.024,0],idx===2?0x1d4168:C.gun,'lens',idx===2?'glass':'brushed',.002,fromTo(Y,X),'sensor')
+ }
+ if(mapping){
+  const group='扫描与定位套件',kit=mappingMount,C=quadColors
+  a.group(group)
+  addPart(group,'隔振座',block(.046,.008,.049,.003),[.032,.051,0],C.rubber,'silicone','rubber',.009)
+  addPart(group,'激光底板',tube(.027,.005,.004),[.032,.0575,0],C.silver,'al6061','brushed')
+  addPart(group,'旋转编码器',tube(.023,.013,.013),[.032,.0665,0],C.gun,'sensor','metal',.017)
+  addPart(group,'测距光窗',tube(.024,.024,.021),kit.laser,0x16346b,'sensor','glass',.023,identity(),'sensor',box(.049,.047,.049))
+  addPart(group,'主轴与光机',tube(.016,.031),[.032,.080,0],C.black,'sensor','matte',.043,identity(),'sensor')
+  addPart(group,'防尘罩',tube(.025,.004),[.032,.099,0],C.white,'pom','paint')
+  addPart(group,'UWB 天线',tube(.013,.010),kit.tag,0xd6fa57,'sensor','paint',.007,identity(),'sensor')
+  for(let i=0;i<4;i++){
+   const theta=i*Math.PI/2+.785
+   const foot:V=[.032+.022*Math.cos(theta),.0595,.022*Math.sin(theta)]
+   bolt(group,'隔振锁紧 '+i,foot,.0022)
+  }
+  const b=kit.baseline
+  addPart(group,'双目横梁',block(.013,.012,b+.03,.002),[.073,-.027,b/2],C.carbon,'cfrp','carbon')
+  addPart(group,'右目机壳',block(.031,.033,.04,.006),[.094,-.024,b],C.black,'camera','matte',.034,identity(),'sensor',true)
+  for(const [idx,r,len,x] of [[0,.015,.008,.11],[1,.012,.007,.117],[2,.010,.003,.122]])
+   addPart(group,'右目镜头 '+idx,tube(r,len),[x,-.024,b],idx===2?0x1d4168:C.gun,'lens',idx===2?'glass':'brushed',.002,fromTo(Y,X),'sensor')
+  addPart(group,'差分数据线',wire([[.081,-.026,b],[.059,-.022,.064],[.038,-.018,.033],[.034,.019,.018]],.0014),zero(),C.black,'wire','rubber',.003)
+  addPart(group,'扫描供电线',wire([[.009,.061,.012],[.003,.047,.012],[.024,.037,.013],[.031,.023,.012]],.0013),zero(),0xc64237,'wire','rubber',.0014)
  }
  for(let i=0;i<4;i++){
   const theta=Math.PI/4+i*Math.PI/2,q=expQ(Y,theta),dir=rotate(q,X),root=scale(dir,.059)

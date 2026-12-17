@@ -4,12 +4,12 @@ import {theme} from './themes.ts'
 import type {Channel,Frame,Experiment,Action} from '../experiments/lab.ts'
 
 const preferred:Record<string,string[]>={
- survey:['vx','stopGap','estError','laserHits'],usv:['surge','roll','draft','liters'],
+ aerial:['y','estError','attError','power'],survey:['vx','stopGap','estError','laserHits'],usv:['surge','roll','draft','liters'],
  quadruped:['comV','height','support','torque'],humanoid:['comV','distance','tilt','support'],
  uav:['y','rpm','lift','soc'],takeoff:['y','speed','rpm','soc'],ugv:['vx','distance','normal','tilt'],
  landing:['y','peak','armSet','fractures'],prop:['rpm','force','power','amps']
 }
-export const printSignal=(c:Channel,v:number)=>(c.key==='first'||c.key==='toi'||['stopGap','trueGap','laserAge','imageAge','gpsAge','gpsError','ageAtDetection'].includes(c.key)&&v===-1)&&v<0?'—':format(v,c.digits)
+export const printSignal=(c:Channel,v:number)=>(c.key==='first'||c.key==='toi'||['stopGap','trueGap','laserAge','imageAge','gpsAge','gpsError','ageAtDetection','gnssAge','uwbAge','imuAge'].includes(c.key)&&v===-1)&&v<0?'—':format(v,c.digits)
 function context(el:HTMLCanvasElement){
  const w=el.clientWidth,h=el.clientHeight
  if(!w||!h)return

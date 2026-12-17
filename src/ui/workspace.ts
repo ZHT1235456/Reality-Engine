@@ -4,7 +4,7 @@ import type {Experiment} from '../experiments/lab.ts'
 
 const spaces=['sim','cad','sense','data'] as const
 type Space=typeof spaces[number]
-const icons:Record<string,Icon>={gnss:'Orbit',outlier:'Crosshair',ranging:'ScanLine',patch:'Layers3',breachPort:'Waves',gust:'Wind',push:'Move3d',jump:'ArrowUpFromLine',off:'Power',impulse:'Move3d',fail:'Unplug',restore:'PlugZap',land:'ArrowDownToLine',takeoff:'ArrowUpFromLine',stop:'Power',coast:'Route',restart:'Play',resume:'Play'}
+const icons:Record<string,Icon>={beacons:'ScanLine',gnss:'Orbit',outlier:'Crosshair',ranging:'ScanLine',patch:'Layers3',breachPort:'Waves',gust:'Wind',pulse:'Wind',kick:'Move3d',jump:'ArrowUpFromLine',off:'Power',impulse:'Move3d',fail:'Unplug',restore:'PlugZap',land:'ArrowDownToLine',takeoff:'ArrowUpFromLine',stop:'Power',coast:'Route',restart:'Play',resume:'Play'}
 export function renderCommands(d:Experiment,act:(k:string,v:number)=>boolean){
  const box=el('commands')
  box.innerHTML=(d.commands??[]).map((c,i)=>{
@@ -108,7 +108,7 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
   }
   el('sceneIndex').textContent='EXP '+String(catalog.indexOf(d)+1).padStart(2,'0')
   el('category').textContent=d.category
-  const machines:Record<string,string>={survey:'R-620',uav:'Q-470',takeoff:'Q-470',landing:'Q-470',ugv:'R-620',usv:'M-140',quadruped:'K-12',humanoid:'H-24'}
+  const machines:Record<string,string>={aerial:'Q-470',survey:'R-620',uav:'Q-470',takeoff:'Q-470',landing:'Q-470',ugv:'R-620',usv:'M-140',quadruped:'K-12',humanoid:'H-24'}
   const platform=machines[d.id]??''
   el('platform').textContent=platform
   el('title').textContent=d.name;el('desc').textContent=platform?d.description.replace(platform,'').replace(/^[ /·]+/,''):d.description

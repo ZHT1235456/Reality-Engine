@@ -188,7 +188,7 @@ export class RobotSystem{
    visuals.push({id,label:m.tree.links[i].name,color:0x93a5b6})
   })
   return {world,primary:world.get('base'),visuals,assemblies,terrain:this.env.spec,before:dt=>this.step(dt),
-   bodyFrames:()=>this.frame(),read:()=>this.read(),field:()=>this.field(),command:(k)=>this.command(k),
+   bodyFrames:()=>this.frame(),read:()=>this.read(),field:()=>this.field(),command:(k)=>this.command(k==='kick'?'push':k),
    impulse:{apply:hit=>this.apply(hit),inverseMass:(f,b,p,n)=>this.inverseMass(f,b,p,n)},
    grid:{type:'probes',count:m.joints.length+this.brain.contacts.length,radius:human?.021:.013,scalars:[
     {...scalar('tau','关节输出力矩','N·m',1,undefined,true),domain:joints},{...scalar('load','足底竖向力','N'),domain:feet},
@@ -235,7 +235,7 @@ function legged(human:boolean):Experiment{
    channel('damping','接触阻尼损失','J'),channel('contactResidual','法向迭代最大残差','N'),channel('stationarity','优化投影梯度',''),
    channel('residual','原始能量差','J'),channel('numerical','离散耗散估计','J'),channel('unexplained','计入离散项的差额','J'),
    channel('internalHz','内部频率','Hz',0),channel('mass','总质量','kg')],
-  commands:[{id:'push',name:'横向冲量',arg:1},...(!human?[{id:'jump',name:'跳跃',arg:1}]:[]),
+  commands:[{id:'kick',name:'横向冲量',arg:1},...(!human?[{id:'jump',name:'跳跃',arg:1}]:[]),
    {id:'stop',name:'停步',arg:1},{id:'resume',name:'恢复运动',arg:1},
    {id:'fail',name:human?'左膝断电':'左前膝断电',arg:1},{id:'restore',name:'膝部复电',arg:1},{id:'off',name:'全机关机',arg:1}],
   camera:p=>human?{eye:[2.42,1.52+p.drop,2.71],look:[0,.777+p.drop,0],span:2.44,followOffset:[0,-.043,0]}:

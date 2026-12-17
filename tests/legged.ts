@@ -35,6 +35,20 @@ function run(human:boolean,params:Values,seconds:number,actions:[number,string][
  return {sys,v,data}
 }
 export function testLegged(){
+ experiment(6,'机器人命令与冲量设定独立 · 界面和批处理共用路径',check=>{
+  for(const def of [quadruped,humanoid]){
+   const l=new Lab(def,{target:0})
+   l.act('push',2.4)
+   const before=l.read()
+   check(def.id+' 参数不产生外功',Math.abs(before.external),0,'J')
+   l.act('kick',1)
+   const after=l.read()
+   check(def.id+' 瞬时外功等于动能增量',Math.abs(after.external-after.kinetic+before.kinetic),1e-11,'J')
+   check(def.id+' 正向速度响应',Number(after.vz<=.05),0)
+   check(def.id+' 命令保持参数',Math.abs(l.p.push-2.4),0,'N·s')
+   check(def.id+' 动作重演',Math.abs(Lab.restore(def,l.recipe()).read().vz-after.vz),1e-13,'m/s')
+  }
+ })
  experiment(6,'浮动基座树 · 六虚关节 ABA / RNEA 独立交叉计算',check=>{
   let acceleration=0,force=0,roundtrip=0,count=0
   for(const model of [buildDog(),buildHuman(1.5)]){

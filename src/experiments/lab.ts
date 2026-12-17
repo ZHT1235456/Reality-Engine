@@ -31,7 +31,7 @@ export type Rig={
  read?:()=>Values;extra?:()=>Values;command?:(name:string,arg:number)=>void
 }
 export type Experiment={
- id:string;follow?:boolean;sensors?:boolean;stage:number;name:string;description:string;category:string;duration:number;hz:number
+ id:string;follow?:boolean;sensors?:boolean;minHz?:number;stage:number;name:string;description:string;category:string;duration:number;hz:number
  inputs:Input[];channels:Channel[];camera:(p:Values)=>{eye:V;look:V;span:number;followOffset?:V}
  setup:(p:Values,dt:number)=>Rig
  commands?:{id:string;name:string;arg:number}[]
@@ -56,6 +56,8 @@ export class Lab{
  def:Experiment;rig:Rig;p:Values;initial:Values;dt:number;actions:Action[]=[];impulseWork=0;appliedImpulse=0
  constructor(def:Experiment,params:Values={},hz=def.hz){
   if(!Number.isInteger(hz)||hz<30||hz>24000)throw Error('Unsupported solver frequency')
+  if(def.minHz&&hz<def.minHz)throw Error(def.name+' 的采样频率下限为 '+def.minHz+' Hz')
+  if(def.commands?.some(c=>def.inputs.some(f=>f.live&&c.id===f.key)))throw Error('Command shadows live parameter in '+def.id)
   this.def=def;this.dt=1/hz;this.p=parameters(def,params);this.initial={...this.p};this.rig=def.setup(this.p,this.dt)
  }
  get w(){return this.rig.world}

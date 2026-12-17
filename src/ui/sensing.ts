@@ -171,9 +171,11 @@ export class SensorDesk{
  }
  private probe(s:Sweep|undefined,f:CameraFrame|undefined):Probe|undefined{
   const k=this.k!,u=this.focus
-  el('opticCursor').hidden=el('spinCursor').hidden=el('probe').hidden=true
-  el('sampleHelp').hidden=false
-  if(!u||!(u.stream==='optic'?f:s))return
+  el('opticCursor').hidden=el('spinCursor').hidden=true
+  const active=!!u&&!!(u.stream==='optic'?f:s)
+  el('probe').hidden=!active
+  el('sampleHelp').hidden=active
+  if(!u||!active)return
   let id:number,t:number,p:number,a:number,b:number,label:string,extra:string,hit:Probe|undefined
   const {x,y,stream}=u
   if(stream==='optic'&&f){
@@ -194,7 +196,6 @@ export class SensorDesk{
    extra='量程 · 强度 '+s.intensity[p].toPrecision(3)
   }else return
   cursor(stream,x,y)
-  el('probe').hidden=false;el('sampleHelp').hidden=true
   set('probeTarget',(id?k.objects[id]:'无参考表面')+' · '+label)
   set('actual',fmt(a));set('ideal',fmt(b));set('delta',a&&b?((a-b)*1000).toFixed(1)+' mm':'—')
   set('probeData',clock(t)+' · '+extra)
