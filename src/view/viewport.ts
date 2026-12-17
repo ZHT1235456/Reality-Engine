@@ -4,6 +4,7 @@ import {illuminate,floorGrid,dropBench} from './studio.ts'
 import {mesh,primitive,finish,testBall,dispose} from './resources.ts'
 import type {Lab,Frame} from '../experiments/lab.ts'
 import type {V} from '../math/linear.ts'
+import {CadView,mechanismMotion,gearModel,linkModel} from './cad.ts'
 
 export type Mode='solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'
 export class Viewport{
@@ -11,6 +12,8 @@ export class Viewport{
  renderer:T.WebGLRenderer;controls:OrbitControls;host:HTMLElement
  lights:(target:V,span:number)=>void;world=new T.Group()
  objects=new Map<string,T.Group>()
+ cad=new Map<string,CadView>();motion?: (f:Frame)=>void
+ explode=0;cut=false;hiddenParts=new Set<string>()
  shells=new Map<string,T.Group>();colliders=new Map<string,T.Group>()
  paths=new Map<string,T.Line>()
  vectors=new Map<string,T.ArrowHelper>()
@@ -52,6 +55,7 @@ export class Viewport{
   dispose(this.world);this.world=new T.Group();this.scene.add(this.world)
   this.contactArrows=[];this.helpers.clear();this.objects.clear();this.shells.clear();this.colliders.clear();this.paths.clear();this.vectors.clear()
   this.lab=lab;this.primary=lab.rig.primary.id;this.selected='';this.lastFrame=undefined
+  this.cad.clear();this.hiddenParts.clear();this.explode=0;this.cut=false;this.motion=mechanismMotion(this.world,lab.def.id)
   this.measureLine=undefined;this.start=undefined
   const {eye,look,span}=lab.def.camera(lab.p)
   this.eye=eye;this.look=look;this.span=span;this.lights(look,span)
@@ -66,10 +70,17 @@ export class Viewport{
    const b=lab.w.get(v.id),g=new T.Group(),shell=new T.Group(),coll=new T.Group()
    g.name=v.id;g.userData.body=v.id;g.visible=!v.hidden;this.world.add(g);g.add(shell,coll)
    this.objects.set(v.id,g);this.shells.set(v.id,shell);this.colliders.set(v.id,coll)
+   const assembly=lab.rig.assemblies?.[v.id]
+   const custom=assembly||['gear','pinion','link'].includes(v.style??'')
+   if(assembly)this.cad.set(v.id,new CadView(shell,assembly))
+   else if(v.style==='gear'||v.style==='pinion')gearModel(shell,v.style==='gear'?30:20,v.color)
+   else if(v.style==='link')linkModel(shell,v.color)
    for(const c of b.colliders){
     if(c.shape.kind==='plane')continue
-    const m=mesh(shell,primitive(c.shape),v.style==='ball'?testBall(v.color):finish(v.color),c.offset)
-    m.quaternion.set(...c.q)
+    if(!custom){
+     const m=mesh(shell,primitive(c.shape),v.style==='ball'?testBall(v.color):finish(v.color),c.offset)
+     m.quaternion.set(...c.q)
+    }
     const cmesh=mesh(coll,primitive(c.shape,false),new T.MeshBasicMaterial({color:0x62eddb,wireframe:true,transparent:true,opacity:.7}),c.offset)
     cmesh.quaternion.set(...c.q);cmesh.castShadow=false
    }
@@ -139,6 +150,8 @@ export class Viewport{
   this.onPick?.(o?.userData.body??'')
  }
  update(f:Frame,history:Frame[],index:number){
+  this.motion?.(f)
+  for(const s of this.cad.values())s.update(this.explode,this.hiddenParts,this.cut)
   for(const [id,g] of this.objects){
    const b=f.bodies[id]
    if(!b)continue

@@ -1,0 +1,138 @@
+import * as T from 'three'
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {type Stock,type AssemblyModel,type Point2,type Hole,type Finish,spurProfile,circlePattern} from '../geometry/assembly.ts'
+import {sub,type V} from '../math/linear.ts'
+import {mesh,texture,finish} from './resources.ts'
+import type {Frame} from '../experiments/lab.ts'
+
+function plateGeometry(outline:Point2[],thickness:number,holes:Hole[],bevel:number){
+ const shape=new T.Shape(outline.map(([x,z])=>new T.Vector2(x,-z)))
+ shape.closePath()
+ for(const h of holes){
+  const p=new T.Path();p.absarc(h.x,-h.z,h.r,0,Math.PI*2,true);shape.holes.push(p)
+ }
+ const b=Math.min(bevel,thickness*.2)
+ const g=new T.ExtrudeGeometry(shape,{depth:thickness-2*b,steps:1,curveSegments:18,bevelEnabled:b>0,bevelSegments:2,bevelSize:b,bevelThickness:b})
+ g.translate(0,0,-thickness/2+b);g.rotateX(-Math.PI/2)
+ const uv=g.getAttribute('uv')
+ for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*10,uv.getY(i)*10)
+ return g
+}
+export function stockGeometry(s:Stock):T.BufferGeometry{
+ switch(s.kind){
+ case 'plate':return plateGeometry(s.outline,s.thickness,s.holes,s.bevel)
+ case 'block':return s.round?new RoundedBoxGeometry(...s.size,3,s.round):new T.BoxGeometry(...s.size)
+ case 'ball':return new T.SphereGeometry(s.r,32,16)
+ case 'tube':{
+  const n=s.sides??40
+  if(s.inner<=0)return new T.CylinderGeometry(s.r,s.r,s.length,n)
+  const points:Point2[]=Array.from({length:n},(_,i)=>[s.r*Math.cos(2*Math.PI*i/n),s.r*Math.sin(2*Math.PI*i/n)])
+  return plateGeometry(points,s.length,[{x:0,z:0,r:s.inner}],0)
+ }
+ case 'wire':{
+  const path=new T.CatmullRomCurve3(s.path.map(v=>new T.Vector3(...v)))
+  return new T.TubeGeometry(path,Math.max(16,s.path.length*4),s.r,8,false)
+ }
+ }
+}
+function weave(){
+ const t=texture(256,256,c=>{
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+   c.save();c.translate(i*32+16,j*32+16)
+   const orient=(i+j)%4<2
+   if(orient)c.rotate(Math.PI/2)
+   const g=c.createLinearGradient(-16,0,16,0)
+   g.addColorStop(0,'#38404a');g.addColorStop(.45,orient?'#bdc1c3':'#868f96');g.addColorStop(1,'#353e48')
+   c.fillStyle=g;c.fillRect(-16,-16,32,32);c.fillStyle='#1a232d50'
+   for(let k=-16;k<16;k+=4)c.fillRect(k,-16,1.5,32)
+   c.restore()
+  }
+ })
+ t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(6,6);t.rotation=.7854
+ return t
+}
+export function surface(type:Finish,color:number){
+ switch(type){
+ case 'rubber':return finish(color,.01,.87)
+ case 'metal':return finish(color,.78,.29)
+ case 'brushed':return new T.MeshPhysicalMaterial({color,metalness:.82,roughness:.32,anisotropy:.53})
+ case 'paint':return new T.MeshPhysicalMaterial({color,roughness:.36,metalness:.22,clearcoat:.51,clearcoatRoughness:.26})
+ case 'carbon':return new T.MeshPhysicalMaterial({color,map:weave(),clearcoat:.38,roughness:.32,metalness:.35})
+ case 'glass':return new T.MeshPhysicalMaterial({color,transparent:true,opacity:.46,depthWrite:false,metalness:.13,roughness:.08,clearcoat:1,ior:1.5})
+ case 'led':return new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.6})
+ case 'matte':return finish(color,.04,.57)
+ }
+}
+export type CadEntry={mesh:T.Mesh;home:T.Vector3;orientation:T.Quaternion;part:AssemblyModel['parts'][number]}
+export class CadView{
+ entries:CadEntry[]=[];groups=new Map<string,T.Mesh[]>()
+ model:AssemblyModel
+ constructor(root:T.Group,model:AssemblyModel){
+  this.model=model
+  const mats=new Map<string,T.Material>(),geos=new Map<string,T.BufferGeometry>()
+  for(const part of model.parts){
+   const key=part.finish+part.color,stock=JSON.stringify(part.stock)
+   if(!mats.has(key))mats.set(key,surface(part.finish,part.color))
+   if(!geos.has(stock))geos.set(stock,stockGeometry(part.stock))
+   const home=sub(part.p,model.props.center)
+   const m=mesh(root,geos.get(stock)!,mats.get(key)!,home)
+   m.quaternion.set(...part.q);m.name=part.name;m.userData.part=part.name
+   if(part.finish==='glass'||part.finish==='led')m.castShadow=false
+   if(!this.groups.has(part.group))this.groups.set(part.group,[])
+   this.groups.get(part.group)!.push(m)
+   this.entries.push({mesh:m,home:m.position.clone(),orientation:m.quaternion.clone(),part})
+  }
+ }
+ update(explode:number,hidden:Set<string>,cut:boolean){
+  for(const e of this.entries){
+   e.mesh.visible=!hidden.has(e.part.group)&&!hidden.has(e.part.name)&&!(cut&&e.part.role==='cover')
+   e.mesh.position.copy(e.home);e.mesh.quaternion.copy(e.orientation)
+   if(explode){
+    const amount=e.part.role==='fastener'?1.8:e.part.role==='cover'?1.4:1
+    e.mesh.position.addScaledVector(e.home,explode*amount)
+   }
+  }
+ }
+}
+export function gearModel(g:T.Group,n:number,color:number){
+ const r=.01*n
+ const holes=[{x:0,z:0,r:.045},...circlePattern(n===20?5:6,r*.62,r*.19)]
+ const gear=plateGeometry(spurProfile(n,.02,Math.PI/9,n===30?Math.PI/n:0),.065,holes,.00045)
+ gear.rotateX(Math.PI/2)
+ mesh(g,gear,surface('brushed',color))
+ for(const [radius,inner,depth,metal] of [[.067,.036,.086,0x44586e],[.044,.026,.09,0x899aa9],[.026,0,.12,0xb6bec5]]){
+  const geo=stockGeometry({kind:'tube',r:radius,inner,length:depth})
+  geo.rotateX(Math.PI/2);mesh(g,geo,finish(metal,.78,.26))
+ }
+ for(let i=0;i<6;i++){
+  const an=i*Math.PI/3
+  const m=mesh(g,new T.CylinderGeometry(.006,.006,.008,6),finish(0xbcc6d8,.82,.2),[.054*Math.cos(an),.054*Math.sin(an),.045])
+  m.rotation.x=Math.PI/2
+ }
+}
+export function linkModel(g:T.Group,color:number){
+ const pieces=[new RoundedBoxGeometry(.08,.9,.06,3,.014)]
+ for(const y of [-.45,.45]){
+  const cap=new T.CylinderGeometry(.061,.061,.055,32);cap.rotateX(Math.PI/2);cap.translate(0,y,0)
+  pieces.push(cap.toNonIndexed() as RoundedBoxGeometry)
+  const m=mesh(g,new T.CylinderGeometry(.034,.034,.11,32),finish(0x697f92,.85,.26),[0,y,0])
+  m.rotation.x=Math.PI/2
+ }
+ mesh(g,mergeGeometries(pieces),surface('paint',color))
+}
+export function mechanismMotion(g:T.Group,id:string):((f:Frame)=>void)|undefined{
+ if(id==='pendulum'){
+  const rod=mesh(g,new T.CylinderGeometry(.006,.006,1,12),finish(0xb2ccce,.75,.24))
+  return f=>{
+   const a=new T.Vector3(...f.bodies.pivot.p),b=new T.Vector3(...f.bodies.bob.p)
+   rod.position.copy(a).lerp(b,.5);rod.scale.y=a.distanceTo(b);rod.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.sub(a).normalize())
+  }
+ }
+ if(id==='spring'){
+  const path:V[]=Array.from({length:241},(_,i)=>[.088*Math.cos(Math.PI*i/12),i/240,.088*Math.sin(Math.PI*i/12)])
+  const spring=mesh(g,stockGeometry({kind:'wire',path,r:.009}),finish(0xa6bcc6,.82,.27))
+  for(const x of [-.135,.135])mesh(g,new T.CylinderGeometry(.012,.012,1.36,16),finish(0x869caa,.75,.25),[x,.9,0])
+  return f=>{spring.position.y=f.bodies.slider.p[1]+.115;spring.scale.y=Math.max(.001,1.57-spring.position.y)}
+ }
+}

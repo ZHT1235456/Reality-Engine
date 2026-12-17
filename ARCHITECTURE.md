@@ -12,3 +12,7 @@
 ## 目录约定
 
 src/math 数值计算，src/geometry 几何和质量属性，src/dynamics 刚体和世界步进，src/collision 检测，src/constraints 约束，src/experiments 场景和遥测，src/view 三维视图，src/ui 实验控制，scripts 无界面入口，tests 验证算例，reports 机器可读结果。随阶段增加领域模块。
+
+## 约束与机械装配
+
+src/multibody/joints.ts 在世界坐标系装配逐行约束，用于闭链和带接触的机构。spatial.ts 以父关节排在子关节之前的拓扑序计算树形系统，空间向量上三项为角分量，所有外力矩以对应关节为原点。src/geometry/assembly.ts 将设计坐标下的零件及子装配变换展平到同一参考系，汇总质心，再把各碰撞代理和视图位置平移到质心。模型和几何接口没有渲染依赖。视图由 src/view/cad.ts 生成，爆炸与隐藏只影响检查显示。

@@ -3,7 +3,8 @@ import {results,passed} from '../tests/harness.ts'
 import {testRigid} from '../tests/rigid.ts'
 import {testTennis} from '../tests/tennis.ts'
 import {testContact} from '../tests/contact.ts'
-const stages=[()=>{testRigid();testContact();testTennis()}]
+import {testMultibody} from '../tests/multibody.ts'
+const stages=[()=>{testRigid();testContact();testTennis()},testMultibody]
 const selected=Number(process.argv[2]??0)
 if(selected&& !stages[selected-1])throw Error('Unknown stage')
 stages.forEach((s,i)=>{if(!selected||i===selected-1)s()})

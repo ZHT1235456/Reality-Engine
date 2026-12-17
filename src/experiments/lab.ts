@@ -1,6 +1,7 @@
 import {World} from '../dynamics/world.ts'
 import type {Body} from '../dynamics/body.ts'
 import type {V,Q} from '../math/linear.ts'
+import type {AssemblyModel} from '../geometry/assembly.ts'
 export type Values=Record<string,number>
 export type Input={key:string;label:string;unit:string;initial:number;min:number;max:number;step:number;live?:boolean}
 export const param=(key:string,label:string,unit:string,initial:number,min:number,max:number,step:number,live=false):Input=>({key,label,unit,initial,min,max,step,live})
@@ -10,6 +11,7 @@ export type Visual={id:string;label:string;color:number;style?:string;hidden?:bo
 export type BodyFrame={p:V;q:Q;v:V;w:V;a:V;L:V;mass:number}
 export type Frame={time:number;tick:number;bodies:Record<string,BodyFrame>;values:Values;extra:Values;events:World['events']}
 export type Rig={
+ assemblies?:Record<string,AssemblyModel>
  world:World;primary:Body;visuals:Visual[];before?:(dt:number)=>void;after?:(dt:number)=>void
  read?:()=>Values;extra?:()=>Values;command?:(name:string,arg:number)=>void
 }
