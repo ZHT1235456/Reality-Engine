@@ -1,3 +1,4 @@
+import type {ElevationFrame} from './elevation.ts'
 import {type SensorBundle,type SensorConfig} from './rig.ts'
 import {type LaserSpec,type Sweep,lidarPoint,sampleTime} from './lidar.ts'
 import {type Calibration,type CameraFrame} from './camera.ts'
@@ -9,6 +10,24 @@ export function lastSensors(frames:{sensors?:SensorBundle}[],index=frames.length
   if(b){a.sweep??=b.sweep;a.image??=b.image}
  }
  return a
+}
+export function lastElevation(frames:{sensors?:SensorBundle}[],index=frames.length-1){
+ for(let i=index;i>=0;i--){
+  const m=frames[i]?.sensors?.elevation
+  if(m)return m
+ }
+}
+export function elevationPLY(f:ElevationFrame){
+ const lines:string[]=[]
+ for(let i=0;i<f.mean.length;i++){
+  if(!(f.sigma[i]>0))continue
+  const u=Math.floor(i/f.nz),v=i%f.nz
+  lines.push([f.x0+f.spacing*u,f.mean[i],f.z0+f.spacing*v,f.sigma[i],f.age[i],u,v].join(' '))
+ }
+ return ['ply','format ascii 1.0','comment Reality Engine. Estimated elevation in world m. Y up. Map '+f.id+' t='+f.start+' s',
+  'comment Unobserved cells omitted. Spacing '+f.spacing+' m. Local origin XZ '+f.x0+' '+f.z0,
+  'element vertex '+lines.length,'property double x','property float y','property double z','property float sigma_m','property float age_s',
+  'property uint i','property uint j','end_header',...lines,''].join('\n')
 }
 export function rgbPPM(c:Calibration,f:CameraFrame,right=false){
  const data=right?f.right:f.rgb
@@ -48,6 +67,7 @@ export function sensorFiles(c:SensorConfig,p:SensorBundle,save:(name:string,text
   save(k+'.pgm',depthPGM(c.camera.intrinsics,image))
   save(k+'-reference.pgm',depthPGM(c.camera.intrinsics,image,true))
  }
+ if(p.elevation)save('-map-'+p.elevation.id+'.ply',elevationPLY(p.elevation))
  if(sweep)save('-scan-'+sweep.id+'.ply',sweepPLY(c.laser,sweep))
 }
 /** Raw sensor arrays are binary encoded with their exact element type and

@@ -10,7 +10,7 @@ import {flatRoad,Terrain} from '../environment/terrain.ts'
 import {configuration,worldPoint,read3} from '../multibody/floating.ts'
 import {footPosition,type RobotModel} from '../robotics/anatomy.ts'
 import {Articulated} from '../robotics/dynamics.ts'
-import {LegSensors} from '../sensors/legs.ts'
+import {LegSensors,type Estimation} from '../sensors/legs.ts'
 import {WholeBody} from '../control/wholeBody.ts'
 import type {Walking} from '../control/gait.ts'
 import {scalar,type FieldFrame} from './fields.ts'
@@ -19,13 +19,20 @@ import {channel,param,gravity,type Values,type Rig,type Visual,type Frame,type B
 const DEG=Math.PI/180
 const sum=(a:number[])=>a.reduce((s,x)=>s+x,0)
 const idFor=(i:number)=>i?'link'+i:'base'
+export type WalkingFeedback={
+ waypoints:Pick<Estimation,'range'|'normal'>
+ observe:(obs:Estimation,time:number,request:number)=>number
+ load:(state:Articulated)=>V
+ wetGrip:number
+}
 export class RobotSystem{
+ feedback?:WalkingFeedback
  model:RobotModel;p:Values;plant:Articulated;brain:WholeBody;sense:LegSensors;env:Terrain
  walking:Walking;accelerations:V[];ids:string[];dt:number;initialEnergy:number;initialX:number
  controlTime=0;controlHz:number;rate=0;peakRate=0;airTime=0;longest=0;currentAir=0;minY=Infinity;maxY=-Infinity
  peakTilt=0;peakLoad=0;groundDistance=0;lastCom:V;interrupted=false;emergency=false;tripped=false;fallTime=-1;gaitCrossings=0
- constructor(human:boolean,p:Values,dt:number){
-  const m=this.model=human?buildHuman(p.payload,p.shaft):buildDog(p.payload,p.shaft)
+ constructor(human:boolean,p:Values,dt:number,scout=false){
+  const m=this.model=human?buildHuman(p.payload,p.shaft,scout):buildDog(p.payload,p.shaft,scout)
   this.dt=dt;this.p=p
   const road={...flatRoad(),grip:p.grip,grade:p.grade/100,height:p.bump*.001,location:p.at,halfWidth:p.width/2}
   const stairs=p.rise?{first:p.firstStep,rise:p.rise/1000,pitch:p.tread,count:p.stairs}:undefined
@@ -51,6 +58,10 @@ export class RobotSystem{
   this.controlHz=Math.ceil(480*dt-1e-8)/dt
   this.rate=this.peakRate=Math.ceil(dt*p.rate-1e-8)/dt
  }
+ attachFeedback(f:WalkingFeedback){
+  this.feedback=f
+  Object.assign(this.sense.estimate,f.waypoints)
+ }
  command(name:string){
   const {p,plant:d}=this
   if(name==='jump')this.brain.gait.requestJump(d.time)
@@ -63,7 +74,7 @@ export class RobotSystem{
  step(dt:number){
   const {p,plant:d,walking:cmd,brain,sense,model:m}=this
   const start=d.k,t0=d.time
-  d.env.gravity=[0,-p.g,0];this.env.spec.road.grip=p.grip
+  d.env.gravity=[0,-p.g,0];this.env.spec.road.grip=p.grip*(this.feedback?.wetGrip??1)
   Object.assign(cmd,{speed:this.interrupted?0:p.target,friction:p.mu,gain:p.gain,enabled:!!p.balance&&!this.emergency&&!this.tripped,lift:p.lift*.001})
   let rate=p.rate
   // Resolve rapid loading and joint reversal with additional physical substeps.
@@ -76,6 +87,7 @@ export class RobotSystem{
    const time=t0+i*h
    if(time>=this.controlTime-1e-9){
     const est=sense.observe(d)
+    if(this.feedback)cmd.speed=this.feedback.observe(est,time,this.interrupted?0:p.target)
     if(p.cut&&est.ready&&rotate(est.state.q,Y)[1]<Math.cos(p.cut*DEG)){
      this.tripped=true;cmd.enabled=false
     }
@@ -83,7 +95,8 @@ export class RobotSystem{
     this.controlTime+=1/this.controlHz
    }
    const wind=p.wind,drag=wind?.5*1.225*(m.kind==='dog'?.13:.43)*(wind-d.k[m.torso].vc[2])*Math.abs(wind-d.k[m.torso].vc[2]):0
-   d.step(h,brain.commands,drag?[{link:m.torso,point:d.k[m.torso].p,force:[0,0,drag]}]:[])
+   const load=this.feedback?.load(d)??(drag?[0,0,drag] as V:undefined)
+   d.step(h,brain.commands,load?[{link:m.torso,point:d.k[m.torso].p,force:load}]:[])
    const tilt=Math.acos(clamp(rotate(d.s.q,Y)[1],-1,1))/DEG
    if(tilt>=62&&this.fallTime<0)this.fallTime=d.time
    this.peakTilt=Math.max(tilt,this.peakTilt)

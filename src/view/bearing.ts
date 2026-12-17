@@ -9,7 +9,7 @@ import {rotate,X} from '../math/linear.ts'
  * body X axis projected into the XZ plane. The fixed graduation is in degrees. */
 export function bearing(parent:T.Group,lab:Lab){
  const id=lab.def.id,road=lab.rig.terrain
- if(!['aerial','uav','takeoff','ugv','landing','usv','quadruped','humanoid'].includes(id)||!spectral())return
+ if(!['aerial','uav','takeoff','ugv','landing','usv','trail','stair','quadruped','humanoid'].includes(id)||!spectral())return
  const r=road?(id==='ugv'?.635:.59):id==='usv'?1.12:(lab.p.radius??.235)+.038
  const size=r*2.24,group=new T.Group()
  const palette=theme()

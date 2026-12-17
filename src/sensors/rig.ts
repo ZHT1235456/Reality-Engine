@@ -5,8 +5,8 @@ import {type Pose,type Geometry} from '../geometry/shapes.ts'
 import {type V,sub} from '../math/linear.ts'
 import {referenceStereo} from './stereo.ts'
 
-export type SensorBundle={image?:CameraFrame;sweep?:Sweep}
-export type SensorConfig={camera:CameraSpec;laser:LaserSpec;objects:string[];host:string}
+export type SensorBundle={image?:CameraFrame;sweep?:Sweep;elevation?:import('./elevation.ts').ElevationFrame}
+export type SensorConfig={mapSpacing?:number;camera:CameraSpec;laser:LaserSpec;objects:string[];host:string}
 export type MountedSensors={config:SensorConfig;read:()=>SensorBundle|undefined}
 export type SensorOptions={noise:number;rate:number;latency:number;loss:number;columns:number;resolution:number;mode:number;quality?:number;seed:number;exposure:number}
 export function sensorSpecs(camera:Pose,laser:Pose,baseline:number,p:SensorOptions){
@@ -71,7 +71,8 @@ export class Perception{
 export function estimateRecording(s:SensorConfig,seconds:number,hz:number){
  const pixels=s.camera.intrinsics.width*s.camera.intrinsics.height,lasers=s.laser.columns
  const images=1+Math.ceil(seconds*s.camera.hz),scans=1+Math.ceil(seconds*s.laser.hz)
- return images*pixels*(s.camera.matcher?21:14)+scans*lasers*(7*8+s.laser.angles.length*14)+seconds*hz*9500
+ const maps=s.mapSpacing?(images+scans)*Math.ceil(1.87/s.mapSpacing)*Math.ceil(1.12/s.mapSpacing)*12:0
+ return maps+images*pixels*(s.camera.matcher?21:14)+scans*lasers*(7*8+s.laser.angles.length*14)+seconds*hz*9500
 }
 export function fixedWorld(surfaces:{shape:Geometry;appearance:Finish}[]){
  const s=new OpticalWorld()

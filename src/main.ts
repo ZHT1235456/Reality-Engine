@@ -15,7 +15,7 @@ import './ui/volume.css'
 import {VolumeTools} from './ui/volume.ts'
 import {SensorDesk} from './ui/sensing.ts'
 import {estimateRecording} from './sensors/rig.ts'
-import {lastSensors,depthPGM,rgbPPM,sweepPLY} from './sensors/export.ts'
+import {lastElevation,elevationPLY,lastSensors,depthPGM,rgbPPM,sweepPLY} from './sensors/export.ts'
 import {desktop,attachDesktop,saveNative} from './ui/desktop.ts'
 import {theme,themes,restoreTheme,setTheme,type Theme} from './ui/themes.ts'
 import {el,icon,btn,layout} from './ui/layout.ts'
@@ -137,6 +137,11 @@ const modes=sel('mode').innerHTML
 function fieldModes(newScene:boolean){
  const menu=sel('mode'),grid=lab.rig.grid,was=menu.value
  menu.innerHTML=modes
+ if(lab.rig.sensors?.config.mapSpacing){
+  menu.add(new Option('观测高程 · 落足点','map:height'))
+  menu.add(new Option('高程标准差','map:sigma'))
+  menu.add(new Option('观测年龄','map:age'))
+ }
  if(lab.def.id==='aerial')menu.add(new Option('组合导航 · 2σ','navigation'))
  if(grid){
   if(grid.owner&&!grid.overlay&&!lab.rig.visuals.some(v=>v.id!==grid.owner&&v.id!=='floor'&&lab.w.get(v.id).mass>0)){
@@ -153,7 +158,7 @@ function fieldModes(newScene:boolean){
  view.mode=menu.value as Mode
 }
 function drawLegend(){
- const m=view.field?.legend,e=el('legend')
+ const m=view.elevation?.legend??view.field?.legend,e=el('legend')
  const active=view.mode==='navigation'&&!!view.guidance
  const change=e.hidden===(!!m||active)
  e.classList.toggle('navlegend',active)
@@ -419,11 +424,16 @@ function download(ext:string,content:string){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:'application/octet-stream'}))
  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
-function sensorData(what:'cloud'|'image'|'right'|'sensor'|'depth'|'truth'){
+function sensorData(what:'map'|'cloud'|'image'|'right'|'sensor'|'depth'|'truth'){
  const c=lab.rig.sensors?.config
  if(!c)return
  const {image,sweep}=lastSensors(frames,index)
  if(what==='sensor')return download('-calibration.json',JSON.stringify(c,null,2))
+ if(what==='map'){
+  const m=lastElevation(frames,index)
+  if(!m)return notify('尚未收到有效的高程观测。')
+  return download('-map-'+m.id+'.ply',elevationPLY(m))
+ }
  if(what==='cloud'){
   if(!sweep)return notify('尚未收到完整扫描。请先在感知视图中采集。')
   return download('-scan-'+sweep.id+'.ply',sweepPLY(c.laser,sweep,el('deskew').classList.contains('active')))
@@ -443,6 +453,7 @@ pop('export','exports',[
  ['expRight','右目图 · PPM',()=>sensorData('right')],
  ['expDepth','测量深度 · PGM',()=>sensorData('depth')],
  ['expTruth','真值深度 · PGM',()=>sensorData('truth')],
+ ['expMap','观测高程 · PLY',()=>sensorData('map')],
  ['expCloud','点云 · PLY',()=>sensorData('cloud')],
  ['expSensor','传感器标定 · JSON',()=>sensorData('sensor')]
 ])

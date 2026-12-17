@@ -38,6 +38,7 @@ for(let i=0;i<jobs.length;i++)for(let j=0;j<n;j++){
    if(incoming){
     if(!keep)arrivals.push({tick:t,time:l.w.time,sensors:incoming})
     if(incoming.image)seen.image=incoming.image
+    if(incoming.elevation)seen.elevation=incoming.elevation
     if(incoming.sweep)seen.sweep=incoming.sweep
     if(record==='all')sensorFiles(sensors.config,incoming,save)
    }

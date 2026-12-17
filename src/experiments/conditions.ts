@@ -4,6 +4,12 @@ import {parameters} from './lab.ts'
 type Condition=[string,Values]
 const flight:Condition[]=[['定点悬停',{}],['稳定侧风 · 5 m/s',{wind:5}],['水平移位 · 1 m',{goalX:1}],['偏载 · 20 mm',{shift:20}],['有噪声观测',{noise:1}]]
 export const conditions:Record<string,Condition[]>={
+ trail:[['起伏 · 双传感器',{}],['平面控制对照',{vision:0}],['主动测距 · 仅相机',{source:1}],['扇扫 · 仅雷达',{source:2}],
+  ['碎石 · 24 mm',{bump:0,stones:24}],['连续上阶 · 30 mm',{bump:0,rise:30,policy:1}],['上坡 · 12%',{bump:0,grade:12}],
+  ['湿路 · 横风',{rain:40,film:.62,wind:4,gust:.8}],['光学丢帧 80%',{loss:80}],['强衰减 · 停步',{visibility:.42}]],
+ stair:[['感知上阶 · 30 mm',{}],['平面控制对照',{vision:0}],['下阶 · 30 mm',{rise:-30}],['上阶 · 40 mm',{rise:40}],['下阶 · 40 mm',{rise:-40}],
+  ['上阶 · 60 mm',{rise:60}],['仅相机',{source:1}],['仅扇扫',{source:2}],['完全失去测距',{loss:100}],
+  ['光学延迟 · 250 ms',{latency:250}],['负载 · 1 kg',{payload:1}]],
  absorber:[['双臂 · 8 Hz',{}],['单梁 · 8 Hz',{twin:0}],['单梁 · 自由衰减',{twin:0,amplitude:0,pull:12}],['双臂 · 自由衰减',{amplitude:0,pull:12}],['低阶受迫 · 5.85 Hz',{frequency:5.85}],['高阶受迫 · 10.25 Hz',{frequency:10.25}],['接头内移 · 80 mm',{inset:80}],['弹性接头 · 20 kN/m',{stiffness:20}],['配重内移 · 35 mm',{arm:215}]],
  spin:[['接近一阶共振',{}],['原长机臂 · 158 mm',{length:158}],['平衡转子',{offset:0}],['高阻尼 · 6%',{damping:6}],['缓升速过共振',{rate:980,rpm:6300}],['迅速升速',{rate:22000,rpm:6300}],['仪器削顶 · 8 g',{range:8}],['越过小挠度边界',{damping:.5,offset:36,rpm:5200}]],
  thermal:[['恒流放电 · 20 A',{}],['恒功率 · 420 W',{mode:1,watts:420}],['极耳接触异常',{tab:16,amps:28}],['2 号容量衰减',{capacity:63}],['热启动 · 64 °C',{initialT:64,cool:42}],['恒流充电 · 6 A',{amps:-6,initialSOC:76}],['低温 · 内阻敏感性',{reading:1,initialT:-8,ambient:-8}],['粗网格对照',{resolution:1}]],

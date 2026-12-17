@@ -153,6 +153,7 @@ export class SensorDesk{
   this.k=lab.rig.sensors?.config
   this.image=this.scan=this.focus=undefined
   for(const id of ['expImage','expRight','expDepth','expTruth','expCloud','expSensor'])el(id).hidden=!this.k||id==='expRight'&&!this.k.camera.matcher
+  el('expMap').hidden=!this.k?.mapSpacing
   if(!this.k)return
   el('sensing').querySelector('.scopes')!.scrollTop=0
   this.dt=lab.dt
@@ -163,7 +164,9 @@ export class SensorDesk{
   this.choose(visible.includes(this.layer)?this.layer:'rgb')
   set('sensorTag',c.matcher?'STEREO':'RGB-D')
   set('cameraName',c.matcher?'双目相机 · '+c.matcher.directions+' 路':'深度相机')
-  set('laserName',s.angles.length+' 线激光雷达')
+  set('laserName',s.angles.length+' 线'+(s.sector?'扇扫雷达':'激光雷达'))
+  for(const option of mode('pastLaser').options)option.textContent=option.value+(s.sector?' 帧':' 圈')
+  mode('pastLaser').setAttribute('aria-label',s.sector?'累积扇扫帧数':'累积扫描圈数')
   set('opticFormat',c.intrinsics.width+' × '+c.intrinsics.height+' · '+c.hz+' Hz')
   set('spinFormat',s.columns+' × '+s.angles.length+' · '+s.hz+' Hz')
   const o=el<HTMLCanvasElement>('optic'),l=el<HTMLCanvasElement>('spin')
@@ -217,8 +220,8 @@ export class SensorDesk{
    set(id+'Time',packet?'#'+px(packet.id)+'   '+clock(packet.end):'等待采样')
   }
   el('recordSpin').hidden=!!sweep
-  if(!sweep)set('recordSpin',v.laserDrops?'采集下一圈':'采集首圈')
-  if(!sweep)set('spinNo',v.laserDrops?'整圈丢失 · 等待下圈':'等待首圈扫描')
+  if(!sweep)set('recordSpin',k.laser.sector?'采集扇扫帧':v.laserDrops?'采集下一圈':'采集首圈')
+  if(!sweep)set('spinNo',k.laser.sector?'等待扇扫帧':v.laserDrops?'整圈丢失 · 等待下圈':'等待首圈扫描')
   if(!image)set('opticNo',v.cameraDrops?'图像丢失 · 等待新帧':'等待相机帧')
   set('opticQuality',!image?'':this.layer==='right'?'测深基于左目':v.depthCoverage.toFixed(1)+'% · '+(v.depthValid?v.depthMAE.toFixed(1)+' mm':'—'))
   set('spinQuality',!sweep?'':v.laserHits+' 点 · '+(v.laserHits?v.laserMAE.toFixed(1)+' mm':'—'))

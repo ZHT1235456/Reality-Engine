@@ -3,7 +3,8 @@ import type {Pose} from '../geometry/shapes.ts'
 import {type RangeSpec,type Timed,type StreamSpec,type OpticalWorld,attach,sampleDistance,interpolate,Transport} from './optics.ts'
 import {Random} from './sample.ts'
 export type LaserSpec=StreamSpec&{
- mount:Pose;columns:number;angles:number[];range:RangeSpec;drift:number
+ /** Optional forward sector. Column centers span the open interval ±sector/2. */
+ sector?:number;mount:Pose;columns:number;angles:number[];range:RangeSpec;drift:number
 }
 export type MeasuredSweep=Timed&{range:Float32Array;intensity:Float32Array}
 export type Sweep=MeasuredSweep&{
@@ -12,7 +13,7 @@ export type Sweep=MeasuredSweep&{
 export function laserRay(spec:LaserSpec,i:number):V{
  const n=spec.angles.length
  // From rear through left and forward to the right. Simultaneous vertical channels.
- const az=2*Math.PI*(Math.floor(i/n)/spec.columns-.5),el=spec.angles[i%n]
+ const az=spec.sector?spec.sector*((Math.floor(i/n)+.5)/spec.columns-.5):2*Math.PI*(Math.floor(i/n)/spec.columns-.5),el=spec.angles[i%n]
  return [Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el)]
 }
 export function rayPose(s:Sweep,column:number):Pose{
@@ -38,6 +39,7 @@ export class Scanner{
  next=0;current:Sweep;biases:Float64Array
  constructor(spec:LaserSpec,seed:number){
   this.spec=spec;this.stream=new Transport(spec,seed+1);this.rng=new Random(seed)
+  if(spec.sector!==undefined&&!(spec.sector>0&&spec.sector<=2*Math.PI))throw RangeError('Invalid scanner field of view')
   if(!(Number.isSafeInteger(spec.columns)&&spec.columns>=4&&spec.angles.length>0&&spec.columns*spec.angles.length<=1e6))throw RangeError('Invalid scanner')
   this.biases=new Float64Array(spec.angles.length)
   this.current=empty(spec,0)

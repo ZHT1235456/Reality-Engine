@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {terrainHeight,type TerrainSpec} from '../environment/terrain.ts'
+import {terrainAxes,terrainHeight,type TerrainSpec} from '../environment/terrain.ts'
 import {linearRGB,pigment,srgb} from '../sensors/optics.ts'
 import {mesh,texture} from './resources.ts'
 import {theme,spectral,themes} from '../ui/themes.ts'
@@ -56,18 +56,12 @@ function instrumentTrack(){
  map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping
  return map
 }
-function points(values:number[]){
- const result=Array.from(new Set(values.map(v=>Math.round(v*1e8)*1e-8)))
- return result.sort((a,b)=>a-b)
-}
 export function buildTerrain(parent:T.Group,spec:TerrainSpec){
- const {extent:r,road,soil:s}=spec
- const ax=[-r,-2,0,2,r],az=[-r,-2,-1,0,1,2,r]
+ const {soil:s}=spec
  if(spec.stairs){
   const s=spec.stairs
   for(let j=0;j<s.count;j++){
    const x=s.first+j*s.pitch
-   ax.push(x-.006,x-.000001,x+.000001,x+.006)
    // Mark the measured tread edge and shade the riser; neither changes collision.
    const high=Math.max(s.rise*(j+1),s.rise*j)
    const band=new T.MeshBasicMaterial({color:theme().mark,transparent:true,opacity:.7,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2})
@@ -79,19 +73,7 @@ export function buildTerrain(parent:T.Group,spec:TerrainSpec){
    }
   }
  }
- if(spec.stones){
-  for(let i=0;i<=300;i++)ax.push(.34+i*.017)
-  for(let j=-45;j<=45;j++)az.push(.017*j)
- }
- if(road.height){
-  for(let i=-40;i<=40;i++)ax.push(road.location+road.halfWidth*i/40)
-  if(road.single)for(let i=-9;i<=9;i++)az.push(.01*i)
- }
- if(s){
-  for(let i=-1;i<=2*s.nx-1;i++)ax.push(s.x0+i*.5*s.dx)
-  for(let j=-1;j<=2*s.nz-1;j++)az.push(s.z0+j*.5*s.dx)
- }
- const xs=points(ax),zs=points(az),indices:number[]=[],position:number[]=[],uv:number[]=[],n=zs.length
+ const {xs,zs}=terrainAxes(spec),indices:number[]=[],position:number[]=[],uv:number[]=[],n=zs.length
  const mat=new T.MeshStandardMaterial({map:spec.style==='range'?instrumentTrack():asphalt(!!s||!!spec.stones),roughness:.985,metalness:.035,envMapIntensity:.04,side:T.DoubleSide})
  if(spec.style==='lab')mat.color.setHex(theme().grid)
  for(let i=0;i<xs.length;i++)for(let j=0;j<n;j++){

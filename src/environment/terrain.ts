@@ -150,3 +150,34 @@ export class Terrain{
   return {dz,derivative}
  }
 }
+
+/** Sample lattice shared by ray tracing and rendering. The terrain
+ * mechanics still use the analytic steps and differentiable bed. */
+function points(values:number[]){
+ const result=Array.from(new Set(values.map(v=>Math.round(v*1e8)*1e-8)))
+ return result.sort((a,b)=>a-b)
+}
+export function terrainAxes(spec:TerrainSpec){
+ const {extent:r,road,soil:s}=spec
+ const ax=[-r,-2,0,2,r],az=[-r,-2,-1,0,1,2,r]
+ if(spec.stairs){
+  const s=spec.stairs
+  for(let j=0;j<s.count;j++){
+   const x=s.first+j*s.pitch
+   ax.push(x-.006,x-.000001,x+.000001,x+.006)
+  }
+ }
+ if(spec.stones){
+  for(let i=0;i<=300;i++)ax.push(.34+i*.017)
+  for(let j=-45;j<=45;j++)az.push(.017*j)
+ }
+ if(road.height){
+  for(let i=-40;i<=40;i++)ax.push(road.location+road.halfWidth*i/40)
+  if(road.single)for(let i=-9;i<=9;i++)az.push(.01*i)
+ }
+ if(s){
+  for(let i=-1;i<=2*s.nx-1;i++)ax.push(s.x0+i*.5*s.dx)
+  for(let j=-1;j<=2*s.nz-1;j++)az.push(s.z0+j*.5*s.dx)
+ }
+ return {xs:points(ax),zs:points(az)}
+}

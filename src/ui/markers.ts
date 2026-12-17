@@ -36,6 +36,9 @@ export class Markers{
     {id:'ship',part:'右舷甲板 · 旋锁盖 1',title:'右舷',signal:'starboard',unit:'L',digits:2})
   }else if(id==='ugv'){
    for(const i of [1,3])marks.push({id:'wheel'+i,title:i===1?'右前':'右后',signal:'load'+i,unit:'N',digits:1})
+  }else if(id==='trail'||id==='stair'){
+   marks.push({id:l.rig.sensors!.config.host,part:'扇扫测距 · 光窗',title:'测距',signal:'laserHits',unit:'点',digits:0})
+   marks.push(id==='trail'?{id:'link12',title:'后膝',signal:'knee3',unit:'N·m',digits:1}:{id:'link4',title:'左膝',signal:'knee0',unit:'N·m',digits:1})
   }else if(id==='quadruped'){
    for(const i of [1,3])marks.push({id:'link'+(3*i+3),title:i===1?'前膝':'后膝',signal:'knee'+i,unit:'N·m',digits:1})
   }else if(id==='humanoid'){
@@ -67,7 +70,7 @@ export class Markers{
    e.node.hidden=true
    if(!visible||!Number.isFinite(value)||!e.object.visible||!v.objects.get(e.id)?.visible)continue
    const assembly=v.lab.rig.assemblies?.[e.id]
-   if(assembly&&e.id.startsWith('link'))e.object.localToWorld(point.set(...assembly.props.center).negate())
+   if(assembly&&!e.part&&e.id.startsWith('link'))e.object.localToWorld(point.set(...assembly.props.center).negate())
    else e.object.getWorldPosition(point)
    if(e.id.startsWith('wheel'))point.add(new T.Vector3(0,0,.043).applyQuaternion(e.object.quaternion))
    point.project(v.camera)

@@ -5,12 +5,13 @@ import {theme} from './themes.ts'
 import type {Channel,Frame,Experiment,Action} from '../experiments/lab.ts'
 
 const preferred:Record<string,string[]>={
+ trail:['comV','available','mapMAE','tilt'],stair:['distance','available','planError','tilt'],
  absorber:['dynamic','f1','f2','absorber'],spin:['rpm','tipZ','spectrum','modeHz'],thermal:['peak','current','voltage','weakest'],endurance:['y','lift','minV','driveGain'],aerial:['y','estError','attError','power'],survey:['vx','stopGap','estError','laserHits'],usv:['surge','roll','draft','liters'],
  quadruped:['comV','height','support','torque'],humanoid:['comV','distance','tilt','support'],
  uav:['y','rpm','lift','soc'],takeoff:['y','speed','rpm','soc'],ugv:['vx','distance','normal','tilt'],
  landing:['y','peak','armSet','fractures'],prop:['rpm','force','power','amps']
 }
-export const printSignal=(c:Channel,v:number)=>(c.key==='first'||c.key==='toi'||['stopGap','trueGap','laserAge','imageAge','gpsAge','gpsError','ageAtDetection','gnssAge','uwbAge','imuAge'].includes(c.key)&&v===-1)&&v<0?'—':format(v,c.digits)
+export const printSignal=(c:Channel,v:number)=>(c.key==='first'||c.key==='toi'||['stopGap','trueGap','laserAge','imageAge','gpsAge','gpsError','ageAtDetection','mapAge','gnssAge','uwbAge','imuAge'].includes(c.key)&&v===-1)&&v<0?'—':format(v,c.digits)
 function context(el:HTMLCanvasElement){
  const w=el.clientWidth,h=el.clientHeight
  if(!w||!h)return
@@ -27,7 +28,7 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
  const channels=[...new Set([...list,...d.channels])].slice(0,4)
  const loads=el('supportLoads')
  const energy=d.id==='thermal'||d.id==='endurance'
- const feet=energy?['01','02','03','04']:d.id==='quadruped'?['左前','右前','左后','右后']:d.id==='humanoid'?['左足','右足']:d.id==='ugv'?['左前','右前','左后','右后']:d.id==='usv'?['左舷','右舷']:[]
+ const feet=energy?['01','02','03','04']:(d.id==='quadruped'||d.id==='trail')?['左前','右前','左后','右后']:(d.id==='humanoid'||d.id==='stair')?['左足','右足']:d.id==='ugv'?['左前','右前','左后','右后']:d.id==='usv'?['左舷','右舷']:[]
  const base=energy?'cellV':d.id==='usv'?'water':d.id==='ugv'?'load':'foot'
  loads.hidden=!feet.length
  loads.innerHTML=feet.length?'<div><span>'+(energy?'电芯电压':base==='water'?'舱内积水':base==='load'?'轮胎载荷':'足底载荷')+'</span><b></b><small>'+(energy?'V':base==='water'?'L':'N')+'</small></div>'+feet.map((l,i)=>'<button title="'+(energy?'查看片压':'查看载荷')+' · '+l+'"><span>'+l+'</span><i><i></i></i><strong>'+i+'</strong></button>').join(''):''
@@ -49,6 +50,10 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
  })
  return (frames:Frame[],i:number)=>{
   const scheme=theme(),m=frames[i].values
+  if(d.id==='trail'||d.id==='stair'){
+   const text=m.blind?'建图已暂停 · 保留传感器采集':!m.mapEnabled?'平面基准 · 高程不参与控制':m.mapAge<0&&i>0?'等待地形观测':m.mapAge>.5?'地形观测中断 · '+m.mapAge.toFixed(1)+' s':caption
+   if(description.textContent!==text)description.textContent=text
+  }
   if(d.id==='absorber'){
    const error=m.invalid?'超过小变形范围 · 结果仅供诊断':null
    const title=error??(!m.loadOn?'激励源已关闭':caption)
