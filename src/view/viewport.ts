@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {fixtureMaterial,ScanOverlay} from './range.ts'
-import {Bathymetry} from './bathymetry.ts'
+import {Bathymetry,surveyBed} from './bathymetry.ts'
 import {ElevationView} from './elevation.ts'
 import {Guidance} from './guidance.ts'
 import {OceanView} from './ocean.ts'
@@ -91,7 +91,7 @@ export class Viewport{
   const right=panel?document.getElementById('right')!.getBoundingClientRect().left:w
   const left=full||w<680?0:space==='sim'?Math.min(w*.18,284):Math.min(w*.09,150)
   const legend=document.getElementById('legend')
-  const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)+((this.mode.startsWith('map:')||this.mode==='navigation'||this.mode.startsWith('glyph:')||this.mode.startsWith('field:'))&&legend&&w>=880?62:0)
+  const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)+((this.mode.startsWith('sonar:')||this.mode.startsWith('map:')||this.mode==='navigation'||this.mode.startsWith('glyph:')||this.mode.startsWith('field:'))&&legend&&w>=880?62:0)
   const bottom=full?h:document.querySelector('.viewbar')!.getBoundingClientRect().top
   const width=right-left,room=bottom-top
   const cx=(left+right)/2,cy=(top+bottom)/2
@@ -134,7 +134,7 @@ export class Viewport{
    for(const c of b.colliders){
     if(c.shape.kind==='plane')continue
     if(!custom){
-     const m=mesh(shell,primitive(c.shape),v.style==='ball'?testBall(v.color):lab.rig.sensors?fixtureMaterial(v.color,v.style):finish(v.color),c.offset)
+     const m=mesh(shell,primitive(c.shape),v.id==='shelf'||v.id==='slope'?surveyBed():v.style==='ball'?testBall(v.color):lab.rig.sensors?fixtureMaterial(v.color,v.style):finish(v.color),c.offset)
      m.quaternion.set(...c.q)
     }
     const cmesh=mesh(coll,primitive(c.shape,false),new T.MeshBasicMaterial({color:0x62eddb,wireframe:true,transparent:true,opacity:.7}),c.offset)

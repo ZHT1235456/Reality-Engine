@@ -319,6 +319,6 @@ export class SensorDesk{
    const node=el('sampleHelp')
    if(node.dataset.msg!==msg){node.innerHTML=icon('Crosshair')+' '+msg;node.dataset.msg=msg}
   }
-  scan.show(this.bathView?{...this.flags,cloud:false}:this.flags,sweep,image,frames,index,this.probe(sweep,image))
+  scan.show(this.bathView?{...this.flags,cloud:false}:this.flags,sweep,this.bathView?undefined:image,frames,index,this.probe(sweep,image))
  }
 }

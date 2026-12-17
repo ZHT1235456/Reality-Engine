@@ -105,6 +105,14 @@ on('benchReport',async()=>{
   if(host.isConnected)await showBenchmarks(host,def.id,(id,params)=>{dialog.close();openScene(id,params)})
  }catch(e){host.textContent=String(e)}
 })
+on('sailingReport',async()=>{
+ modal('科学验证　/　实航与测深','<div id="waterReport">读取本地记录…</div>')
+ const host=el('waterReport')
+ try{
+  const {showSailing}=await import('./ui/sailing.ts')
+  if(host.isConnected)await showSailing(host,def.id,(id,params)=>{dialog.close();openScene(id,params)})
+ }catch(e){host.textContent=String(e)}
+})
 on('walkingReport',async()=>{
  modal('科学验证　/　步态与定位','<div id="walkReport">读取本地记录…</div>')
  const host=el('walkReport')
@@ -191,7 +199,7 @@ function drawLegend(){
  if(!m)return
  const val=(v:number)=>v===0?'0':String(+v.toPrecision(4))
  e.querySelector('span')!.textContent=m.label+(m.unit?' · '+m.unit:'')
- e.title=view.field?.volume&&view.mode==='glyph:flow'?'颜色表示热流密度，箭长按当前全场幅值的四次方根缩放。':''
+ e.title=view.mode.startsWith('sonar:')?'海床等深线间距 0.1 m。亮点为当前回波，淡点为此前 38 帧。水深以静水面为零。':view.field?.volume&&view.mode==='glyph:flow'?'颜色表示热流密度，箭长按当前全场幅值的四次方根缩放。':''
  const [lo,hi]=e.querySelectorAll('b')
  lo.textContent=val(m.lo);hi.textContent=val(m.hi)
  e.querySelector('i')!.style.background=m.lo!==m.hi?'linear-gradient(90deg,'+m.colors.join(',')+')':m.colors[0]

@@ -93,3 +93,24 @@ export class Bathymetry{
   }
  }
 }
+
+/** World Y isolines on the actual collision surface. No vertex displacement. */
+export function surveyBed(){
+ const material=new T.MeshStandardMaterial({color:0x0b1823,metalness:.03,roughness:.95,envMapIntensity:.16})
+ material.customProgramCacheKey=()=> 'depth-lines'
+ material.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 bedXYZ;\n'+s.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\n bedXYZ=(modelMatrix*vec4(position,1.)).xyz;')
+  s.fragmentShader=`varying vec3 bedXYZ;
+   float contour(float coord,float size){
+    float w=fwidth(coord);
+    return (1.-smoothstep(.01*size,size,abs(fract(coord+.5)-.5)/max(1.e-6,w)))*smoothstep(.00001,.0001,w);
+   }
+   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    float band=.55*contour(10.*bedXYZ.y,1.12)+.85*contour(2.*bedXYZ.y,1.5);
+    float plan=.27*(contour(bedXYZ.z,1.)+contour(bedXYZ.x,1.));
+    diffuseColor.rgb+=vec3(.021,.044,.073)*(band+plan);
+   `)
+ }
+ return material
+}

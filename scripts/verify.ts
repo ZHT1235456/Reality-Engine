@@ -21,6 +21,7 @@ import {testPotential} from '../tests/potential.ts'
 import {testAir,testOptics} from '../tests/optics.ts'
 import {testEstimation} from '../tests/estimation.ts'
 import {testSurvey} from '../tests/survey.ts'
+import {testSonar} from '../tests/sonar.ts'
 import {testWater} from '../tests/water.ts'
 import {testManeuver} from '../tests/maneuver.ts'
 import {testRegistration} from '../tests/registration.ts'
@@ -33,7 +34,7 @@ import {testEnergy} from '../tests/energy.ts'
 import {testHeat} from '../tests/heat.ts'
 import {testAerial} from '../tests/aerial.ts'
 import {testInertial} from '../tests/inertial.ts'
-const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testHydro();testResistance();testPotential();testMarine()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver()}]
+const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testHydro();testResistance();testPotential();testMarine()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()}]
 const selected=Number(process.argv[2]??0)
 if(selected&& !stages[selected-1])throw Error('Unknown stage')
 stages.forEach((s,i)=>{if(!selected||i===selected-1)s()})

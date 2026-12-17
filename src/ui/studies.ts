@@ -1,3 +1,4 @@
+import {routePlot,type RoutePlot} from './route-plot.ts'
 import {benchPlot,type Point,type BenchPlot} from './bench-plot.ts'
 import './studies.css'
 import type {Values} from '../experiments/lab.ts'
@@ -11,7 +12,7 @@ type ThrustPoint={curve:string;pct:number;observed:number;predicted:number;refer
 type MotorReport={thrust:{settings:{curve:string;held:Stats;heldReference:Stats;ratio:number}[];summary:{held:Stats};held:ThrustPoint[]};
  signals:{scores:{id:string;quality:string;timestamp:string;run:string;measured:{df:number;peak:number;rms:number;centroid:number};bins:number[]}[]}}
 type SpinReport={results:{input:Values;rpm:number;zAC:number;final:ReturnType<SpinBench['values']>}[]}
-type Sheet={title:string;sub:string;stats:[string,string][];chart:BenchPlot;note:string;ref:string;open?:[string,Values]}
+type Sheet={title:string;sub:string;stats:[string,string][];note:string;ref:string;open?:[string,Values]}&({chart:BenchPlot}|{route:RoutePlot})
 export type Study={tab:string;name:string;options:string[];render:(i:number)=>Sheet}
 const paper='Özer 等　·　Shock and Vibration　2015　/　10.1155/2015/154892　/　CC BY　图线读数'
 const rig='Albaraj 等　·　Zenodo　/　10.5281/zenodo.24144742　/　CC BY 4.0　换算及频谱处理'
@@ -106,7 +107,9 @@ export function showStudies(host:HTMLElement,list:Study[],initial:number,open:Op
   host.querySelector('p')!.textContent=d.note;host.querySelector('.bx-source small')!.textContent=d.ref
   launch.hidden=!d.open
   launch.onclick=()=>{if(d.open)open(...d.open)}
-  dispose?.();dispose=benchPlot(host.querySelector('.bx-view')!,d.chart)
+  dispose?.()
+  const node=host.querySelector<HTMLElement>('.bx-view')!
+  dispose='route' in d?routePlot(node,d.route):benchPlot(node,d.chart)
  }
  change(initial)
 }

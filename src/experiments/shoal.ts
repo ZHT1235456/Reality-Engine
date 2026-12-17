@@ -156,9 +156,9 @@ const variable=(key:string,initial?:number)=>{
 export const shoal:Experiment={
  id:'shoal',stage:8,name:'浅滩测绘与避险',category:'水下测量',description:'M-140S  /  195 束前视测深 · 双体船跟线、限速与倒车制动',
  sensors:true,hz:120,rates:[120,240],duration:12,follow:true,
- camera:()=>({eye:[1.45,.96,2.32],look:[.12,-.07,0],span:3.9,followOffset:[.18,-.21,0]}),
+ camera:()=>({eye:[1.65,1.14,2.89],look:[.12,-.08,0],span:3.9,followOffset:[.16,-.2,0]}),
  inputs:[
-  {...param('policy','导航反馈','',3,0,3,1),choices:['航向保持','航线跟踪','航线 + 测深','航线 + 测深 + 雷达']},
+  {...param('policy','导航反馈','',3,0,3,1),choices:['航向保持','航线跟踪','跟线与测深','测深与雷达避险']},
   variable('target',1.15),param('track','航线横向偏移','m',0,-.7,.7,.025,true),
   param('reserve','船底预留净空','mm',110,25,300,5),param('decel','规划减速度','m/s²',.74,.2,2,.02),
   {...variable('depth',1.35),max:1.7,min:.36},variable('shoal',.085),variable('wall'),
