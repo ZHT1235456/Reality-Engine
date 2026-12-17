@@ -1,0 +1,196 @@
+import * as T from 'three'
+import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
+import {illuminate,floorGrid,dropBench} from './studio.ts'
+import {mesh,primitive,finish,testBall,dispose} from './resources.ts'
+import type {Lab,Frame} from '../experiments/lab.ts'
+import type {V} from '../math/linear.ts'
+
+export type Mode='solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'
+export class Viewport{
+ scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,.001,200)
+ renderer:T.WebGLRenderer;controls:OrbitControls;host:HTMLElement
+ lights:(target:V,span:number)=>void;world=new T.Group()
+ objects=new Map<string,T.Group>()
+ shells=new Map<string,T.Group>();colliders=new Map<string,T.Group>()
+ paths=new Map<string,T.Line>()
+ vectors=new Map<string,T.ArrowHelper>()
+ helpers=new Map<string,T.AxesHelper>()
+ stage=new T.Group()
+ mode:Mode='solid';follow=false;traces=true;grid=true
+ lab!:Lab;primary='';span=1;eye:V=[1,1,1];look:V=[0,0,0]
+ selected='';onPick?:(id:string)=>void;onMeasure?:(length:number)=>void
+ boxHelper=new T.Box3Helper(new T.Box3(),0x6feed7)
+ measuring=false;start?:T.Vector3;measureLine?:T.Line
+ ray=new T.Raycaster();pointer=new T.Vector2();dirty=true;lastFrame?:Frame
+ axesCanvas:HTMLCanvasElement;contactArrows:T.ArrowHelper[]=[]
+ constructor(host:HTMLElement,axes:HTMLCanvasElement){
+  this.host=host;this.axesCanvas=axes
+  this.renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'})
+  this.renderer.setPixelRatio(Math.min(1.75,devicePixelRatio));this.renderer.shadowMap.enabled=true
+  this.renderer.shadowMap.type=T.PCFShadowMap;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.04
+  this.renderer.outputColorSpace=T.SRGBColorSpace
+  this.renderer.domElement.className='viewport'
+  host.prepend(this.renderer.domElement)
+  this.controls=new OrbitControls(this.camera,this.renderer.domElement)
+  this.controls.enableDamping=true;this.controls.dampingFactor=.15;this.controls.maxPolarAngle=Math.PI*.498
+  this.controls.addEventListener('change',()=>{this.dirty=true})
+  this.lights=illuminate(this.scene,this.renderer)
+  this.scene.add(this.world,this.boxHelper);this.boxHelper.visible=false
+  new ResizeObserver(()=>this.resize()).observe(host)
+  this.resize()
+  let x=0,y=0
+  this.renderer.domElement.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY})
+  this.renderer.domElement.addEventListener('pointerup',e=>{
+    if(Math.hypot(x-e.clientX,y-e.clientY)<4&&e.button===0)this.pick(e)
+  })
+ }
+ resize(){
+  const w=this.host.clientWidth,h=this.host.clientHeight
+  if(w&&h){this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.dirty=true}
+ }
+ load(lab:Lab){
+  dispose(this.world);this.world=new T.Group();this.scene.add(this.world)
+  this.contactArrows=[];this.helpers.clear();this.objects.clear();this.shells.clear();this.colliders.clear();this.paths.clear();this.vectors.clear()
+  this.lab=lab;this.primary=lab.rig.primary.id;this.selected='';this.lastFrame=undefined
+  this.measureLine=undefined;this.start=undefined
+  const {eye,look,span}=lab.def.camera(lab.p)
+  this.eye=eye;this.look=look;this.span=span;this.lights(look,span)
+  this.camera.near=Math.max(1e-5,span*.0004);this.camera.far=span*60;this.camera.updateProjectionMatrix()
+  this.controls.minDistance=span*.025;this.controls.maxDistance=span*8
+  this.stage=new T.Group();this.world.add(this.stage)
+  const grid=floorGrid(this.stage,span)
+  if(lab.def.id==='incline'){grid.plane.visible=false;grid.axes.visible=false}
+  if(lab.def.id==='drop')dropBench(this.stage,lab.p.h,lab.p.r,span)
+  for(const v of lab.rig.visuals){
+   if(v.style==='ground')continue
+   const b=lab.w.get(v.id),g=new T.Group(),shell=new T.Group(),coll=new T.Group()
+   g.name=v.id;g.userData.body=v.id;g.visible=!v.hidden;this.world.add(g);g.add(shell,coll)
+   this.objects.set(v.id,g);this.shells.set(v.id,shell);this.colliders.set(v.id,coll)
+   for(const c of b.colliders){
+    if(c.shape.kind==='plane')continue
+    const m=mesh(shell,primitive(c.shape),v.style==='ball'?testBall(v.color):finish(v.color),c.offset)
+    m.quaternion.set(...c.q)
+    const cmesh=mesh(coll,primitive(c.shape,false),new T.MeshBasicMaterial({color:0x62eddb,wireframe:true,transparent:true,opacity:.7}),c.offset)
+    cmesh.quaternion.set(...c.q);cmesh.castShadow=false
+   }
+   const helper=new T.AxesHelper(span*.09);g.add(helper);this.helpers.set(v.id,helper)
+   const arrow=new T.ArrowHelper(new T.Vector3(0,1,0),new T.Vector3(),1,0x61efc9);this.vectors.set(v.id,arrow);this.world.add(arrow)
+   if(b.mass>0){
+    const line=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:v.id===this.primary?0xfeb066:0x58dacd,transparent:true,opacity:.68}))
+    line.frustumCulled=false;this.paths.set(v.id,line);this.world.add(line)
+   }
+  }
+  this.stage.visible=this.grid;this.setMode(this.mode);this.orient('home');this.update(lab.frame(),[],0)
+ }
+ setMode(mode:Mode){
+  this.mode=mode
+  for(const [id,g] of this.shells){
+   g.visible=mode!=='collision'
+   this.colliders.get(id)!.visible=mode==='collision'
+   this.helpers.get(id)!.visible=mode==='com'
+   g.traverse(o=>{if(o instanceof T.Mesh){
+    const m=o.material as T.MeshStandardMaterial
+    if(!('originalOpacity' in m.userData)){m.userData.originalOpacity=m.opacity;m.userData.originalTransparent=m.transparent;m.userData.originalWrite=m.depthWrite}
+    m.wireframe=mode==='wire';m.transparent=mode==='xray'||m.userData.originalTransparent
+    m.opacity=mode==='xray'?.3:m.userData.originalOpacity
+    m.depthWrite=mode==='xray'?false:m.userData.originalWrite
+   }})
+  }
+  this.dirty=true
+ }
+ orient(view:string){
+  const target=new T.Vector3(...this.look),eye=new T.Vector3(...this.eye),dist=eye.distanceTo(target)
+  if(view==='top')eye.copy(target).add(new T.Vector3(0,dist,.00001))
+  if(view==='front')eye.copy(target).add(new T.Vector3(0,.0001,dist))
+  if(view==='side')eye.copy(target).add(new T.Vector3(dist,.0001,0))
+  if(view==='focus'&&this.objects.has(this.selected||this.primary)){
+   const box=new T.Box3().setFromObject(this.shells.get(this.selected||this.primary)!)
+   if(!box.isEmpty()){
+    box.getCenter(target)
+    eye.copy(this.camera.position).sub(this.controls.target).normalize().multiplyScalar(box.getSize(new T.Vector3()).length()*1.6).add(target)
+   }
+  }
+  this.controls.target.copy(target);this.camera.position.copy(eye);this.controls.update();this.dirty=true
+ }
+ select(id:string){this.selected=id;this.dirty=true}
+ visible(id:string,show:boolean){
+  if(id==='floor'){this.grid=show;this.stage.visible=show}
+  else if(this.objects.has(id))this.objects.get(id)!.visible=show
+  this.dirty=true
+ }
+ pick(e:PointerEvent){
+  const rect=this.renderer.domElement.getBoundingClientRect()
+  this.pointer.set((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2)
+  this.ray.setFromCamera(this.pointer,this.camera)
+  const group=this.mode==='collision'?this.colliders:this.shells
+  const objects=[...group.values()].filter(o=>o.parent!.visible)
+  if(this.measuring&&this.stage.visible)objects.push(this.stage)
+  const hit=this.ray.intersectObjects(objects,true).find(h=>h.object instanceof T.Mesh&&h.object.visible)
+  if(this.measuring&&hit){
+   if(!this.start){this.start=hit.point;if(this.measureLine)dispose(this.measureLine)}
+   else{
+    this.measureLine=new T.Line(new T.BufferGeometry().setFromPoints([this.start,hit.point]),new T.LineBasicMaterial({color:0xffcc6f,depthTest:false}))
+    this.measureLine.renderOrder=12;this.world.add(this.measureLine);this.onMeasure?.(hit.point.distanceTo(this.start));this.start=undefined
+   }
+   this.dirty=true;return
+  }
+  let o:T.Object3D|null=hit?.object??null
+  while(o&&!o.userData.body)o=o.parent
+  this.onPick?.(o?.userData.body??'')
+ }
+ update(f:Frame,history:Frame[],index:number){
+  for(const [id,g] of this.objects){
+   const b=f.bodies[id]
+   if(!b)continue
+   g.position.set(...b.p);g.quaternion.set(...b.q)
+   const v=this.mode==='velocity'?b.v:b.a,mag=Math.hypot(...v),a=this.vectors.get(id)!
+   a.visible=g.visible&&(this.mode==='acceleration'||this.mode==='velocity')&&mag>1e-6
+   if(a.visible){
+    a.position.copy(g.position);a.setDirection(new T.Vector3(...v).normalize())
+    a.setLength(this.span*.23*Math.tanh(mag*.3));a.setColor(this.mode==='velocity'?0x60efc6:0xffaa61)
+   }
+   const line=this.paths.get(id)
+   if(line){
+    line.visible=g.visible&&this.traces&&index>0
+    if(line.visible){
+     const points:T.Vector3[]=[],step=Math.max(1,Math.floor(index/640))
+     for(let i=0;i<index;i+=step){const s=history[i].bodies[id];if(s)points.push(new T.Vector3(...s.p))}
+     points.push(g.position.clone());line.geometry.dispose();line.geometry=new T.BufferGeometry().setFromPoints(points)
+    }
+   }
+  }
+  for(const a of this.contactArrows)a.visible=false
+  if(this.mode==='contact')f.events.forEach((e,i)=>{
+   let a=this.contactArrows[i]
+   if(!a){a=new T.ArrowHelper();this.world.add(a);this.contactArrows.push(a)}
+   a.visible=true;a.position.set(...e.x);a.setDirection(new T.Vector3(...e.n));a.setColor(0xff9671)
+   a.setLength(this.span*.15*Math.tanh(e.jn*2))
+  })
+  if(this.follow){
+   const target=new T.Vector3(...f.bodies[this.primary].p)
+   this.camera.position.add(target.clone().sub(this.controls.target));this.controls.target.copy(target)
+  }
+  this.lastFrame=f;this.dirty=true
+ }
+ draw(){
+  this.controls.update()
+  if(!this.dirty)return false
+  this.dirty=false
+  const g=this.shells.get(this.selected)
+  this.boxHelper.visible=!!g&&!!g.parent?.visible
+  if(g&&this.boxHelper.visible)this.boxHelper.box.setFromObject(g).expandByScalar(.006*this.span)
+  this.renderer.render(this.scene,this.camera);this.drawAxes()
+  return true
+ }
+ drawAxes(){
+  const c=this.axesCanvas.getContext('2d')!;c.clearRect(0,0,160,160)
+  const axes=[[1,0,0],[0,1,0],[0,0,1]].map(([x,y,z],i)=>({v:new T.Vector3(x,y,z).applyQuaternion(this.camera.quaternion.clone().invert()),i})).sort((a,b)=>a.v.z-b.v.z)
+  for(const {v,i} of axes){
+   const x=80+v.x*52,y=80-v.y*52
+   c.strokeStyle=c.fillStyle=['#fb8775','#8ee0a7','#78b4ff'][i];c.lineWidth=3
+   c.beginPath();c.moveTo(80,80);c.lineTo(x,y);c.stroke()
+   c.beginPath();c.arc(x,y,15,0,Math.PI*2);c.fill()
+   c.fillStyle='#112031';c.textAlign='center';c.textBaseline='middle';c.font='bold 20px Arial';c.fillText('XYZ'[i],x,y+1)
+  }
+ }
+}

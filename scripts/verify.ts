@@ -1,0 +1,24 @@
+import {mkdirSync,writeFileSync} from 'node:fs'
+import {results,passed} from '../tests/harness.ts'
+import {testRigid} from '../tests/rigid.ts'
+import {testTennis} from '../tests/tennis.ts'
+import {testContact} from '../tests/contact.ts'
+const stages=[()=>{testRigid();testContact();testTennis()}]
+const selected=Number(process.argv[2]??0)
+if(selected&& !stages[selected-1])throw Error('Unknown stage')
+stages.forEach((s,i)=>{if(!selected||i===selected-1)s()})
+const done=results.filter(passed).length
+mkdirSync('reports',{recursive:true})
+const out='reports/'+(selected?'stage-'+selected:'validation')
+writeFileSync(out+'.json',JSON.stringify({timestamp:new Date().toISOString(),node:process.version,passed:done,count:results.length,results},null,2)+'\n')
+const fmt=(v:number)=>Number(v.toPrecision(7)).toString()
+const lines=['# Reality Engine 数值验收','',''+done+' / '+results.length+' 组通过。'+process.version+' · '+process.platform+' '+process.arch+' · '+new Date().toISOString(),'','每项比较均按上限判定。未带单位的误差为比值或无量纲量。解析对照通过不代表实物已标定。']
+for(const r of results){
+ lines.push('','## '+(passed(r)?'通过':'失败')+' · '+r.stage+' · '+r.title,'')
+ if(r.error)lines.push(r.error)
+ lines.push('| 测量项 | 测得 | 上限 | 单位 | 结果 |','|---|---:|---:|---|---|')
+ for(const m of r.checks)lines.push('| '+[m.name,fmt(m.value),fmt(m.limit),m.unit,m.pass?'通过':'失败'].join(' | ')+' |')
+}
+writeFileSync(out+'.md',lines.join('\n')+'\n')
+console.log(done+'/'+results.length+' passed. '+out+'.md')
+if(done!==results.length)process.exitCode=1

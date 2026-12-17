@@ -1,0 +1,6 @@
+[
+ {"id":"drop","params":{"h":2,"mass":1,"g":9.81,"e":0.8},"seconds":2},
+ {"id":"drop","params":{"h":0.5,"mass":0.12,"g":1.62,"e":0.5},"seconds":3},
+ {"id":"wall","params":{"speed":1200,"width":0.2},"hz":240},
+ {"id":"stack","params":{"gap":5,"count":8},"seconds":5}
+]

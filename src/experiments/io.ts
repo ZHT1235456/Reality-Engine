@@ -1,0 +1,21 @@
+import type {Frame,Recipe} from './lab.ts'
+function csvCell(value:unknown){
+ const s=String(value)
+ return /[,"\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s
+}
+export function csv(frames:Frame[]){
+ if(!frames.length)return ''
+ const keys=Object.keys(frames[0].values)
+ return [['tick','time_s',...keys],...frames.map(f=>[f.tick,f.time,...keys.map(k=>f.values[k])])].map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n'
+}
+export function bodyCsv(frames:Frame[]){
+ const header='tick,time_s,id,mass_kg,x,y,z,vx,vy,vz,ax,ay,az,qx,qy,qz,qw,wx,wy,wz,Lx,Ly,Lz'
+ return [header,...frames.flatMap(f=>Object.entries(f.bodies).map(([id,b])=>[f.tick,f.time,id,b.mass,...b.p,...b.v,...b.a,...b.q,...b.w,...b.L].map(csvCell).join(',')))].join('\r\n')+'\r\n'
+}
+export function vtk(frame:Frame){
+ const entries=Object.entries(frame.bodies),b=entries.map(e=>e[1]),n=b.length
+ const lines=['# vtk DataFile Version 3.0','Reality Engine - SI - '+frame.time+' s','ASCII','DATASET POLYDATA','POINTS '+n+' double',...b.map(v=>v.p.join(' ')),'VERTICES '+n+' '+n*2,...b.map((_,i)=>'1 '+i),'POINT_DATA '+n,'SCALARS mass double 1','LOOKUP_TABLE default',...b.map(v=>v.mass)]
+ for(const k of ['v','w','a','L'] as const)lines.push('VECTORS '+k+' double',...b.map(v=>v[k].join(' ')))
+ return lines.join('\n')+'\n'
+}
+export function json(recipe:Recipe,frames:Frame[]){return JSON.stringify({schema:'reality-engine/1',units:'SI',recipe,frames})+'\n'}

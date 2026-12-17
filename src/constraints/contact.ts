@@ -1,0 +1,114 @@
+import {add,cross,dot,mv,plus,scale,sub,tangent,norm,norm2,zero,clamp,expQ,qnorm,mul,type V} from '../math/linear.ts'
+import type {Body} from '../dynamics/body.ts'
+import {narrow,type Hit} from '../collision/narrow.ts'
+import type {Proxy} from '../collision/bvh.ts'
+
+export type Point=Hit & {a:Body;b:Body;tagA:string;tagB:string;key:string;pre:number}
+export type CachePoint={localA:V;localB:V;n:V;normal:number;tangent:V}
+export type Cache=Map<string,CachePoint[]>
+export interface Constraint{prepare(h:number):void;solve():void; bodies:Body[]}
+export type ContactEvent={time:number;duration:number;a:string;b:string;tagA:string;tagB:string;x:V;n:V;depth:number;jn:number;jt:V;before:number;after:number;impact:boolean}
+const relative=(a:Body,b:Body,x:V)=>sub(b.velocityAt(x),a.velocityAt(x))
+export function contacts(pairs:[Proxy,Proxy][],skin:number){
+ const out:Point[]=[]
+ for(const [A,B] of pairs){
+  const a=A.body,b=B.body,key=a.id+':'+A.index+'|'+b.id+':'+B.index
+  for(const h of narrow(A,B,skin))out.push({...h,a,b,tagA:A.tag,tagB:B.tag,key,pre:dot(h.n,relative(a,b,h.x))})
+ }
+ return out
+}
+function k(b:Body,x:V,d:V){
+ if(!b.invMass)return 0
+ const r=cross(sub(x,b.p),d)
+ return b.invMass+dot(r,mv(b.invI,r))
+}
+export const inverseMass=(a:Body,b:Body,x:V,d:V)=>k(a,x,d)+k(b,x,d)
+function push(a:Body,b:Body,x:V,j:V){
+ a.impulse(scale(j,-1),x);b.impulse(j,x)
+}
+function turn(a:Body,b:Body,j:V){
+ a.angularImpulse(scale(j,-1));b.angularImpulse(j)
+}
+function correction(b:Body,x:V,j:V){
+ if(!b.invMass)return
+ const angle=mv(b.invI,cross(sub(x,b.p),j))
+ b.p=plus(b.p,j,b.invMass);b.q=qnorm(mul(expQ(angle),b.q));b.sync()
+}
+export class ContactRow{
+ p:Point;target:number;normal=0;friction=zero();spin=0;roll=zero()
+ t:V;u:V;kn:number;kt:number;ku:number
+ mus:number;mud:number;mr:number;ms:number;impact:boolean
+ la:V;lb:V
+ constructor(p:Point,threshold:number,cache?:CachePoint[]){
+  const {a,b,x,n,pre}=p
+  this.p=p;this.t=tangent(n);this.u=cross(n,this.t)
+  this.kn=1/inverseMass(a,b,x,n)
+  this.kt=1/inverseMass(a,b,x,this.t)
+  this.ku=1/inverseMass(a,b,x,this.u)
+  const A=a.surface,B=b.surface
+  this.mud=Math.sqrt(A.friction*B.friction)
+  this.mus=Math.max(this.mud,Math.sqrt(A.staticFriction*B.staticFriction))
+  this.mr=Math.sqrt(A.rolling*B.rolling);this.ms=Math.sqrt(A.twist*B.twist)
+  this.impact=pre< -threshold
+  this.target=this.impact?-Math.min(A.restitution,B.restitution)*pre:0
+  this.la=a.local(x);this.lb=b.local(x)
+  if(!this.impact&&cache?.length){
+   let best=-1,d=2*0.015**2
+   for(let i=0;i<cache.length;i++){
+    const c=cache[i],r=norm2(sub(c.localA,this.la))+norm2(sub(c.localB,this.lb))
+    if(r<d&&dot(c.n,n)>.98){d=r;best=i}
+   }
+   if(best>=0){
+    const c=cache.splice(best,1)[0]
+    this.normal=c.normal
+    this.friction=plus(c.tangent,n,-dot(c.tangent,n))
+   }
+  }
+ }
+ warm(){const {a,b,x,n}=this.p;if(this.normal>0)push(a,b,x,plus(this.friction,n,this.normal))}
+ solve(){
+  const {a,b,x,n}=this.p
+  const dn=(this.target-dot(n,relative(a,b,x)))*this.kn
+  const next=Math.max(0,this.normal+dn)
+  if(next===0&&this.normal===0)return
+  push(a,b,x,scale(n,next-this.normal));this.normal=next
+  const v=relative(a,b,x)
+  let trial=plus(plus(this.friction,this.t,-dot(v,this.t)*this.kt),this.u,-dot(v,this.u)*this.ku)
+  const length=norm(trial)
+  if(length>this.mus*next)trial=scale(trial,this.mud*next/length)
+  push(a,b,x,sub(trial,this.friction));this.friction=trial
+  if(this.mr||this.ms){
+   const step=(d:V)=>-dot(d,sub(b.w,a.w))/dot(d,add(mv(a.invI,d),mv(b.invI,d)))
+   if(this.ms){
+    const limit=next*this.ms,s=clamp(this.spin+step(n),-limit,limit)
+    turn(a,b,scale(n,s-this.spin));this.spin=s
+   }
+   if(this.mr){
+    let r=plus(plus(this.roll,this.t,step(this.t)),this.u,step(this.u))
+    const l=norm(r)
+    if(l>this.mr*next)r=scale(r,this.mr*next/l)
+    turn(a,b,sub(r,this.roll));this.roll=r
+   }
+  }
+ }
+ /** Nonlinear position projection with no extra separating speed. */
+ project(slop:number){
+  const {a,b,x,n,depth}=this.p
+  if(depth<=slop)return
+  const d=depth-dot(sub(b.world(this.lb),a.world(this.la)),n)-slop
+  if(d<=0)return
+  const j=scale(n,Math.min(0.02,0.45*d)*this.kn)
+  correction(a,x,scale(j,-1));correction(b,x,j)
+ }
+ save(cache:Cache){
+  if(this.impact)return
+  const {key,n}=this.p
+  let list=cache.get(key)
+  if(!list){list=[];cache.set(key,list)}
+  list.push({localA:this.la,localB:this.lb,n,normal:this.normal,tangent:this.friction})
+ }
+ event(time:number,duration:number):ContactEvent{
+  const {a,b,tagA,tagB,x,n,pre,depth}=this.p
+  return {time,duration,a:a.id,b:b.id,tagA,tagB,x,n,depth,jn:this.normal,jt:this.friction,before:pre,after:dot(relative(a,b,x),n),impact:this.impact}
+ }
+}

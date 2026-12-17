@@ -1,0 +1,126 @@
+import {add,sub,cross,scale,plus,dot,norm2,zero,type V} from '../math/linear.ts'
+import {Body,inertialAcceleration,type MovingFrame,type BodySpec,type BodyState} from './body.ts'
+import {BroadPhase} from '../collision/bvh.ts'
+import {firstTOI} from '../collision/ccd.ts'
+import {ContactRow,contacts,type Cache,type ContactEvent,type Constraint,type Point} from '../constraints/contact.ts'
+
+export interface WorldOptions{
+ gravity:V;iterations:number;positionIterations:number;skin:number;slop:number;bounceThreshold:number;maxSplits:number;ccd:boolean;warmStart:boolean
+}
+const defaults:WorldOptions={gravity:[0,-9.81,0],iterations:24,positionIterations:4,skin:0.0004,slop:1e-5,bounceThreshold:0.06,maxSplits:32,ccd:true,warmStart:true}
+export type Snapshot={time:number;tick:number;bodies:Record<string,BodyState>;cache:[string,import('../constraints/contact.ts').CachePoint[]][];previousH:number}
+export class World{
+ options:WorldOptions
+ bodies:Body[]=[]
+ constraints:Constraint[]=[]
+ disabled=new Set<string>()
+ broad=new BroadPhase()
+ cache:Cache=new Map()
+ time=0;tick=0;previousH=0
+ events:ContactEvent[]=[]
+ frame?:MovingFrame
+ stats={candidates:0,contacts:0,splits:0,maxDepth:0}
+ constructor(options:Partial<WorldOptions>={}){
+  this.options={...defaults,...options}
+  if(!(this.options.iterations>=1&&this.options.maxSplits>=1))throw Error('Invalid solver budget')
+ }
+ add(spec:BodySpec){
+  if(this.bodies.some(b=>b.id===spec.id)||/[|:]/.test(spec.id))throw Error('Invalid or duplicate body id '+spec.id)
+  const b=new Body(structuredClone(spec));this.bodies.push(b);return b
+ }
+ get(id:string){const b=this.bodies.find(b=>b.id===id);if(!b)throw Error('Body missing: '+id);return b}
+ remove(b:Body){
+  this.bodies=this.bodies.filter(x=>x!==b);this.constraints=this.constraints.filter(c=>!c.bodies.includes(b))
+  this.cache.clear();this.broad.clear()
+ }
+ disablePair(a:Body,b:Body){this.disabled.add(a.id+'|'+b.id)}
+ save():Snapshot{
+  return {time:this.time,tick:this.tick,bodies:Object.fromEntries(this.bodies.map(b=>[b.id,b.state()])),cache:structuredClone([...this.cache]),previousH:this.previousH}
+ }
+ restore(s:Snapshot){
+  if(Object.keys(s.bodies).length!==this.bodies.length||!this.bodies.every(b=>s.bodies[b.id]))throw Error('Snapshot topology mismatch')
+  for(const b of this.bodies){b.restore(s.bodies[b.id]);b.clear()}
+  this.cache=new Map(structuredClone(s.cache));this.previousH=s.previousH;this.broad.clear();this.tick=s.tick;this.time=s.time;this.events=[]
+ }
+ diagnostics(){
+  let linear=zero(),angular=zero(),kinetic=0,potential=0
+  for(const b of this.bodies){
+   const p=scale(b.v,b.mass)
+   linear=add(linear,p);angular=add(angular,add(b.L,cross(b.p,p)))
+   kinetic+=b.energy();potential-=b.mass*dot(this.options.gravity,b.p)
+  }
+  return {linear,angular,kinetic,potential,total:kinetic+potential}
+ }
+ detect(){
+  const {skin}=this.options,pairs=this.broad.pairs(this.bodies,skin,this.disabled)
+  // Preserve near-coplanar support polygons, but do not support a lone point across an air gap.
+  const raw=contacts(pairs,skin)
+  const touching=new Set(raw.filter(p=>p.depth>=-1e-8).map(p=>p.key))
+  const points=raw.filter(p=>p.depth>=-1e-8||(touching.has(p.key)&&Math.abs(p.pre)<this.options.bounceThreshold))
+  this.stats.candidates+=pairs.length;this.stats.contacts+=points.length
+  for(const p of points)this.stats.maxDepth=Math.max(this.stats.maxDepth,p.depth)
+  return points
+ }
+ private solve(points:Point[],h:number,instant:boolean){
+  const {iterations,positionIterations,bounceThreshold,slop,warmStart}=this.options
+  const warm=!instant&&warmStart&&Math.abs(this.previousH-h)<0.01*h
+  const rows=points.map(p=>new ContactRow(p,bounceThreshold,warm?this.cache.get(p.key):undefined))
+  const joints=instant?[]:this.constraints
+  for(const j of joints)j.prepare(h)
+  for(const row of rows)row.warm()
+  if(rows.length||joints.length)for(let i=0;i<iterations;i++){
+    for(const j of joints)j.solve()
+    for(const r of rows)r.solve()
+  }
+  for(let i=0;i<positionIterations;i++)for(const r of rows)r.project(slop)
+  if(!instant){this.cache.clear();this.previousH=h}
+  for(const r of rows){
+   if(!instant&&warmStart)r.save(this.cache)
+   if(r.normal>1e-12)this.events.push(r.event(this.time,instant?0:h))
+  }
+ }
+ /** F and torque are held over dt and cleared exactly once. Re-evaluate state-dependent loads between calls. */
+ step(dt:number,substeps=1){
+  if(!(Number.isFinite(dt)&&dt>0&&Number.isInteger(substeps)&&substeps>0))throw Error('Invalid step')
+  this.events=[];this.stats={candidates:0,contacts:0,splits:0,maxDepth:0}
+  const dynamic=this.bodies.filter(b=>b.invMass)
+  const before=dynamic.map(b=>({v:b.v,w:b.w}))
+  const start=this.time
+  for(let i=0;i<substeps;i++)this.substep(dt/substeps,dynamic)
+  this.time=start+dt;this.tick++
+  dynamic.forEach((b,i)=>{
+   b.a=scale(sub(b.v,before[i].v),1/dt);b.alpha=scale(sub(b.w,before[i].w),1/dt)
+   b.assertFinite()
+  })
+  for(const b of this.bodies)b.clear()
+ }
+ private substep(dt:number,dynamic:Body[]){
+  const o=this.options,acc=new Map<Body,V>()
+  for(const b of dynamic){
+   let a=plus(o.gravity,b.force,b.invMass)
+   if(this.frame)a=add(a,inertialAcceleration(this.frame,b.p,b.v))
+   acc.set(b,a)
+  }
+  let remaining=dt,splits=0,points=this.detect()
+  while(remaining>1e-13){
+   if(++splits>o.maxSplits)throw Error('TOI split budget exceeded. Reduce dt.')
+   if(points.some(p=>p.pre< -o.bounceThreshold)){
+    this.solve(points,0,true);points=this.detect()
+   }
+   const h=o.ccd?firstTOI(this.broad.proxies(this.bodies),acc,remaining,this.disabled,o.skin,o.bounceThreshold):remaining
+   if(h<remaining)this.stats.splits++
+   const active=points.filter(p=>p.pre<=o.bounceThreshold||p.depth>o.slop)
+   const constrained=new Set<Body>()
+   for(const p of active){constrained.add(p.a);constrained.add(p.b)}
+   for(const j of this.constraints)for(const b of j.bodies)constrained.add(b)
+   for(const b of dynamic)b.kick(acc.get(b)!,constrained.has(b)?h:h/2)
+   this.solve(active,h,false)
+   for(const b of dynamic){
+    if(norm2(b.v)||norm2(b.L))b.drift(h)
+    if(!constrained.has(b))b.kick(acc.get(b)!,h/2)
+   }
+   this.time+=h;remaining-=h;points=this.detect()
+  }
+  if(points.some(p=>p.pre< -o.bounceThreshold))this.solve(points,0,true)
+ }
+}

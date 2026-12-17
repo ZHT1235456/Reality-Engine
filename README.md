@@ -1,0 +1,24 @@
+# Reality Engine · 多物理场实验室
+
+在 Windows 本地运行的研究型仿真项目。物理核心使用 TypeScript 双精度计算，浏览器与 Node 共享。没有引入现成物理引擎。中文三维实验室、批量 CLI 和复算脚本均在本仓库。
+
+## 启动
+
+需要 Node.js 24。首次获取代码后在 PowerShell 执行 `npm.cmd ci`，再执行 `npm.cmd run dev`，打开终端打印的本地地址。已装依赖的工作区可双击 [启动实验室.cmd](启动实验室.cmd)。无需网络素材。浏览器需要 WebGL 2。服务器默认只监听本机。
+
+| 命令 | 行为 |
+|---|---|
+| `npm.cmd run build` | 严格类型检查与生产构建 |
+| `npm.cmd run preview` | 启动已构建版本 |
+| `npm.cmd test` | 全部数值回归与报告 |
+| `npm.cmd test -- 1` | 仅第一阶段 |
+| `npm.cmd run bench` | 默认场景 CPU 基准 |
+| `npm.cmd run sim -- list` | 列出实验标识、参数与频率 |
+| `npm.cmd run sim -- drop h=2 mass=1 e=0.8 g=9.81 hz=240 seconds=2` | 执行标准落球 |
+| `npm.cmd run sim -- batch file=data/batch.json` | 批量执行算例 |
+
+实验数据保存在 reports/runs，支持 `out=目录`、`repeat=次数`、`stride=采样间隔步数`。步进时长向上取整至完整物理步。默认同名输出会覆盖，需保留时指定不同目录。CSV 表头按 SI 及各实验声明的通道单位解读。
+
+查看 [操作手册](USER_MANUAL.md)、[接口](API.md)、[架构](ARCHITECTURE.md)、[数学原理](PHYSICS_THEORY.md)、[材料库](MATERIAL_DATABASE.md)、[验证报告](VALIDATION_REPORT.md)、[性能](BENCHMARKS.md)、[研发计划](DEVELOPMENT_PLAN.md)、[进展](PROGRESS.md)、[局限](KNOWN_ISSUES.md)、[交接任务](NEXT_TASKS.md)。
+
+数值通过、参数校准和独立实物验证分开记录。原型结果不能直接用于安全认证或产品定型。

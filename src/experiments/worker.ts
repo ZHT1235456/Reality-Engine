@@ -1,0 +1,22 @@
+import {getExperiment} from './catalog.ts'
+import {Lab,type Recipe,type Frame} from './lab.ts'
+export type Request={epoch:number} & ({op:'init';recipe:Recipe}|{op:'advance';n:number}|{op:'act';id:string;arg:number})
+export type Response={epoch:number;frames:Frame[];ms:number;error?:string;recipe?:Recipe;init:boolean}
+let l:Lab,epoch=0
+self.onmessage=(e:MessageEvent<Request>)=>{
+ const r=e.data
+ const result:Response={epoch:r.epoch,frames:[],ms:0,init:r.op==='init'}
+ const t=performance.now()
+ try{
+  if(r.op==='init'){
+   epoch=r.epoch
+   l=Lab.restore(getExperiment(r.recipe.scene),r.recipe,f=>result.frames.push(f))
+  }else if(epoch!==r.epoch)return
+  else if(r.op==='advance'){
+   for(let i=0;i<r.n;i++){l.step();result.frames.push(l.frame())}
+  }else l.act(r.id,r.arg)
+  result.recipe=l.recipe()
+ }catch(err){result.error=String(err)}
+ result.ms=performance.now()-t
+ self.postMessage(result)
+}
