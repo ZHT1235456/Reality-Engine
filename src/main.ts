@@ -169,6 +169,27 @@ const lens=new LensDesk(view,{recipe:archive,pause,closeMenus,status:notify,canc
  impulse.cancel()
  if(view.measuring)el('ruler').click()
 }})
+el('verifyPhoto').onclick=async()=>{
+ pause();lens.cancel();closeMenus()
+ modal('镜头与成像　/　数值校验','<div id="rt-check">准备灯光和几何…</div>')
+ const node=el('rt-check')
+ try{
+  const {verifyImage}=await import('./ui/radiometry.ts')
+  if(node.isConnected)dialog.addEventListener('close',verifyImage(node),{once:true})
+ }catch(e){node.textContent=String(e)}
+}
+el('tracePhoto').onclick=async()=>{
+ pause();lens.cancel();closeMenus()
+ const recipe=archive()
+ modal('镜头与成像　/　光线追踪','<div id="studioHost">提取当前帧…</div>')
+ const node=el('studioHost')
+ try{
+  const {openImage}=await import('./ui/studio.ts')
+  if(!node.isConnected)return
+  const cleanup=openImage(node,view,recipe)
+  dialog.addEventListener('close',cleanup,{once:true})
+ }catch(e){node.textContent=String(e)}
+}
 const runDesk=new RunDesk(view,{
  archive,speed:()=>speed(),pause,play:togglePlay,notify,running:()=>playing,
  ready:()=>stopped?'请先恢复求解':desiredTick>=0||waiting?'正在接收求解记录，请稍后开始':

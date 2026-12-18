@@ -1,9 +1,10 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import type {VolumeDisplay} from '../geometry/liquid-surface.ts'
+import {tankSeat} from '../geometry/tank-frame.ts'
 import {plateDimensions} from '../tracing/mesh.ts'
 import {plateIndex} from '../tracing/interface.ts'
-import {texture,mesh,finish} from './resources.ts'
+import {texture,mesh,finish,bedInsert} from './resources.ts'
 
 /** Micro-cell drawn in mm in its own group. Every glass inside face
  * coincides with the physical wall. Only the two-fluid channel has a lid. */
@@ -17,13 +18,18 @@ export function capillaryBench(parent:T.Object3D,spec:VolumeDisplay){
  const core=finish(0x253549,.72,.28),silver=finish(0x96aabc,.82,.18),rubber=finish(0x17222c,.14,.51)
  const block=(m:T.Material,w:number,h:number,d:number,x:number,y:number,z:number,r=0)=>{
   const b=mesh(base,r?new RoundedBoxGeometry(w,h,d,2,r):new T.BoxGeometry(w,h,d),m,[x,y,z])
+  if(m===strip)b.userData.guide=true
   if(m.transparent){b.castShadow=b.receiveShadow=false;b.renderOrder=2}
   return b
  }
- block(rubber,L+9,.44,D+6,0,-2.75,0,.19)
- block(core,L+10,2.1,D+7,0,-1.56,0,.44)
- block(silver,L+9,.32,D+6,0,-.39,0,.12)
- block(rubber,L+2.1,.21,D+2,0,-.125,0,.08)
+ const fittings={base:core,cap:silver,gasket:rubber},seat=tankSeat(spec)
+ bedInsert(base,L,D,seat.depth*1000,silver)
+ for(const f of [...seat.foundation,...seat.pad]){
+  const [x,y,z]=f.center,[w,h,d]=f.extent
+  const part=block(fittings[f.finish],w*1000,h*1000,d*1000,x*1000,y*1000,z*1000,f.fillet*1000)
+  part.name=f.name
+  if(seat.pad.includes(f))part.userData.opticalSeat=true
+ }
  const plate=texture(1800,600,c=>{
   c.fillStyle='#94a8b6';c.fillRect(0,0,1800,600)
   c.fillStyle='#78909e'
@@ -40,13 +46,13 @@ export function capillaryBench(parent:T.Object3D,spec:VolumeDisplay){
   c.fillRect(0,299,1800,2)
  })
  const bed=mesh(base,new T.PlaneGeometry(L,D),new T.MeshStandardMaterial({map:plate,metalness:.25,roughness:.58,envMapIntensity:.34}))
- bed.rotation.x=-Math.PI/2;bed.castShadow=false
+ bed.rotation.x=-Math.PI/2;bed.castShadow=false;bed.userData.opticalBed=true
  const clear=plateDimensions(spec).wall*1000
  if(spec.capillary?.column){
   block(glass,L+2*clear,clear,D+2*clear,0,H+clear/2,0)
   for(const s of [-1,1]){
    block(strip,L+2*clear,.08,.10,0,H+clear,s*(D/2+clear))
-   block(core,1.12,.52,D+2*clear,s*(L+clear)/2,H+clear+.25,0,.15)
+   block(core,1.12,.52,D+2*clear,s*(L+clear)/2,H+clear+.26,0,.15)
   }
  }
  const screw=new T.CylinderGeometry(.88,.88,.29,36)

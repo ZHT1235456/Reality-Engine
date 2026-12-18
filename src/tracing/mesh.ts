@@ -25,7 +25,8 @@ export function plateDimensions(s:VolumeDisplay){
 /** Construct a single solid glass shell, excluding internal seams between
  * panes. Its inside walls are exactly the numerical domain. The chamber
  * has an opaque floor flush with the fluid. The large gate has a lid slot. */
-export function glassMesh(s:VolumeDisplay):TraceMesh{
+export function glassMesh(s:VolumeDisplay,segments=1):TraceMesh{
+ if(!Number.isInteger(segments)||segments<1||segments>96)throw RangeError('Invalid glass resolution')
  const {lo,size}=s
  const hi=lo.map((x,i)=>x+size[i]) as V
  const {wall,top,overX,overZ,slot}=plateDimensions(s)
@@ -36,6 +37,18 @@ export function glassMesh(s:VolumeDisplay):TraceMesh{
   return [...new Set(x)].sort((a,b)=>a-b)
  }
  const plane=[cuts(0,overX),top?[lo[1],hi[1],hi[1]+top]:[lo[1],hi[1]],cuts(2,overZ)]
+ // Splitting long planes limits cancellation of secondary ray origins
+ // near a water contact line. Subdivide every interval independently,
+ // retaining all inner and outer corners, seams and lid openings.
+ if(segments>1)for(const axis of plane){
+  const edges=axis.slice(),step=Math.max(...size)/segments
+  axis.length=0
+  for(let i=1;i<edges.length;i++){
+   const a=edges[i-1],len=edges[i]-a,n=Math.ceil(len/step)
+   for(let j=0;j<n;j++)axis.push(a+len*(j/n))
+  }
+  axis.push(edges.at(-1)!)
+ }
  const solid=(p:V)=>{
   if(p.some((j,d)=>j<0||j>=plane[d].length-1))return false
   const [x,y,z]=p.map((j,d)=>(plane[d][j]+plane[d][j+1])/2)

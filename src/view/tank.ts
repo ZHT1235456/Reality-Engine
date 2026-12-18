@@ -5,11 +5,12 @@ import {MeniscusSurface} from '../geometry/meniscus-surface.ts'
 import {capillaryBench} from './capillary.ts'
 import {PolyLiquid} from '../geometry/poly-liquid.ts'
 import type {VolumeDisplay} from '../geometry/liquid-surface.ts'
+import {tankFrame,tankSeat} from '../geometry/tank-frame.ts'
 import {plateDimensions} from '../tracing/mesh.ts'
 import {plateIndex} from '../tracing/interface.ts'
 import {WaterLight} from './water-optics.ts'
 import {WettedPatch} from '../geometry/wetted.ts'
-import {mesh,texture,finish} from './resources.ts'
+import {mesh,texture,finish,bedInsert} from './resources.ts'
 import type {GridArray,FieldFrame} from '../experiments/fields.ts'
 
 function ruler(width:number,height:number,vertical:boolean,extent:number){
@@ -65,7 +66,7 @@ function reticle(root:T.Group,L:number,D:number,H:number){
  })
  const mat=new T.MeshStandardMaterial({map:plate,roughness:.69,metalness:.27,envMapIntensity:.32})
  const pad=mesh(root,new T.PlaneGeometry(L,D),mat)
- pad.rotation.x=-Math.PI/2;pad.castShadow=false
+ pad.rotation.x=-Math.PI/2;pad.castShadow=false;pad.userData.opticalBed=true
  const Q=Math.round(W*H/L)
  const guide=texture(W,Q,c=>{
   const s=.1*W/L
@@ -97,13 +98,21 @@ export function waterBench(parent:T.Object3D,spec:VolumeDisplay){
  const line=new T.MeshBasicMaterial({color:0xa5d7ee,transparent:true,opacity:.48,depthWrite:false})
  const block=(m:T.Material,w:number,h:number,d:number,x:number,y:number,z:number,r=0)=>{
   const b=mesh(root,r?new RoundedBoxGeometry(w,h,d,2,r):new T.BoxGeometry(w,h,d),m,[x,y,z])
+  // The edge accent is a screen aid, not another sheet in the glass.
+  if(m===line)b.userData.guide=true
   if(m.transparent){b.castShadow=b.receiveShadow=false;b.renderOrder=2}
   return b
  }
- block(base,L+.104,.05,D+.092,0,-.032,0,.008)
- block(gasket,L+.11,.009,D+.099,0,-.054,0,.004)
- block(cap,L+.045,.007,D+.03,0,-.0042,0,.002)
  reticle(root,L,D,H)
+ const fittings={base,cap,gasket}
+ const seat=tankSeat(spec)
+ bedInsert(root,L,D,seat.depth,cap)
+ for(const f of [...seat.foundation,...seat.pad,...tankFrame(spec)]){
+  const part=block(fittings[f.finish],...f.extent,...f.center,f.fillet)
+  part.name=f.name
+  if(seat.pad.includes(f))part.userData.opticalSeat=true
+  else if(f.finish==='gasket'&&f.center[1]>=0)part.userData.bonded=true
+ }
  const brace=new T.CylinderGeometry(.0058,.0058,.007,18)
  const nut=new T.CylinderGeometry(.0032,.0032,.0015,6)
  for(const i of [-1,1]){
@@ -111,16 +120,12 @@ export function waterBench(parent:T.Object3D,spec:VolumeDisplay){
   block(panel,L+2*wall,H,wall,0,H/2,i*(D+wall)/2)
   block(line,L+.018,.004,.01,0,H-.002,i*(D/2+.0045))
   block(line,.009,.004,D,i*(L/2+.0045),H-.002,0)
-  block(base,.015,H+.012,.035,i*(L/2+.02),H/2,-D/2-.006,.004)
   for(const k of [-1,1]){
-   const x=i*(L/2+.009),z=k*(D/2+.01)
-   block(cap,.014,H,.012,x,.5*H,z,.002)
-   block(gasket,.006,H,.014,x-.004*i,.5*H,z,.001)
-   for(const y of [.019,H-.019]){
-    block(base,.042,.05,.034,x,y,z,.005)
-    block(cap,.007,.038,.035,x+i*.012,y,z,.001)
-    mesh(root,brace,cap,[x-.003*i,y,z+.017*k]).rotation.x=Math.PI/2
-    mesh(root,nut,gasket,[x-.003*i,y,z+.0205*k]).rotation.x=Math.PI/2
+   const x=i*(L/2+wall-.003),z=k*(D/2+wall+.018)
+   const y0=Math.min(.0225,H*.1)
+   for(const y of [y0,H-y0]){
+    mesh(root,brace,cap,[x,y,z+.0035*k]).rotation.x=Math.PI/2
+    mesh(root,nut,gasket,[x,y,z+.00775*k]).rotation.x=Math.PI/2
    }
   }
  }
@@ -152,7 +157,7 @@ export class TankView{
  last?:GridArray
  face=0
  private previousFace=-1
- private glass:T.Mesh[]=[]
+ readonly glass:T.Mesh[]=[]
  private blade?:T.Group
  readonly wet=new WettedPatch()
  private readonly patch=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({

@@ -6,7 +6,7 @@ struct World {
 }
 struct Node { lo:vec3f, first:u32, hi:vec3f, count:u32 }
 struct Instance {
-  x:vec4f, y:vec4f, z:vec4f, root:u32, material:u32, source:u32, reserved:u32,
+  x:vec4f, y:vec4f, z:vec4f, root:u32, material:u32, source:u32, bonded:u32,
 }
 struct Vertex { pos:vec3f, normal:u32, uv:vec2f, color:u32, flags:u32 }
 struct Ray { o:vec3f, d:vec3f }
@@ -45,15 +45,39 @@ fn treeEnd(root:u32)->u32{
  let b=nodes[root];
  return select(b.first,root+1u,b.count!=0u);
 }
-fn traceExcept(ray:Ray,tmin:f32,tmax:f32,ignore:vec2u)->Hit{
+fn query(ray:Ray,tmin:f32,tmax:f32,ignore:vec2u,state:u32,prior:Hit)->Hit{
+ // At a dielectric reflection, two neighbouring triangles can be only a
+ // few nanometres apart along the new ray. Evaluate differences between
+ // nearby vertices before applying the previous barycentric displacement.
+ // Tagged glass, water and bed meshes share the same unscaled SI frame.
+ let anchored=prior.face!=NO_HIT&&prior.tag!=SOLID;
+ var anchor=vec3f(0.);
+ var delta=vec3f(0.);
+ if(anchored){
+  let previous=faces[prior.face];
+  // Use the dominant barycentric vertex to keep the residual small
+  // close to a corner, preserving positive distances to adjacent faces.
+  let q=prior.bary;
+  var a=select(0u,1u,q.y>q.x);
+  a=select(a,2u,q.z>q[a]);
+  let b=(a+1u)%3u;
+  let c=(a+2u)%3u;
+  anchor=vertices[previous[a]].pos;
+  delta=(vertices[previous[b]].pos-anchor)*q[b]+(vertices[previous[c]].pos-anchor)*q[c];
+ }
  let inv=rayInv(ray.d);
  let eps=scene.span*4e-7;
+ // The air-facing lip of the seat is itself a BED. At an exact rim
+ // hit its outgoing ray may enter the vertical pane with zero chord.
+ let fromPad=state==AIR&&prior.face!=NO_HIT&&
+  (prior.tag==BED||(prior.tag==SOLID&&objects[prior.instance].bonded!=0u));
+ let near=select(tmin,-eps,state==PLATE||anchored||fromPad);
  var hit=Hit(tmax,NO_HIT,0u,0u,vec3f(0));
  let stop=treeEnd(scene.root);
  var i=scene.root;
  while(i<stop){
   let b=nodes[i];
-  if(!boxHit(b,ray.o,inv,tmin,hit.t+eps)){
+  if(!boxHit(b,ray.o,inv,near,hit.t+eps)){
    i=select(b.first,i+1u,b.count!=0u);
    continue;
   }
@@ -72,7 +96,7 @@ fn traceExcept(ray:Ray,tmin:f32,tmax:f32,ignore:vec2u)->Hit{
    let last=treeEnd(k);
    while(k<last){
     let m=nodes[k];
-    if(!boxHit(m,o,r,tmin,hit.t+eps)){
+    if(!boxHit(m,o,r,near,hit.t+eps)){
      k=select(m.first,k+1u,m.count!=0u);
      continue;
     }
@@ -80,9 +104,12 @@ fn traceExcept(ray:Ray,tmin:f32,tmax:f32,ignore:vec2u)->Hit{
     for(var f=m.first;f<m.first+m.count;f++){
      if(f==ignore.x&&j==ignore.y){continue;}
      let tri=faces[f];
-     let a=vertices[tri.x].pos-o;
-     let c=vertices[tri.z].pos-o;
-     let p=vertices[tri.y].pos-o;
+     let nearby=anchored&&tri.w!=SOLID;
+     let pivot=select(o,anchor,nearby);
+     let local=select(vec3f(0),delta,nearby);
+     let a=(vertices[tri.x].pos-pivot)-local;
+     let c=(vertices[tri.z].pos-pivot)-local;
+     let p=(vertices[tri.y].pos-pivot)-local;
      // For flat windows (including the two coplanar triangles of a
      // wetted wall), compute the parameter directly along the exact
      // common coordinate. Avoid distant nearly cancelling t estimates.
@@ -90,7 +117,7 @@ fn traceExcept(ray:Ray,tmin:f32,tmax:f32,ignore:vec2u)->Hit{
      var axis=3u;
      if(any(flat)){
       axis=select(select(2u,1u,flat.y),0u,flat.x);
-      if(d[axis]==0.||a[axis]==0.){continue;}
+      if(d[axis]==0.||(a[axis]==0.&&state!=PLATE&&!(fromPad&&tri.w==GLASS))){continue;}
      }
      let A=vec2(a[x],a[y])-shear*a[z];
      let B=vec2(p[x],p[y])-shear*p[z];
@@ -99,11 +126,42 @@ fn traceExcept(ray:Ray,tmin:f32,tmax:f32,ignore:vec2u)->Hit{
      if(any(w<vec3f(0))&&any(w>vec3f(0))){continue;}
      let det=w.x+w.y+w.z;
      if(det==0.){continue;}
+     // In a closed pane an air ray can only enter from the front.
+     // The cyclic permutation preserves sign: det*d[z] has the sign
+     // of the geometric normal dotted with d. In glass, allow a zero
+     // length exit through an adjacent edge, never through the entry face.
+     let outward=det*d[z]>0.;
+     if(tri.w==GLASS&&((state==AIR&&outward)||(state==PLATE&&!outward))){continue;}
+     let exitNow=state==PLATE&&(tri.w==GLASS||(tri.w==WET&&!outward));
+     let close=nearby&&(
+      (state==WATER&&((outward&&(tri.w==FREE||tri.w==WET))||tri.w==BED))||
+      (state==AIR&&!outward&&(tri.w==GLASS||tri.w==FREE))
+     );
      var t=dot(w,vec3(a[z],p[z],c[z]))/(det*d[z]);
      if(axis!=3u){t=a[axis]/d[axis];}
-     if(!(t>tmin&&t<tmax)){continue;}
+     let intoPane=fromPad&&!outward&&tri.w==GLASS;
+     if(!(t>select(select(tmin,0.,close),-eps,exitNow||intoPane)&&t<tmax)){continue;}
+     t=max(0.,t);
      let wet=(hit.tag==GLASS&&tri.w==WET)||(hit.tag==WET&&tri.w==GLASS);
-     if(select(t>=hit.t,hit.tag>tri.w,wet&&abs(t-hit.t)<=eps)){continue;}
+     // An exterior pad is optically bonded. An interior ray reaching
+     // the pad meets an opaque interface without crossing a fictitious
+     // sub-micron air film. Only explicitly bonded instances can win.
+     var ignoreCandidate=t>=hit.t;
+     if(abs(t-hit.t)<=eps){
+      if(wet){ignoreCandidate=hit.tag>tri.w;}
+      if(state==PLATE){
+       let onPad=tri.w==SOLID&&obj.bonded!=0u&&hit.tag==GLASS;
+       let onGlass=tri.w==GLASS&&hit.tag==SOLID&&objects[hit.instance].bonded!=0u;
+       if(onPad||onGlass){
+        // At the bottom rim an air-facing vertical face can be just
+        // nanometres before the horizontal pad. Equal time alone does
+        // not imply coincident planes. Preserve their geometric order.
+        let g=faceNormal(Hit(t,f,j,tri.w,w/det));
+        if(abs(dot(g,faceNormal(hit)))>0.999999){ignoreCandidate=onGlass;}
+       }
+      }
+     }
+     if(ignoreCandidate){continue;}
      hit=Hit(t,f,j,tri.w,w/det);
     }
    }
@@ -112,6 +170,9 @@ fn traceExcept(ray:Ray,tmin:f32,tmax:f32,ignore:vec2u)->Hit{
  return hit;
 }
 
+fn traceExcept(ray:Ray,tmin:f32,tmax:f32,ignore:vec2u)->Hit{
+ return query(ray,tmin,tmax,ignore,NO_HIT,Hit(0.,NO_HIT,0u,0u,vec3f(0)));
+}
 fn trace(ray:Ray,tmin:f32,tmax:f32)->Hit{
  return traceExcept(ray,tmin,tmax,vec2u(NO_HIT));
 }

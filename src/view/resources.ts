@@ -16,6 +16,21 @@ export function finish(color:number,metalness=.34,roughness=.38){
 export function mesh(parent:T.Object3D,geometry:T.BufferGeometry,material:T.Material,pos:V=[0,0,0]){
  const m=new T.Mesh(geometry,material);m.position.set(...pos);m.castShadow=m.receiveShadow=true;parent.add(m);return m
 }
+/** Bottom and four edges of a coated plate. The engraved face is
+ * already rendered by the measured plane. Retain every other triangle. */
+export function bedInsert(parent:T.Object3D,L:number,D:number,thickness:number,m:T.Material){
+ const g=new T.BoxGeometry(L,thickness,D)
+ const ids=g.index!,norm=g.getAttribute('normal')
+ const sides:number[]=[]
+ for(let j=0;j<ids.count;j+=3){
+  if(norm.getY(ids.getX(j))>.5)continue
+  sides.push(ids.getX(j),ids.getX(j+1),ids.getX(j+2))
+ }
+ g.clearGroups();g.setIndex(sides)
+ const core=mesh(parent,g,m,[0,-thickness/2,0])
+ core.name='刻度底板'
+ return core
+}
 export function primitive(s:Shape,detailed=true):T.BufferGeometry{
  switch(s.kind){
  case 'sphere':return new T.SphereGeometry(s.r,detailed?64:24,detailed?40:16)

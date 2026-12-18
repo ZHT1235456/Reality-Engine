@@ -153,3 +153,10 @@ src/hydro/maneuver.ts 和 math/least-squares.ts 为另一路面向外部实船�
 ### 光学计算
 
 `src/tracing` 从冻结的液体几何读入三角面、介质编号及内壁尺寸，构造顶层实例和底层几何两级 [BVH](https://www.pbr-book.org/4ed/Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies)。12 桶面积代价划分，节点深度优先存储，可用跳转位置无栈遍历。CPU 与显卡共享 FP32 顶点、索引和层次，CPU 在 FP64 上求交，WGSL 投影采用 [Woop 等](https://jcgt.org/published/0002/01/05/) 的主轴与剪切思路。对共面板使用面坐标计算 t。次生光线重建局部重心位置并跳过上一面。光程诊断不向物理 Worker 回写。独立 Worker 串行接收扫描和校验任务，不可用时可切回双精度扫描。
+
+## 离线静帧与水槽边界
+
+- `src/radiance/snapshot.ts` 在主线程复制可见实例、有效绘制区间、顶点属性、纹理和用户切面。只转移副本所有权。装配透明罩近似为薄片。刻度、辅助线与透明覆盖层不参加水槽介质判定。光源、虚拟材料和求解器材料各自独立。
+- `src/geometry/tank-frame.ts` 以净口、玻璃厚度和槽底标高参数化外置角件、垫片和分层底座。实时和静帧共用。浸润区与透明窗在 `src/tracing/mesh.ts` 统一成闭壳边界。静帧通过 `src/radiance/bonds.ts` 用底窗顶点替代重叠胶面。独立光路工具仍测不含遮挡件的玻璃壳。
+- `src/radiance/studio-worker.ts` 在独立 Worker 构建两级 BVH，管理 GPU 生命周期、代次丢弃和暂停边界。每个像素只有一个写者。按像素标识和样本编号重算长路径，第一次仅写入队列。一次读回完成后发送 FP32 成像结果，WebGL 实时视口和仿真 Worker 不读取这份结果。
+- `src/radiance/standards-worker.ts` 运行独立几何与同一套着色器。离线 Node 检查源码指纹、计数完整性并重新计算验收误差。实机 GPU 结果和归档重算分列。

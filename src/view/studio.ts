@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {RectAreaLightUniformsLib} from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
+import {projectedSolidAngle,rimPanel} from './emitter.ts'
 import {theme,monochrome,themes,spectral} from '../ui/themes.ts'
 import {studioProbe} from './reflections.ts'
 import {line,mesh,texture,label3D} from './resources.ts'
@@ -11,11 +13,13 @@ export function illuminate(scene:T.Scene,renderer:T.WebGLRenderer){
  const sun=new T.DirectionalLight(0xfff6e6,3.05)
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
  sun.shadow.bias=-.0002;sun.shadow.normalBias=.002;sun.shadow.radius=3
- const rim=new T.DirectionalLight(0xe2eaff,2.55)
+ RectAreaLightUniformsLib.init()
+ const rim=new T.RectAreaLight(0xe2eaff)
+ const rear=new T.Vector3(...rimPanel.axis).normalize()
+ const omega=projectedSolidAngle(rimPanel.w,rimPanel.h)
  const fill=new T.HemisphereLight(0xf3f6ff,0x514c4c,.72)
  const strip=new T.DirectionalLight(0x67dfff,0);strip.position.set(-.46,.23,1.2);scene.add(strip)
  scene.add(sun,sun.target,rim,fill)
- rim.position.set(-3,1.8,-4)
  return (target:V,span:number)=>{
   scene.background=new T.Color(theme().fog)
   sun.color.setHex(monochrome()?0xffffff:0xfff6e6)
@@ -32,6 +36,13 @@ export function illuminate(scene:T.Scene,renderer:T.WebGLRenderer){
    scene.environmentIntensity=.72
   }
   sun.target.position.set(...target);sun.position.set(...target).addScaledVector(new T.Vector3(1.3,2,1),span)
+  // Finite studio strip instead of a singular directional reflection.
+  // At the subject centre the projected irradiance stays unchanged.
+  const distance=span*4
+  rim.width=2*rimPanel.w*distance;rim.height=2*rimPanel.h*distance
+  rim.position.copy(sun.target.position).addScaledVector(rear,distance)
+  rim.lookAt(sun.target.position)
+  rim.intensity/=omega
   const c=sun.shadow.camera
   c.left=c.bottom=-span;c.right=c.top=span;c.near=span*.1;c.far=span*6;c.updateProjectionMatrix()
   sun.shadow.normalBias=span*.0005

@@ -134,3 +134,11 @@ node scripts/sim.ts replay file=reports/runs/flange/workcell.json out=reports/ru
 ### 液体与玻璃
 
 在自由液面、两相、闸门和毫米槽中用「光路」查看接触线、穿水距离与剩余功率。侧看时先点「正入射」核对内壁。真实几何间隙可用「剖面对照」检查。用 `node scripts/glass.ts` 复算 [CPU 与显卡记录](reports/glass.md)，用 `node scripts/parallax.ts` 核对 [光线与贴壁投影](reports/parallax.md)。七组数值一致性试验不含实物标定。
+
+## 静帧成像与湿壁复核
+
+打开「镜头与成像」可在支持 WebGPU 的设备上追踪当前帧，点击画面对焦，保存 PNG、线性 OpenEXR 和采样日志。设备不可用时仍可操作实时 WebGL 视口。水槽还可在「光路」中区分实际湿壁和折射造成的视差。参阅[操作说明](USER_MANUAL.md)、[光学基准](reports/imaging.md)和[壁面几何](reports/surface-fit.md)。
+
+| 静水实时视口 | 四旋翼静帧 |
+|---|---|
+| ![静水压平衡](reports/gallery/tank-sealed.png) | ![四旋翼逐路径积分](reports/gallery/q470.png) |

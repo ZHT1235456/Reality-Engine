@@ -381,3 +381,13 @@ f = ω/(2π)。时域频率来自指定模态的投影和同向过零，独立�
 「光路」工具用几何界面逐段求交，实时视口的屏幕空间透射近似仍单独保留。以 n 指向入射侧，c = −d·n，η = n₁/n₂，q = 1−η²(1−c²)。q < 0 时方向 d+2cn，功率保持，介质不变。其余交点沿 ηd+(ηc−√q)n 透射。光束功率乘以 1−(Rₛ+Rₚ)/2，再按水内行程累积吸收。光程为 Σ nᵢℓᵢ。对平行板厚 h，入射角 θ 时板内切向位移 h tan(arcsin(sin θ/n玻璃))。与按直线延长的差异会移动所见接触线。推导见 [PBRT 第 4 版](https://www.pbr-book.org/4ed/Reflection_Models/Specular_Reflection_and_Transmission) 和 [正入射验证](reports/parallax.md)。
 
 玻璃建模为无内部接缝的壳，水体按自由面、接水玻璃面与不透明底分类。玻璃内表面与湿面命中距离相同则选湿面，直接在水与玻璃间切换，不跨过零宽空气层。大槽侧壁厚 9 mm、盖板 8 mm，毫米槽厚 0.72 mm，静态弯月面开顶。厚度均为建模尺寸。单一光束忽略部分反射分支。
+
+## 相对辐射传输与棚灯
+
+固定几何下对相机测量方程采样。薄透镜像距 b = 12 mm / tan(垂直半视场角)，焦距 f = bs/(b+s)，孔半径 f/(2N)。孔径改变景深，曝光补偿在显示端另设。单位用相对线性 RGB。无绝对曝光标定、光谱响应或镜片像差。
+
+粗糙面以漫反射、各向异性 GGX 和清漆混合。方向服从 [Heitz 可见法向分布](https://jcgt.org/published/0007/04/01/paper.pdf) 或余弦分布，计算时除以完整混合密度。层间使用两侧的 Schlick 透过因子。以 [PBRT 的微表面理论](https://www.pbr-book.org/4ed/Reflection_Models/Roughness_Using_Microfacet_Theory) 为参考，采用相关 Smith 遮蔽。清漆不含多次微表面散射的能量补偿。面板方向与材料方向每步各采一次，重叠面板按混合密度合并，使用 [平方启发式 MIS](https://pbr-book.org/4ed/Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer)。连续天穹只由材料方向估计，镜面链条不与直采竞争。方向吞吐量乘 fᵣ |n⋅ω|/p。三次粗糙散射后按补偿折射率的最大分量进行概率终止并除以存活率。透射的辐亮度权重乘 (nᵢ/nₜ)²，成对界面相消，水内按实际路径施加 Beer–Lambert 衰减。
+
+半宽距比 w、半高距比 h 的矩形对轴向接收面提供 E/L = ∫∫(1+x²+y²)⁻² dx dy。取 u=√(1+w²)，v=√(1+h²)，解析式为 2[(w/u) atan(h/u)+(h/v) atan(w/v)]。实时棚灯据此保持中心轴向照度，面板散射以 LTC 近似，环境探针、主光和后侧面板都是可视化光源。
+
+交错样本组各自使用独立的像素平移 [Halton 序列](https://pbr-book.org/4ed/Sampling_and_Reconstruction/Halton_Sampler)，前 16 维后使用散列样本。偶数样本时，双组差定义为 ‖A−B‖₂ / ‖A+B‖₂，A、B 是两组的线性图像和。这是单幅噪声指示量，不覆盖镜面截断、几何误差和光学参数误差。PNG 使用 [Narkowicz 显示曲线拟合](https://knarkowicz.wordpress.com/2016/01/06/aces-filmic-tone-mapping-curve/) 和 sRGB 转换，曝光前结果单独保留。

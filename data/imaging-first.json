@@ -1,0 +1,1182 @@
+{
+  "schema": "re.studio.1",
+  "elapsed": 2245.2000000178814,
+  "sha": "6bf25af373eb9af6a837c8b3553b10a608252d395558dd52db57fdd4918e3995",
+  "results": [
+    {
+      "name": "均匀白光 · 漫反射板",
+      "target": [
+        0.25,
+        0.5,
+        0.75
+      ],
+      "tolerance": 0.000002,
+      "error": 4.8098930505169335e-8,
+      "passed": true,
+      "reading": {
+        "id": "lambert",
+        "n": 4,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              0,
+              1,
+              0
+            ],
+            "forward": [
+              0,
+              -1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              -1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.25,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 4,
+          "segments": 64,
+          "seed": 431867,
+          "light": "white"
+        },
+        "stats": {
+          "rgb": [
+            0.25000002404946525,
+            0.5000000480989305,
+            0.7500000054230137
+          ],
+          "max": 0.7500000894069672,
+          "rms": 0.5400617459322541,
+          "relative": 2.569408764537465e-8
+        },
+        "counts": {
+          "escaped": 12288,
+          "roulette": 0,
+          "rejected": 0,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 0,
+          "hits": 12288,
+          "shadows": 0,
+          "scattered": 12288,
+          "interfaces": 0,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0
+        },
+        "ms": 34.39999997615814,
+        "setup": 526.3000000119209,
+        "gpuMs": 0.32767999999999997,
+        "adapter": "intel xe-2lpg"
+      }
+    },
+    {
+      "name": "纹理 · sRGB 解码",
+      "target": [
+        0.13563332965520566,
+        0.33716361504833037,
+        0.7083757798916868
+      ],
+      "tolerance": 0.002,
+      "error": 0.0007720345658508432,
+      "passed": true,
+      "reading": {
+        "id": "srgb",
+        "n": 4,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              0,
+              1,
+              0
+            ],
+            "forward": [
+              0,
+              -1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              -1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.25,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 4,
+          "segments": 64,
+          "seed": 431867,
+          "light": "white"
+        },
+        "stats": {
+          "rgb": [
+            0.13550011514598737,
+            0.33736173059636104,
+            0.7091478144575376
+          ],
+          "max": 0.7091479003429413,
+          "rms": 0.46009558471601425,
+          "relative": 2.4234618381824227e-8
+        },
+        "counts": {
+          "escaped": 12288,
+          "roulette": 0,
+          "rejected": 0,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 0,
+          "hits": 12288,
+          "shadows": 0,
+          "scattered": 12288,
+          "interfaces": 0,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0
+        },
+        "ms": 24.69999998807907,
+        "setup": 13,
+        "gpuMs": 0.262144,
+        "adapter": "intel xe-2lpg"
+      }
+    },
+    {
+      "name": "定向照明 · 冷光棚",
+      "target": [
+        0.27904044336810424,
+        0.6559054037541804,
+        1.1773874527191235
+      ],
+      "tolerance": 0.006,
+      "error": 0.0011106587925573397,
+      "passed": true,
+      "reading": {
+        "id": "light-polar",
+        "n": 32,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              0,
+              1,
+              0
+            ],
+            "forward": [
+              0,
+              -1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              -1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.25,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 4,
+          "segments": 64,
+          "seed": 431867,
+          "light": "polar"
+        },
+        "stats": {
+          "rgb": [
+            0.27864971887659823,
+            0.6551640130055603,
+            1.1762767939265661
+          ],
+          "max": 1.4411436319351196,
+          "rms": 0.7951946558173768,
+          "relative": 0.05884158846833234
+        },
+        "counts": {
+          "escaped": 98304,
+          "roulette": 0,
+          "rejected": 0,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 0,
+          "hits": 98304,
+          "shadows": 93146,
+          "scattered": 98304,
+          "interfaces": 0,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0
+        },
+        "ms": 128.09999999403954,
+        "setup": 17.900000005960464,
+        "gpuMs": 2.9491199999999993,
+        "adapter": "intel xe-2lpg"
+      }
+    },
+    {
+      "name": "定向照明 · 柔光棚",
+      "target": [
+        0.3870573921850572,
+        0.7956987509977356,
+        1.2265647134636044
+      ],
+      "tolerance": 0.006,
+      "error": 0.0000893892243011285,
+      "passed": true,
+      "reading": {
+        "id": "light-diffuse",
+        "n": 32,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              0,
+              1,
+              0
+            ],
+            "forward": [
+              0,
+              -1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              -1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.25,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 4,
+          "segments": 64,
+          "seed": 431867,
+          "light": "diffuse"
+        },
+        "stats": {
+          "rgb": [
+            0.3869989286807443,
+            0.7956093617734344,
+            1.226491616786613
+          ],
+          "max": 1.4759661555290222,
+          "rms": 0.8750498112443371,
+          "relative": 0.06592181661913694
+        },
+        "counts": {
+          "escaped": 98304,
+          "roulette": 0,
+          "rejected": 0,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 0,
+          "hits": 98304,
+          "shadows": 91998,
+          "scattered": 98304,
+          "interfaces": 0,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0
+        },
+        "ms": 119.90000000596046,
+        "setup": 13.5,
+        "gpuMs": 2.228224000000001,
+        "adapter": "intel xe-2lpg"
+      }
+    },
+    {
+      "name": "定向照明 · 暖色侧光",
+      "target": [
+        0.2601520054265138,
+        0.47151141578887523,
+        0.6474183093450959
+      ],
+      "tolerance": 0.006,
+      "error": 0.0008206289533889133,
+      "passed": true,
+      "reading": {
+        "id": "light-warm",
+        "n": 32,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              0,
+              1,
+              0
+            ],
+            "forward": [
+              0,
+              -1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              -1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.25,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 4,
+          "segments": 64,
+          "seed": 431867,
+          "light": "warm"
+        },
+        "stats": {
+          "rgb": [
+            0.26073589263736113,
+            0.47233204474226415,
+            0.6482084167316012
+          ],
+          "max": 0.8452087342739105,
+          "rms": 0.488495569603342,
+          "relative": 0.08289216376518177
+        },
+        "counts": {
+          "escaped": 98304,
+          "roulette": 0,
+          "rejected": 0,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 0,
+          "hits": 98304,
+          "shadows": 90905,
+          "scattered": 98304,
+          "interfaces": 0,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0
+        },
+        "ms": 131.69999998807907,
+        "setup": 13.400000005960464,
+        "gpuMs": 2.228224,
+        "adapter": "intel xe-2lpg"
+      }
+    },
+    {
+      "name": "定向照明 · 日光",
+      "target": [
+        0.27257515807627,
+        0.6092281864342012,
+        1.1256513604138956
+      ],
+      "tolerance": 0.006,
+      "error": 0.00022563087141957983,
+      "passed": true,
+      "reading": {
+        "id": "light-sun",
+        "n": 32,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              0,
+              1,
+              0
+            ],
+            "forward": [
+              0,
+              -1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              -1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.25,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 4,
+          "segments": 64,
+          "seed": 431867,
+          "light": "sun"
+        },
+        "stats": {
+          "rgb": [
+            0.27272836765041575,
+            0.6094538173056208,
+            1.1257305249843437
+          ],
+          "max": 1.1326320171356201,
+          "rms": 0.7556911770774295,
+          "relative": 0.00843461250962063
+        },
+        "counts": {
+          "escaped": 98304,
+          "roulette": 0,
+          "rejected": 0,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 0,
+          "hits": 98304,
+          "shadows": 98304,
+          "scattered": 98304,
+          "interfaces": 0,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0
+        },
+        "ms": 123.89999997615814,
+        "setup": 27,
+        "gpuMs": 2.29376,
+        "adapter": "intel xe-2lpg"
+      }
+    },
+    {
+      "name": "白炉 · 各向异性与涂层",
+      "target": [
+        0.7444104550950797,
+        0.6030222051019448,
+        0.3359555106704906
+      ],
+      "tolerance": 0.006,
+      "error": 0.000742859697859366,
+      "passed": true,
+      "reading": {
+        "id": "ggx",
+        "n": 32,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              0,
+              1,
+              0
+            ],
+            "forward": [
+              0,
+              -1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              -1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.0001,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 4,
+          "segments": 64,
+          "seed": 431867,
+          "light": "white"
+        },
+        "stats": {
+          "rgb": [
+            0.7451533147929391,
+            0.6036271844883837,
+            0.33629998337710276
+          ],
+          "max": 0.8280385136604309,
+          "rms": 0.5875315476840034,
+          "relative": 0.05303908125617974
+        },
+        "counts": {
+          "escaped": 91883,
+          "roulette": 0,
+          "rejected": 6421,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 0,
+          "hits": 98304,
+          "shadows": 0,
+          "scattered": 98304,
+          "interfaces": 0,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0
+        },
+        "ms": 119.90000000596046,
+        "setup": 19.299999982118607,
+        "gpuMs": 2.162688,
+        "adapter": "intel xe-2lpg"
+      }
+    },
+    {
+      "name": "玻璃 · 多重内反射",
+      "target": [
+        0.9298056342420831,
+        0.9298056342420831,
+        0.9298056342420831
+      ],
+      "tolerance": 0.004,
+      "error": 0.0008075656277085619,
+      "passed": true,
+      "reading": {
+        "id": "window",
+        "n": 64,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              0,
+              1,
+              0
+            ],
+            "forward": [
+              0,
+              -1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              -1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.0001,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 4,
+          "segments": 64,
+          "seed": 431867,
+          "light": "white"
+        },
+        "stats": {
+          "rgb": [
+            0.9306131998697916,
+            0.9306131998697916,
+            0.9306131998697916
+          ],
+          "max": 1,
+          "rms": 0.931261114613133,
+          "relative": 0.037624789739986106
+        },
+        "counts": {
+          "escaped": 182966,
+          "roulette": 0,
+          "rejected": 13642,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 0,
+          "hits": 406618,
+          "shadows": 0,
+          "scattered": 13642,
+          "interfaces": 392976,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0
+        },
+        "ms": 235,
+        "setup": 18.30000001192093,
+        "gpuMs": 7.864319999999991,
+        "adapter": "intel xe-2lpg"
+      }
+    },
+    {
+      "name": "水层 · 光程衰减",
+      "target": [
+        0.6433577873249848,
+        0.8179623770879328,
+        0.8950468072460587
+      ],
+      "tolerance": 0.004,
+      "error": 0.00029443863832756545,
+      "passed": true,
+      "reading": {
+        "id": "absorption",
+        "n": 64,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              0,
+              1,
+              0
+            ],
+            "forward": [
+              0,
+              -1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              -1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.0001,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 4,
+          "segments": 64,
+          "seed": 431867,
+          "light": "white"
+        },
+        "stats": {
+          "rgb": [
+            0.6435716542958593,
+            0.8182326740837501,
+            0.8953412458843862
+          ],
+          "max": 0.9323939085006714,
+          "rms": 0.7930679319828519,
+          "relative": 0.029702160603230613
+        },
+        "counts": {
+          "escaped": 188805,
+          "roulette": 0,
+          "rejected": 7803,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 0,
+          "hits": 400820,
+          "shadows": 0,
+          "scattered": 7803,
+          "interfaces": 393017,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0
+        },
+        "ms": 234.59999999403954,
+        "setup": 17.900000005960464,
+        "gpuMs": 7.667711999999993,
+        "adapter": "intel xe-2lpg"
+      }
+    },
+    {
+      "name": "封闭腔 · 1 次反射",
+      "target": [
+        0.29450000000000004,
+        0.17399999999999996,
+        0.0704
+      ],
+      "tolerance": 0.000002,
+      "error": 6.67572025436769e-9,
+      "passed": true,
+      "reading": {
+        "id": "room-1",
+        "n": 4,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              0,
+              1,
+              0
+            ],
+            "forward": [
+              0,
+              -1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              -1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.25,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 1,
+          "segments": 64,
+          "seed": 431867,
+          "light": "white"
+        },
+        "stats": {
+          "rgb": [
+            0.2944999933242798,
+            0.17399999499320984,
+            0.07039999961853027
+          ],
+          "max": 0.2944999933242798,
+          "rms": 0.2016287051917675,
+          "relative": 0
+        },
+        "counts": {
+          "escaped": 0,
+          "roulette": 0,
+          "rejected": 0,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 12288,
+          "hits": 24576,
+          "shadows": 0,
+          "scattered": 12288,
+          "interfaces": 0,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0
+        },
+        "ms": 23.900000005960464,
+        "setup": 13.099999994039536,
+        "gpuMs": 0.45875199999999994,
+        "adapter": "intel xe-2lpg"
+      }
+    },
+    {
+      "name": "封闭腔 · 2 次反射",
+      "target": [
+        0.35197500000000004,
+        0.19829999999999998,
+        0.074712
+      ],
+      "tolerance": 0.000002,
+      "error": 8.8948406973266e-9,
+      "passed": true,
+      "reading": {
+        "id": "room-2",
+        "n": 4,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              0,
+              1,
+              0
+            ],
+            "forward": [
+              0,
+              -1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              -1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.25,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 2,
+          "segments": 64,
+          "seed": 431867,
+          "light": "white"
+        },
+        "stats": {
+          "rgb": [
+            0.3519749939441681,
+            0.19829999110515928,
+            0.07471200078725815
+          ],
+          "max": 0.3519749939441681,
+          "rms": 0.23719975119150832,
+          "relative": 8.809954352319883e-9
+        },
+        "counts": {
+          "escaped": 0,
+          "roulette": 0,
+          "rejected": 0,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 12288,
+          "hits": 36864,
+          "shadows": 0,
+          "scattered": 24576,
+          "interfaces": 0,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0
+        },
+        "ms": 26,
+        "setup": 18.30000001192093,
+        "gpuMs": 0.524288,
+        "adapter": "intel xe-2lpg"
+      }
+    },
+    {
+      "name": "封闭腔 · 6 次反射",
+      "target": [
+        0.41579416234375005,
+        0.21736653937499997,
+        0.07637858179072
+      ],
+      "tolerance": 0.002,
+      "error": 0.0009110402110723559,
+      "passed": true,
+      "reading": {
+        "id": "room-6",
+        "n": 24,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              0,
+              1,
+              0
+            ],
+            "forward": [
+              0,
+              -1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              -1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.25,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 6,
+          "segments": 64,
+          "seed": 431867,
+          "light": "white"
+        },
+        "stats": {
+          "rgb": [
+            0.4148831221326777,
+            0.2170543613513769,
+            0.07634564948643344
+          ],
+          "max": 0.6448916594187418,
+          "rms": 0.27664260119853956,
+          "relative": 0.14066692652781693
+        },
+        "counts": {
+          "escaped": 0,
+          "roulette": 71651,
+          "rejected": 0,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 2077,
+          "hits": 245595,
+          "shadows": 0,
+          "scattered": 243518,
+          "interfaces": 0,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0
+        },
+        "ms": 110.40000000596046,
+        "setup": 19.400000005960464,
+        "gpuMs": 5.242880000000001,
+        "adapter": "intel xe-2lpg"
+      }
+    },
+    {
+      "name": "封闭腔 · 16 次反射",
+      "target": [
+        0.422205940257532,
+        0.21818154057425704,
+        0.0763888888583596
+      ],
+      "tolerance": 0.002,
+      "error": 0.000668898852107469,
+      "passed": true,
+      "reading": {
+        "id": "room-16",
+        "n": 24,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              0,
+              1,
+              0
+            ],
+            "forward": [
+              0,
+              -1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              -1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.25,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 16,
+          "segments": 64,
+          "seed": 431867,
+          "light": "white"
+        },
+        "stats": {
+          "rgb": [
+            0.42153704140542453,
+            0.21789155278949854,
+            0.07635612749436389
+          ],
+          "max": 0.7240583101908366,
+          "rms": 0.2809506626379203,
+          "relative": 0.15710667106184997
+        },
+        "counts": {
+          "escaped": 0,
+          "roulette": 73722,
+          "rejected": 0,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 6,
+          "hits": 248177,
+          "shadows": 0,
+          "scattered": 248171,
+          "interfaces": 0,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0
+        },
+        "ms": 99.59999999403954,
+        "setup": 18.19999998807907,
+        "gpuMs": 8.060928,
+        "adapter": "intel xe-2lpg"
+      }
+    },
+    {
+      "name": "完全遮挡 · 零泄漏",
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "tolerance": 0,
+      "error": 0,
+      "passed": true,
+      "reading": {
+        "id": "dark",
+        "n": 4,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              0,
+              1,
+              0
+            ],
+            "forward": [
+              0,
+              -1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              -1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.25,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 4,
+          "segments": 64,
+          "seed": 431867,
+          "light": "polar"
+        },
+        "stats": {
+          "rgb": [
+            0,
+            0,
+            0
+          ],
+          "max": 0,
+          "rms": 0
+        },
+        "counts": {
+          "escaped": 0,
+          "roulette": 8355,
+          "rejected": 0,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 3933,
+          "hits": 46032,
+          "shadows": 25017,
+          "scattered": 42099,
+          "interfaces": 0,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0
+        },
+        "ms": 29.599999994039536,
+        "setup": 24.599999994039536,
+        "gpuMs": 1.3107199999999999,
+        "adapter": "intel xe-2lpg"
+      }
+    }
+  ]
+}

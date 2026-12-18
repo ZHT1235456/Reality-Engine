@@ -119,9 +119,11 @@ export class MeasureGPU{
    this.resolved=gpu.buffer(label+'-timestamps',16,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC)
   }
  }
- begin(encoder:GPUCommandEncoder){
+ begin(encoder:GPUCommandEncoder,part:'only'|'first'|'last'='only'){
   const querySet=this.query
-  const timestampWrites=querySet?{querySet,beginningOfPassWriteIndex:0,endOfPassWriteIndex:1}:undefined
+  const timestampWrites=querySet?{querySet,
+    beginningOfPassWriteIndex:part==='last'?undefined:0,
+    endOfPassWriteIndex:part==='first'?undefined:1}:undefined
   return encoder.beginComputePass({label:this.label,timestampWrites})
  }
  finish(e:GPUCommandEncoder){

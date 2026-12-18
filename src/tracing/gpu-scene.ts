@@ -1,18 +1,10 @@
 import {ComputeDevice} from '../gpu/device.ts'
-import {surface,medium,type Optics} from './interface.ts'
+import {header} from './header.ts'
+import type {Optics} from './interface.ts'
 import type {Layout} from './scene.ts'
 import intersect from './intersect.wgsl?raw'
 
-export const intersections=`
-const GLASS=${surface.glass}u;
-const FREE=${surface.free}u;
-const WET=${surface.wet}u;
-const BED=${surface.bed}u;
-const SOLID=${surface.solid}u;
-const AIR=${medium.air}u;
-const WATER=${medium.water}u;
-const PLATE=${medium.glass}u;
-`+intersect+'\n'
+export const intersections=header(intersect)
 
 export class TraceBuffers{
  readonly gpu:ComputeDevice

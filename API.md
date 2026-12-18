@@ -186,3 +186,11 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 ### 水槽光路
 
 `fromWater(snapshot)` 生成 `Layout`，`new RayIndex(layout)` 用于 `probe(index, {origin, dir}, indices(snapshot.spec), 2048)`。长度按空气、水、玻璃排列，单位 m。每段的 `angle` 和 `outAngle` 以度计，`power` 是各波段相对入射功率。终态 `escaped`、`surface`、`bed`、`limit`、`mismatch` 分别对应出射、击中实体、到达底板、截断和介质不连续。`src/diagnostics/glass.ts` 生成确定性射线与前壁等五个方向的栅格，`longPaths` 仅收集任一端被截断的入射光线。JSON 的 `a` 和 `b` 是 CPU、GPU 原结果，`extended.ids` 回指原行号。
+
+## 静帧成像
+
+`snapshot(view)` 取得当前可见实体，返回 `Stage`。眼点和光线位置相对 `anchor`，内部玻璃与水网格使用 SI 世界坐标。`frameCamera` 支持离轴视场，`cameraRay` 的屏幕坐标在 [0,1]，左上原点，光圈采样在单位圆内。`Quality` 指定宽、高、镜头、非镜面散射上限、光路段上限、光源和种子，像素数不超过 2,097,152。
+
+`studio-worker` 消息依次为 `create {stage}`、`set {data:{quality,goal,paused,generation}}`，可选 `pick {u,v,generation}`。改变镜头或环境时增加 generation。返回 `ready`、`live`、`image`、`rest`、`pick` 或 `error`。仅 image 带完整 RGB 浮点数据。采样记录中 n 为每像素完整样本数，k 为下一轮已完成的像素数。点击保存会等待完整轮并暂停。EXR 未做色调变换，PNG 使用显示变换，JSON 保存场景配方、镜头、材质与按时间累计的计数，异常回溯仅限部分路径。记录没有嵌入完整三角形与纹理，复现需要同版场景和视图设置。
+
+`node scripts/imaging.ts` 对存档重算。传入形如 `标签=绝对或相对路径.json` 的参数可追加或替换对应的光线追踪样本，`--new` 从空表生成，当前报告要求至少一个第 54 步 960×540、256 次的水槽样本。Python `reference/verify-studio.py` 接收 EXR 路径或同名三件套的目录，可追加 `--report 文件.json`。

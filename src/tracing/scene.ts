@@ -8,6 +8,8 @@ export type Placement={
  linear?:M
  translation?:V
  name?:string
+ /** Dry pad bonded to the exterior of a glass window. */
+ bonded?:boolean
 }
 export type Layout={
  origin:V
@@ -121,7 +123,7 @@ export function buildScene(objects:Placement[],span:number,origin:V=[0,0,0]):Lay
    bounds[6*i+d]=x-pad;bounds[6*i+3+d]=y+pad
    transforms[16*i+4*d+3]=shift[d]
   }
-  ints[16*i+12]=root;ints[16*i+13]=o.material;ints[16*i+14]=i
+  ints[16*i+12]=root;ints[16*i+13]=o.material;ints[16*i+14]=i;ints[16*i+15]=o.bonded?1:0
  })
  const {root,order}=trees.add(bounds,0,1)
  const nodes=trees.f.slice(0,8*trees.used)

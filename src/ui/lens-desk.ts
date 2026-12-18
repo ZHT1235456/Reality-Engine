@@ -29,6 +29,7 @@ export class LensDesk{
    <div class="method" role="group" aria-label="画质">
     ${btn('lens-live','Orbit','实时','实时')}${btn('lens-detail','Layers3','精细','精细')}${btn('lens-camera','Camera','摄影','摄影')}
    </div>
+   <div class="photonPair"><button id="tracePhoto" aria-label="光线追踪" title="用当前帧计算多次反射、折射和间接光">${icon('SunMedium',17)}光线追踪 <small>WebGPU</small>${icon('ArrowUpRight',15)}</button>${btn('verifyPhoto','FlaskConical','校验成像','校验')}</div>
    <div id="response">
     <label>曝光补偿 <output id="evVal"></output><input id="gain" aria-label="曝光补偿" type="range" step=".1" min="-2" max="2"></label>
     <label id="shadeStep">局部遮蔽 <output id="aoVal"></output><input id="occlusion" aria-label="局部遮蔽" type="range" step=".05" min="0" max="1.8"></label>
@@ -175,6 +176,7 @@ export class LensDesk{
    (f.exposure.quality==='camera'?(1000*f.focal).toFixed(1)+' mm · '+(f.exposure.focus?'锁定焦平面':'自动对焦'):'镜头静止后细化')+' · EXR 保存曝光前的线性颜色。')
   if(!active&&this.shutter.supported&&f.exposure.quality==='camera'&&f.exposure.shutter&&!v.lastFrame?.tick)
    el('filmNote').textContent='第零步无曝光历史，请先运行或快进。'
+  button('tracePhoto').disabled=!v.canExpose||this.busy||f.preparing
   button('snapPNG').disabled=busy||this.busy
   button('snapEXR').disabled=busy||!f.finished||this.busy
  }

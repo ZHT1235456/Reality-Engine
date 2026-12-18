@@ -65,3 +65,13 @@
  #optics p{font-size:11px;color:var(--secondary);line-height:1.42}
  #optics input{height:16px}
 }
+
+#optics #tracePhoto{flex:none;background:var(--tile);padding:8px 11px;color:var(--accent);justify-content:flex-start;border:1px solid var(--rim)}
+#optics #tracePhoto:hover{border-color:var(--accent)}
+#tracePhoto small{font:11px var(--mono);color:var(--secondary);margin-left:auto}
+
+#optics .photonPair{display:flex;gap:7px;align-items:stretch}
+#optics #tracePhoto{flex:1;min-width:0}
+#optics #verifyPhoto{flex:none;width:auto;gap:5px;padding:5px 9px;border:1px solid var(--rim)}
+#optics #verifyPhoto:hover{border-color:var(--accent);color:var(--accent)}
+@media(max-width:330px){#tracePhoto small{display:none}}
