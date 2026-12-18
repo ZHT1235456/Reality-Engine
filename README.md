@@ -12,7 +12,7 @@ Windows x64 成品位于 [release/Reality Engine.exe](release/Reality%20Engine.e
 |---|---|---|---|---|
 | ![Q-470](public/field/uav.jpg) | ![M-140](public/field/usv.jpg) | ![R-620](public/field/ugv.jpg) | ![K-12](public/field/quadruped.jpg) | ![H-24](public/field/humanoid.jpg) |
 
-链接供本地开发服务使用。参数、物理边界和操作见[外场手册](FIELD_TRIALS.md)。`npm.cmd test -- field` 只跑外场专项，输出[回归报告](reports/field-trials.md)。[干砂对照](reports/sand/README.md)列出模型误差和未收敛项。五个机型均为自主设计的研究原型，不能用作实际产品的适航、安全或承载认证。
+链接供本地开发服务使用。按 5、6、7、8 切换追尾、侧跟、机载和全景，按 1 恢复默认。机器人外场可按 9 查看扇扫。另有[临边停步对照回放](reports/edge/index.html)。参数、物理边界和操作见[外场手册](FIELD_TRIALS.md)。`npm.cmd test -- field` 只跑外场专项，输出[回归报告](reports/field-trials.md)。[干砂对照](reports/sand/README.md)列出模型误差和未收敛项。五个机型均为自主设计的研究原型，不能用作实际产品的适航、安全或承载认证。
 
 ## 启动
 

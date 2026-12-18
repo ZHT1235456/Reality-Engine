@@ -1,3 +1,7 @@
+import {fieldAngles,fieldCamera} from '../src/view/field-camera.ts'
+import {deckCast,LedgeScanner} from '../src/sensors/ledge.ts'
+import {LedgeGuard} from '../src/control/ledge.ts'
+import {RobotSystem} from '../src/experiments/legged.ts'
 import {experiment} from './harness.ts'
 import {Lab,parameters} from '../src/experiments/lab.ts'
 import {getExperiment} from '../src/experiments/catalog.ts'
@@ -61,6 +65,31 @@ export function testSalt(){
  })
 }
 export function testDecks(){
+ experiment(6,'临边感知 · 回波、错时采样、保护停步和人工解除',check=>{
+  const deck=platform(false,1.12)
+  deck.end=1.20
+  const t=new Terrain({road:flatRoad(),deck,extent:20})
+  check('正下方测距',Math.abs(deckCast(t,[.2,.48,0],[0,-1,0])-.48),1e-5,'m')
+  check('平台外触及下层',Math.abs(deckCast(t,[1.21,.48,0],[0,-1,0])-2.93),1e-5,'m')
+  check('量程外虚假回波',+(deckCast(t,[1.21,.48,0],[0,-1,0],2)!==-1),0)
+  const d=getExperiment('quadruped'),p=parameters(d,{...entryParameters(d.id),edgeAt:1.2,noise:0,delay:0})
+  const sys=new RobotSystem(false,p,1/d.hz),scan=new LedgeScanner(false,t,23,0,0,0),g=new LedgeGuard(false)
+  const head=sys.plant.k[0],s=sys.sense.estimate
+  s.ready=true
+  const missing=scan.read(head,0)
+  check('未考虑仪器延迟',+(missing!==undefined),0)
+  check('无帧时仍行进',g.step(missing,s,0,.5,true,.14),0,'m/s')
+  g.step(scan.read(head,.025),s,.025,.5,true,.14)
+  check('单帧误停',+g.stop,0)
+  scan.read(head,.04)
+  s.state.u[0]=1.2
+  const v=g.step(scan.read(head,.065),s,.065,.5,true,.14)
+  check('连续帧未检出前缘',+!g.observed,0)
+  check('制动距离内仍请求前进',v,0,'m/s')
+  check('取消保护未生效',Math.abs(g.step(undefined,s,.066,.5,false,.14)-.5),0,'m/s')
+  check('数据超龄时仍允许行进',g.step(undefined,s,.4,.5,true,.14),0,'m/s')
+  return {measured:g.distance,expected:deck.end,valid:g.valid,age:.4-g.last}
+ })
  experiment(6,'工业作业面 · 上缘、立面、底面与下一层支承',check=>{
   const deck=platform(true,1),t=new Terrain({road:flatRoad(),deck,extent:30})
   const corner=t.near([0,.04,.53],.05)
@@ -89,6 +118,12 @@ export function testFieldEntries(){
    const l=setup(id),v=run(l,.05)
    check(id+' 场地不匹配',+(l.rig.site!==t.site),0)
    check(id+' 输出无效',+!Object.values(v).every(Number.isFinite),0)
+   const f=l.frame(),p=JSON.stringify(f.bodies)
+   for(const view of fieldAngles){
+    const a=fieldCamera(l,f,view),b=fieldCamera(l,f,view)
+    check(id+' '+view+' 相机非有限或重播跳变',+(![...a.look,...a.eye,...a.up,a.fov].every(Number.isFinite)||JSON.stringify(a)!==JSON.stringify(b)),0)
+   }
+   check(id+' 镜头修改动力学状态',+(p!==JSON.stringify(f.bodies)),0)
    details[id]=conditions[id].length
   }
   check('平台缺失',Math.abs(5-Object.keys(details).length),0)

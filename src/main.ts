@@ -1,3 +1,4 @@
+import {fieldAngles,isFieldAngle} from './view/field-camera.ts'
 import {entryParameters,fieldTrials} from './experiments/trials.ts'
 import {Playback} from './experiments/playback.ts'
 import '@fontsource-variable/manrope'
@@ -461,9 +462,13 @@ function openScene(id:string,params:Values=entryParameters(id),hz?:number,restor
  }
  if(old!==id||lab.rig.site!==view.lab?.rig.site){view.follow=!!def.follow&&(id!=='uav'||!!lab.rig.site);el('follow').classList.toggle('active',view.follow)}
  el('view-pad').hidden=id!=='aerial'
+ for(const key of fieldAngles)el('view-'+key).hidden=!lab.rig.site
+ el('view-sweep').hidden=!lab.rig.terrain?.deck
  const face=old===id?view.field?.tank?.face:undefined
  const fit=old===id?view.field?.tank?.particles?.fit:undefined
  fieldModes(old!==id);view.load(lab)
+ el('view-sweep').classList.toggle('active',view.scanVisible)
+ el('follow').classList.toggle('active',view.follow)
  if(fit!==undefined)view.field?.tank?.fit(fit)
  if(view.field?.tank&&face!==undefined)view.field.tank.face=face
  volume.bind();markers.bind(lab);impacts.bind(lab);impulse.bind();toolTarget.bind()
@@ -609,7 +614,7 @@ function renderPanels(){
   setFrequency(openSpectrum)
   if(key)sel('signal').value=openSpectrum?'measured':key
   workspace.change('data')
- },site==='dunes'?['vx','distance','rut','normal']:site==='apron'?['gates','speed','y','tilt']:site==='plant'||site==='viaduct'?['comV','distance','edge','tilt']:undefined)
+ },site==='dunes'?['vx','distance','rut','normal']:site==='apron'?['gates','speed','y','tilt']:site==='plant'||site==='viaduct'?(lab.p.edgeAt<5?['comV','edgeRange','brakeRange','endDistance']:['comV','distance','edge','tilt']):undefined)
  instrumentSizes(()=>{renderData=true})
  el('nbody').textContent=String(lab.rig.visuals.length)
  el('objects').innerHTML=lab.rig.visuals.map(v=>`<div class="object" id="row-${v.id}">${btn('obj-'+v.id,v.style==='ground'?'Grid3x3':'Box',v.label,v.label)}${btn('eye-'+v.id,v.hidden?'EyeOff':'Eye','切换可见性')}</div>`).join('')
@@ -709,7 +714,7 @@ sel('mode').onchange=()=>{
  refresh()
 }
 toggle('traces',v=>view.traces=v);toggle('grid',v=>{view.visible('floor',v);if(el('eye-floor'))el('eye-floor').innerHTML=icon(v?'Eye':'EyeOff')})
-toggle('follow',v=>view.follow=v)
+toggle('follow',v=>view.setFollow(v))
 on('impulse',()=>{
  lens.cancel()
  if(view.measuring)el('ruler').click()
@@ -742,13 +747,26 @@ on('pin',()=>{
  pinned=pinned.length?[]:frames.slice(0,index+1).map(({time,tick,values})=>({time,tick,values}));el('pin').classList.toggle('active',!!pinned.length)
  notify(pinned.length?'已固定本次曲线，虚线表示参照组。':'已解除对比');plot()
 })
-pop('orient','views',[['home','默认视角'],['front','正视图'],['top','俯视图'],['side','侧视图'],['pad','基站全景']].map(([k,title])=>['view-'+k,title,()=>{
+pop('orient','views',[['home','默认视角'],['front','正视图'],['top','俯视图'],['side','侧视图'],['chase','追尾跟拍　5'],['escort','侧向跟拍　6'],['pilot','机载视角　7'],['wide','外场全景　8'],['sweep','临边测距线　9'],['pad','基站全景']].map(([k,title])=>['view-'+k,title,()=>{
+ if(k==='sweep'){
+  if(view.mode!=='solid'){sel('mode').value='solid';view.setMode('solid');refresh()}
+  view.scanVisible=!view.scanVisible
+  el('view-sweep').classList.toggle('active',view.scanVisible)
+  view.dirty=true
+  notify(view.scanVisible?'显示扇扫抽样与判定前缘':'已隐藏测距线，传感与控制继续运行')
+  return
+ }
+ if(isFieldAngle(k)&&view.mode!=='solid'){
+  sel('mode').value='solid';view.setMode('solid');refresh()
+ }
  if(k==='pad'){
   view.follow=false;el('follow').classList.remove('active')
   sel('mode').value='navigation'
   view.setMode('navigation');refresh()
  }
  view.orient(k)
+ if(isFieldAngle(k))notify(({chase:'追尾跟拍',escort:'侧向跟拍',pilot:'机载视角',wide:'外场全景'})[k]+'　·　按 1 恢复默认')
+ el('follow').classList.toggle('active',view.follow)
 }]))
 chart.onpointermove=e=>{hover=e.offsetX;plot()};chart.onpointerleave=()=>{hover=-1;plot()}
 chart.onclick=e=>{const d=plotBounds;if(d)go((d.origin+(e.offsetX-d.x0)/(d.x1-d.x0)*d.time)/lab.dt)}
@@ -852,7 +870,13 @@ window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||workspace.library.open||['INPUT','SELECT','TEXTAREA'].includes((e.target as HTMLElement).tagName))return
  if(toolTarget.drag){if(e.code==='Escape')toolTarget.cancel();return}
  if(impulse.drag){if(e.code==='Escape')impulse.cancel();return}
- const keys:Record<string,()=>void>={KeyI:()=>{if(!el('impulse').hidden)el('impulse').click()},Space:togglePlay,KeyR:reset,ArrowRight:()=>{pause();advance(1)},ArrowLeft:()=>go(index-1),KeyF:()=>view.orient('focus'),Digit1:()=>view.orient('home'),Digit2:()=>view.orient('front'),Digit3:()=>view.orient('top'),Digit4:()=>view.orient('side'),Escape:()=>{lens.cancel();impulse.cancel();closeMenus();selectBody('');if(el('workspace').classList.contains('full'))el('full').click();if(desiredTick>=0)pause()}}
+ if(lab.rig.site&&/^Digit[5-9]$/.test(e.code)){
+  const key=Number(e.code.slice(5))-5
+  const b=el('view-'+(fieldAngles[key]??'sweep'))
+  if(!b.hidden){e.preventDefault();b.click()}
+  return
+ }
+ const keys:Record<string,()=>void>={KeyI:()=>{if(!el('impulse').hidden)el('impulse').click()},Space:togglePlay,KeyR:reset,ArrowRight:()=>{pause();advance(1)},ArrowLeft:()=>go(index-1),KeyF:()=>view.orient('focus'),Digit1:()=>el('view-home').click(),Digit2:()=>view.orient('front'),Digit3:()=>view.orient('top'),Digit4:()=>view.orient('side'),Escape:()=>{lens.cancel();impulse.cancel();closeMenus();selectBody('');if(el('workspace').classList.contains('full'))el('full').click();if(desiredTick>=0)pause()}}
  if(keys[e.code]){e.preventDefault();keys[e.code]()}
 })
 function pump(now:number,frame:boolean,stop:boolean){

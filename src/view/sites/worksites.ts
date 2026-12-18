@@ -77,6 +77,25 @@ function walkingDeck(y:Yard,t:TerrainSpec,high:boolean){
  const d=t.deck!,s=t.stairs
  const xs=[d.start,...(s?Array.from({length:s.count},(_,i)=>s.first+i*s.pitch).filter(x=>x<d.end):[]),d.end]
  for(let i=1;i<xs.length;i++)floorPanel(y,t,xs[i-1],xs[i],s?(i-1)*s.rise:undefined,high)
+ // Mark the actual end of the load-bearing plate. The stripe is
+ // indexed by the same terrain height as the contact surface.
+ const end=d.end,h=d.half
+ const width=Math.min(.108,h*.3)
+ const cap=surface(8,Math.max(24,Math.round(h*120)),(i,j)=>{
+  const x=end-width+i*width/8,z=h*(2*j/Math.max(24,Math.round(h*120))-1)
+  return [x,terrainHeight(t,x,z)+.0028,z]
+ },()=>new T.Color(vermilion),1)
+ y.part(cap,[0,0,0],0xffffff)
+ for(let j=0,n=Math.max(3,Math.floor(2*h/.148));j<n;j++){
+  const z=h*((2*j+1)/n-1)
+  const tab=surface(5,5,(u,v)=>{
+   const x=end-width+.015+(width-.03)*u/5,w=z+(v/5-.5)*h/n
+   return [x,terrainHeight(t,x,w)+.0036,w]
+  },()=>new T.Color(ice),1)
+  y.part(tab,[0,0,0],0xffffff)
+ }
+ y.box([end+.002,terrainHeight(t,end,0)-.079,0],[.005,.136,2*h],vermilion)
+ if(d.end<5)sign(y,[end+.006,terrainHeight(t,end,0)-.076,0],Math.min(.42,h*1.65),.116,Math.PI/2,'DROP','OPEN   EDGE')
  for(let x=d.start+.25;x<d.end;x+=.75){
   const h=terrainHeight(t,x,0)
   y.box([x,h-d.thickness-.18,0],[.134,.13,d.half*2+.022],smoke,'steel')
@@ -92,7 +111,7 @@ function walkingDeck(y:Yard,t:TerrainSpec,high:boolean){
    const z=s*d.half*.76
    y.box([x,(h+d.pit)/2,z],[.123,h-d.pit,.118],navy)
    y.box([x,d.pit+.205,z],[.324,.41,.31],0xddddda,'quay',undefined,.5)
-   for(const u of [-1,1])y.pipe([x,h-.91,z],[x+.94*u,h,z],.046,steel)
+   for(const u of [-1,1])if(x+.94*u<=d.end)y.pipe([x,h-.91,z],[x+.94*u,h,z],.046,steel)
    if(high&&x+3<=d.end)y.pipe([x,h-.76,z],[x+3,d.pit+.55,z],.05,smoke)
   }
  }

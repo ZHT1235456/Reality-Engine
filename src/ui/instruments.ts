@@ -66,6 +66,11 @@ export function telemetry(d:Experiment,pick:(key:string)=>void,keys=preferred[d.
  return (frames:Frame[],i:number)=>{
   const scheme=theme(),m=frames[i].values
   let subtitle=caption
+  if(m.guardEnabled!==undefined&&m.scanCount>0){
+   subtitle=m.observedEdge&&m.edgeRange>0?
+    (m.guardEnabled?'测得前缘 ':'保护关闭 · 前缘 ')+m.edgeRange.toFixed(2)+' m · 停步阈值 '+m.brakeRange.toFixed(2)+' m':
+    (m.guardEnabled?'扇扫 '+m.supportRays+' 束 · ':'保护关闭 · ')+(m.scanStale?'观测中断':Math.round(m.scanAge)+' ms 帧龄')
+  }
   if(d.id==='shoal'){
    subtitle=m.emergency?'电调输入失压 · 单桨减速　/　检出于 '+m.lossTime.toFixed(3)+' s':m.bedImpulse>0?'水底接触 · 累积法向冲量 '+m.bedImpulse.toFixed(1)+' N·s':m.stopCause?(m.stopCause===1?'测深':'雷达')+'触发驻停 · 航线横差 '+m.trackError.toFixed(2)+' m':m.stale?'测深观测中断 · 已收 '+m.pings+' 帧':m.pings?'纵坡 '+m.grade.toFixed(1)+'%　/　发射至今 '+Math.round(m.ttl*1000)+' ms　/　'+m.soundings+' 测点':caption
   }
@@ -86,7 +91,7 @@ export function telemetry(d:Experiment,pick:(key:string)=>void,keys=preferred[d.
   }
   if(bars.length){
    const total=bars.reduce((s,b)=>s+Math.max(0,m[b.key]),0)
-   const alert=energy?(m.trip?'热保护已断开':m.weakest<1e-8?'最低电量已耗尽':m.limited?'限流中 · 上限 '+m.limit.toFixed(2)+' A':m.connected===0?'负载已断开':null):base==='water'?(m.displaced>0&&m.mass>m.capacity?'排水容量不足':Math.abs(m.roll)>80?'大角度倾覆':m.quayLoad>0?'接触码头':m.bedImpulse>0&&m.contacts?'水底接触':m.holeArea>0?'开口 '+m.holeArea.toFixed(1)+' cm² · '+m.inflow.toFixed(2)+' L/s':null):m.tripped?'倾倒保护 · 驱动已停':m.broken?'传动轴断裂 × '+m.broken:m.offline?'局部断电':m.active===0?'驱动已停':null
+   const alert=energy?(m.trip?'热保护已断开':m.weakest<1e-8?'最低电量已耗尽':m.limited?'限流中 · 上限 '+m.limit.toFixed(2)+' A':m.connected===0?'负载已断开':null):base==='water'?(m.displaced>0&&m.mass>m.capacity?'排水容量不足':Math.abs(m.roll)>80?'大角度倾覆':m.quayLoad>0?'接触码头':m.bedImpulse>0&&m.contacts?'水底接触':m.holeArea>0?'开口 '+m.holeArea.toFixed(1)+' cm² · '+m.inflow.toFixed(2)+' L/s':null):m.tripped?'倾倒保护 · 驱动已停':m.ledgeStop?'临边停步 · 触发于 '+m.stopTime.toFixed(2)+' s':m.rangeHold&&m.scanStale?'扇扫不可用 · 暂停前行':m.broken?'传动轴断裂 × '+m.broken:m.offline?'局部断电':m.active===0?'驱动已停':null
    if(status){status.textContent=total.toFixed(energy?2:1);status.classList.toggle('muted',total<1)}
    if(description.textContent!==(alert??subtitle))description.textContent=alert??subtitle
    description.classList.toggle('warning',!!alert)

@@ -14,6 +14,7 @@
     "test": "node scripts/verify.ts",
     "bench": "node scripts/bench.ts",
     "sand": "node scripts/sand.ts",
+    "edge": "node scripts/edge-run.ts && node scripts/edge-report.ts",
     "kernels": "node scripts/kernels.ts",
     "kernels:check": "node scripts/kernels.ts --check",
     "materials": "node scripts/materials.ts",

@@ -3,6 +3,8 @@ import {fixtureMaterial,ScanOverlay} from './range.ts'
 import {Bathymetry,surveyBed} from './bathymetry.ts'
 import {ElevationView} from './elevation.ts'
 import {Guidance} from './guidance.ts'
+import {fieldCamera,isFieldAngle,type FieldAngle} from './field-camera.ts'
+import {Footing} from './sites/footing.ts'
 import {apron} from './sites/apron.ts'
 import {worksite} from './sites/worksites.ts'
 import {desert} from './sites/desert.ts'
@@ -52,6 +54,7 @@ export class Viewport{
  terrain?:(depth?:Float32Array,film?:number)=>void
  field?:FieldView;ocean?:OceanView
  stage=new T.Group()
+ fieldAngle?:FieldAngle;footing?:Footing;scanVisible=false
  surveyGrid?:T.Group;exterior?:T.Group;dunes?:Dunes;siteShade?:SiteShade
  loft?:Lofted;onGrain?:(sample:NonNullable<ReturnType<Lofted['probe']>>)=>void
  onRut?:(probe:ReturnType<Dunes['probe']>)=>void
@@ -78,6 +81,11 @@ export class Viewport{
   this.renderer.domElement.addEventListener('webglcontextrestored',()=>{this.film.release();this.siteShade?.invalidate();this.dirty=true})
   this.controls=new OrbitControls(this.camera,this.renderer.domElement)
   this.controls.enableDamping=true;this.controls.dampingFactor=.15;this.controls.maxPolarAngle=Math.PI*.498
+  this.controls.addEventListener('start',()=>{
+   if(!this.fieldAngle)return
+   if(this.fieldAngle==='pilot')this.orient('home')
+   else this.leaveFieldCamera()
+  })
   this.controls.addEventListener('change',()=>{this.dirty=true})
   this.lights=illuminate(this.scene,this.renderer)
   this.scene.add(this.world,this.boxHelper);this.boxHelper.visible=false
@@ -99,6 +107,7 @@ export class Viewport{
   this.dunes?.dispose();this.dunes=undefined
   this.siteShade?.dispose();this.siteShade=undefined
   dispose(this.stage);this.stage=new T.Group();this.world.add(this.stage)
+  this.footing=undefined
   this.terrain=undefined;this.surveyGrid=undefined;this.exterior=undefined;this.loft=undefined
   if(this.lab.rig.site){
    const root=this.exterior=new T.Group()
@@ -108,8 +117,10 @@ export class Viewport{
     root.userData.body='gates'
     apron(root,redraw)
    }
-   if(this.lab.rig.site==='viaduct'||this.lab.rig.site==='plant')
+   if(this.lab.rig.site==='viaduct'||this.lab.rig.site==='plant'){
     worksite(root,this.stage,this.lab.rig.terrain!,redraw,this.lab.rig.site==='viaduct')
+    this.footing=new Footing(this.stage)
+   }
    if(this.lab.rig.site==='dunes'){
     root.userData.body='survey'
     desert(root,this.lab.rig.terrain!,redraw)
@@ -173,6 +184,9 @@ export class Viewport{
   this.camera.updateProjectionMatrix();this.dirty=true
  }
  load(lab:Lab){
+  const previous=this.lab?.rig.site===lab.rig.site?this.fieldAngle:undefined
+  this.leaveFieldCamera()
+  this.scanVisible=!!lab.rig.terrain?.deck&&lab.p.edgeAt<5
   this.volumeFocus=undefined;this.jetFocus=undefined
   this.focusing=false;this.film.exposure.focus=0
   this.film.exposurePose=undefined;this.film.preparing=false;this.film.exposure.shutter=0
@@ -187,7 +201,7 @@ export class Viewport{
   this.followOffset.set(...(followOffset??[0,0,0]))
   this.eye=eye;this.look=look;this.span=span;this.lights(look,span)
   this.camera.near=Math.max(1e-5,span*.0004);this.camera.far=lab.rig.site?Math.max(175,span*60):span*60;this.camera.updateProjectionMatrix()
-  this.controls.minDistance=span*.025;this.controls.maxDistance=span*(lab.def.id==='aerial'?20:8)
+  this.controls.minDistance=span*.025;this.controls.maxDistance=lab.rig.site?Math.max(46,span*8):span*(lab.def.id==='aerial'?20:8)
   this.relight()
   const bank=new CadBank()
   bank.fixedFinishes=!!lab.p.outfit&&lab.def.id==='ugv'
@@ -249,8 +263,10 @@ export class Viewport{
   this.scan=lab.rig.sensors?new ScanOverlay(this.world,lab.rig.sensors.config):undefined
   this.stage.visible=this.grid;this.orient('home');this.lastFrame=lab.frame()
   this.setMode(this.mode);this.update(this.lastFrame,[],0)
+  if(previous&&this.mode==='solid')this.orient(previous)
  }
  setMode(mode:Mode){
+  if(this.fieldAngle&&mode!=='solid'&&mode!=='pure')this.orient('home')
   const showPack=!!this.field?.grid.overlay&&!!this.field.volume&&(mode.startsWith('field:')||mode.startsWith('glyph:'))
   if(!showPack&&this.volumeFocus)this.inspectVolume(false)
   this.mode=mode
@@ -307,7 +323,34 @@ export class Viewport{
   d.y=0;p.y=0
   return p.addScaledVector(d.normalize(),this.dunes?.94:1.81)
  }
+ leaveFieldCamera(){
+  if(!this.fieldAngle)return
+  this.fieldAngle=undefined
+  this.camera.up.set(0,1,0);this.camera.fov=34;this.camera.updateProjectionMatrix()
+  this.dirty=true
+ }
+ setFollow(active:boolean){
+  if(this.fieldAngle==='pilot')this.orient('home')
+  else this.leaveFieldCamera()
+  this.follow=active
+ }
+ private fieldPose(f:Frame){
+  if(!this.fieldAngle)return
+  const lens=fieldCamera(this.lab,f,this.fieldAngle),c=this.camera
+  this.controls.target.set(...lens.look)
+  c.position.set(...lens.eye);c.up.set(...lens.up);c.lookAt(this.controls.target)
+  if(c.fov!==lens.fov){c.fov=lens.fov;c.updateProjectionMatrix()}
+  c.updateMatrixWorld()
+  this.dirty=true
+ }
  orient(view:string){
+  if(this.lab.rig.site&&this.lastFrame&&isFieldAngle(view)&&!this.jetFocus){
+   this.fieldAngle=view;this.follow=view!=='wide'
+   this.fieldPose(this.lastFrame)
+   return
+  }
+  if(this.fieldAngle==='wide'&&view==='home')this.follow=!!this.lab.def.follow
+  this.leaveFieldCamera()
   const target=new T.Vector3(...this.look),eye=new T.Vector3(...this.eye)
   let dist=eye.distanceTo(target)
   if(this.lab.def.follow&&this.lastFrame&&view!=='pad'){
@@ -518,7 +561,8 @@ export class Viewport{
     a.setLength(this.span*.15*e.jn/peak)
    })
   }
-  if(this.follow||this.volumeFocus){
+  if(this.fieldAngle)this.fieldPose(f)
+  else if(this.follow||this.volumeFocus){
    const target=this.volumeFocus?this.volumeCenter(f):this.trackingCenter(f)
    this.camera.position.add(target.clone().sub(this.controls.target));this.controls.target.copy(target)
   }
@@ -538,20 +582,21 @@ export class Viewport{
  }
  get canExpose(){return (this.mode==='solid'||this.mode==='pure')&&!this.field?.legend}
  draw(playing=false){
-  this.controls.update()
+  if(!this.fieldAngle)this.controls.update()
   const dist=this.controls.getDistance(),solid=this.canExpose
   if(!this.dirty){
    this.film.present(this.scene,this.camera,{playing,solid,span:this.span,distance:dist,changed:false})
    return false
   }
   this.dirty=false
-  const near=Math.max(1e-6,Math.min(this.span*.017,dist*.011))
+  const near=this.fieldAngle==='pilot'?.008:Math.max(1e-6,Math.min(this.span*.017,dist*.011))
   if(near!==this.camera.near){this.camera.near=near;this.camera.updateProjectionMatrix()}
   const site=this.site
   if(this.lastFrame&&(this.lab.rig.terrain||this.ocean||this.guidance||this.lab.rig.site)){
    const focus=dist>this.span*3?this.controls.target.toArray() as V:this.lastFrame.bodies[this.primary].p
    this.lights(focus,Math.max(this.span,dist*.4),this.daylight,site)
   }
+  if(this.footing&&this.lastFrame)this.footing.update(this.lastFrame,this.scanVisible&&!!site,this.lab.rig.terrain!.deck!.half)
   if(this.surveyGrid)this.surveyGrid.visible=!site
   if(this.exterior){
    const owner=this.exterior.userData.body

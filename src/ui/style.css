@@ -94,7 +94,10 @@ h1{font-weight:650;font-size:clamp(29px,2.6vw,52px);letter-spacing:.01em;line-he
 .toolgroup button{min-height:32px;border-radius:10px;padding:6px 8px;color:var(--muted)}
 .toolgroup button.active{background:var(--rim);color:var(--ink)}
 .toolgroup button:hover{background:var(--hover);color:var(--ink)}
-#views{top:auto;bottom:calc(100% + 9px)}
+#views{top:auto;bottom:calc(100% + 9px);max-height:calc(100dvh - var(--head) - var(--base) - var(--dock) - 99px);overflow-y:auto;scrollbar-width:thin}
+#views button{min-height:32px;height:35px;flex-shrink:0}
+#views button.active{background:var(--button);color:var(--on-button)}
+#view-chase{border-top:1px solid var(--rim)}
 #right{position:absolute;right:var(--gutter);width:var(--panelW);top:calc(var(--head) + clamp(20px,3.5vh,60px));bottom:calc(var(--base) + var(--dock) + 24px);display:flex;flex-direction:column;pointer-events:none}
 .sideview{display:none;border-radius:23px;flex-direction:column;min-height:0;max-height:100%;align-items:stretch;overflow:hidden;pointer-events:auto}
 [data-space=sim] #tuning,[data-space=cad] #assembly,[data-space=data] #measurements{display:flex;animation:enter .22s ease-out}

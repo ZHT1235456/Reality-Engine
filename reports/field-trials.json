@@ -1,8 +1,8 @@
 {
-  "timestamp": "2026-12-18T12:28:26.443Z",
+  "timestamp": "2026-12-18T12:53:09.611Z",
   "node": "v24.22.3",
-  "passed": 7,
-  "count": 7,
+  "passed": 8,
+  "count": 8,
   "results": [
     {
       "stage": 3,
@@ -61,7 +61,90 @@
         "margin": 0.693678638217793,
         "offsetImpact": 2.7601626339888994
       },
-      "ms": 3442.6522000000004
+      "ms": 4802.759400000001
+    },
+    {
+      "stage": 6,
+      "title": "临边感知 · 回波、错时采样、保护停步和人工解除",
+      "checks": [
+        {
+          "name": "正下方测距",
+          "value": 0.000001682911104361473,
+          "limit": 0.00001,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "平台外触及下层",
+          "value": 6.873862270495579e-7,
+          "limit": 0.00001,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "量程外虚假回波",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未考虑仪器延迟",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "无帧时仍行进",
+          "value": 0,
+          "limit": 0,
+          "unit": "m/s",
+          "pass": true
+        },
+        {
+          "name": "单帧误停",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "连续帧未检出前缘",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "制动距离内仍请求前进",
+          "value": 0,
+          "limit": 0,
+          "unit": "m/s",
+          "pass": true
+        },
+        {
+          "name": "取消保护未生效",
+          "value": 0,
+          "limit": 0,
+          "unit": "m/s",
+          "pass": true
+        },
+        {
+          "name": "数据超龄时仍允许行进",
+          "value": 0,
+          "limit": 0,
+          "unit": "m/s",
+          "pass": true
+        }
+      ],
+      "data": {
+        "measured": 1.12686005022593,
+        "expected": 1.2,
+        "valid": 43,
+        "age": 0.36000000000000004
+      },
+      "ms": 25.165899999999965
     },
     {
       "stage": 6,
@@ -111,7 +194,7 @@
         }
       ],
       "data": {},
-      "ms": 0.7998999999999796
+      "ms": 0.8656999999993786
     },
     {
       "stage": 6,
@@ -140,7 +223,7 @@
         },
         {
           "name": "最大倾角",
-          "value": 5.062693742518083,
+          "value": 5.061673137809823,
           "limit": 17,
           "unit": "deg",
           "pass": true
@@ -149,12 +232,12 @@
       "data": {
         "parts": 362,
         "mass": 15.678534955480886,
-        "distance": 4.298058155222025,
-        "edge": 0.8551906406060558,
-        "maxTilt": 5.062693742518083,
+        "distance": 4.286034244003005,
+        "edge": 0.855568383407027,
+        "maxTilt": 5.061673137809823,
         "fall": -1
       },
-      "ms": 3135.232899999999
+      "ms": 5887.2019
     },
     {
       "stage": 6,
@@ -183,7 +266,7 @@
         },
         {
           "name": "最大倾角",
-          "value": 3.9609694551246837,
+          "value": 3.953446466074754,
           "limit": 17,
           "unit": "deg",
           "pass": true
@@ -192,12 +275,12 @@
       "data": {
         "parts": 548,
         "mass": 37.94861488138135,
-        "distance": 2.1168391405233056,
-        "edge": 0.577191352768105,
-        "maxTilt": 3.9609694551246837,
+        "distance": 2.1104829917096715,
+        "edge": 0.5748301219867875,
+        "maxTilt": 3.953446466074754,
         "fall": -1
       },
-      "ms": 6641.8367
+      "ms": 12694.702299999999
     },
     {
       "stage": 5,
@@ -274,7 +357,7 @@
           3.1715772348537143
         ]
       },
-      "ms": 0.45529999999780557
+      "ms": 2.2858999999989464
     },
     {
       "stage": 5,
@@ -338,7 +421,7 @@
         "energy_J": 0.06885183776612908,
         "cap_J": 0.4903117528465639
       },
-      "ms": 1143.8515999999981
+      "ms": 2300.566600000002
     },
     {
       "stage": 9,
@@ -359,6 +442,41 @@
           "pass": true
         },
         {
+          "name": "uav chase 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "uav escort 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "uav pilot 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "uav wide 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "uav 镜头修改动力学状态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
           "name": "quadruped 场地不匹配",
           "value": 0,
           "limit": 0,
@@ -367,6 +485,41 @@
         },
         {
           "name": "quadruped 输出无效",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "quadruped chase 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "quadruped escort 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "quadruped pilot 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "quadruped wide 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "quadruped 镜头修改动力学状态",
           "value": 0,
           "limit": 0,
           "unit": "",
@@ -387,6 +540,41 @@
           "pass": true
         },
         {
+          "name": "humanoid chase 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "humanoid escort 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "humanoid pilot 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "humanoid wide 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "humanoid 镜头修改动力学状态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
           "name": "ugv 场地不匹配",
           "value": 0,
           "limit": 0,
@@ -395,6 +583,41 @@
         },
         {
           "name": "ugv 输出无效",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "ugv chase 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "ugv escort 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "ugv pilot 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "ugv wide 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "ugv 镜头修改动力学状态",
           "value": 0,
           "limit": 0,
           "unit": "",
@@ -415,6 +638,41 @@
           "pass": true
         },
         {
+          "name": "usv chase 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "usv escort 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "usv pilot 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "usv wide 相机非有限或重播跳变",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "usv 镜头修改动力学状态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
           "name": "平台缺失",
           "value": 0,
           "limit": 0,
@@ -424,12 +682,12 @@
       ],
       "data": {
         "uav": 10,
-        "quadruped": 10,
-        "humanoid": 11,
+        "quadruped": 12,
+        "humanoid": 13,
         "ugv": 13,
         "usv": 16
       },
-      "ms": 397.8739999999998
+      "ms": 681.7880000000005
     }
   ]
 }

@@ -61,10 +61,14 @@ conditions.uav.push(
  ['外场 · 定点悬停',{...fieldTrials.uav.values,cruise:0}]
 )
 conditions.quadruped.push(
+ ['外场 · 临边停步',{...fieldTrials.quadruped.values,edgeAt:2.55}],
+ ['外场 · 临边无保护',{...fieldTrials.quadruped.values,edgeAt:2.55,protect:0}],
  ['外场 · 越过电缆坡',{...fieldTrials.quadruped.values,stones:0,bump:32,width:.3,at:1.55}],
  ['外场 · 低附着巡检',{...fieldTrials.quadruped.values,grip:.16,mu:.46,target:.36}]
 )
 conditions.humanoid.push(
+ ['外场 · 临边停步',{...fieldTrials.humanoid.values,edgeAt:1.65}],
+ ['外场 · 临边无保护',{...fieldTrials.humanoid.values,edgeAt:1.65,protect:0}],
  ['外场 · 狭窄检修道',{...fieldTrials.humanoid.values,deck:.48,wind:6}],
  ['外场 · 负载作业',{...fieldTrials.humanoid.values,payload:2,target:.21}]
 )

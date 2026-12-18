@@ -1,3 +1,5 @@
+import {LedgeScanner} from '../sensors/ledge.ts'
+import {LedgeGuard} from '../control/ledge.ts'
 import {groundTrial} from './trials.ts'
 import {platform,inset} from '../environment/catwalk.ts'
 import {buildDog} from '../models/dog.ts'
@@ -28,6 +30,7 @@ export type WalkingFeedback={
  wetGrip:number
 }
 export class RobotSystem{
+ scanner?:LedgeScanner;guard?:LedgeGuard
  feedback?:WalkingFeedback
  model:RobotModel;p:Values;plant:Articulated;brain:WholeBody;sense:LegSensors;env:Terrain
  walking:Walking;accelerations:V[];ids:string[];dt:number;initialEnergy:number;initialX:number
@@ -39,7 +42,11 @@ export class RobotSystem{
   this.dt=dt;this.p=p
   const road={...flatRoad(),grip:p.grip,grade:p.grade/100,height:p.bump*.001,location:p.at,halfWidth:p.width/2}
   const stairs=p.rise?{first:p.firstStep,rise:p.rise/1000,pitch:p.tread,count:p.stairs}:undefined
-  this.env=new Terrain({road,stairs,deck:field?platform(human,p.deck):undefined,stones:p.stones/1000,extent:30,style:'road'})
+  this.env=new Terrain({road,stairs,deck:field?{...platform(human,p.deck),end:p.edgeAt}:undefined,stones:p.stones/1000,extent:30,style:'road'})
+  if(field){
+   this.scanner=new LedgeScanner(human,this.env,p.seed,p.noise,p.delay*.001,p.dropout*.01)
+   this.guard=new LedgeGuard(human)
+  }
   const n=unit([-road.grade,1,0])
   m.initial.p[1]=m.height-(m.height-m.initial.p[1])*p.g/9.81*n[1]
   const plant=this.plant=new Articulated(m,{gravity:[0,-p.g,0],terrain:this.env,iterations:p.iter,self:!!p.self})
@@ -90,6 +97,10 @@ export class RobotSystem{
    const time=t0+i*h
    if(time>=this.controlTime-1e-9){
     const est=sense.observe(d)
+    if(this.scanner&&this.guard){
+     const packet=this.scanner.read(d.k[m.kind==='human'?d.k.length-1:0],time)
+     cmd.speed=this.guard.step(packet,est,time,this.interrupted?0:p.target,!!p.protect,p.reserve)
+    }
     if(this.feedback)cmd.speed=this.feedback.observe(est,time,this.interrupted?0:p.target)
     if(p.cut&&est.ready&&rotate(est.state.q,Y)[1]<Math.cos(p.cut*DEG)){
      this.tripped=true;cmd.enabled=false
@@ -174,6 +185,8 @@ export class RobotSystem{
    status['fx'+i]=p[0];status['fy'+i]=p[1];status['fz'+i]=p[2]
    status['knee'+i]=motor[l.knee-1].torque;status['contact'+i]=brain.gait.feet[i].touches
   })
+  if(this.guard)Object.assign(status,this.guard.read(d.time),{endDistance:this.p.edgeAt-stats.com[0],guardEnabled:this.p.protect})
+  else Object.assign(status,{edgeRange:-1,brakeRange:0,endDistance:0,ledgeStop:0,scanAge:-1,supportRays:0,scanLost:0,rangeHold:0})
   return status
  }
  field():FieldFrame{
@@ -205,7 +218,7 @@ export class RobotSystem{
    visuals.push({id,label:m.tree.links[i].name,color:0x93a5b6})
   })
   return {world,site:this.env.spec.deck?(human?'viaduct':'plant'):undefined,primary:world.get('base'),visuals,assemblies,terrain:this.env.spec,before:dt=>this.step(dt),
-   bodyFrames:()=>this.frame(),read:()=>this.read(),field:()=>this.field(),command:(k)=>this.command(k==='kick'?'push':k),
+   extra:this.guard?()=>this.guard!.extra():undefined,bodyFrames:()=>this.frame(),read:()=>this.read(),field:()=>this.field(),command:(k)=>this.command(k==='kick'?'push':k),
    impulse:{apply:hit=>this.apply(hit),inverseMass:(f,b,p,n)=>this.inverseMass(f,b,p,n)},
    grid:{type:'probes',count:m.joints.length+this.brain.contacts.length,radius:human?.021:.013,scalars:[
     {...scalar('tau','关节输出力矩','N·m',1,undefined,true),domain:joints},{...scalar('load','足底竖向力','N'),domain:feet},
@@ -222,6 +235,9 @@ function legged(human:boolean):Experiment{
   duration:8,hz:240,follow:true,
   inputs:[
    groundTrial(human?'高架检修道':'管廊巡检'),
+   {...param('protect','临边自动停步','',1,0,1,1,true),active:p=>!!p.site},
+   {...param('edgeAt','检修道尽头 X','m',human?9:15,.8,18,.05),active:p=>!!p.site},
+   {...param('reserve','停步附加余量','m',.14,.03,.6,.01,true),active:p=>!!p.site&&!!p.protect},
    {...param('deck','作业面净宽','m',human?1.18:1.72,human?.36:.46,3,.02),active:p=>!!p.site},
    param('target','目标速度','m/s',human?.26:.52,0,human?1.6:2,.01,true),
    {...param('gait','步态','',human?1:2,1,2,1),choices:human?['行走','跑步']:['慢走','小跑']},
@@ -253,7 +269,10 @@ function legged(human:boolean):Experiment{
    channel('heat','绕组累计铜损','J'),channel('total','机械能','J',2),channel('mechanical','电磁转矩功','J'),channel('slipWork','滑移耗散','J'),
    channel('damping','接触阻尼损失','J'),channel('contactResidual','法向迭代最大残差','N'),channel('stationarity','优化投影梯度',''),
    channel('residual','原始能量差','J'),channel('numerical','离散耗散估计','J'),channel('unexplained','计入离散项的差额','J'),
-   channel('internalHz','内部频率','Hz',0),channel('mass','总质量','kg'),channel('edge','质心投影距临边','m')],
+   channel('internalHz','内部频率','Hz',0),channel('mass','总质量','kg'),channel('edge','质心投影距临边','m'),
+   channel('edgeRange','测得前缘距离','m'),channel('brakeRange','请求停步距离','m'),channel('endDistance','真值 · 质心到尽头','m'),
+   channel('ledgeStop','临边停步已触发','',0),channel('scanAge','最新扇扫帧龄','ms',1),channel('supportRays','有效回波','束',0),
+   channel('scanLost','扇扫累计丢帧','',0),channel('rangeHold','测距保护等待','',0)],
   commands:[{id:'kick',name:'横向冲量',arg:1},...(!human?[{id:'jump',name:'跳跃',arg:1}]:[]),
    {id:'stop',name:'停步',arg:1},{id:'resume',name:'恢复运动',arg:1},
    {id:'fail',name:human?'左膝断电':'左前膝断电',arg:1},{id:'restore',name:'膝部复电',arg:1},{id:'off',name:'全机关机',arg:1}],

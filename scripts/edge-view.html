@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>临边停步对照 · Reality Engine</title>
+<style>
+*{box-sizing:border-box}html{background:#0b1019;color:#f0f4f5;font:14px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif;--green:#cafc55;--red:#ff7858;--aqua:#75dded;--sub:#9bacc1;--line:#283445;color-scheme:dark}
+body{margin:0 auto;padding:26px 4vw;max-width:1550px}button,input,select{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,a{border:0;border-radius:10px;background:#1b2736;color:#e8ebf0;padding:9px 15px;transition:background .15s;white-space:nowrap}
+button:hover,a:hover{background:#2b4054}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--green)}
+button.on,#play{color:#18200b;background:var(--green);font-weight:700}
+header,nav,.bar,.key,.read,.choice,.report{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,nav,.report{justify-content:space-between}header{border-bottom:1px solid var(--line);padding-bottom:16px}
+.logo{font:900 italic 21px/1 Arial;letter-spacing:-1px}.logo em{color:var(--green);font-size:25px;margin-right:6px}
+.top{color:var(--sub);font:12px Consolas,monospace;letter-spacing:1.8px}
+nav{margin:21px 0 18px}h1{margin:0;font-size:27px;letter-spacing:.06em;font-weight:650}h2{font-size:16px;font-weight:600;margin:0;display:flex;align-items:center;gap:8px}
+small,p{color:var(--sub);margin:0;font-size:12px}.wrap{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+article,.board,.timeline{border:1px solid var(--line);background:#111a27;border-radius:19px;min-width:0;overflow:hidden}
+article .report{padding:14px 19px 0}.badge{font:600 12px "Segoe UI","Microsoft YaHei UI";color:var(--tone);background:#080e1670;padding:7px 11px;border-radius:8px}
+i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--tone)}
+.read{padding:9px 18px 15px;justify-content:space-between}
+.read strong{display:block;line-height:1.45;font:600 clamp(17px,1.63vw,24px) Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--tone)}
+figure{margin:0;min-width:0;background:linear-gradient(#111a2700,#0c141f)}
+canvas{display:block;width:100%;height:clamp(198px,28vh,355px)}
+.timeline{display:flex;align-items:center;gap:13px;margin:14px 0;padding:12px 17px}
+.timeline input{min-width:80px;flex:1}.timeline strong{font:600 15px Consolas,monospace}.timeline label{font-size:13px;white-space:nowrap;color:#b0c2d6}.timeline button{min-width:68px}
+.board{padding:14px 19px}.board canvas{height:168px;cursor:crosshair;touch-action:none}.key{font-size:12px;color:var(--sub)}
+button.mini{font-size:12px;padding:7px 11px}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.meta div{padding:12px 16px;background:#162132;border-radius:13px;color:var(--sub);font-size:12px}.meta strong{display:block;color:#f7faff;font-size:17px;font-weight:600;margin-bottom:4px}
+footer{padding:19px 2px 6px}footer p{margin:10px 0}a{font-size:12px;text-decoration:none;display:inline-block;padding:8px 12px}
+@media(max-width:830px){body{padding:15px}h1{font-size:23px}.wrap{gap:10px}.read{padding:8px 10px 12px;display:grid;grid-template-columns:1fr 1fr}.timeline{flex-wrap:wrap;gap:9px}.timeline input{min-width:46%}.meta{grid-template-columns:1fr}article .report{padding:11px 12px 0}.choice{gap:6px}.choice button{padding:8px 12px}canvas{height:215px}}
+@media(max-width:610px){.wrap{grid-template-columns:1fr}.read{grid-template-columns:repeat(4,1fr)}.top{font-size:10px}.badge{padding:4px 8px}.timeline label{display:none}canvas{height:208px}}
+</style>
+<header><div class="logo"><em>R</em> Reality Engine</div><div class="top">FIELD LAB &nbsp; / &nbsp; 06 &nbsp; · &nbsp; 240 Hz</div></header>
+<nav><div><h1>临边停步对照</h1><p id="sub"></p></div>
+<div class="choice"><button id="dog" class="on">K-12　四足</button><button id="human">H-24　人形</button></div></nav>
+<main><div class="wrap" id="pair"></div>
+<div class="timeline">
+<button id="play">播放</button><strong id="when">0.00 s</strong>
+<input aria-label="回放时间" id="time" type="range" min="0" max="240" value="0">
+<select id="speed" aria-label="回放速度"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<label><input type="checkbox" checked id="rays">测距线</label>
+<button id="trip" class="mini">触发停步</button><button id="fall" class="mini">倾倒时刻</button>
+</div>
+<div class="board">
+<div class="report"><div class="key"><span style="color:var(--green)">● 保护开启</span><span style="color:var(--red)">● 保护关闭</span><span>点击曲线定位</span></div>
+<select id="metric" aria-label="曲线项目"><option value="margin">质心到前缘 · m</option><option value="tilt">基座倾角 · °</option><option value="v">质心前进速度 · m/s</option><option value="load">竖向接触合力 · N</option><option value="cy">质心世界高度 · m</option></select></div>
+<canvas id="curve" aria-label="两次运行的物理真值曲线"></canvas>
+</div><div id="summary" class="meta"></div>
+</main>
+<footer><p>使用仿真记录绘制等比例侧向投影。白点为质心，折线连接关节中心，青线是部分实际测距回波。两幅画面共用尺度，视域随下落扩展。左右方向是世界 X 轴，向上为 Y 轴。负余量表示质心越过前缘。</p>
+<p>方向键逐帧查看，空格播放或暂停。每次计算 8 秒，画面每秒 30 帧，CSV 每秒 240 行。读入 JSON 可在 Reality Engine 中从初值重新积分。临边保护是研究功能，未做实机安全认证。</p>
+<div class="bar" id="links"></div></footer>
+<script type="application/json" id="measures">__EDGE_DATA__</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const data=JSON.parse($('measures').textContent),colors=['#cafc55','#ff7858']
+let id='quadruped',series=[],k=0,playing=false,frame=0,then=0
+const fmt=(a,m=2)=>Number(a).toFixed(m)
+const stat=(label,value)=>'<div><strong>'+value+'</strong>'+label+'</div>'
+$('pair').innerHTML=colors.map((c,i)=>'<article style="--tone:'+c+'"><div class="report"><h2><i></i>保护'+(i?'关闭':'开启')+'</h2><span class="badge" id="mode'+i+'"></span></div><figure><canvas id="sim'+i+'" aria-label="机器人侧向投影"></canvas></figure><div class="read" id="val'+i+'"></div></article>').join('')
+function size(id){
+ const el=$(id),w=el.clientWidth,h=el.clientHeight,d=Math.min(2,devicePixelRatio||1)
+ if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d)}
+ const c=el.getContext('2d')
+ c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h)
+ c.lineCap='round';c.lineJoin='round'
+ return {c,w,h}
+}
+function path(c,points,color,width=1,dash=[]){
+ if(!points.length)return
+ c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.beginPath()
+ points.forEach(([x,y],j)=>{if(j)c.lineTo(x,y);else c.moveTo(x,y)})
+ c.stroke();c.setLineDash([])
+}
+function dot(c,x,y,r,color){
+ c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()
+}
+function label(c,text,x,y,align='left',col='#9bacc1'){
+ c.font='11px Consolas, monospace';c.fillStyle=col;c.textAlign=align;c.fillText(text,x,y)
+}
+function pose(i,bounds){
+ const {c,w,h}=size('sim'+i),r=series[i],a=r.history[k],s=r.summary
+ const {x0,x1,y0,y1}=bounds,z=Math.min((w-50)/(x1-x0),(h-26)/(y1-y0))
+ const X=x=>(w-(x1-x0)*z)*.5+(x-x0)*z,Y=y=>12+(y1-y)*z
+ const P=([x,y])=>[X(x),Y(y)]
+ const edge=X(s.edge),u=Y(0),pit=Y(-s.depth)
+ const unit=z>90?.5:z>48?1:2
+ for(let j=Math.floor(-w/z/unit);j<=Math.ceil(w/z/unit+x1/unit);j++){
+  const x=X(j*unit);path(c,[[x,4],[x,h]],'#233041',.6)
+  if(x>18&&x<w-18&&Math.abs(x-edge)>34)label(c,fmt(j*unit,unit<1?1:0),x,u+19,'center')
+ }
+ for(let j=0;j<y1/unit+6;j++){
+  const y=Y((Math.floor(y1/unit)-j)*unit)
+  path(c,[[0,y],[w,y]],'#223044',.6)
+ }
+ c.fillStyle='#2b3c51';c.fillRect(0,u,edge,Math.max(6,.16*z));c.fillRect(0,pit,w,14)
+ path(c,[[0,u],[edge,u],[edge,u+Math.max(6,.16*z)]],'#86a3c3',2)
+ path(c,[[edge,17],[edge,h-8]],'#ffbd50',1.4,[4,5])
+ label(c,fmt(s.edge)+' m',edge,12,'center','#ffcf6a')
+ if(pit<h+12)label(c,'−'+fmt(s.depth)+' m',w-6,pit-7,'right')
+ if($('rays').checked){
+  for(const b of a.beams)path(c,[P(a.origin),P(b)],'#77edf952',.82)
+  for(const b of a.beams)dot(c,...P(b),1.58,'#82effb')
+ }
+ const trace=r.history.slice(0,k+1).map(v=>P([v.cx,v.cy]))
+ path(c,trace,colors[i]+'99',1.1,[3,3])
+ const bone=(a,b)=>{path(c,[P(a),P(b)],'#070e19',5);path(c,[P(a),P(b)],colors[i],2.8)}
+ r.links.forEach((p,j)=>{if(p>=0)bone(a.joints[p],a.joints[j])})
+ r.knees.forEach((p,j)=>bone(a.joints[p],a.feet[j]))
+ a.joints.forEach(p=>dot(c,...P(p),2.5,'#edf3fa'))
+ a.feet.forEach(p=>dot(c,...P(p),3,'#879bb5'))
+ dot(c,X(a.cx),Y(a.cy),5,colors[i]);dot(c,X(a.cx),Y(a.cy),3,'white')
+ $('mode'+i).textContent=a.fall>=0?'已倾倒':a.margin<0?'已越界':a.stop?(Math.abs(a.v)<.025?'停步保持':'请求停步'):a.wait?'等待测量':a.seen?'检出临边':'行进观测'
+ $('val'+i).innerHTML=stat('余量 / m',fmt(a.margin))+stat('速度 / m·s⁻¹',fmt(a.v))+stat('倾角 / °',fmt(a.tilt,1))+stat('支撑足数',a.n)
+}
+function chart(){
+ const {c,w,h}=size('curve'),key=$('metric').value
+ const ys=series.flatMap(r=>r.history.map(v=>v[key])),mn=Math.min(0,...ys),mx=Math.max(.01,...ys),e=(mx-mn)*.11
+ const x=t=>49+(w-71)*t/8,y=v=>12+(h-39)*(mx+e-v)/(mx-mn+2*e)
+ const decimals=mx>30?0:2
+ for(let j=0;j<=4;j++){
+  const z=mn+(mx-mn)*j/4
+  path(c,[[49,y(z)],[w-22,y(z)]],'#2c3b4c',.8)
+  label(c,fmt(z,decimals),41,y(z)+4,'right')
+ }
+ for(let j=0;j<=8;j++)label(c,j+(j===8?' s':''),x(j),h-5,'center')
+ path(c,[[49,y(0)],[w-22,y(0)]],'#afbacb',.7,[3,4])
+ series.forEach((r,i)=>path(c,r.history.map(p=>[x(p.t),y(p[key])]),colors[i],1.9))
+ const line=x(series[0].history[k].t)
+ path(c,[[line,6],[line,h-21]],'#d8e7f5',.95)
+ series.forEach((r,i)=>dot(c,line,y(r.history[k][key]),4,colors[i]))
+}
+function draw(){
+ const a=series.map(r=>r.history[k]),s=series[0].summary
+ const y0=Math.min(-.52,...a.map(p=>p.y-.77)),y1=id==='humanoid'?2:.98
+ const bounds={x0:-.48,x1:Math.max(s.edge+.65,...a.map(p=>p.x+.68)),y0,y1}
+ $('time').value=k;$('when').textContent=fmt(a[0].t)+' s'
+ pose(0,bounds);pose(1,bounds);chart()
+}
+function pause(){playing=false;$('play').textContent='播放'}
+function go(n){pause();frame=k=Math.max(0,Math.min(240,Math.round(n)));draw()}
+function load(machine){
+ id=machine;series=[data[id+'-on'],data[id+'-off']]
+ const a=series[0].summary,b=series[1].summary
+ $('dog').classList.toggle('on',id==='quadruped');$('human').classList.toggle('on',id==='humanoid')
+ $('sub').textContent='前缘 X = '+fmt(a.edge)+' m　·　下层落差 '+fmt(a.depth)+' m　·　同一组初值与噪声种子'
+ $('summary').innerHTML=stat('保护触发时刻',fmt(a.trigger_s,3)+' s')+stat('开启时最小质心前缘余量',fmt(a.smallestComMargin_m,3)+' m')+stat('关闭时首次超过 62°',b.fall_s<0?'无':fmt(b.fall_s,3)+' s')
+ $('links').innerHTML=['on','off'].flatMap((key,i)=>['json','csv'].map(ext=>'<a href="'+id+'-'+key+'.'+ext+'" download>保护'+(i?'关闭':'开启')+' · '+(ext==='json'?'存档':'CSV')+'</a>')).join('')
+ go((a.trigger_s+.25)*30)
+}
+function loop(t){
+ if(!playing)return
+ frame=Math.min(240,frame+(t-then)*.03*+$('speed').value);then=t
+ const next=Math.round(frame)
+ if(next!==k){k=next;draw()}
+ if(frame>=240)pause()
+ else requestAnimationFrame(loop)
+}
+$('time').oninput=()=>go(+$('time').value)
+$('play').onclick=()=>{if(playing){pause();return}if(k>=240)go(0);playing=true;then=performance.now();$('play').textContent='暂停';requestAnimationFrame(loop)}
+$('dog').onclick=()=>load('quadruped');$('human').onclick=()=>load('humanoid')
+$('metric').onchange=chart;$('rays').onchange=draw
+$('trip').onclick=()=>go(Math.ceil(series[0].summary.trigger_s*30))
+$('fall').onclick=()=>go(Math.ceil(series[1].summary.fall_s*30))
+const seek=e=>{const b=e.target.getBoundingClientRect();go(240*(e.clientX-b.left-49)/(b.width-71))}
+$('curve').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);seek(e)}
+$('curve').onpointermove=e=>{if(e.buttons)seek(e)}
+window.onkeydown=e=>{
+ if(['SELECT','INPUT'].includes(e.target.tagName))return
+ if(e.code==='Space'){e.preventDefault();$('play').click()}
+ if(e.code==='ArrowRight'||e.code==='ArrowLeft'){e.preventDefault();go(k+(e.code==='ArrowRight'?1:-1))}
+}
+window.onresize=draw;load('quadruped')
+</script></html>
