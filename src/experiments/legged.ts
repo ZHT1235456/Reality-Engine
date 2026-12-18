@@ -47,7 +47,7 @@ export class RobotSystem{
   this.dt=dt;this.p=p
   const road={...flatRoad(),grip:p.grip,grade:p.grade/100,height:p.bump*.001,location:p.at,halfWidth:p.width/2}
   const stairs=p.rise?{first:p.firstStep,rise:p.rise/1000,pitch:p.tread,count:p.stairs}:undefined
-  this.env=new Terrain({road,stairs,deck:field?{...platform(human,p.deck),end:p.edgeAt}:undefined,stones:p.stones/1000,extent:30,style:'road'})
+  this.env=new Terrain({road,stairs,deck:field?{...platform(human,p.deck),end:p.edgeAt}:undefined,stones:p.stones/1000,rockTrack:!human&&!!p.survey,extent:30,style:'road'})
   if(field){
    this.scanner=new LedgeScanner(human,this.env,p.seed,p.noise,p.delay*.001,(p.rangeDrop??p.dropout)*.01)
    this.guard=new LedgeGuard(human)
@@ -70,7 +70,7 @@ export class RobotSystem{
   // configuration. Only changes the height request in the WBC loop.
   if(human&&p.kneeMargin>0)this.brain.gait.reachReserve=kneeReserve(m.legs[0],p.kneeMargin*DEG)
   this.sense=new LegSensors(m,this.env,p.seed,p.noise,p.delay*.001,p.dropout*.01)
-  this.walking={speed:p.target,gait:p.gait,lift:p.lift*.001,gain:p.gain,friction:p.mu,enabled:!!p.balance,horizon:p.horizon,optimizer:p.optimizer,stairs:!!p.rise}
+  this.walking={rockTrack:this.env.spec.rockTrack,speed:p.target,gait:p.gait,lift:p.lift*.001,gain:p.gain,friction:p.mu,enabled:!!p.balance,horizon:p.horizon,optimizer:p.optimizer,stairs:!!p.rise}
   this.accelerations=m.tree.links.map(zero)
   this.ids=m.tree.links.map((_,i)=>idFor(i))
   this.controlHz=Math.ceil(480*dt-1e-8)/dt

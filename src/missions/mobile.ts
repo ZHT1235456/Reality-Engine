@@ -1,5 +1,6 @@
+import {worstGate,extreme} from './survey.ts'
 import {clamp,sub,rotate,norm,X,Y,type V} from '../math/linear.ts'
-import {checkpoints,parkX} from '../environment/apron.ts'
+import {checkpoints,parkX,gate} from '../environment/apron.ts'
 import {barrier,install} from '../environment/installations.ts'
 import {ApronGuidance} from '../control/apron.ts'
 import {FlightSystem} from '../experiments/flight.ts'
@@ -45,9 +46,21 @@ export function airborne(d:Director,p:Values,gauge?:(s:FlightSystem,t:number,rea
    if(x>d.stepX+.36)d.complete()
    return point
   }
+  const arch=p.survey&&d.local>=6&&d.local<=10
+  if(p.survey&&d.local===10){
+   const g=checkpoints[worstGate(d.events)]
+   d.stepX=g.x-4.6;d.stepZ=g.z
+  }
   const height=d.goal.y!,distance=Math.hypot(d.dx,d.dz),steady=distance<.16&&Math.abs(y-height)<.11&&norm(nav.v)<.16
   if(d.goal.work){
-   const packet=detector.sample(t,boardObservation(s),1)
+   let image=boardObservation(s)
+   if(arch){
+    const g=checkpoints[d.local===10?worstGate(d.events):9-d.local]
+    const b=s.primary,pose={p:b.world(sub(mappingMount.camera,s.design.model.props.center)),q:b.q}
+    const ends=[-1,1].map(k=>projectWorld(boardLens,pose,[g.x-gate.depth/2,gate.height+gate.post/2,g.z+k*(gate.half+gate.post)]))
+    image=ends.every(q=>q&&q.u>=0&&q.u<chart.width&&q.v>=0&&q.v<chart.height)?[Math.abs(ends[0]!.u-ends[1]!.u),1]:[0,0]
+   }
+   const packet=detector.sample(t,image,1)
    valid=!!packet&&!!packet.value[1]&&packet.value[0]>130&&t-packet.time<.25
    d.atWork=distance<.35
    const readable=gauge?.(s,t,valid&&steady)??true
@@ -70,7 +83,16 @@ export function sounding(d:Director,p:Values,h:number):Work{
   const state=helm.feedback
   if(state)fix(d,state,time)
   const enable=d.active&&!!state&&time-d.lastFix<.23
-  const reverse=d.local>=2
+  if(p.survey&&d.index>=2&&d.index<=6){
+   let lo=d.events.arrivalX0,hi=d.events.arrivalX1
+   const mid=(d.events.mean0+d.events.mean1)/2
+   for(let i=2;i<d.index;i++){
+    if(d.events['mean'+i]>mid)lo=d.events['arrivalX'+i]
+    else hi=d.events['arrivalX'+i]
+   }
+   d.stepX=(lo+hi)/2
+  }
+  const reverse=p.survey?d.dx<0:d.local>=2
   // The bow stays upstream during the reverse transect. Invert the
   // cross-track correction with thrust, not the orientation of the hull.
   // PD station keeping around a velocity-regulated plant. Damping
@@ -89,7 +111,7 @@ export function sounding(d:Director,p:Values,h:number):Work{
  return {rig,lastSample:()=>helm.depth.last?.time??-1,guide:()=>{},audit:()=>({p:s.b.p,watts:s.drives.power,
   fault:s.berthImpulse>.1||s.contactImpulse>.1||s.maxRoll>60?5:helm.stop?7:0}),
   extra:()=>({opReverse:+(target<-.01),opRequest:target,opHeading:course*180/Math.PI,
-   opSensorTime:helm.depth.last?.time??-1,opRepeat:d.events['done'+(d.origin+2)]>=0?Math.abs(d.events['mean'+d.origin]-d.events['mean'+(d.origin+2)])*1000:-1})}
+   opSensorTime:helm.depth.last?.time??-1,opRepeat:p.survey?d.events.done7>=0?Math.abs(d.events.mean0-d.events.mean7)*1000:-1:d.events['done'+(d.origin+2)]>=0?Math.abs(d.events['mean'+d.origin]-d.events['mean'+(d.origin+2)])*1000:-1})}
 }
 
 export function transect(d:Director,p:Values,h:number,returnStart=Infinity,allowReturn=()=>true):Work{
@@ -102,6 +124,11 @@ export function transect(d:Director,p:Values,h:number,returnStart=Infinity,allow
   const enabled=d.active&&!!nav&&t-d.lastFix<.23&&(d.index<returnStart||allowReturn())
   // Separate entry and exit thresholds so receiver noise cannot
   // repeatedly release the parking brake at the edge of a station.
+  if(p.survey&&d.index>=5&&d.index<7){
+   const peak=extreme(d.events,5,1)
+   d.stepX=d.events['arrivalX'+peak]-2*(d.index-4)
+   d.stepZ=d.index===6?d.events.arrivalZ5:d.events['arrivalZ'+peak]
+  }
   const sign=d.round%2||d.index>=returnStart?-1:1
   s.reverse=sign<0&&(d.index<returnStart||allowReturn())
   const prior=previous[d.index],revisit=p.retrace&&prior>=0
@@ -112,13 +139,13 @@ export function transect(d:Director,p:Values,h:number,returnStart=Infinity,allow
    d.stepZ=d.events['arrivalZ'+prior]
   }
   const distance=Math.max(0,sign*d.dx+(revisit?.13:0)),near=distance<(d.atWork?.245:.13)
-  const pass=d.index>=returnStart&&d.index+1<d.plan.steps.length
+  const pass=!p.survey&&d.index>=returnStart&&d.index+1<d.plan.steps.length
   const request=pass?Math.min(p.pace,1.74):Math.min(s.reverse?Math.min(p.pace,2.05):p.pace,Math.sqrt(2*1.55*distance),Math.max(.19,1.48*distance))
   p.target=enabled&&(!near||pass)?request:0
   p.brake=enabled&&(!near||pass)?0:60
   if(nav){
    const dir=rotate(nav.q,X),L=Math.min(Math.max(.5,distance),1.26+.61*d.speed)
-   const prev=revisit?{x:d.events['arrivalX'+(d.index-1)],z:d.events['arrivalZ'+(d.index-1)]}:d.plan.steps[d.index-1]
+   const prev=p.survey&&d.index>=5?{x:d.events["arrivalX"+(d.index-1)],z:d.events["arrivalZ"+(d.index-1)]}:revisit?{x:d.events['arrivalX'+(d.index-1)],z:d.events['arrivalZ'+(d.index-1)]}:d.plan.steps[d.index-1]
    const a=clamp((d.x+sign*L-(prev?.x??0))/(d.stepX-(prev?.x??0)),0,1)
    const z=d.z-(prev?.z??0)*(1-a)-d.stepZ*a
    const across=z*dir[0]+sign*L*dir[2]

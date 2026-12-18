@@ -86,12 +86,15 @@ export class WholeBody {
   const {model:m,gait}=this,{tree}=m,s=obs.state
   if(!cmd.enabled||!obs.ready){this.commands.fill(0);return this.commands}
   const pose=tree.pose(s),human=m.kind==='human'
-  const n=obs.normal(s.p[0],s.p[2]),slope=cmd.stairs?0:Math.atan2(-n[0],n[1])
+  const n=obs.normal(s.p[0],s.p[2])
+  // Estimate the support plane across the stance, not a single stone.
+  const track=(dx:number)=>(obs.range(s.p[0]+dx,s.p[2]-.14)+obs.range(s.p[0]+dx,s.p[2]+.14))*.5
+  const slope=cmd.rockTrack?Math.atan2(track(.22)-track(-.22),.44):cmd.stairs?0:Math.atan2(-n[0],n[1])
   const q=expQ(Z,clamp(slope,-.3,.3))
   gait.omega=clamp(Math.sqrt(Math.abs(gravity[1])/(m.height+this.neutral[1])),1,7)
   gait.update(t,h,obs,pose,cmd,q)
   const speed=gait.speed
-  let z=obs.range(s.p[0],s.p[2])
+  let z=cmd.rockTrack?(track(.22)+track(-.22))*.5:obs.range(s.p[0],s.p[2])
   if(cmd.stairs){
    z=0
    for(let j=-10;j<=10;j++)z+=obs.range(s.p[0]+j*.015+gait.pitchBias,s.p[2])/21

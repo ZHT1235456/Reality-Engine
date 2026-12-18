@@ -5,7 +5,7 @@ import type {Estimation} from '../sensors/legs.ts'
 import {footPosition,type RobotModel} from '../robotics/anatomy.ts'
 
 export type FootTarget={p:V;v:V;start:V;goal:V;swing:boolean;loaded:boolean;phase:number;touches:number}
-export type Walking={speed:number;gait:number;lift:number;friction:number;gain:number;enabled:boolean;horizon:number;optimizer:number;stairs?:boolean}
+export type Walking={speed:number;gait:number;lift:number;friction:number;gain:number;enabled:boolean;horizon:number;optimizer:number;stairs?:boolean;rockTrack?:boolean}
 export type Jump='grounded'|'settle'|'lower'|'thrust'|'air'|'recover'
 const wrap=(t:number)=>t-Math.floor(t)
 /** Cyclic sequence is a support request. All body motion follows finite torques

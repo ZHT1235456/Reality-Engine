@@ -1,5 +1,8 @@
 # Reality Engine 架构
 
+> survey.ts 从基础计划生成单趟诊断计划，mobile.ts 和 industrial.ts 根据每站验收帧重算目标。rock-route.ts 输出横向参考，控制器驱动关节，渲染层只读。
+
+
 > 外场通过 solo(id) 创建独立任务参数，单个 Lab 只负责一个平台。旧协作工作台退出前端路由。
 
 

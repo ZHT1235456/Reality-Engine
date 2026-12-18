@@ -1,5 +1,8 @@
 # 程序接口
 
+> survey=1 使用单趟诊断并禁用附加采样时间和多轮。opLane 表示测距地图规划的横向目标，opLeftPeak 和 opRightPeak 表示手部峰值接触力，单位 N。
+
+
 > npm run solo 可复算五个独立任务。observation 为每趟有效秒数，opValid 为当前站累计秒数，validN 为第 N 站验收值。样本数、均值和标准差仅对应末段连续窗口。
 
 

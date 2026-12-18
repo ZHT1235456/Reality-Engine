@@ -33,6 +33,7 @@ export class Director{
  get local(){return this.index%this.period}
  get origin(){return this.round*this.period}
  get windowSeconds(){return (this.params.observation??0)/Math.max(1,this.periodWork)}
+ route?:number[]
  validTime=0
  periodWork=1
  get limit(){return this.params.deadline*(this.plan.rounds??1)}

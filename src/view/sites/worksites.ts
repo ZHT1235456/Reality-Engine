@@ -14,7 +14,7 @@ function floorPanel(y:Yard,t:TerrainSpec,a:number,b:number,base:number|undefined
  const plane=surface(n,m,(i,j)=>{
   const x=a+i*(b-a)/n,z=h*(2*j/m-1)
   return [x,H(x,z),z]
- },(p,i,j)=>co.clone().multiplyScalar((j===0||j===m?.67:1)*(i===0||i===n?.76:1)),tile)
+ },(p,i,j)=>t.rockTrack&&p[1]>.001?new T.Color(0x504d4b).lerp(new T.Color(0x9a9183),Math.min(1,p[1]/(t.stones||1))):co.clone().multiplyScalar((j===0||j===m?.67:1)*(i===0||i===n?.76:1)),tile)
  y.part(plane,[0,0,0],0xffffff,high?'plates':'slab')
  const rise=H(b,0)-H(a,0),slope=Math.atan2(rise,b-a),rot=turn(0,0,slope)
  const center=(a+b)*.5,cy=(H(a,0)+H(b,0))/2,len=Math.hypot(b-a,rise)

@@ -7,7 +7,7 @@ export type RoadSpec={
 }
 export type SoilSpec={x0:number;z0:number;nx:number;nz:number;dx:number;modulus:number;exponent:number;tau:number;limit:number}
 export type Stairs={first:number;pitch:number;rise:number;count:number}
-export type TerrainSpec={road:RoadSpec;deck?:Deck;sand?:SandSpec;stairs?:Stairs;stones?:number;soil?:SoilSpec;extent:number;style?:'road'|'lab'|'gravel'|'range'}
+export type TerrainSpec={road:RoadSpec;deck?:Deck;sand?:SandSpec;stairs?:Stairs;stones?:number;rockTrack?:boolean;soil?:SoilSpec;extent:number;style?:'road'|'lab'|'gravel'|'range'}
 export const flatRoad=():RoadSpec=>({grade:0,bank:0,height:0,halfWidth:.28,location:1.7,single:false,grip:1})
 export const looseLayer=():SoilSpec=>({x0:-.9,z0:-.93,nx:151,nz:32,dx:.06,modulus:850000,exponent:1.05,tau:.035,limit:.045})
 export type Footprint={id:number;w:number}[]
@@ -63,7 +63,19 @@ export function terrainHeight(t:TerrainSpec,x:number,z:number,depth?:ArrayLike<n
  if(t.stairs)return stepHeight(t.stairs,x)
  let h=r.grade*x+r.bank*z
  if(t.sand)h+=sandRelief(x,z,t.sand.relief)
- if(t.stones)h+=t.stones*gravel(x,z)
+ if(t.stones){
+  if(!t.rockTrack)h+=t.stones*gravel(x,z)
+  else if(x>.24&&x<10.4&&Math.abs(z)<.77){
+   const i=Math.round(x/.165),lateral=z-.062*Math.sin(i*.55),j=Math.round(lateral/.145)
+   const seed=Math.sin(73*i+37*j)
+   const a=(x-.165*i+.011*seed)/.067,b=(lateral-.145*j+.009*Math.cos(i+6*j))/.061
+   const r=Math.max(0,1-a*a-b*b)
+   // Stagger the low-rubble bands along the inspection corridor.
+   const center=.14*Math.sin(i*.25)
+   const scale=.15+.85*clamp((Math.abs(j*.145-center)-.155)/.065,0,1)
+   h+=t.stones*(.22*gravel(x>5?x-4.6:x,z)+scale*(.64+.36*seed)*r*r)
+  }
+ }
  if(r.height&&Math.abs(c)<1){
   const a=clamp((.08-z)/.16,0,1),q=r.single?a*a*(3-2*a):1
   h+=.5*r.height*(1+Math.cos(Math.PI*c))*q
