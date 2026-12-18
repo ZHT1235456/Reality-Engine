@@ -128,7 +128,7 @@ export class Viewport{
    }
    if(this.lab.rig.site==='viaduct'||this.lab.rig.site==='plant'){
     worksite(root,this.stage,this.lab.rig.terrain!,redraw,this.lab.rig.site==='viaduct')
-    this.footing=new Footing(this.stage)
+    if(this.lab.rig.terrain!.deck)this.footing=new Footing(this.stage)
    }
    if(this.lab.rig.site==='dunes'){
     root.userData.body='survey'
@@ -155,7 +155,7 @@ export class Viewport{
    }
    this.ocean=new OceanView(this.stage,this.lab.rig.ocean,!!this.lab.rig.site)
   }else if(this.lab.rig.terrain){
-   if(!this.dunes&&!this.lab.rig.terrain.deck)this.terrain=buildTerrain(this.stage,this.lab.rig.terrain)
+   if(!this.dunes&&!this.lab.rig.terrain.trail&&!this.lab.rig.terrain.deck)this.terrain=buildTerrain(this.stage,this.lab.rig.terrain)
   }
   else if(this.lab.rig.site==='apron'){
    const axes=this.surveyGrid=new T.Group()

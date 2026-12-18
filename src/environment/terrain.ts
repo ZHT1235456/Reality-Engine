@@ -7,7 +7,7 @@ export type RoadSpec={
 }
 export type SoilSpec={x0:number;z0:number;nx:number;nz:number;dx:number;modulus:number;exponent:number;tau:number;limit:number}
 export type Stairs={first:number;pitch:number;rise:number;count:number}
-export type TerrainSpec={road:RoadSpec;deck?:Deck;sand?:SandSpec;stairs?:Stairs;stones?:number;rockTrack?:boolean;soil?:SoilSpec;extent:number;style?:'road'|'lab'|'gravel'|'range'}
+export type TerrainSpec={road:RoadSpec;deck?:Deck;sand?:SandSpec;stairs?:Stairs;stones?:number;rockTrack?:boolean;trail?:boolean;thermal?:boolean;soil?:SoilSpec;extent:number;style?:'road'|'lab'|'gravel'|'range'}
 export const flatRoad=():RoadSpec=>({grade:0,bank:0,height:0,halfWidth:.28,location:1.7,single:false,grip:1})
 export const looseLayer=():SoilSpec=>({x0:-.9,z0:-.93,nx:151,nz:32,dx:.06,modulus:850000,exponent:1.05,tau:.035,limit:.045})
 export type Footprint={id:number;w:number}[]
@@ -58,14 +58,23 @@ function gravel(x:number,z:number){
  return gate*gate*(3-2*gate)*f
 }
 /** Static base plus a smooth, isolated cosine bump or depression and a plastic rut. */
+// Broad ridges, shallow hollows and rising valley walls. Keep a level
+// approach to each thermal survey post.
+export function valley(x:number,z:number){
+ const u=Math.max(0,x-.5)
+ const bank=Math.max(0,Math.abs(z)-.85)
+ const ridge=Math.max(0,(Math.abs(Math.sin(Math.PI*u/4.5))-.56)/.44)**2
+ return ridge*(.072*Math.sin(1.39*u)+.023*Math.sin(3.7*u+.7*z))+
+  bank*bank/(bank+3)*(.41+.14*Math.cos(x*.77+z)+.09*Math.sin(2.3*z+x))
+}
 export function terrainHeight(t:TerrainSpec,x:number,z:number,depth?:ArrayLike<number>){
  const r=t.road,c=(x-r.location)/r.halfWidth
  if(t.stairs)return stepHeight(t.stairs,x)
- let h=r.grade*x+r.bank*z
+ let h=r.grade*x+r.bank*z+(t.trail?valley(x,z):0)
  if(t.sand)h+=sandRelief(x,z,t.sand.relief)
  if(t.stones){
   if(!t.rockTrack)h+=t.stones*gravel(x,z)
-  else if(x>.24&&x<10.4&&Math.abs(z)<.77){
+  else if(x>.24&&x<32&&Math.abs(z)<.77){
    const i=Math.round(x/.165),lateral=z-.062*Math.sin(i*.55),j=Math.round(lateral/.145)
    const seed=Math.sin(73*i+37*j)
    const a=(x-.165*i+.011*seed)/.067,b=(lateral-.145*j+.009*Math.cos(i+6*j))/.061
@@ -106,7 +115,7 @@ export class Terrain{
  normal(x:number,z:number):V{
   const r=this.spec.road,dck=this.spec.deck
   if(dck&&inset(dck,x,z)<0)return [0,1,0]
-  if(!this.sand&&!this.spec.soil&&!this.spec.stones&&(!r.height||Math.abs(x-r.location)>=r.halfWidth))return unit([-r.grade,1,-r.bank])
+  if(!this.sand&&!this.spec.soil&&!this.spec.stones&&!this.spec.trail&&(!r.height||Math.abs(x-r.location)>=r.halfWidth))return unit([-r.grade,1,-r.bank])
   const d=.0002
   return unit([this.height(x-d,z)-this.height(x+d,z),2*d,this.height(x,z-d)-this.height(x,z+d)])
  }
@@ -125,7 +134,7 @@ export class Terrain{
   }
   if(this.spec.stairs)return stairSurface(this.spec.stairs,p)
   let x=p[0],z=p[2]
-  if(!this.sand&&!this.spec.soil&&!this.spec.stones&&(!spec.height||Math.abs(x-spec.location)>spec.halfWidth+2*radius)){
+  if(!this.sand&&!this.spec.soil&&!this.spec.stones&&!this.spec.trail&&(!spec.height||Math.abs(x-spec.location)>spec.halfWidth+2*radius)){
    const n=this.normal(x,z),q:V=[x,this.height(x,z),z]
    return {n,point:q,dist:dot(n,sub(p,q))}
   }

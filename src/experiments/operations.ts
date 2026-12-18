@@ -40,7 +40,7 @@ function scenario(plan:Plan):Experiment{
   param('allowance','任务能耗预算','Wh',plan.budget,.01,60,.01),
   param('deadline','每轮限时','s',plan.duration,2,plan.duration+240,1),
   param('lossRate','作业传感丢帧率','%',0,0,100,1),...extras.slice(1),
-  ...(human||dog?[param('rangeDrop','临边测距丢帧率','%',p.dropout,0,100,1)]:[]),...environment]
+  ...(human?[param('rangeDrop','临边测距丢帧率','%',p.dropout,0,100,1)]:[]),...environment]
  const admin=[{id:'opHold',name:'就地保持',arg:1},{id:'opHold',name:'继续任务',arg:0},{id:'opAbort',name:'中止任务',arg:1}]
  const intervention=({uav:'gust',usv:'blackout',ugv:'stop',quadruped:'kick',humanoid:'kick'})[id]
  const commands=[...admin,...(base.commands??[]).filter(a=>a.id===intervention).slice(0,1)]

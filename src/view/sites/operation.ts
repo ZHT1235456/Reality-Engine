@@ -99,7 +99,7 @@ export function operationSite(root:T.Group,lab:Lab,redraw:()=>void){
    ray.visible=idx>=0&&v.opAligned>0&&v.opState===1
    if(!ray.visible)return
    const a=f.bodies.base,p=add(a.p,rotate(a.q,sub(radiometer,center)))
-   const q=valvePoint(valveX[idx],lab.rig.terrain!.deck!.half)
+   const q=valvePoint(valveX[idx],lab.rig.terrain!.deck?.half??.86)
    points.setFromPoints([new T.Vector3(...p),new T.Vector3(...q)])
    ray.computeLineDistances()
   })

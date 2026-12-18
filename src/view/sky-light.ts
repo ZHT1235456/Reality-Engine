@@ -21,7 +21,7 @@ export const outdoors:Record<Venue,Setup>={
  harbour:{sky:'coastal',bearing:53,haze:.007,fog:0x92a6bc,gain:.62},
  dunes:{sky:'arid',bearing:114,haze:.013,fog:0xc4b1a8,gain:.55},
  apron:{sky:'high',bearing:140,haze:.014,fog:0xb9d3df,gain:.96},
- plant:{sky:'high',bearing:131,haze:.031,fog:0x8ba4a9,gain:.71},
+ plant:{sky:'high',bearing:122,haze:.016,fog:0xb2c4cb,gain:.84},
  viaduct:{sky:'low',bearing:-124,haze:.022,fog:0xceac8d,gain:.78}
 }
 export type Sunlight={

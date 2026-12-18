@@ -41,13 +41,13 @@ export class RobotSystem{
  controlTime=0;controlHz:number;rate=0;peakRate=0;airTime=0;longest=0;currentAir=0;minY=Infinity;maxY=-Infinity
  peakTilt=0;peakLoad=0;groundDistance=0;lastCom:V;interrupted=false;emergency=false;tripped=false;fallTime=-1;gaitCrossings=0
  constructor(human:boolean,p:Values,dt:number,scout=false){
-  const field=!!p.site
+  const field=!!p.site,trail=field&&!human
   const m=this.model=(human?buildHuman:buildDog)(p.payload,p.shaft,scout||field,field,p.eyeTrim,!!p.radiometer)
   this.eyePitch=eyeMount(human,scout||field,p.eyeTrim).pitch
   this.dt=dt;this.p=p
   const road={...flatRoad(),grip:p.grip,grade:p.grade/100,height:p.bump*.001,location:p.at,halfWidth:p.width/2}
   const stairs=p.rise?{first:p.firstStep,rise:p.rise/1000,pitch:p.tread,count:p.stairs}:undefined
-  this.env=new Terrain({road,stairs,deck:field?{...platform(human,p.deck),end:p.edgeAt}:undefined,stones:p.stones/1000,rockTrack:!human&&!!p.survey,extent:30,style:'road'})
+  this.env=new Terrain({road,stairs,deck:field&&!trail?{...platform(human,p.deck),end:p.edgeAt}:undefined,stones:p.stones/1000,rockTrack:trail,trail,thermal:!!p.radiometer,extent:30,style:'road'})
   if(field){
    this.scanner=new LedgeScanner(human,this.env,p.seed,p.noise,p.delay*.001,(p.rangeDrop??p.dropout)*.01)
    this.guard=new LedgeGuard(human)
@@ -231,7 +231,7 @@ export class RobotSystem{
    world.add({id,mass:0,colliders:model.colliders,p:d.k[i].p,q:d.k[i].q})
    visuals.push({id,label:m.tree.links[i].name,color:0x93a5b6})
   })
-  return {world,site:this.env.spec.deck?(human?'viaduct':'plant'):undefined,primary:world.get('base'),visuals,assemblies,terrain:this.env.spec,before:dt=>this.step(dt),
+  return {world,site:this.env.spec.trail?'plant':this.env.spec.deck?'viaduct':undefined,primary:world.get('base'),visuals,assemblies,terrain:this.env.spec,before:dt=>this.step(dt),
    extra:this.guard?()=>this.guard!.extra():undefined,bodyFrames:()=>this.frame(),read:()=>this.read(),field:()=>this.field(),command:(k)=>this.command(k==='kick'?'push':k),
    impulse:{apply:hit=>this.apply(hit),inverseMass:(f,b,p,n)=>this.inverseMass(f,b,p,n)},
    grid:{type:'probes',count:m.joints.length+this.brain.contacts.length,radius:human?.021:.013,scalars:[
@@ -248,12 +248,12 @@ function legged(human:boolean):Experiment{
   description:human?'H-24 · 浮动基座 · 足底测力 · 零力矩点预瞄':'K-12 · 惯性补偿 · 弹性传动 · 支撑力 MPC',
   duration:8,hz:240,follow:true,
   inputs:[
-   groundTrial(human?'高架检修道':'管廊巡检'),
+   groundTrial(human?'高架检修道':'山谷越野'),
    param('eyeTrim','双目俯角微调','°',0,-12,12,.5),
-   {...param('protect','临边自动停步','',1,0,1,1,true),active:p=>!!p.site},
-   {...param('edgeAt','检修道尽头 X','m',human?9:15,.8,18,.05),active:p=>!!p.site},
-   {...param('reserve','停步附加余量','m',.14,.03,.6,.01,true),active:p=>!!p.site&&!!p.protect},
-   {...param('deck','作业面净宽','m',human?1.18:1.72,human?.36:.46,3,.02),active:p=>!!p.site},
+   {...param('protect','临边自动停步','',1,0,1,1,true),active:p=>human&&!!p.site},
+   {...param('edgeAt','检修道尽头 X','m',human?9:15,.8,18,.05),active:p=>human&&!!p.site},
+   {...param('reserve','停步附加余量','m',.14,.03,.6,.01,true),active:p=>human&&!!p.site&&!!p.protect},
+   {...param('deck','作业面净宽','m',human?1.18:1.72,human?.36:.46,3,.02),active:p=>human&&!!p.site},
    param('target','目标速度','m/s',human?.26:.52,0,human?1.6:2,.01,true),
    {...param('gait','步态','',human?1:2,1,2,1),choices:human?['行走','跑步']:['慢走','小跑']},
    param('grip','地面摩擦系数','',.86,.03,1.6,.01,true),param('mu','控制器摩擦估计','',.65,.03,1.3,.01,true),

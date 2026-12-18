@@ -273,8 +273,47 @@ function viaduct(y:Yard,b:Yard,t:TerrainSpec){
   y.box([x,0,2.2*s],[.72,.61,.72],safety)
  }
 }
+function mountainTrail(y:Yard,far:Yard,t:TerrainSpec){
+ // Nonuniform grid keeps the track dense without seams at the shoulders.
+ const axis=(knots:number[],counts:number[])=>[knots[0],...counts.flatMap((n,k)=>
+  Array.from({length:n},(_,i)=>knots[k]+(knots[k+1]-knots[k])*(i+1)/n))]
+ const xs=axis([-90,-3,12,33,100],[160,1000,840,135])
+ const zs=axis([-80,-4,-.8,.8,4,80],[65,26,112,26,65])
+ const h=(x:number,z:number)=>terrainHeight(t,x,z)
+ const sand=new T.Color(0xb09776),rock=new T.Color(0x625c54),moss=new T.Color(0x737344)
+ const base={...t,stones:0}
+ const mesh=surface(xs.length-1,zs.length-1,(i,j)=>{
+  const x=xs[i],z=zs[j]
+  return [x,h(x,z),z]
+ },([x,a,z])=>{
+  const u=Math.min(1,Math.abs(z)*.45),grit=Math.max(0,a-terrainHeight(base,x,z))
+  return sand.clone().lerp(moss,u*(.72+.23*Math.sin(x+z*2))).lerp(rock,Math.min(1,grit*220+Math.max(0,u-.65))).multiplyScalar(.92+.08*Math.cos(x*7-z*5))
+ },1.35)
+ y.part(mesh,[0,0,0],0xffffff,'stone')
+ const rnd=noiseSource(740)
+ for(const side of [-1,1]){
+  stoneBatch(far,560,()=>{
+   const x=rnd()*48-10,z=side*(1.1+Math.pow(rnd(),2)*10)
+   return [x,h(x,z)-.025,z]
+  },()=>{const r=.05+.36*rnd()**3;return [r*1.4,r*.95,r]},[0x564d43,0x887b6a,0x635f5b,0xa09180],'stone',side+84)
+  for(let i=0;i<135;i++){
+   const x=rnd()*63-20,z=side*(3+rnd()*20),a=h(x,z),s=.8+3*rnd()
+   far.rod([x,a+.23*s,z],.039*s,.69*s,0x483729,'earth',undefined,6)
+   for(let j=0;j<3;j++)far.rod([x,a+s*(.46+.19*j),z],s*(.25-.046*j),.52*s,[0x344430,0x425438,0x526442][j],'earth',undefined,9,.04)
+  }
+ }
+ if(t.thermal)for(const [i,x] of [.5,5,9.5].entries()){
+  const z=-2.01
+  y.box([x,.105,z],[.75,.28,.69],smoke,'stone')
+  y.rod([x,.29,z],.115,.43,steel,'steel')
+  valve(y,x,.49,z)
+  sign(y,[x,.92,z+.22],.48,.15,0,'T  /  0'+(i+2),'THERMAL')
+ }
+ y.finish('碎石山谷');far.finish('林地与坡岩')
+}
 export function worksite(root:T.Group,support:T.Group,t:TerrainSpec,change:()=>void,high:boolean){
  const local=new Yard(root,change),far=new Yard(root,change,false)
+ if(t.trail){mountainTrail(local,far,t);return}
  const ground=new Yard(support,change)
  walkingDeck(ground,t,high)
  ground.box([0,t.deck!.pit-.12,0],[158,.24,158],0xadaba4,'asphalt',undefined,3.1)
