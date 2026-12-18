@@ -14,6 +14,8 @@ import './ui/style.css'
 import './ui/spectral.css'
 import './ui/sensing.css'
 import './ui/volume.css'
+import './ui/impact.css'
+import {ImpactDesk} from './ui/impact-desk.ts'
 import {VolumeTools} from './ui/volume.ts'
 import {SensorDesk} from './ui/sensing.ts'
 import {estimateRecording} from './sensors/rig.ts'
@@ -31,7 +33,7 @@ import {Viewport,type Mode} from './view/viewport.ts'
 import type {Project} from './exchange/model.ts'
 import {catalog,getExperiment} from './experiments/catalog.ts'
 import {Lab,type Recipe,type Frame,type Experiment,type Values} from './experiments/lab.ts'
-import {csv,bodyRows,vtk,jsonParts} from './experiments/io.ts'
+import {contactRows,csv,bodyRows,vtk,jsonParts} from './experiments/io.ts'
 import type {Response,Request} from './experiments/worker.ts'
 
 restoreTheme()
@@ -49,7 +51,7 @@ let epoch=0,waiting=0,playing=false,index=0,frames:Frame[]=[],pinned:Trace[]=[],
 let last=performance.now(),debt=0,lastStats=last,drawn=0,simTime=0,solveMs=0,ticks=0,msgTimer=0
 let timeWindow:[number,number]|undefined
 let hover=-1,plotBounds:ReturnType<typeof drawPlot>,renderData=false
-let desiredTick=-1,estimatedStep=.15
+let desiredTick=-1,estimatedStep=.15,findImpact=false
 let live:ReturnType<typeof telemetry>
 const workspace=createWorkspace(id=>openScene(id,{},undefined,undefined,null),()=>{
  if(lab.rig.grid?.volume&&el('workspace').dataset.space==='cad'&&view.field?.group.visible){
@@ -59,6 +61,11 @@ const workspace=createWorkspace(id=>openScene(id,{},undefined,undefined,null),()
 })
 const volume=new VolumeTools(view,refresh)
 const markers=new Markers(view)
+const impacts=new ImpactDesk({
+ seek:go,first:()=>{seekTo(duration());findImpact=true;renderData=true},
+ close:()=>{if(findImpact)pause();sel('mode').value='solid';view.setMode('solid');refresh()},
+ pause,export:()=>download('-contacts.csv',contactRows(frames.slice(0,index+1))),modal
+})
 const sensors=new SensorDesk(view,refresh,seekTo)
 new MutationObserver(()=>view.resize()).observe(el('workspace'),{attributes:true})
 const impulse=new ImpulseTool(view,()=>{
@@ -191,7 +198,7 @@ function transport(){
  el('state').textContent=seeking?'求解中':playing?(replay?'回放中':'运行中'):(replay?'历史帧':end?'已完成':index?'已暂停':'就绪')
  el('state').classList.toggle('running',playing||seeking)
 }
-function pause(){desiredTick=-1;playing=false;debt=0;transport()}
+function pause(){findImpact=false;desiredTick=-1;playing=false;debt=0;transport()}
 function post(r:Request){waiting++;worker.postMessage(r)}
 const modes=sel('mode').innerHTML
 function fieldModes(newScene:boolean){
@@ -269,13 +276,13 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe,design?
   return
  }
  timeWindow=undefined
- def=next;playing=false;desiredTick=-1;estimatedStep=.15;debt=0;waiting=0;index=0
+ def=next;playing=false;findImpact=false;desiredTick=-1;estimatedStep=.15;debt=0;waiting=0;index=0
  if(old!==id){setFrequency(false);pinned=[];el('pin').classList.remove('active');sel('speed').value=def.duration<.1?'0.01×':(def.speed??1)+'×'}
  lab=prepared;frames=[initialFrame];recipe=restore?{...restore,project:next.project}:lab.recipe()
  if(old!==id&&innerWidth<880){el('hideTuning').click()}
  if(old!==id){view.follow=!!def.follow;el('follow').classList.toggle('active',view.follow)}
  el('view-pad').hidden=id!=='aerial'
- fieldModes(old!==id);view.load(lab);volume.bind();markers.bind(lab);impulse.bind();toolTarget.bind()
+ fieldModes(old!==id);view.load(lab);volume.bind();markers.bind(lab);impacts.bind(lab);impulse.bind();toolTarget.bind()
  renderPanels();view.resize();transport();refresh()
  post({op:'init',epoch:++epoch,recipe})
  history.replaceState(null,'','#'+id)
@@ -332,6 +339,11 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
   if(!r.replace){estimatedStep=.7*estimatedStep+.3*r.ms/r.frames.length;solveMs+=r.ms;ticks+=r.frames.length;simTime+=r.frames.length*lab.dt}
  }
  el('engine').textContent='CPU  ·  FP64  ·  Worker'
+ if(findImpact){
+  impacts.record.update(frames)
+  const first=impacts.record.items[0]
+  if(first){index=first.frame;impacts.current=0;pause()}
+ }
  if(desiredTick>=0&&frames.length>desiredTick){index=desiredTick;pause()}
  if(index>=duration())pause()
  renderData=true
@@ -410,11 +422,12 @@ function plot(){
 }
 function refresh(){
  renderData=false;const f=current()
- view.update(f,frames,index);volume.update(f);sensors.update(frames,index);drawLegend()
+ const hit=impacts.update(frames,index,view.mode==='contact',findImpact,frames.length>duration())
+ view.update(f,frames,index,hit?.row);volume.update(f);sensors.update(frames,index);drawLegend()
  transport()
  live(frames,index)
  seek.max=String(duration());seek.value=String(index);fill(seek)
- timeline(index,frames.length-1,duration(),lab.dt,recipe.actions)
+ timeline(index,frames.length-1,duration(),lab.dt,recipe.actions,impacts.record.items)
  el('clock').textContent=f.time.toFixed(4)+' s'
  el('end').textContent=def.duration+' s'
  for(const c of def.channels){
@@ -437,7 +450,15 @@ on('play',togglePlay);on('step',()=>{pause();advance(1)});on('reset',reset);on('
 seek.oninput=()=>seekTo(seek.valueAsNumber)
 sel('hz').onchange=()=>openScene(def.id,lab.p,Number(sel('hz').value))
 sel('signal').onchange=refresh
-sel('mode').onchange=()=>{view.setMode(sel('mode').value as Mode);refresh()}
+sel('mode').onchange=()=>{
+ if(findImpact)pause()
+ view.setMode(sel('mode').value as Mode)
+ if(view.mode==='contact'){
+  if(el('workspace').dataset.space!=='sim')workspace.change('sim')
+  if(el('workspace').classList.contains('folded'))el('rightPanel').click()
+ }
+ refresh()
+}
 toggle('traces',v=>view.traces=v);toggle('grid',v=>{view.visible('floor',v);if(el('eye-floor'))el('eye-floor').innerHTML=icon(v?'Eye':'EyeOff')})
 toggle('follow',v=>view.follow=v)
 on('impulse',()=>{
@@ -531,6 +552,7 @@ pop('export','exports',[
  ['expArchive','实验存档 · JSON',()=>download('-archive.json',JSON.stringify(archive()))],
  ['expCsv','测量值 · CSV',()=>download('.csv',csv(frames.slice(0,index+1)))],
  ['expBodies','刚体真值 · CSV',()=>download('-bodies.csv',bodyRows(frames.slice(0,index+1)))],
+ ['expContacts','接触明细 · CSV',()=>download('-contacts.csv',contactRows(frames.slice(0,index+1)))],
  ['expJson','完整记录 · JSON',()=>download('.json',jsonParts(archive(),frames.slice(0,index+1),lab.rig.grid,lab.rig.sensors?.config))],
  ['expBom','装配清单 · CSV',()=>{if(view.cad.size)download('-BOM.csv','\ufeff'+assemblyCsv(lab));else notify('本实验没有零部件装配。')}],
  ['expVtk','当前场数据 · VTK',()=>download('.vtk',vtk(current(),lab.rig.grid))],

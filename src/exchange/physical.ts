@@ -4,8 +4,9 @@ import {type MassPart,type Bounds,type Pose,type Convex,type Hull,type Collider,
 import {type Analyzed,type MeshChecks,analyzeSkin,extent,noInertia,dop26} from './topology.ts'
 import {type Project,type Entity,type Geometry,type Link,frameAtRoot,inertiaAt,compose,offset,finite} from './model.ts'
 
+import {shareSurface} from '../geometry/triangle-tree.ts'
 export type Mapping={
- density?:number;envelope?:boolean;proxy?:'dop'|'bounds'|'none';visualCollision?:boolean
+ density?:number;envelope?:boolean;proxy?:'dop'|'bounds'|'none'|'facets';visualCollision?:boolean
 }
 type Local={
  stock:Stock;center:V;bounds:Bounds;props?:MassPart;mesh?:Analyzed;area:number;volume:number
@@ -123,13 +124,18 @@ function proxies(g:Geometry,mode:Mapping['proxy'],report:PartReport):Proxy{
   }
   case 'mesh':{
    const l=local(g),size=sub(l.bounds.hi,l.bounds.lo)
-   if(mode==='dop'&&l.stock.kind==='skin'&&Math.min(...size)>1e-10){
+   if((mode==='dop'||mode==='facets')&&l.stock.kind==='skin'&&Math.min(...size)>1e-10){
     let cover=covers.get(g)
     if(cover===undefined){
      try{cover=dop26(l.stock.skin.vertices)}catch{cover=false}
      covers.set(g,cover)
     }
-    if(cover){report.proxy='26 向外包';add(cover,l.center);break}
+    if(cover){report.proxy=mode==='facets'?'三角面与 26 向外包':'26 向外包';add(cover,l.center);break}
+   }
+   if(mode==='facets'){
+    report.proxy='三角面与局部包围盒'
+    add(box(...size.map(x=>Math.max(x,1e-9)) as V),l.center)
+    break
    }
    if(Math.min(...size)<=1e-10){report.proxy='零厚度，未生成接触面';break}
    report.proxy=mode==='dop'?'外包失败，改用包围盒':'局部包围盒'
@@ -210,7 +216,14 @@ export function compile(d:Project,options:Mapping={}):Compiled{
    release=false
    warnings.add(b.name+' · 无完整质量分布，'+(b.parent<0?'根体需固定':'仅支持静态检查'))
   }else mass+=sum.mass
-  for(const c of todo)colliders.push(collider(c.shape,sub(c.p,props.center),c.e.name,c.e.q))
+  for(const c of todo){
+   const result=collider(c.shape,sub(c.p,props.center),c.e.name,c.e.q)
+   if(mapping.proxy==='facets'&&c.e.geometry.kind==='mesh'){
+    const {stock}=local(c.e.geometry)
+    if(stock.kind==='skin')result.refinement=shareSurface(stock.skin)
+   }
+   colliders.push(result)
+  }
   contacts+=colliders.length
   entries.push({name:b.name,origin:!sum?'missing':reports.some(s=>s.basis==='envelope')?'envelope':source,props,parts:reports,contacts:colliders.length})
   return {parts:components,groups:[...new Set(components.map(c=>c.group))],props,colliders}
@@ -219,6 +232,6 @@ export function compile(d:Project,options:Mapping={}):Compiled{
  if(span<1e-8||span>1e6)throw Error('尺寸超出实验范围，请检查输入单位')
  if(!contacts)warnings.add('当前模型没有可用接触面')
  if(entries.some(e=>e.origin==='envelope'))warnings.add('未闭合件使用了显式授权的包围盒估算，包含空腔及孔隙体积')
- if(entries.some(e=>e.parts.some(p=>p.checks&&p.proxy)))warnings.add('三角面接触采用保守凸包围体。凹槽、孔和内腔不参与接触')
+ if(entries.some(e=>e.parts.some(p=>p.checks&&p.proxy)))warnings.add(mapping.proxy==='facets'?'球和地面按离散三角面接触。其他形状使用外包体，不能识别孔隙。':'三角面接触采用保守凸包围体。凹槽、孔和内腔不参与接触')
  return {models,frames,report:{links:entries,warnings:[...warnings],bounds,span,mass,points,triangles,parts,contacts,dynamic,release}}
 }

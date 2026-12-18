@@ -13,7 +13,7 @@ import {illuminate,floorGrid,dropBench} from './studio.ts'
 import {mesh,primitive,finish,testBall,dispose} from './resources.ts'
 import type {Lab,Frame} from '../experiments/lab.ts'
 import type {V} from '../math/linear.ts'
-import {CadView,mechanismMotion,gearModel,linkModel} from './cad.ts'
+import {skinGeometry,CadView,mechanismMotion,gearModel,linkModel} from './cad.ts'
 
 export type Mode=`sonar:${string}`|`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'particles'|`field:${string}`|`glyph:${string}`
 export class Viewport{
@@ -137,7 +137,7 @@ export class Viewport{
      const m=mesh(shell,primitive(c.shape),v.id==='shelf'||v.id==='slope'?surveyBed():v.style==='ball'?testBall(v.color):lab.rig.sensors?fixtureMaterial(v.color,v.style):finish(v.color),c.offset)
      m.quaternion.set(...c.q)
     }
-    const cmesh=mesh(coll,primitive(c.shape,false),new T.MeshBasicMaterial({color:0x62eddb,wireframe:true,transparent:true,opacity:.7}),c.offset)
+    const cmesh=mesh(coll,c.refinement?skinGeometry(c.refinement):primitive(c.shape,false),new T.MeshBasicMaterial({color:0x62eddb,wireframe:true,transparent:true,opacity:.7}),c.offset)
     cmesh.userData.tag=c.tag
     cmesh.quaternion.set(...c.q);cmesh.castShadow=false
    }
@@ -267,7 +267,7 @@ export class Viewport{
   while(o&&!o.userData.body)o=o.parent
   this.onPick?.(o?.userData.body??'',hit?.object.userData.part)
  }
- update(f:Frame,history:Frame[],index:number){
+ update(f:Frame,history:Frame[],index:number,chosenContact?:number){
   this.motion?.(f);this.terrain?.(f.depth,f.values.film)
   this.azimuth?.(f,this.annotations&&this.mode==='solid'&&!this.explode&&this.host.parentElement?.dataset.space==='sim'&&!this.host.parentElement?.classList.contains('full'))
   this.ocean?.update(f,this.mode,!!this.explode||this.cut||this.section,!!this.objects.get('ship')?.visible)
@@ -359,12 +359,26 @@ export class Viewport{
    }
   }
   for(const a of this.contactArrows)a.visible=false
-  if(this.mode==='contact')f.events.forEach((e,i)=>{
-   let a=this.contactArrows[i]
-   if(!a){a=new T.ArrowHelper();this.world.add(a);this.contactArrows.push(a)}
-   a.visible=true;a.position.set(...e.x);a.setDirection(new T.Vector3(...e.n));a.setColor(0xff9671)
-   a.setLength(this.span*.15*Math.tanh(e.jn*2))
-  })
+  if(this.mode==='contact'&&f.events.length){
+   const peak=f.events.reduce((m,e)=>Math.max(m,e.jn),1e-15)
+   // Do not allocate a separate Three.js object for every substep in
+   // dense jobs. Keep the selected row and the strongest impulses.
+   let rows=f.events.map((e,i)=>({e,i}))
+   if(rows.length>128)rows=rows.sort((a,b)=>+(b.i===chosenContact)- +(a.i===chosenContact)||b.e.jn-a.e.jn).slice(0,128)
+   rows.forEach(({e,i},k)=>{
+    let a=this.contactArrows[k]
+    if(!a){
+     a=new T.ArrowHelper();this.world.add(a);this.contactArrows.push(a)
+     for(const obj of [a.line,a.cone]){
+      for(const m of Array.isArray(obj.material)?obj.material:[obj.material]){m.depthTest=false;m.depthWrite=false}
+      obj.renderOrder=12
+     }
+    }
+    a.visible=true;a.position.set(...e.x);a.setDirection(new T.Vector3(...e.n))
+    a.setColor(new T.Color(i===chosenContact?theme().chart:theme().compare))
+    a.setLength(this.span*.15*e.jn/peak)
+   })
+  }
   if(this.follow||this.volumeFocus){
    const target=this.volumeFocus?this.volumeCenter(f):new T.Vector3(...f.bodies[this.primary].p).add(this.followOffset)
    this.camera.position.add(target.clone().sub(this.controls.target));this.controls.target.copy(target)

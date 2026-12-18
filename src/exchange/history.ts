@@ -26,7 +26,7 @@ export class ProjectHistory{
  constructor(d:Project,density=d.density??2700){
   const document=validateProject(d)
   this.current={document,density,selection:emptySelection()}
-  this.compiled=compile(document,{density})
+  this.compiled=compile(document,{density,proxy:'facets'})
   this.select(0)
  }
  get design(){return this.current.document}
@@ -46,7 +46,7 @@ export class ProjectHistory{
   this.following=[]
  }
  move(v:Revision,stack:Revision[]){
-  const compiled=compile(v.document,{density:v.density})
+  const compiled=compile(v.document,{density:v.density,proxy:'facets'})
   stack.push(this.current)
   if(stack.length>40)stack.shift()
   this.compiled=compiled

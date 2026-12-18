@@ -1,5 +1,6 @@
 import {add,sub,cross,scale,plus,dot,norm2,zero,type V} from '../math/linear.ts'
 import {Body,inertialAcceleration,type MovingFrame,type BodySpec,type BodyState} from './body.ts'
+import {sharedSurface} from '../geometry/triangle-tree.ts'
 import {BroadPhase} from '../collision/bvh.ts'
 import {firstTOI} from '../collision/ccd.ts'
 import {ContactRow,contacts,type Cache,type ContactEvent,type Constraint,type Point} from '../constraints/contact.ts'
@@ -11,6 +12,7 @@ const defaults:WorldOptions={gravity:[0,-9.81,0],iterations:24,positionIteration
 export type Snapshot={time:number;tick:number;bodies:Record<string,BodyState>;cache:[string,import('../constraints/contact.ts').CachePoint[]][];previousH:number}
 export class World{
  options:WorldOptions
+ traceImpacts=false
  bodies:Body[]=[]
  constraints:Constraint[]=[]
  disabled=new Set<string>()
@@ -30,7 +32,14 @@ export class World{
  }
  add(spec:BodySpec){
   if(this.bodies.some(b=>b.id===spec.id)||/[|:]/.test(spec.id))throw Error('Invalid or duplicate body id '+spec.id)
-  const b=new Body(structuredClone(spec));this.bodies.push(b);return b
+  const existing=spec.colliders
+  const reuse=existing?.some(c=>c.refinement&&sharedSurface(c.refinement))
+  const copy:BodySpec=reuse&&existing&&spec.colliders?structuredClone({...spec,colliders:existing.map(c=>
+   c.refinement&&sharedSurface(c.refinement)?{...c,refinement:undefined}:c)}):structuredClone(spec)
+  if(reuse&&existing&&copy.colliders)for(const [i,c] of existing.entries()){
+   if(c.refinement&&sharedSurface(c.refinement))copy.colliders[i].refinement=c.refinement
+  }
+  const b=new Body(copy);this.bodies.push(b);return b
  }
  get(id:string){const b=this.bodies.find(b=>b.id===id);if(!b)throw Error('Body missing: '+id);return b}
  remove(b:Body){
@@ -65,7 +74,12 @@ export class World{
   const points=raw.filter(p=>{
    if(p.depth>=-1e-8)return true
    if(Math.abs(p.pre)>=threshold)return false
-   if(touching.has(p.key))return true
+   if(touching.has(p.key)){
+    // A second triangle can be in proximity to a supported sphere
+    // without carrying load. Only oppose speed that would cross its gap.
+    if(p.facet)p.speculative=true
+    return true
+   }
    // A nearby foot of a supported compound object does not follow a free
    // parabola. Bound its closing distance by the actual gap instead of
    // splitting repeatedly at a fictitious ballistic time of impact.
@@ -96,7 +110,7 @@ export class World{
     for(const j of impacts)j.solve()
     for(const r of rows)r.solve()
   }
-  for(const r of rows)r.measure()
+  for(const r of rows)r.measure(instant&&this.traceImpacts)
   for(let i=0;i<positionIterations;i++)for(const r of rows)r.project(slop)
   if(!instant){this.cache.clear();this.previousH=h}
   for(const r of rows){
@@ -138,8 +152,9 @@ export class World{
    if(points.some(p=>p.pre< -o.bounceThreshold)){
     this.solve(points,0,true);points=this.detect()
    }
-   const covered=points.some(p=>p.speculative)?new Set(points.filter(p=>p.speculative).map(p=>p.key)):undefined
-   const h=o.ccd?firstTOI(this.broad.proxies(this.bodies),acc,remaining,this.disabled,o.skin,o.bounceThreshold,o.sweepBoxes,covered,o.sweepPlanes):remaining
+   const covered=points.some(p=>p.speculative&&!p.facet)?new Set(points.filter(p=>p.speculative&&!p.facet).map(p=>p.key)):undefined
+   const supported=points.some(p=>p.facet)?new Set(points.filter(p=>p.facet&&!p.speculative&&Math.abs(p.pre)<=o.bounceThreshold).map(p=>p.key)):undefined
+   const h=o.ccd?firstTOI(this.broad.proxies(this.bodies),acc,remaining,this.disabled,o.skin,o.bounceThreshold,o.sweepBoxes,covered,o.sweepPlanes,supported):remaining
    if(h<remaining)this.stats.splits++
    const active=points.filter(p=>p.pre<=o.bounceThreshold||p.depth>o.slop)
    const constrained=new Set<Body>()

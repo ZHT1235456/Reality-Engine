@@ -90,3 +90,7 @@ node scripts/sim.ts replay file=reports/runs/flange/workcell.json out=reports/ru
 ```
 
 [工具点控制与碰撞](reports/workcell.md) · [STEP 离散](reports/cad.md) · [独立坐标复核](reports/exchange.md) · [第九阶段回归](reports/stage-9.md)
+
+### 孔缘冲击和测量
+
+[第 37 项实验](http://127.0.0.1:5173/#clearance)可以对比 F-116 中心通孔、键槽、台阶和外包代理。左下切换「接触冲量」，点「定位首次冲击」和右侧剖面图。记录冲击时刻、位置、相对速度、法向和切向冲量。[对照实验](reports/clearance.md)覆盖三档 STEP 网格。控制台使用 `node scripts/sim.ts clearance stride=100 seconds=0.15` 检查输出帧之间的接触明细。

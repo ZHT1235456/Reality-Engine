@@ -15,6 +15,7 @@ export function sample(signal:Channel,f:Trace){
  if((k==='zmpX'||k==='zmpZ')&&!f.values.zmpValid)return NaN
  if(f.values.samples!==undefined&&['spectrum','rms','centroid'].includes(k)&&v<0)return NaN
  if(k==='measured'&&f.values.samples===0)return NaN
+ if(k==='incidence'&&v===-181)return NaN
  if((k==='first'||k==='toi'||k==='fall')&&v<0)return NaN
  if(v===-1&&['stopGap','trueGap','laserAge','imageAge','gpsAge','gpsError','ageAtDetection','gnssAge','uwbAge','imuAge'].includes(k))return NaN
  return v

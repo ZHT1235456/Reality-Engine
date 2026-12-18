@@ -122,3 +122,11 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 - `readEngineering(sources: Source[], settings?: ReadOptions): Promise<Project>` 仅接受显式字节集合，`deflection` 为米。CLI 同名参数为毫米。约束与单位见 [模型交换](ENGINEERING.md)。
 - `compile(project, mapping?): Compiled` 返回每个连杆的设计坐标、装配实体和检查结果。`getExperiment('workcell',project)` 构造实验，`Lab.recipe()` 携带自定义工程。使用 `Lab.restore(getExperiment(r.scene,r.project),r)` 复算。
 - `modelFile(lab,frame,format,bodyID?)` 返回后缀和 Payload。`chunks(payload)` 迭代最多 1 MiB 的 Uint8Array，`jsonParts` 和 `bodyRows` 支持增量记录。`readRecipe(blob)` 读取标准完整记录的头部或独立存档，用于重演，不验证帧段内容。
+
+### 细表面和事件
+
+- `compile(doc,{proxy:'facets'})` 对网格保留局部表面。底层 `compile` 无参数默认 `dop`，自定义 workcell 默认 `proxy=3`。自建 `Collider.refinement` 必须是位于同一局部坐标且完全被代理包围的非退化三角面。索引建成后禁止原地修改。可调用 `shareSurface(s)` 明确深冻结以跨实验复用。
+- `sphereTriangleTOI(surface,p,v,a,r,h)` 在统一局部坐标求相对常加速度路径进入表面的最早正时间，以秒为单位，无候选返回 Infinity。初始重叠由离散检测解决。旋转改用带曲率界的单独接口。
+- `World.traceImpacts` 原生默认关闭，`Lab` 打开。瞬发冲击可带 `ContactEvent.sample`。a、b 保存各自碰撞体的世界坐标 p、q、刚体质心 center 和形状索引。before、after 是接触点速度 B − A。事件最外层 before、after 是沿 n 的分量，jn ≥ 0，jt 是世界轴下 B 收到的切向冲量，work 是两体冲量做功。持续支撑行的 time 为该分段起点，duration 为正。
+- `contactRows(frames)` 按事件展开 30 列 CSV，SI 单位。CLI 有接触时生成 `-contacts.csv`。使用 stride 后，JSON 的 contactSteps 只装跳过的接触步，不与 frames 重复。CSV 中外部名称若以公式字符起头则加单引号，JSON 保存原名。
+- 场景 `clearance` 的 first 以 ms 记，未发生为 −1。incidence 为法兰外向接触法线与水平面的仰角，单位 °，缺测 −181。depth 以 μm 记，loss 以 mJ 记，用户施加外冲量时需一并检查 appliedWork。

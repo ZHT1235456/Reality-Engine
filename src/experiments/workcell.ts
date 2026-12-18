@@ -15,7 +15,7 @@ const factor=(j:Motion)=>j.type==='slider'?1000:1/deg
 const lower=(j:Motion,h:number)=>j.limits?.[0]??(j.type==='slider'?-h:-Math.PI)
 const upper=(j:Motion,h:number)=>j.limits?.[1]??(j.type==='slider'?h:Math.PI)
 const name=(i:number)=>'axis'+i
-const proxy=['dop','bounds','none'] as const
+const proxy=['dop','bounds','none','facets'] as const
 export function workcell(custom?:Project):Experiment{
  const design=custom?validateProject(custom):metrology(),demo=!custom
  const first=compile(design),h=first.report.span,box=first.report.bounds
@@ -54,7 +54,7 @@ export function workcell(custom?:Project):Experiment{
   gravity,param('mu','动摩擦系数','',.48,0,2,.01),param('e','恢复系数','',.1,0,1,.01))
  if(custom){
   inputs.push(param('density','缺省密度','kg/m³',design.density??2700,.001,30000,.1),
-   {...param('proxy','网格碰撞体','',0,0,2,1),choices:['26 向外包','包围盒','无接触']},
+   {...param('proxy','网格碰撞体','',3,0,3,1),choices:['26 向外包','包围盒','无接触','三角面']},
    param('visualCollision','按外观生成接触','',0,0,1,1))
   if(!first.report.release)inputs.push(param('envelope','按外包盒估算缺失质量','',0,0,1,1))
  }

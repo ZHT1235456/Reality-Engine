@@ -3,7 +3,7 @@ import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 import type {Compiled} from '../exchange/physical.ts'
 import type {Selection} from '../exchange/history.ts'
-import {stockGeometry} from './cad.ts'
+import {stockGeometry,skinGeometry} from './cad.ts'
 import {dispose,primitive} from './resources.ts'
 import {theme} from '../ui/themes.ts'
 import {add,scale,sub,rotate} from '../math/linear.ts'
@@ -77,7 +77,7 @@ export class Preview{
     this.targets.set(mesh,{link:i,side:r.links[i].parts[j]?.source??'visual',index:j})
    }
    for(const c of m.colliders){
-    const mesh=new T.Mesh(primitive(c.shape,false),new T.MeshBasicMaterial({color:theme().compare,transparent:true,opacity:.54,wireframe:true}))
+    const mesh=new T.Mesh(c.refinement?skinGeometry(c.refinement):primitive(c.shape,false),new T.MeshBasicMaterial({color:theme().compare,transparent:true,opacity:.54,wireframe:true}))
     mesh.position.set(...c.offset);mesh.quaternion.set(...c.q)
     root.add(mesh);this.collisions.push(mesh)
     const reports=r.links[i].parts

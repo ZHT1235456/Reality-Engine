@@ -1,0 +1,73 @@
+[data-space=sim] #right.inspecting #tuning{display:none}
+[data-space=sim] #right.inspecting #impactDesk{display:flex;animation:enter .22s ease-out}
+#impactDesk>.scroll{padding:0 clamp(13px,1vw,21px) 17px;font-size:12px}
+#impactDesk button:disabled,.scopeGrid button:disabled,.impactNav button:disabled{opacity:.35;cursor:default}
+#impactAwait p,.hitHint{font-size:12px;line-height:1.6;color:var(--muted);padding:4px 0}
+#impactFind{background:var(--accent);color:var(--on-button);font-weight:650;font-size:12px;width:100%;margin-top:13px;height:38px}
+.impactSwitch,.hitMoment,.impactNav,.impactTop,.scopeTools,.impactLabels,.hitReading>div,#hitStats small{display:flex;align-items:center;justify-content:space-between}
+.impactSwitch>button,#hitSeek,.impactNav button,.scopeTools button{font-size:11px;min-height:29px;background:var(--tile);padding:5px 8px;gap:5px;border-radius:8px}
+.impactSwitch button:hover,#hitSeek:hover,.scopeTools button:hover,.impactNav button:hover{background:var(--hover);color:var(--ink)}
+.impactNav{min-width:112px;gap:3px}
+.impactNav button{padding-inline:5px;color:var(--secondary)}
+.impactNav button:first-child svg{transform:rotate(180deg)}
+.impactNav output{font:11px var(--mono);text-align:center;white-space:nowrap;color:var(--secondary)}
+.impactSwitch>button svg{display:none}
+#hitRange{margin:7px 0 2px;width:100%}
+#hitSeek{background:none;color:var(--accent);padding:0;font:500 clamp(12px,.88vw,16px) var(--mono)}
+#hitStep{font:11px var(--mono);color:var(--muted)}
+#hitCut,.planePlot{position:relative;background:var(--inset);border:1px solid var(--rim);border-radius:13px;overflow:hidden}
+#hitCut{display:block;width:100%;height:clamp(124px,19vh,193px);padding:0;margin:7px 0}
+#hitCut:hover{border-color:var(--accent)}
+#hitCut>span{position:absolute;top:7px;right:8px;display:flex;align-items:center;font:11px var(--ui);gap:4px;background:var(--chrome);padding:4px 6px;border-radius:7px}
+#hitCut canvas,.planePlot canvas{width:100%;height:100%;position:absolute;inset:0;display:block}
+.impactLabels{gap:8px;justify-content:start;min-width:0;font-size:12px;color:var(--ink)}
+.impactLabels b{font:12px var(--mono);color:var(--compare)}
+.impactLabels b:nth-of-type(2){color:var(--accent);padding-left:3px}
+.impactLabels span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.hitReading{padding:10px 0 8px;display:grid;gap:6px}
+.hitReading span{color:var(--secondary);margin-right:auto}
+.hitReading b{font:13px var(--mono);color:var(--ink)}
+.hitReading small{font:10px var(--mono);color:var(--muted);width:43px;text-align:right}
+#impactDesk .hitHint{font-size:11px;border-top:1px solid var(--rim);padding-top:10px}
+#dialog:has(#impactScope){width:min(1120px,95vw);max-height:94dvh}
+.impactTop{gap:16px;min-height:40px;margin-bottom:9px}
+.impactTop strong{font:14px var(--mono);color:var(--accent);margin-left:auto;white-space:nowrap}
+.impactTop .impactNav{gap:8px}
+.scopeGrid{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:24px}
+.scopeLeft{display:flex;flex-direction:column}
+.planePlot{flex:1;min-height:clamp(320px,52dvh,580px);background:radial-gradient(ellipse at center,var(--chart),var(--inset))}
+#planeKey{display:flex;gap:16px;position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:11px;pointer-events:none;white-space:nowrap}
+#planeKey span{display:flex;gap:6px;align-items:center;text-shadow:0 1px 4px var(--panel)}
+#planeKey span:before{content:'';width:20px;border-top:2px solid}
+#planeKey span:first-child:not(:last-child):before{border-top-style:dashed}
+.scopeTools{display:grid;grid-template-columns:1fr 1fr auto auto;gap:20px;font-size:12px;margin-top:14px;color:var(--muted)}
+.scopeTools input{width:100%}
+.scopeTools output{font:12px var(--mono);color:var(--ink)}
+.scopeTools .select,.scopeTools button{min-height:34px;border-radius:10px;background:var(--tile)}
+.scopeTools .select select{font-size:12px;padding:0 32px 0 12px}
+#hitStats{display:flex;flex-direction:column;gap:clamp(6px,1vh,14px)}
+#hitStats h3{font-size:13px;color:var(--ink);line-height:1;padding:0 0 13px;border-bottom:1px solid var(--rim);margin:4px 0}
+#hitStats small{font-size:11px;color:var(--muted)}
+#hitStats small span{font:11px var(--mono);color:var(--muted)}
+#hitStats b{display:block;font:12px/1.55 var(--mono);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+#impactScope>.hitHint{padding-top:15px}
+@media(max-height:800px){
+ #impactDesk .hitHint{font-size:10px}
+ #impactDesk>.scroll{padding-bottom:10px}
+ .hitReading{gap:4px;padding-top:9px}
+ #hitRange{margin:2px 0}
+ #hitCut{height:122px;margin-top:4px}
+}
+@media(max-width:880px){
+ .scopeGrid{grid-template-columns:1fr;gap:14px}
+ .scopeTools{gap:9px}
+ #hitStats{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+ #hitStats h3{grid-column:1/-1}
+}
+@media(max-width:620px){
+ .impactTop{flex-wrap:wrap;gap:9px}
+ #scopeLabels{width:100%}
+ .scopeTools{grid-template-columns:1fr 1fr}
+ #planeKey{bottom:35px}
+ #hitStats{display:flex}
+}

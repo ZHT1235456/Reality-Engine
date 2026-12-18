@@ -1,19 +1,24 @@
 import {add,cross,dot,mv,plus,scale,sub,tangent,norm,norm2,zero,clamp,expQ,qnorm,mul,type V} from '../math/linear.ts'
+import {type Pose,type Shape,worldShape} from '../geometry/shapes.ts'
 import type {Body} from '../dynamics/body.ts'
 import {narrow,type Hit} from '../collision/narrow.ts'
 import type {Proxy} from '../collision/bvh.ts'
 
-export type Point=Hit & {speculative?:boolean;a:Body;b:Body;tagA:string;tagB:string;key:string;pre:number}
+export type Point=Hit & {speculative?:boolean;a:Body;b:Body;tagA:string;tagB:string;indexA:number;indexB:number;key:string;pre:number}
 export type CachePoint={localA:V;localB:V;n:V;normal:number;tangent:V}
 export type Cache=Map<string,CachePoint[]>
 export interface Constraint{impactProjection?():{solve():void}|undefined;beginMidpoint?():void;prepare(h:number,nominalH?:number):void;solve():void; complete?(h:number,t:number):void; bodies:Body[]}
-export type ContactEvent={time:number;duration:number;a:string;b:string;tagA:string;tagB:string;x:V;n:V;depth:number;jn:number;jt:V;before:number;after:number;impact:boolean;work:number}
+/** Original contact shape transform in world coordinates. The attached
+ * triangulation is static per recipe and is referenced by index. */
+export type ImpactShape=Pose&{index:number;shape:Shape|{kind:'facets';triangles:number};center:V}
+export type ImpactSample={a:ImpactShape;b:ImpactShape;before:V;after:V}
+export type ContactEvent={sample?:ImpactSample;time:number;duration:number;a:string;b:string;tagA:string;tagB:string;x:V;n:V;depth:number;jn:number;jt:V;before:number;after:number;impact:boolean;work:number}
 const relative=(a:Body,b:Body,x:V)=>sub(b.velocityAt(x),a.velocityAt(x))
 export function contacts(pairs:[Proxy,Proxy][],skin:number){
  const out:Point[]=[]
  for(const [A,B] of pairs){
   const a=A.body,b=B.body,key=a.id+':'+A.index+'|'+b.id+':'+B.index
-  for(const h of narrow(A,B,skin))out.push({...h,a,b,tagA:A.tag,tagB:B.tag,key,pre:dot(h.n,relative(a,b,h.x))})
+  for(const h of narrow(A,B,skin))out.push({...h,a,b,tagA:A.tag,tagB:B.tag,indexA:A.index,indexB:B.index,key,pre:dot(h.n,relative(a,b,h.x))})
  }
  return out
 }
@@ -29,11 +34,16 @@ function correction(b:Body,x:V,j:V){
  const m=b.contactMetric,angle=mv(m?.angular??b.invI,cross(sub(x,b.p),j))
  b.p=m?add(b.p,mv(m.linear,j)):plus(b.p,j,b.invMass);b.q=qnorm(mul(expQ(angle),b.q));b.sync()
 }
+function impactShape(b:Body,index:number):ImpactShape{
+ const s=worldShape(b,b.colliders[index])
+ return {p:s.p,q:s.q,index,center:[...b.p],shape:s.refinement?{kind:'facets',triangles:s.refinement.faces.length}:s.shape}
+}
+
 export class ContactRow{
  p:Point;target:number;normal=0;friction=zero();spin=0;roll=zero()
  t:V;u:V;kn:number;kt:number;ku:number
  mus:number;mud:number;mr:number;ms:number;impact:boolean
- la:V;lb:V;initialV:V;initialW:V;work=0
+ la:V;lb:V;initialV:V;initialW:V;work=0;post?:V;sample?:ImpactSample
  constructor(p:Point,threshold:number,cache?:CachePoint[]){
   const {a,b,x,n,pre}=p
   this.initialV=relative(a,b,x);this.initialW=sub(b.w,a.w)
@@ -88,9 +98,13 @@ export class ContactRow{
   }
  }
  /** Impulse work with both velocities sampled before changing configuration. */
- measure(){
-  const {a,b,x,n}=this.p
-  this.work=.5*(dot(plus(this.friction,n,this.normal),add(this.initialV,relative(a,b,x)))+
+ measure(trace=false){
+  const {a,b,x,n,indexA,indexB}=this.p
+  this.post=relative(a,b,x)
+  if(trace&&this.impact&&this.normal>1e-12){
+   this.sample={a:impactShape(a,indexA),b:impactShape(b,indexB),before:this.initialV,after:this.post}
+  }
+  this.work=.5*(dot(plus(this.friction,n,this.normal),add(this.initialV,this.post))+
    dot(plus(this.roll,n,this.spin),add(this.initialW,sub(b.w,a.w))))
  }
  /** Nonlinear position projection with no extra separating speed. */
@@ -111,6 +125,6 @@ export class ContactRow{
  }
  event(time:number,duration:number):ContactEvent{
   const {a,b,tagA,tagB,x,n,pre,depth}=this.p
-  return {time,duration,a:a.id,b:b.id,tagA,tagB,x,n,depth,jn:this.normal,jt:this.friction,work:this.work,before:pre,after:dot(relative(a,b,x),n),impact:this.impact}
+  return {time,duration,a:a.id,b:b.id,tagA,tagB,x,n,depth,jn:this.normal,jt:this.friction,work:this.work,before:pre,after:dot(this.post??relative(a,b,x),n),...(this.sample?{sample:this.sample}:{}),impact:this.impact}
  }
 }

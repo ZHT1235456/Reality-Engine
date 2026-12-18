@@ -61,6 +61,7 @@ export class Lab{
   if(def.minHz&&hz<def.minHz)throw Error(def.name+' 的采样频率下限为 '+def.minHz+' Hz')
   if(def.commands?.some(c=>def.inputs.some(f=>f.live&&c.id===f.key)))throw Error('Command shadows live parameter in '+def.id)
   this.def=def;this.dt=1/hz;this.p=parameters(def,params);this.initial={...this.p};this.rig=def.setup(this.p,this.dt)
+  this.rig.world.traceImpacts=true
  }
  get w(){return this.rig.world}
  step(){

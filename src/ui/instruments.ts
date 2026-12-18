@@ -5,6 +5,7 @@ import {theme} from './themes.ts'
 import type {Channel,Frame,Experiment,Action} from '../experiments/lab.ts'
 
 const preferred:Record<string,string[]>={
+ clearance:['height','speed','forceTime','first'],
  workcell:['gap','effortPct','mass','kinetic'],
  shoal:['surge','bottom','beams','cloudRMSE'],trail:['comV','available','mapMAE','tilt'],stair:['distance','available','planError','tilt'],
  absorber:['dynamic','f1','f2','absorber'],spin:['rpm','tipZ','spectrum','modeHz'],thermal:['peak','current','voltage','weakest'],endurance:['y','lift','minV','driveGain'],aerial:['y','estError','attError','power'],survey:['vx','stopGap','estError','laserHits'],usv:['surge','roll','draft','liters'],
@@ -12,7 +13,7 @@ const preferred:Record<string,string[]>={
  uav:['y','rpm','lift','soc'],takeoff:['y','speed','rpm','soc'],ugv:['vx','distance','normal','tilt'],
  landing:['y','peak','armSet','fractures'],prop:['rpm','force','power','amps']
 }
-export const printSignal=(c:Channel,v:number)=>(c.key==='first'||c.key==='toi'||['lossTime','bottom','quayGap','ttl','limit','laserGap','stopTime','stopGap','trueGap','laserAge','imageAge','gpsAge','gpsError','ageAtDetection','mapAge','gnssAge','uwbAge','imuAge'].includes(c.key)&&v===-1)&&v<0?'—':format(v,c.digits)
+export const printSignal=(c:Channel,v:number)=>c.key==='incidence'&&v===-181?'—':(c.key==='first'||c.key==='toi'||['lossTime','bottom','quayGap','ttl','limit','laserGap','stopTime','stopGap','trueGap','laserAge','imageAge','gpsAge','gpsError','ageAtDetection','mapAge','gnssAge','uwbAge','imuAge'].includes(c.key)&&v===-1)&&v<0?'—':format(v,c.digits)
 function context(el:HTMLCanvasElement){
  const w=el.clientWidth,h=el.clientHeight
  if(!w||!h)return
@@ -110,7 +111,7 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
   }
  }
 }
-export function timeline(index:number,last:number,total:number,dt:number,actions:Action[]){
+export function timeline(index:number,last:number,total:number,dt:number,actions:Action[],impacts:import('../experiments/impacts.ts').Impact[]=[]){
  const canvas=el<HTMLCanvasElement>('rulerTrack'),p=context(canvas)
  if(!p)return
  const {w,h,c}=p,scheme=theme(),tmax=total*dt,at=index/total,recorded=last/total
@@ -130,13 +131,24 @@ export function timeline(index:number,last:number,total:number,dt:number,actions
   const u=x(a.tick/total)
   c.beginPath();c.moveTo(u-2.75,2);c.lineTo(u+2.75,2);c.lineTo(u,6);c.fill()
  }
+ if(impacts.length){
+  c.fillStyle=scheme.compare
+  let previous=-10
+  for(const {event} of impacts){
+   const u=x(event.time/tmax)
+   if(u-previous<2)continue
+   previous=u
+   c.beginPath();c.moveTo(u-3,h-2);c.lineTo(u,h-7);c.lineTo(u+3,h-2);c.fill()
+  }
+ }
  const tip=el('seekTip'),seek=el<HTMLInputElement>('seek')
  seek.onpointermove=e=>{
   const a=Math.min(1,Math.max(0,(e.clientX-seek.getBoundingClientRect().left-3.5)/span))
   const time=a*tmax
   tip.hidden=false;tip.style.left=Math.min(w-42,Math.max(42,x(a)))+'px'
   const label=a>recorded?'求解至 ':'回放至 '
-  tip.textContent=label+time.toFixed(tmax<1?5:3)+' s'
+  const nearest=impacts.length?impacts.find(h=>Math.abs(h.event.time-time)*span<3.5*tmax):undefined
+  tip.textContent=nearest?'冲击　'+(nearest.event.time*1000).toFixed(4)+' ms':label+time.toFixed(tmax<1?5:3)+' s'
  }
  seek.onpointerleave=()=>tip.hidden=true
 }

@@ -3,8 +3,10 @@ import type {SensorConfig} from '../sensors/rig.ts'
 import {gridVtk,type Grid} from './fields.ts'
 import type {Frame,Recipe} from './lab.ts'
 function csvCell(value:unknown){
- const s=value===undefined?'':String(value)
- return /[,"\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s
+ let s=value===undefined?'':String(value)
+ // Body and part names may originate in a user-supplied CAD file.
+ if(typeof value==='string'&&/^(?:[\r\t\n]|\s*[=+@-])/.test(s))s="'"+s
+ return /[,"\r\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s
 }
 export function csv(frames:Frame[]){
  if(!frames.length)return ''
@@ -19,6 +21,14 @@ export function* bodyRows(frames:Frame[]){
  yield header+'\r\n'
  for(const f of frames)yield Object.entries(f.bodies).map(([id,b])=>[f.tick,f.time,id,b.mass,...b.p,...b.v,...b.a,...b.q,...b.w,...b.L].map(csvCell).join(',')+'\r\n').join('')
 }
+export type ContactFrame=Pick<Frame,'tick'|'time'|'events'>
+export function* contactRows(frames:Iterable<ContactFrame>){
+ yield 'tick,frame_s,row,time_s,duration_s,impact,body_a,body_b,part_a,part_b,x_m,y_m,z_m,nx,ny,nz,depth_m,jn_Ns,jtx_Ns,jty_Ns,jtz_Ns,vn_before_m_s,vn_after_m_s,work_J,vx_before_m_s,vy_before_m_s,vz_before_m_s,vx_after_m_s,vy_after_m_s,vz_after_m_s\r\n'
+ for(const f of frames)for(const [i,e] of f.events.entries()){
+  yield [f.tick,f.time,i,e.time,e.duration,+e.impact,e.a,e.b,e.tagA,e.tagB,...e.x,...e.n,e.depth,e.jn,...e.jt,e.before,e.after,e.work,
+   ...(e.sample?.before??['','','']),...(e.sample?.after??['','',''])].map(csvCell).join(',')+'\r\n'
+ }
+}
 export function vtk(frame:Frame,grid?:Grid){
  if(grid&&frame.field)return gridVtk(grid,frame.field,frame.time)
  const entries=Object.entries(frame.bodies),b=entries.map(e=>e[1]),n=b.length
@@ -26,7 +36,7 @@ export function vtk(frame:Frame,grid?:Grid){
  for(const k of ['v','w','a','L'] as const)lines.push('VECTORS '+k+' double',...b.map(v=>v[k].join(' ')))
  return lines.join('\n')+'\n'
 }
-export function* jsonParts(recipe:Recipe,frames:Frame[],grid?:Grid,sensorConfig?:SensorConfig,intermediate:Pick<Frame,'sensors'|'tick'|'time'>[]=[]){
+export function* jsonParts(recipe:Recipe,frames:Frame[],grid?:Grid,sensorConfig?:SensorConfig,intermediate:Pick<Frame,'sensors'|'tick'|'time'>[]=[],contacts:ContactFrame[]=[]){
  const expand=(key:string,x:unknown)=>key==='sensors'&&x?binaryFrame(x):x instanceof Float64Array||x instanceof Float32Array?Array.from(x):x
  yield JSON.stringify({schema:'reality-engine/1',units:'SI',recipe,grid,sensorConfig}).slice(0,-1)+',"frames":['
  let previous=-1
@@ -35,6 +45,10 @@ export function* jsonParts(recipe:Recipe,frames:Frame[],grid?:Grid,sensorConfig?
   const record=repeat?{...f,field:undefined,fieldTick:frames[previous].tick}:f
   if(!repeat)previous=i
   yield (i?',':'')+JSON.stringify(record,expand)
+ }
+ if(contacts.length){
+  yield '],"contactSteps":['
+  for(let i=0;i<contacts.length;i++)yield (i?',':'')+JSON.stringify(contacts[i])
  }
  if(intermediate.length){
   yield '],"sensorArrivals":['

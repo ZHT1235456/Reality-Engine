@@ -25,6 +25,7 @@
     "fflate": "0.8.4",
     "lucide": "^1.94.0",
     "occt-import-js": "0.0.23",
+    "robust-predicates": "3.0.3",
     "saxes": "6.0.0",
     "three": "^0.187.0"
   },

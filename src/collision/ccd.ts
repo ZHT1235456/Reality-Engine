@@ -1,5 +1,7 @@
 import {axes,cross,scale,dot,norm,norm2,plus,rotate,sub,unrotate,Y,zero,type V} from '../math/linear.ts'
 import {pointInBox,vertices} from '../geometry/shapes.ts'
+import {triangleTree} from '../geometry/triangle-tree.ts'
+import {ballSurfaceTOI,convexBoundary} from './surface-sweep.ts'
 import {eligible,type Proxy} from './bvh.ts'
 import type {Body} from '../dynamics/body.ts'
 
@@ -41,7 +43,32 @@ function planeTOI(a:Proxy,b:Proxy,acc:V,h:number,skin:number,threshold:number,sw
  const n=rotate(a.q,Y),g=dot(n,acc),s=b.shape
  if(s.kind==='plane')return Infinity
  const distance=dot(n,sub(b.p,a.p))
- if(sweep&&norm2(b.body.w)>1e-18){
+ if(b.refinement){
+  const surface=b.refinement,tree=triangleTree(surface),nn=unrotate(b.q,n)
+  const omega=norm(b.body.w),v=dot(b.body.v,n)
+  if(!sweep&&omega>1e-9)return Infinity
+  const reach=norm(sub(b.bounds.hi,b.bounds.lo))*.5+norm(b.offset)
+  const max= -distance+Math.max(0,-v*h-.5*g*h*h, g>0&&v<0&&-v/g<h?.5*v*v/g:0)+omega*h*reach+1e-9
+  let best=Infinity,min=Infinity
+  const seen=new Set<number>(),offset=sub(b.p,b.body.p),u=omega?scale(b.body.w,1/omega):zero()
+  tree.below(nn,max,t=>{
+   for(const k of surface.faces[t]){
+    if(seen.has(k))continue
+    seen.add(k)
+    const p=surface.vertices[k],gap=distance+dot(nn,p)
+    min=Math.min(min,gap)
+    if(omega<=1e-9||gap>max+distance)continue
+    const r=plus(offset,rotate(b.q,p),1)
+    const c=dot(r,n)-dot(r,u)*dot(u,n),s=dot(cross(u,r),n)
+    if(gap<skin&&Math.abs(v+s*omega)<threshold&&(Math.abs(g)+omega*omega*Math.hypot(c,s))*h<threshold)continue
+    best=Math.min(best,rotatingTOI(gap,v,g,omega,c,s,Math.min(h,best),threshold))
+   }
+  })
+  if(omega>1e-9)return best
+  if(!Number.isFinite(min)||min<skin&&Math.abs(v)<threshold)return Infinity
+  return crossing(min,v,g,h)
+ }
+ if(sweep&&norm2(b.body.w)>1e-18&&(s.kind!=='sphere'||norm2(b.offset)>1e-28)){
   const omega=norm(b.body.w),u=scale(b.body.w,1/omega),v=dot(n,b.body.v)
   const offset=sub(b.p,b.body.p)
   let best=Infinity
@@ -91,8 +118,11 @@ export function ballBoxTOI(p:V,v:V,a:V,r:number,half:V,h:number){
  }
  return Infinity
 }
-function ballTOI(a:Proxy,b:Proxy,acc:V,h:number){
+function ballTOI(a:Proxy,b:Proxy,acc:V,h:number,skin:number,threshold:number){
  if(a.shape.kind!=='sphere')return Infinity
+ if(b.refinement)return ballSurfaceTOI(a,b,acc,h,skin,threshold)
+ if(b.shape.kind==='hull'||b.shape.kind==='box'&&(norm2(b.body.w)>1e-20||norm2(a.body.w)*norm2(a.offset)>1e-24))
+  return ballSurfaceTOI(a,{...b,refinement:convexBoundary(b.shape)},acc,h,skin,threshold)
  const p=sub(a.p,b.p),v=sub(a.body.velocityAt(a.p),b.body.velocityAt(b.p))
  if(b.shape.kind==='sphere'){
   const r=a.shape.r+b.shape.r,c=norm2(p)-r*r
@@ -146,19 +176,21 @@ export function boxBoxTOI(a:Proxy,b:Proxy,acc:V,h:number,threshold:number){
  }
  return fast&&enter>timeEps?enter:Infinity
 }
-export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled:Set<string>,skin:number,threshold:number,sweepBoxes=false,covered?:Set<string>,sweepPlanes=false){
+export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled:Set<string>,skin:number,threshold:number,sweepBoxes=false,covered?:Set<string>,sweepPlanes=false,supported?:Set<string>){
  let t=h
  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
   const a=all[i],b=all[j],A=a.body,B=b.body
   if(!eligible(A,B)||!(A.invMass&&A.ccd||B.invMass&&B.ccd))continue
   if(disabled.size&&(disabled.has(A.id+'|'+B.id)||disabled.has(B.id+'|'+A.id)))continue
-  if(covered?.has(A.id+':'+a.index+'|'+B.id+':'+b.index))continue
+  const key=covered||supported?A.id+':'+a.index+'|'+B.id+':'+b.index:''
+  if(covered?.has(key))continue
+  const near=supported?.has(key)?skin:0
   const aa=accelerations.get(A)??zero(),ab=accelerations.get(B)??zero()
   let time=Infinity
   if(a.shape.kind==='plane')time=planeTOI(a,b,ab,t,skin,threshold,sweepPlanes)
   else if(b.shape.kind==='plane')time=planeTOI(b,a,aa,t,skin,threshold,sweepPlanes)
-  else if(a.shape.kind==='sphere')time=ballTOI(a,b,sub(aa,ab),t)
-  else if(b.shape.kind==='sphere')time=ballTOI(b,a,sub(ab,aa),t)
+  else if(a.shape.kind==='sphere')time=ballTOI(a,b,sub(aa,ab),t,near,threshold)
+  else if(b.shape.kind==='sphere')time=ballTOI(b,a,sub(ab,aa),t,near,threshold)
   else if(sweepBoxes&&a.shape.kind==='box'&&b.shape.kind==='box')time=boxBoxTOI(a,b,sub(aa,ab),t,threshold)
   t=Math.min(t,time)
  }

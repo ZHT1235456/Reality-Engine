@@ -7,7 +7,7 @@ export function icon(name:Icon,size=16){
 }
 export const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 export const btn=(id:string,i:Icon,title:string,label='',cl='')=>'<button id="'+id+'" class="'+cl+'" aria-label="'+title+'" title="'+title+'">'+icon(i,17)+label+'</button>'
-export const sceneIcons:Record<string,Icon>={workcell:'Boxes',shoal:'Ship',trail:'Dog',stair:'PersonStanding',absorber:'Waves',spin:'Activity',thermal:'BatteryCharging',endurance:'Drone',aerial:'Drone',survey:'ScanLine',drop:'Orbit',elastic:'Magnet',projectile:'Route',stack:'Boxes',incline:'TriangleRight',wall:'ScanLine',rotor:'Axis3d',uav:'Drone',takeoff:'Move3d',prop:'Wind',landing:'Drone',shell:'Layers3',mpm:'Grid3x3',beam:'Activity',solid:'Boxes',fracture:'ScanLine',ugv:'Car',usv:'Ship',humanoid:'PersonStanding',quadruped:'Dog',fluid:'Waves',hertz:'Scan',pendulum:'Orbit',double:'Waypoints',gears:'Settings2',spring:'Activity'}
+export const sceneIcons:Record<string,Icon>={clearance:'Crosshair',workcell:'Boxes',shoal:'Ship',trail:'Dog',stair:'PersonStanding',absorber:'Waves',spin:'Activity',thermal:'BatteryCharging',endurance:'Drone',aerial:'Drone',survey:'ScanLine',drop:'Orbit',elastic:'Magnet',projectile:'Route',stack:'Boxes',incline:'TriangleRight',wall:'ScanLine',rotor:'Axis3d',uav:'Drone',takeoff:'Move3d',prop:'Wind',landing:'Drone',shell:'Layers3',mpm:'Grid3x3',beam:'Activity',solid:'Boxes',fracture:'ScanLine',ugv:'Car',usv:'Ship',humanoid:'PersonStanding',quadruped:'Dog',fluid:'Waves',hertz:'Scan',pendulum:'Orbit',double:'Waypoints',gears:'Settings2',spring:'Activity'}
 export function layout(){
  el('app').innerHTML=`
  <header>
@@ -51,6 +51,7 @@ export function layout(){
    <div id="component" hidden></div>
    <button id="rightPanel" title="切换工具面板" aria-label="切换属性面板">${icon('PanelRight',18)}</button>
    <aside id="right">
+    <section id="impactDesk" class="sideview" aria-label="冲击事件检查"></section>
     <section id="tuning" class="sideview">
      <h2>实验参数 ${btn('defaults','RefreshCcw','恢复场景默认参数')}${btn('hideTuning','ChevronRight','收起实验参数')}</h2>
      <div class="scroll controls"><button id="engineeringSummary" hidden></button><div id="conditions" hidden></div><div id="parameters"></div>

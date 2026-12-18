@@ -6,7 +6,7 @@ import type {SensorBundle} from '../src/sensors/rig.ts'
 import {join} from 'node:path'
 import {catalog,getExperiment} from '../src/experiments/catalog.ts'
 import {Lab,type Action,type Values,type Frame,type Recipe} from '../src/experiments/lab.ts'
-import {csv,bodyRows,jsonParts,vtk} from '../src/experiments/io.ts'
+import {type ContactFrame,contactRows,csv,bodyRows,jsonParts,vtk} from '../src/experiments/io.ts'
 
 const [id='drop',...options]=process.argv.slice(2)
 if(id==='list'){
@@ -45,6 +45,7 @@ for(let i=0;i<jobs.length;i++)for(let j=0;j<n;j++){
  const d=getExperiment(job.id,project),l=new Lab(d,job.params,job.hz??Number(args.hz??d.hz))
  const steps=job.archive?.tick??Math.ceil((job.seconds??Number(args.seconds??d.duration))/l.dt),stride=Number(args.stride??1)
  if(!Number.isSafeInteger(steps)||steps<0||!Number.isSafeInteger(stride)||stride<1)throw Error('Invalid duration or stride')
+ const contacts:ContactFrame[]=[],intermediate:ContactFrame[]=[]
  const arrivals:Pick<Frame,'sensors'|'tick'|'time'>[]=[],frames:Frame[]=[],actions=job.actions??[]
  if(!Array.isArray(actions)||actions.some((a,i)=>!Number.isSafeInteger(a.tick)||a.tick<0||a.tick>steps||i&&a.tick<actions[i-1].tick||typeof a.id!=='string'||!Number.isFinite(a.arg)))throw Error('Invalid actions for '+job.id)
  let jAction=0
@@ -55,6 +56,11 @@ for(let i=0;i<jobs.length;i++)for(let j=0;j<n;j++){
  for(let t=0;t<=steps;t++){
   while(actions[jAction]?.tick===t){const a=actions[jAction++];l.apply(a)}
   const keep=t%stride===0||t===steps
+  if(l.w.events.length){
+   const row={tick:t,time:l.w.time,events:l.w.events}
+   contacts.push(row)
+   if(!keep)intermediate.push(row)
+  }
   if(sensors&&record!=='none'){
    const incoming=sensors.read()
    if(incoming){
@@ -79,7 +85,8 @@ for(let i=0;i<jobs.length;i++)for(let j=0;j<n;j++){
   save('-calibration.json',JSON.stringify(sensors.config,null,2)+'\n')
  }
  saveParts(base+'.csv',csv(frames));saveParts(base+'-bodies.csv',bodyRows(frames));saveParts(base+'.vtk',vtk(frames.at(-1)!,l.rig.grid))
- saveParts(base+'.json',jsonParts(l.recipe(),frames,l.rig.grid,sensors?.config,arrivals))
+ if(contacts.length)saveParts(base+'-contacts.csv',contactRows(contacts))
+ saveParts(base+'.json',jsonParts(l.recipe(),frames,l.rig.grid,sensors?.config,arrivals,intermediate))
  saveGeometry(base,l,frames.at(-1)!,job.geometry??args.geometry,job.body??args.body)
  console.log(base,steps+' steps',frames.length+' frames',elapsed.toFixed(2)+' ms',l.read())
 }

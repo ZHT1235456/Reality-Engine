@@ -6,7 +6,7 @@ export type Hull={kind:'hull',vertices:V[],faces:number[][]}
 export type Convex=Sphere|Box|Hull
 export type Plane={kind:'plane'}
 export type Shape=Convex|Plane
-export type Collider={shape:Shape,offset:V,q:Q,tag:string}
+export type Collider={shape:Shape,offset:V,q:Q,tag:string;refinement?:import('./loft.ts').Skin}
 export type Pose={p:V,q:Q}
 export type Geometry=Pose & Collider
 export type MassPart={mass:number,center:V,inertia:M}
@@ -27,19 +27,22 @@ export function vertices(s:Box|Hull):V[]{
 export const boxFaces=[[0,3,2,1],[4,5,6,7],[0,1,5,4],[3,7,6,2],[1,2,6,5],[0,4,7,3]]
 export const faces=(s:Box|Hull)=>s.kind==='box'?boxFaces:s.faces
 export function pointInBox(x:V,h:V):V{return [clamp(x[0],-h[0],h[0]),clamp(x[1],-h[1],h[1]),clamp(x[2],-h[2],h[2])]}
-export function closestTriangle(p:V,a:V,b:V,c:V):V{
+/** Optional feature in local triangle order. 0..2 vertices, 3..5 edges
+ * AB, BC, CA, and 6 for an interior projection. */
+export function closestTriangle(p:V,a:V,b:V,c:V,region?:{feature:number}):V{
  const ab=sub(b,a),ac=sub(c,a),ap=sub(p,a),d1=dot(ab,ap),d2=dot(ac,ap)
- if(d1<=0&&d2<=0)return a
+ if(d1<=0&&d2<=0){if(region)region.feature=0;return a}
  const bp=sub(p,b),d3=dot(ab,bp),d4=dot(ac,bp)
- if(d3>=0&&d4<=d3)return b
+ if(d3>=0&&d4<=d3){if(region)region.feature=1;return b}
  const vc=d1*d4-d3*d2
- if(vc<=0&&d1>=0&&d3<=0)return plus(a,ab,d1/(d1-d3))
+ if(vc<=0&&d1>=0&&d3<=0){if(region)region.feature=3;return plus(a,ab,d1/(d1-d3))}
  const cp=sub(p,c),d5=dot(ab,cp),d6=dot(ac,cp)
- if(d6>=0&&d5<=d6)return c
+ if(d6>=0&&d5<=d6){if(region)region.feature=2;return c}
  const vb=d5*d2-d1*d6
- if(vb<=0&&d2>=0&&d6<=0)return plus(a,ac,d2/(d2-d6))
+ if(vb<=0&&d2>=0&&d6<=0){if(region)region.feature=5;return plus(a,ac,d2/(d2-d6))}
  const va=d3*d6-d5*d4
- if(va<=0&&d4>=d3&&d5>=d6)return plus(b,sub(c,b),(d4-d3)/(d4-d3+d5-d6))
+ if(va<=0&&d4>=d3&&d5>=d6){if(region)region.feature=4;return plus(b,sub(c,b),(d4-d3)/(d4-d3+d5-d6))}
+ if(region)region.feature=6
  const inv=1/(va+vb+vc)
  return plus(plus(a,ab,vb*inv),ac,vc*inv)
 }

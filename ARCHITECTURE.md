@@ -94,3 +94,10 @@ src/hydro/maneuver.ts 和 math/least-squares.ts 为另一路面向外部实船�
 - `ui/engineering.ts` 独立预览，`exchange/history.ts` 用不可变修订实现 40 步撤销，跨修订复用未改几何。进入实验才提交至 `experiments/workcell.ts`。装配本地零位、质量中心和实验地面平移分开存储。世界与预览的质量均来自同一编译器。控制器通过编码读数和速度电机工作。场景帧携带测头位置和目标，拖动只记录参数事件。
 - 工程跟随初始化配方进入动力学 Worker，仅随初始请求发送。Worker 回传配方增量时由主线程重新附上原始设计。序列化输出由 `exchange/output.ts` 区分几何快照与关节设计。`snapshot.ts` 用 CPU 表面构造器和真值状态，离屏也可运行。
 - 桌面端使用 [Tauri 原始 IPC](https://docs.rs/tauri/latest/tauri/ipc/struct.Request.html)，每次最多 1 MiB 数据和 8 B 顺序头，单任务、无路径访问接口。Rust 由系统对话框获得文件名，核对后缀，写入同目录临时文件，结束时核对块数和字节总量、刷盘并[替换目标](https://docs.rs/tempfile/latest/tempfile/struct.NamedTempFile.html#method.persist)。浏览器下载使用分块 Blob，CLI 按块写文件。
+
+### 几何、时间和渲染的分离
+
+- `geometry/triangle-tree.ts` 在面局部空间构建扁平二叉树。一次预序遍历，用 escape 索引跳过整棵子树。包围盒、单侧半空间和剖切平面共享树。深冻结后的边界可以跨实验共享，刚体和热启动缓存仍独立。
+- `geometry/intersections.ts` 检查相交与顶点扇区，`geometry/planar.ts` 在 FP32 量化后对板材端面做局部翻边。几何谓词由 robust-predicates 提供。三角树、闭合判据、扫掠、接触响应、张量积分均为项目实现。
+- `collision/surface.ts` 及 `collision/surface-sweep.ts` 以细表面处理球和无限地面，其他形状回退到外包。求解器只存发生瞬时冲击的碰撞体位姿和相对速度，三角面按模型、索引、面数回查，避免逐点复制网格。`geometry/contact-section.ts` 从几何求交重建截面，不读取渲染网格。
+- `experiments/impacts.ts` 在输出帧上增量索引瞬发接触。时间轴和 `ui/impact-desk.ts` 按已有历史选择事件，不改变计算。实际求解中一个输出步内的所有接触行写入接触 CSV，命令行抽帧仅压缩常规通道。

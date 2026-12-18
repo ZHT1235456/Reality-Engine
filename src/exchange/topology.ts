@@ -1,6 +1,7 @@
 import {type V,add,sub,plus,cross,dot,norm,norm2,scale,zero,unit,diag} from '../math/linear.ts'
 import {type Bounds,type MassPart,polyMass} from '../geometry/shapes.ts'
 import {boxSkin,requireClosed,type Skin} from '../geometry/loft.ts'
+import {findIntersection,pinchedVertex} from '../geometry/intersections.ts'
 import {inertiaAt} from './model.ts'
 
 export function extent(vs:Iterable<V>):Bounds{
@@ -12,7 +13,7 @@ export function extent(vs:Iterable<V>):Bounds{
  return {lo,hi}
 }
 export type MeshChecks={
- volume:number;area:number;removed:number;merged:number;boundary:number;nonmanifold:number;islands:number;flips:number;cavities:number;tolerance:number
+ volume:number;area:number;removed:number;merged:number;boundary:number;nonmanifold:number;islands:number;flips:number;cavities:number;tolerance:number;pairs?:number;crossing?:[number,number]
 }
 export type Analyzed={
  skin:Skin;bounds:Bounds;report:MeshChecks;properties?:MassPart;warning?:string
@@ -94,6 +95,8 @@ export function analyzeSkin(source:Skin):Analyzed{
  }
  if(report.nonmanifold)return reject('存在多于两个相邻面的非流形棱')
  if(report.boundary)return reject('存在 '+report.boundary+' 条开放棱，无法推断封闭实体')
+ const pinch=pinchedVertex(skin,other)
+ if(pinch>=0){report.nonmanifold++;return reject('顶点 '+pinch+' 处相邻面不组成单一环')}
  const signs=new Int8Array(faces.length),owner=new Int32Array(N).fill(-1)
  const islands:{faces:number[];bounds:Bounds;sample:V;flip:number}[]=[]
  const lock=(p:V)=>sub(p,center)
@@ -121,6 +124,13 @@ export function analyzeSkin(source:Skin):Analyzed{
   islands.push({faces:chunk,bounds,sample:vertices[unique[0]],flip:Math.sign(volume6)})
  }
  report.islands=islands.length
+ const found=findIntersection(skin)
+ report.pairs=found.count
+ if(found.over)return reject('潜在相交面过多，未能证明闭壳有效')
+ if(found.pair){
+  report.crossing=found.pair
+  return reject('检测到自交或重叠，三角面序号 '+found.pair.join(' / '))
+ }
  for(const a of islands){
   let n=0
   for(const b of islands){

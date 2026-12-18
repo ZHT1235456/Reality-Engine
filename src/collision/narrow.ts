@@ -1,13 +1,15 @@
 import {add,sub,scale,plus,unit,dot,cross,norm,norm2,rotate,unrotate,Y,clamp,axes,type V} from '../math/linear.ts'
+import {sphereSurface,planeSurface} from './surface.ts'
 import {vertices,faces,pointInBox,closestTriangle,type Box,type Hull,type Geometry} from '../geometry/shapes.ts'
 
 /** n points from A to B. depth is signed, positive in compression. */
-export type Hit={n:V;x:V;depth:number}
+export type Hit={n:V;x:V;depth:number;facet?:boolean}
 const flip=(hits:Hit[])=>hits.map(h=>({...h,n:scale(h.n,-1)}))
 const worldVerts=(g:Geometry)=>vertices(g.shape as Box|Hull).map(v=>add(g.p,rotate(g.q,v)))
 function planeContacts(a:Geometry,b:Geometry,margin:number):Hit[]{
  const n=rotate(a.q,Y)
  if(b.shape.kind==='plane')return []
+ if(b.refinement)return reduce(planeSurface(a,b,margin))
  const r=b.shape.kind==='sphere'?b.shape.r:0
  const v=r?[plus(b.p,n,-r)]:worldVerts(b)
  const hits:Hit[]=[]
@@ -19,6 +21,13 @@ function planeContacts(a:Geometry,b:Geometry,margin:number):Hit[]{
 }
 function sphereContacts(a:Geometry,b:Geometry,m:number):Hit[]{
  if(a.shape.kind!=='sphere')return []
+ if(b.refinement){
+  const hits=sphereSurface(a,b,m)
+  // Select near points only after spanning the actual touching set.
+  const touch=hits.filter(h=>h.depth>=-1e-8)
+  const support=touch.length>=4?reduce(touch):touch.concat(reduce(hits.filter(h=>h.depth< -1e-8)).slice(0,4-touch.length))
+  return support.map(h=>({...h,facet:true}))
+ }
  const r=a.shape.r
  if(b.shape.kind==='sphere'){
   const d=sub(b.p,a.p),depth=r+b.shape.r-norm(d),n=unit(d)
@@ -49,7 +58,7 @@ function sphereContacts(a:Geometry,b:Geometry,m:number):Hit[]{
  const diff=sub(nearest,p),depth=r+(inside?1:-1)*norm(diff)
  if(depth< -m)return []
  const n=rotate(b.q,inside?scale(unit(diff,faceNormal),-1):unit(diff,scale(faceNormal,-1)))
- return [{n,depth,x:plus(a.p,n,r-depth/2)}]
+ return [{n,depth,x:plus(a.p,n,r-depth/2),facet:b.shape.kind==='hull'||undefined}]
 }
 type Poly={v:V[];f:{n:V;points:V[]}[];e:{a:V;b:V;dir:V}[]}
 function poly(g:Geometry):Poly{

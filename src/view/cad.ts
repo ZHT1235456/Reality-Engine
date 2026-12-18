@@ -3,12 +3,35 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {type Stock,type AssemblyModel,type Point2,type Hole,type Finish,spurProfile,circlePattern} from '../geometry/assembly.ts'
 import {triangles,type Skin} from '../geometry/loft.ts'
+import {legalize} from '../geometry/planar.ts'
 import {sub,type V} from '../math/linear.ts'
 import {theme,spectral,themes} from '../ui/themes.ts'
 import {mesh,texture,finish} from './resources.ts'
 import type {Frame} from '../experiments/lab.ts'
 import type {Rig} from '../experiments/lab.ts'
 
+function improveLids(g:T.ExtrudeGeometry){
+ const {start,count}=g.groups[0],n=count/2
+ const pos=g.getAttribute('position'),uv=g.getAttribute('uv')
+ const points:Point2[]=[],tex:Point2[]=[],index=new Map<string,number>()
+ const triangles:number[][]=[]
+ for(let j=0;j<n;j+=3)triangles.push([0,1,2].map(d=>{
+  const i=start+n+j+d,x=pos.getX(i),y=pos.getY(i),key=x+' '+y
+  if(!index.has(key)){
+   index.set(key,points.length);points.push([x,y])
+   tex.push([uv.getX(i),uv.getY(i)])
+  }
+  return index.get(key)!
+ }))
+ if(!legalize(points,triangles))return
+ for(let j=0;j<n;j++){
+  const k=triangles[Math.floor(j/3)][j%3]
+  for(const i of [start+n+j,start+j+2-2*(j%3)]){
+   pos.setXY(i,...points[k]);uv.setXY(i,...tex[k])
+  }
+ }
+ g.computeVertexNormals()
+}
 function plateGeometry(outline:Point2[],thickness:number,holes:Hole[],bevel:number){
  const shape=new T.Shape(outline.map(([x,z])=>new T.Vector2(x,-z)))
  shape.closePath()
@@ -19,6 +42,7 @@ function plateGeometry(outline:Point2[],thickness:number,holes:Hole[],bevel:numb
  }
  const b=Math.min(bevel,thickness*.2)
  const g=new T.ExtrudeGeometry(shape,{depth:thickness-2*b,steps:1,curveSegments:18,bevelEnabled:b>0,bevelSegments:2,bevelSize:b,bevelThickness:b,bevelOffset:-b})
+ if(holes.length)improveLids(g)
  g.translate(0,0,-thickness/2+b);g.rotateX(-Math.PI/2)
  const uv=g.getAttribute('uv')
  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*10,uv.getY(i)*10)

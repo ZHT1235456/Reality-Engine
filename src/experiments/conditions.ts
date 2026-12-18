@@ -4,6 +4,10 @@ import {parameters} from './lab.ts'
 type Condition=[string,Values]
 const flight:Condition[]=[['定点悬停',{}],['稳定侧风 · 5 m/s',{wind:5}],['水平移位 · 1 m',{goalX:1}],['偏载 · 20 mm',{shift:20}],['有噪声观测',{noise:1}]]
 export const conditions:Record<string,Condition[]>={
+ clearance:[['孔缘擦碰',{}],['中心通孔',{offsetX:0}],['中心 · 外包对照',{offsetX:0,proxy:1}],
+  ['键槽通行',{offsetX:14,radius:2.5}],['窄边阻挡',{offsetX:-14,radius:2.5}],['沉孔 · 穿过',{offsetX:39.72682,offsetZ:-16.45539,radius:2.7}],
+  ['沉孔 · 台阶阻挡',{offsetX:39.72682,offsetZ:-16.45539,radius:4}],['高速薄板',{offsetX:30,radius:2.5,speed:25}],
+  ['过盈碰撞',{offsetX:0,radius:13.5}],['切向旋转',{offsetX:0,offsetZ:20,side:-.2,spin:35}]],
  workcell:[['测头定位',{}],['反向回转',{xGoal:230,yGoal:312,zGoal:240}],['越界目标',{xGoal:485,yGoal:430,zGoal:-150}],['驱动力不足',{authority:8}],['编码延迟 35 ms',{latency:35}],['断电下落',{drive:0}],['自由跌落',{drive:0,fixed:0,clearance:120}]],
  trail:[['起伏 · 双传感器',{}],['机载里程计 · 起伏',{odometry:1}],['点接触里程计',{odometry:2}],['平面控制对照',{vision:0}],['主动测距 · 仅相机',{source:1}],['扇扫 · 仅雷达',{source:2}],
   ['碎石 · 24 mm',{bump:0,stones:24}],['连续上阶 · 30 mm',{bump:0,rise:30,policy:1}],['上坡 · 12%',{bump:0,grade:12}],
