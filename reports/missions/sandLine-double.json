@@ -5,6 +5,7 @@
   "values": {
     "pace": 3,
     "rounds": 2,
+    "retrace": 0,
     "allowance": 14,
     "deadline": 100,
     "lossRate": 0,

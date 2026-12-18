@@ -59,11 +59,14 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
    const t=fieldTrials[id]
    return '<button type="button" id="field-'+id+'" aria-label="进入'+t.label+' · '+t.title+'"><img src="/field/'+id+'.jpg" alt=""><span>'+t.label+'</span><small>'+t.title+'</small></button>'
   }).join('')+'</div>':''
-  const groups=[...new Set(hits.map(d=>d.category))].sort((a,b)=>Number(b==='长程任务')-Number(a==='长程任务'))
-  el('nexp').textContent=String(hits.length)
-  el('library').innerHTML=board+groups.map(name=>'<div class="category">'+name+'</div><div class="sceneList">'+hits.filter(d=>d.category===name).map(d=>
+  const showStation=query.every(k=>'长程任务 抢险 南湾泵站抢排 暴雨 排涝 协同恢复 五平台 无人机 无人艇 无人车 机器狗 四足 人形机器人 洪水 recovery'.includes(k))
+  const station=showStation?'<button id="openRecovery" type="button">'+icon('Waves',20)+'<strong>南湾泵站抢排</strong><span>长程任务 · 五平台协作</span>'+icon('ArrowUpRight',16)+'</button>':''
+  const groups=[...new Set(hits.map(d=>d.category))].sort((a,b)=>Number(b==='单项作业')-Number(a==='单项作业'))
+  el('nexp').textContent=String(hits.length+Number(showStation))
+  el('library').innerHTML=station+board+groups.map(name=>'<div class="category">'+name+'</div><div class="sceneList">'+hits.filter(d=>d.category===name).map(d=>
    btn('scene-'+d.id,sceneIcons[d.platform??d.id]??'Box',d.name,d.name+'<small>'+(d.platform?'任务':d.hz+' Hz')+'</small>',d===active?'chosen':'')).join('')+'</div>').join('')||'<p>没有匹配的实验</p>'
   el('library').scrollTop=0
+  if(station)el('openRecovery').onclick=()=>{library.close();el('recoveryEntry').click()}
   for(const id of featured)el('field-'+id).onclick=()=>{
    library.close()
    if(space!=='sim')change('sim')

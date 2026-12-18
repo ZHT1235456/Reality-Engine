@@ -1,6 +1,6 @@
 import type {Sample} from '../sensors/sample.ts'
 import {channel,type Rig,type Values} from '../experiments/lab.ts'
-import {itinerary,type Plan} from './plans.ts'
+import {itinerary,type Plan,type Destination} from './plans.ts'
 import type {V} from '../math/linear.ts'
 
 export type Work={rig:Rig;guide:(time:number,h:number)=>void;audit:(time:number)=>{p:V;watts:number;fault?:number};lastSample:()=>number;extra?:()=>Values}
@@ -15,6 +15,19 @@ export class Director{
   this.period=plan.steps.length;this.plan=itinerary(plan,p.rounds??1);this.params=p
   this.stepX=this.goal.x;this.stepZ=this.goal.z
   for(const [i] of this.plan.steps.entries())Object.assign(this.events,{['done'+i]:-1,['mean'+i]:0,['std'+i]:0,['samples'+i]:0,['arrivalX'+i]:0,['arrivalZ'+i]:0,['path'+i]:0,['used'+i]:0})
+ }
+ /** Insert a new duty at a supported interlock. Retain all earlier
+  * observations, local time, energy, navigation and mechanical state. */
+ divert(target:Destination){
+  if(this.plan.rounds!==undefined&&this.plan.rounds!==1||this.ended||this.latched||this.mode!==3||!this.atWork)
+   throw Error('只可在未动作的支承工位改派')
+  const last=this.plan.steps.length
+  this.plan.steps.splice(this.index,0,target)
+  this.period++
+  Object.assign(this.events,{['done'+last]:-1,['mean'+last]:0,['std'+last]:0,['samples'+last]:0,
+   ['arrivalX'+last]:0,['arrivalZ'+last]:0,['path'+last]:0,['used'+last]:0})
+  this.stepX=target.x;this.stepZ=target.z
+  this.started=this.t;this.workSince=-1;this.mode=0;this.atWork=false;this.resetWindow()
  }
  get round(){return Math.floor(this.index/this.period)}
  get local(){return this.index%this.period}

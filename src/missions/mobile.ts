@@ -29,7 +29,7 @@ export function boardObservation(s:FlightSystem){
  const x=corners.map(p=>p!.u)
  return [Math.max(...x)-Math.min(...x),1]
 }
-export function airborne(d:Director,p:Values):Work{
+export function airborne(d:Director,p:Values,gauge?:(s:FlightSystem,t:number,ready:boolean)=>boolean):Work{
  const s=new FlightSystem(p),rig=s.rig()
  install(s.world,rig.visuals,'chart','摄影标板',[barrier([.04,chart.side,chart.side],[chart.x+.02,chart.y,chart.z],'标板'),
   barrier([.055,chart.y,.055],[chart.x+.055,chart.y/2,chart.z],'立柱')])
@@ -50,7 +50,8 @@ export function airborne(d:Director,p:Values):Work{
    const packet=detector.sample(t,boardObservation(s),1)
    valid=!!packet&&!!packet.value[1]&&packet.value[0]>130&&t-packet.time<.25
    d.atWork=distance<.35
-   if(d.sample(packet,valid&&steady,10,.8))d.complete()
+   const readable=gauge?.(s,t,valid&&steady)??true
+   if(d.sample(packet,valid&&steady,10,.8)&&readable)d.complete()
   }else if(d.dwell(steady,.45))d.complete()
   const lead=clamp(d.dx,-p.pace*2.85/3.4,p.pace*2.85/3.4)
   return [x+lead,d.goal.y!,d.stepZ]
@@ -91,18 +92,18 @@ export function sounding(d:Director,p:Values,h:number):Work{
    opSensorTime:helm.depth.last?.time??-1,opRepeat:d.events['done'+(d.origin+2)]>=0?Math.abs(d.events['mean'+d.origin]-d.events['mean'+(d.origin+2)])*1000:-1})}
 }
 
-export function transect(d:Director,p:Values,h:number):Work{
+export function transect(d:Director,p:Values,h:number,returnStart=Infinity,allowReturn=()=>true):Work{
  const s=new VehicleSystem(p,h),rig=s.rig()
  const previous=d.plan.steps.map((g,i)=>d.plan.steps.findIndex((s,k)=>k<i&&s.work&&s.x===g.x&&s.z===g.z))
  const gauge=new Sampled(24,p.seed+71,{delay:.04,sigma:.12*p.noise,resolution:.01,dropout:p.lossRate*.01})
  const guide=(t:number)=>{
   const nav=s.lastNav
   if(nav)fix(d,nav,t)
-  const enabled=d.active&&!!nav&&t-d.lastFix<.23
+  const enabled=d.active&&!!nav&&t-d.lastFix<.23&&(d.index<returnStart||allowReturn())
   // Separate entry and exit thresholds so receiver noise cannot
   // repeatedly release the parking brake at the edge of a station.
-  const sign=d.round%2?-1:1
-  s.reverse=sign<0
+  const sign=d.round%2||d.index>=returnStart?-1:1
+  s.reverse=sign<0&&(d.index<returnStart||allowReturn())
   const prior=previous[d.index],revisit=p.retrace&&prior>=0
   if(revisit){
    // Observed arrival, never body truth. In reverse, lead the pursuit
@@ -111,9 +112,10 @@ export function transect(d:Director,p:Values,h:number):Work{
    d.stepZ=d.events['arrivalZ'+prior]
   }
   const distance=Math.max(0,sign*d.dx+(revisit?.13:0)),near=distance<(d.atWork?.245:.13)
-  const request=Math.min(s.reverse?Math.min(p.pace,2.05):p.pace,Math.sqrt(2*1.55*distance),Math.max(.19,1.48*distance))
-  p.target=enabled&&!near?request:0
-  p.brake=enabled&&!near?0:60
+  const pass=d.index>=returnStart&&d.index+1<d.plan.steps.length
+  const request=pass?Math.min(p.pace,1.74):Math.min(s.reverse?Math.min(p.pace,2.05):p.pace,Math.sqrt(2*1.55*distance),Math.max(.19,1.48*distance))
+  p.target=enabled&&(!near||pass)?request:0
+  p.brake=enabled&&(!near||pass)?0:60
   if(nav){
    const dir=rotate(nav.q,X),L=Math.min(Math.max(.5,distance),1.26+.61*d.speed)
    const prev=revisit?{x:d.events['arrivalX'+(d.index-1)],z:d.events['arrivalZ'+(d.index-1)]}:d.plan.steps[d.index-1]
@@ -126,6 +128,7 @@ export function transect(d:Director,p:Values,h:number):Work{
   const loaded=s.contacts.every(g=>g.load>4&&!!g.bed)
   const sample=gauge.sample(t,[250*dz.reduce((a,b)=>a+b,0),+loaded],1)
   if(!enabled)return
+  if(pass&&distance<=.19&&Math.abs(d.dz)<.38){d.complete();return}
   if(sign*d.dx<-.42){d.fail(9);return}
   d.atWork=near
   const ready=near&&Math.abs(d.dz)<.34&&d.speed<.076&&sample?.value[1]===1

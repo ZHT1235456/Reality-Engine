@@ -112,7 +112,7 @@ export function testOperations(){
   check('无偏标准差误差',Math.abs(d.events.std0-1),1e-12)
   d.sample(packet(d.t),true,3,.1);check('跨节点重复使用',d.count,0)
  })
- experiment(10,'长程记录 · 人工保持、恢复、中止与重演',check=>{
+ experiment(10,'单项作业记录 · 人工保持、恢复、中止与重演',check=>{
   const def=getExperiment('airPatrol'),l=new Lab(def),s=new SimulationStream(),epoch=9
   s.execute({op:'init',recipe:l.recipe(),epoch})
   const step=(n:number)=>s.execute({op:'advance',n,epoch})!.result.frames

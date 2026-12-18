@@ -3,6 +3,8 @@ import type {Frame,Lab} from '../../experiments/lab.ts'
 import {add,rotate,sub,type V} from '../../math/linear.ts'
 import {chart,panel,valveX} from '../../missions/plans.ts'
 import {valvePoint} from '../../missions/industrial.ts'
+import {gaugeHeight,gaugeLimits,gaugeZ} from '../../recovery/gauge.ts'
+import {stations as circuits,site} from '../../recovery/spec.ts'
 import {radiometer} from '../../models/dog.ts'
 import {terrainHeight} from '../../environment/terrain.ts'
 import {mesh,finish} from '../resources.ts'
@@ -14,21 +16,40 @@ import {sign,ice,safety,steel,ink} from './wayfinding.ts'
 export function operationSite(root:T.Group,lab:Lab,redraw:()=>void){
  const d=lab.rig.mission!
  const plan=d.plan,y=new Yard(root,redraw)
+ const recovery=plan.id.startsWith('flood-')
  const animate:((f:Frame)=>void)[]=[]
  if(plan.platform==='uav'){
   const {x,y:h,z,side}=chart,n=8
   y.box([x+.02,h,z],[.04,side,side],ink)
   y.box([x+.055,h/2,z],[.055,h,.055],steel,'steel')
-  for(let j=0;j<n;j++)for(let k=0;k<n;k++){
+  if(recovery){
+   for(const [i,offset] of gaugeZ.entries()){
+    const center=z+offset
+    y.box([x-.001,h,center],[.002,gaugeHeight+.036,.221],ice)
+    for(let j=0;j<=40;j++){
+     const yy=h+gaugeHeight*(j/40-.5)
+     const length=j%10===0?.19:j%5===0?.12:.068
+     y.box([x-.003,yy,center-.099+length/2],[.003,j%5===0?.007:.003,length],ink)
+    }
+    const bar=mesh(root,new T.BoxGeometry(.009,.014,.226),finish(i?0xd33156:0x0078e6,.2,.4),[x-.006,h,center])
+    animate.push(f=>{bar.position.y=h+gaugeHeight*((i?f.values.weirSight:f.values.foreSight)/gaugeLimits[i]-.5)})
+    sign(y,[x-.002,h-.426,center],.29,.086,-Math.PI/2,i?'WEIR':'LEVEL',i?'0 — 200 MM':'0 — 2 M',i?'#ff7c93':'#75d9ff')
+   }
+  }else for(let j=0;j<n;j++)for(let k=0;k<n;k++){
    const edge=(j===0||j===n-1)&&(k===0||k===n-1)
    y.box([x-.0004,h+((j+.5)/n-.5)*side,z+((k+.5)/n-.5)*side],[.001,side/n,side/n],edge?safety:(j+k)%2?ink:ice)
   }
-  sign(y,[x-.002,h-.45,0],.44,.10,-Math.PI/2,'SCAN  04','OPTICAL   /   720 mm')
+  if(!recovery)sign(y,[x-.002,h-.45,0],.44,.10,-Math.PI/2,'SCAN  04','OPTICAL   /   720 mm')
  }
  if(plan.platform==='humanoid'){
-  for(const [i,g] of plan.steps.slice(0,d.period).entries()){
-   if(!g.work)continue
-   const x=g.x,h=panel.y,z=panel.z
+  const boards=plan.steps.slice(0,d.period).filter(g=>g.work).map(g=>g.x)
+  const commands=boards.length
+  if(recovery){
+   boards.push(...site.poleX.filter(x=>x!==boards[0]))
+   if(lab.def.id==='flood-humanoid'&&d.params.rescue>0)boards.push(site.releaseX)
+  }
+  for(const [i,x] of boards.entries()){
+   const h=panel.y,z=panel.z
    y.box([x,h/2,z+.104],[.074,h,.073],steel,'steel')
    y.box([x,.035,z+.04],[.27,.067,.18],ink)
    y.box([x,h,z+.093],[.353,.418,.09],ink)
@@ -36,8 +57,8 @@ export function operationSite(root:T.Group,lab:Lab,redraw:()=>void){
     y.box([x+.172*a,h,z+.052],[.014,.414,.023],safety)
     for(const b of [-1,1])y.rod([x+a*.134,h+.185*b,z+.049],.008,.012,steel,'steel',vertical,6)
    }
-   const code=i?'B':'A'
-   sign(y,[x,h+.151,z+.047],.225,.068,Math.PI,'RELAY   '+code,'PUSH   /   RELEASE')
+   const code=recovery?(x===site.enableX?'AUX':x===site.resetX?'RUN':x===site.releaseX?'REV':circuits[site.poleX.findIndex(p=>p===x)+1]):i?'B':'A'
+   sign(y,[x,h+.151,z+.047],.225,.068,Math.PI,'RELAY   '+code,x===site.releaseX?'HOLD   /   REVERSE':'PUSH   /   RELEASE')
    sign(y,[x,h+.038,z+.14],.29,.149,0,'IO   '+code,'CONTACT    STATION')
    const face=new T.Group()
    root.add(face)
@@ -50,7 +71,9 @@ export function operationSite(root:T.Group,lab:Lab,redraw:()=>void){
    animate.push(f=>{
     const v=f.values,mm=v.opContact===i?v.opTravel:0
     face.position.set(x,h,z+mm*.001)
-    light.emissive.setHex(v['done'+((v.opRound-1)*d.period+i)]>=0?0x1df7b6:mm>=panel.trip*1000?0xffb818:0x212e3a)
+    const ix=v.diverted&&x===site.resetX?3:x===site.releaseX?2:i
+    const used=i<commands||x===site.releaseX&&v.diverted
+    light.emissive.setHex(used&&v['done'+((v.opRound-1)*d.period+ix)]>=0?0x1df7b6:mm>=panel.trip*1000?0xffb818:0x212e3a)
    })
   }
  }
@@ -71,6 +94,26 @@ export function operationSite(root:T.Group,lab:Lab,redraw:()=>void){
  }
  if(plan.platform==='ugv'||plan.platform==='usv'){
   const boat=plan.platform==='usv'
+  if(!boat&&recovery){
+   const g=plan.steps[plan.steps.length/2-1]
+   const x=g.x-.13,z=g.z,ground=(x:number,z:number)=>terrainHeight(lab.rig.terrain!,x,z)
+   for(const a of [-1,1]){
+    for(let k=-3;k<=3;k++){
+     const px=x+.147*k,pz=z+.6*a
+     y.box([px,ground(px,pz)+.005,pz],[.144,.012,.07],k%2?ice:ink)
+    }
+    const px=x+.84,pz=z+.43*a,b=ground(px,pz)
+    y.rod([px,b+.338,pz],.028,.676,steel,'steel',vertical)
+    y.rod([px,b+.683,pz],.038,.092,0x37dec6,'steel',vertical)
+   }
+   const mx=x+.95,mh=ground(mx,z)
+   y.box([mx,mh+.31,z],[.32,.62,.62],ink)
+   y.box([mx-.167,mh+.33,z],[.021,.49,.55],steel,'steel')
+   sign(y,[mx-.18,mh+.48,z],.5,.152,-Math.PI/2,g.x===site.nearX?'EAST  1':'WEST  2','DC COUPLER  /  51 V','#5cfad8')
+   for(const i of [-1,1]){
+    y.box([mx-.19,mh+.224,z+.095*i],[.046,.131,.121],i>0?0xdb422f:ink)
+   }
+  }
   const stations=new Set<number>()
   for(const [i,g] of plan.steps.slice(0,d.period).entries()){
    if(!g.work||stations.has(g.x))continue

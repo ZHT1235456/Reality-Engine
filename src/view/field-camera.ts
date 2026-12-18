@@ -38,5 +38,11 @@ export function fieldCamera(lab:Lab,f:Frame,angle:FieldAngle):Lens{
  const center=add(base.p,lab.def.camera(lab.p).followOffset??[0,0,0])
  const eye=add(plus(plus(center,forward,lead),right,lateral),scale(Y,h))
  const look=plus(center,forward,config.focus*(angle==='chase'?1:.4))
+ // The incident console includes a fixed transport strip under the shot.
+ // Leave space for the feet, propellers and contact pads in that layout.
+ if(lab.def.id.startsWith('flood-')){
+  const fov=angle==='chase'?52:44
+  return {eye,look:plus(look,Y,-.062*Math.hypot(...sub(look,eye))),up:Y,fov}
+ }
  return {eye,look,up:Y,fov:angle==='chase'?43:36}
 }

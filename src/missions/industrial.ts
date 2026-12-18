@@ -64,13 +64,15 @@ function hottest(v:Values,offset:number){
  for(let i=1;i<valveX.length;i++)if(v['mean'+(offset+i)]>v['mean'+(offset+best)])best=i
  return best
 }
-export function industrial(d:Director,p:Values,h:number):Work{
+export type InstrumentPort={adjacent?:number[];thermal?:(index:number)=>number;permit?:(station:number,x:number)=>boolean;maintain?:(x:number)=>boolean}
+export function industrial(d:Director,p:Values,h:number,port?:InstrumentPort):Work{
  const human=d.plan.platform==='humanoid',s=new RobotSystem(human,p,h)
- const rig=s.rig(),bank=human?new RelayBank(s,d.plan.steps.slice(0,d.period).filter(g=>g.work).map(g=>g.x)):undefined
+ const rig=s.rig(),bank=human?new RelayBank(s,d.plan.steps.slice(0,d.period).filter(g=>g.work).map(g=>g.x).concat(port?.adjacent??[])):undefined
  if(bank)s.tooling=plant=>bank.force(plant,1/s.rate)
  const targets=valveX.map((x,i)=>({p:valvePoint(x,p.deck/2),temp:surfaceTemperature(p.hotValve===i+1?p.heatFlux:115+i*8)}))
  const meter=new Sampled(human?80:16,p.seed+104,{delay:human?.021:.075,resolution:human?.05:.1,
   sigma:(human?.08:.35)*p.noise,dropout:d.params.lossRate*.01})
+ let interlockWait=0,stage=-1
  let angle=0,hot=-1,alert=0,aligned=false,valid=-1,maxReading=-1,back=false
  const guide=(time:number,dt:number)=>{
   const est=s.sense.estimate
@@ -104,13 +106,20 @@ export function industrial(d:Director,p:Values,h:number):Work{
    if(d.dwell(settled,.6))d.complete()
    return
   }
+  const permitted=port?.permit?.(d.local,d.stepX)??true
+  if(stage!==d.index){stage=d.index;interlockWait=0}
+  // Keep the global deadline and all work/energy budgets running.
+  // A supported wait or active hold is not an approach timeout.
+  if(!permitted&&settled||bank&&d.mode===4&&d.latched&&settled&&bank.travel>=panel.trip)interlockWait+=dt
   if(bank){
    const m=meter.sample(time,[bank.travel*1000,bank.hit],1)
    const ok=!!m&&time-m.time<.1
-   const stroke=ok&&m.value[1]===d.local?m.value[0]*.001:0
+   const index=bank.stations.indexOf(d.stepX)
+   const stroke=ok&&index>=0&&m.value[1]===index?m.value[0]*.001:0
    if(ok)valid=m.time
    const joint=est.state.j[bank.shoulder]
-   const enable=settled&&!d.latched&&ok
+   const maintain=port?.maintain?.(d.stepX)??false
+   const enable=permitted&&settled&&(!d.latched||maintain)&&ok
    if(enable){
     // Approach until the travel transducer sees load. Then regulate
     // displacement about the switch operating stroke with rate limits.
@@ -120,9 +129,12 @@ export function industrial(d:Director,p:Values,h:number):Work{
    s.brain.upper.set(bank.shoulder,bank.angle)
    angle=-joint*180/Math.PI
    if(!d.latched){
-    d.mode=enable?1:0
+    d.mode=enable?1:!permitted&&settled?3:0
     const good=!!ok&&enable&&stroke>=panel.trip
     if(d.sample(m,good,12,.22)){d.latched=true;d.mode=2;d.since=-1}
+   }else if(maintain){
+    // Momentary switch. Keep regulating actual stroke while under load.
+    d.mode=4
    }else if(d.dwell(!!ok&&settled&&stroke<panel.release&&Math.abs(joint-bank.rest)<.035,.22)){
     d.complete()
    }
@@ -133,7 +145,7 @@ export function industrial(d:Director,p:Values,h:number):Work{
    const target=targets[id],ray=sub(target.p,position),r=norm(ray)
    angle=180/Math.PI*Math.acos(clamp(dot(ray,axis)/(norm(axis)*r),-1,1))
    aligned=angle<8&&r<2.2
-   const m=meter.sample(time,[apparentTemperature(target.temp),+aligned,id],1)
+   const m=meter.sample(time,[apparentTemperature(port?.thermal?.(id)??target.temp),+aligned,id],1)
    if(m)valid=m.time
    const ready=!!m&&m.value[1]===1&&m.value[2]===id&&settled
    d.mode=ready?1:0
@@ -142,13 +154,13 @@ export function industrial(d:Director,p:Values,h:number):Work{
     d.complete()
    }
   }
-  if(d.active&&d.atWork&&d.t-d.started>Math.abs(d.stepX-(d.index?d.events['arrivalX'+(d.index-1)]:0))/Math.min(.21,p.pace)+14)d.fail(8)
+  if(permitted&&d.active&&d.atWork&&d.t-d.started-interlockWait>Math.abs(d.stepX-(d.index?d.events['arrivalX'+(d.index-1)]:0))/Math.min(.21,p.pace)+14)d.fail(8)
  }
  return {rig,guide,lastSample:()=>meter.last?.time??-1,audit:()=>({
   p:s.plant.s.p,watts:s.stepDrawJ/h+(human?0:1.2),
   fault:s.fallTime>=0?5:s.emergency||s.tripped||s.plant.motors.some(m=>!m.winding||m.state.broken)?7:
    bank&&bank.peak>32?11:0}),
   extra:()=>({opAngle:angle,opAligned:+aligned,opHot:hot,opAlarm:alert,opMaximum:maxReading,opReverse:+back,
-   opContact:bank?.hit??-1,opTravel:(bank?.travel??0)*1e3,opForce:bank?.load??0,opPeak:bank?.peak??0,
+   ...(port&&bank?{opSwitchX:bank.stations[bank.hit]??-1}:{}),opContact:bank?.hit??-1,opTravel:(bank?.travel??0)*1e3,opForce:bank?.load??0,opPeak:bank?.peak??0,
    opWork:bank?.work??0,opLoss:bank?.loss??0,opSensorTime:valid})}
 }

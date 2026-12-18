@@ -29,7 +29,7 @@ export function layout(){
  <main id="workspace" data-space="sim">
    <section id="stage" aria-label="三维实验区"><div id="markers"></div></section>
    <div class="caption">
-    <div class="eyebrow"><span id="sceneIndex"></span><i></i><span id="category"></span><button id="operationEntry" hidden></button></div>
+    <div class="eyebrow"><span id="sceneIndex"></span><i></i><span id="category"></span><button id="operationEntry" hidden></button><button id="recoveryEntry" title="五平台协作 · 南湾泵站抢排">${icon('Waves',14)}长程任务${icon('ArrowUpRight',12)}</button></div>
     <div id="platform" aria-hidden="true"></div><h1 id="title"></h1><div id="desc"></div>
    </div>
    <section id="missionDeck" hidden aria-label="任务执行"></section>

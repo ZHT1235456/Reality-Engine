@@ -46,7 +46,7 @@ function scenario(plan:Plan):Experiment{
  const extra=id==='uav'?[channel('opGates','累计无碰通过','道',0)]:human?[channel('opForce','触板反力','N'),channel('opTravel','触板瞬时行程','mm'),channel('opAngle','右肩外展角','°'),channel('opLoss','触板耗散','J',5)]:
   dog?[channel('opAngle','测温头偏角','°',1),channel('opAlarm','高温复核报警','',0)]:
   id==='usv'?[channel('opRepeat','往返斜距差','mm',1)]:[]
- return {id:plan.id,platform:id,stage:10,category:'长程任务',duration:plan.duration*maxRounds,name:plan.title,description:plan.code+' · '+plan.brief,
+ return {id:plan.id,platform:id,stage:10,category:'单项作业',duration:plan.duration*maxRounds,name:plan.title,description:plan.code+' · '+plan.brief,
   inputs,commands,channels:[...operationChannels(plan),...extra,...base.channels],hz:30,rates:[10,15,30],follow:true,
   camera:v=>base.camera({...p,...v}),setup:(v:Values,dt:number)=>{
    const settings={...p,...v},task=new Director(plan,v),h=1/base.hz

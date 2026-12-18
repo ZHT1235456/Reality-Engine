@@ -62,16 +62,19 @@ import {testSurface} from '../tests/surface.ts'
 import {testOutput} from '../tests/output.ts'
 import {testCapwave,testWaveMesh} from '../tests/capwave.ts'
 import {testMeniscus,testMeniscusMesh} from '../tests/meniscus.ts'
+import {testRecovery} from '../tests/recovery.ts'
 import {testOperations} from '../tests/operations.ts'
-const stages=[()=>{testRigid();testContact();testPolySweep();testTennis()},testMultibody,()=>{testFlight();testApron()},()=>{testStructures();testDamage();testSoft();testPoints()},()=>{testVehicle();testSand();testSalt()},()=>{testRobotAssembly();testLegged();testDecks()},()=>{testLiquid();testSPH();testTank();testMixture();testMeniscus();testCapwave();testHydro();testResistance();testPotential();testMarine();testCoastal()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()},async()=>{testSurface();testFit();testSections();testMeniscusMesh();testWaveMesh();testImpacts();testSweep();testLens();testLight();testTracing();testRadiance();testOffshore();testCameraCalibration();testShutter();testProfile();testInstances();testFieldAssets();testFieldEntries();testDunes();testKernels();testWorkcell();await testExchange();await testOutput()},testOperations]
+const stages=[()=>{testRigid();testContact();testPolySweep();testTennis()},testMultibody,()=>{testFlight();testApron()},()=>{testStructures();testDamage();testSoft();testPoints()},()=>{testVehicle();testSand();testSalt()},()=>{testRobotAssembly();testLegged();testDecks()},()=>{testLiquid();testSPH();testTank();testMixture();testMeniscus();testCapwave();testHydro();testResistance();testPotential();testMarine();testCoastal()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()},async()=>{testSurface();testFit();testSections();testMeniscusMesh();testWaveMesh();testImpacts();testSweep();testLens();testLight();testTracing();testRadiance();testOffshore();testCameraCalibration();testShutter();testProfile();testInstances();testFieldAssets();testFieldEntries();testDunes();testKernels();testWorkcell();await testExchange();await testOutput()},()=>{testOperations();testRecovery()}]
+const recovery=process.argv[2]==='recovery'
 const fields=process.argv[2]==='field'
-const selected=fields?0:Number(process.argv[2]??0)
+const selected=fields||recovery?0:Number(process.argv[2]??0)
 if(selected&& !stages[selected-1])throw Error('Unknown stage')
-if(fields){testApron();testDecks();testSalt();testFieldEntries()}
+if(recovery)testRecovery()
+else if(fields){testApron();testDecks();testSalt();testFieldEntries()}
 else for(const [i,s] of stages.entries())if(!selected||i===selected-1)await s()
 const done=results.filter(passed).length
-mkdirSync('reports',{recursive:true})
-const out='reports/'+(fields?'field-trials':selected?'stage-'+selected:'validation')
+mkdirSync(recovery?'reports/recovery':'reports',{recursive:true})
+const out='reports/'+(recovery?'recovery/unit':fields?'field-trials':selected?'stage-'+selected:'validation')
 writeFileSync(out+'.json',JSON.stringify({timestamp:new Date().toISOString(),node:process.version,passed:done,count:results.length,results},null,2)+'\n')
 const fmt=(v:number)=>Number(v.toPrecision(7)).toString()
 const lines=['# Reality Engine 数值验收','',''+done+' / '+results.length+' 组通过。'+process.version+' · '+process.platform+' '+process.arch+' · '+new Date().toISOString(),'','每项比较均按上限判定。未带单位的误差为比值或无量纲量。解析对照通过不代表实物已标定。']

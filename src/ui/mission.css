@@ -61,3 +61,12 @@ dialog:has(.operationLog) #content{max-height:calc(85dvh - 85px);overflow-y:auto
 .workFinding{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 12px;align-items:baseline;padding:9px 13px;margin-bottom:8px;color:var(--ink);background:color-mix(in srgb,var(--accent) 7%,var(--panel));border-radius:10px}
 .workFinding strong{font-size:12px;color:var(--accent)}
 .workFinding span{font-variant-numeric:tabular-nums}
+
+#recoveryEntry{pointer-events:auto;display:inline-flex;align-items:center;gap:5px;color:var(--on-button);font-size:11px;line-height:1.4;white-space:nowrap;
+ padding:5px 9px;background:var(--button);border:1px solid var(--rim);border-radius:18px;font-weight:650}
+#recoveryEntry:hover{filter:brightness(1.12)}
+#openRecovery{width:100%;display:flex;align-items:center;gap:12px;text-align:left;color:var(--ink);border-radius:14px;margin-bottom:13px;
+ border:1px solid var(--rim);padding:14px;background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 14%,var(--panel)),var(--panel))}
+#openRecovery svg{color:var(--accent)}#openRecovery strong{font-size:14px}#openRecovery span{color:var(--muted);font-size:12px;margin-left:auto}
+#openRecovery:hover{border-color:var(--accent)}
+@media(max-width:660px){#recoveryEntry,#operationEntry{font-size:10px;gap:3px;padding:5px 7px}#operationEntry svg:last-child,#recoveryEntry svg:last-child,#openRecovery span{display:none}}

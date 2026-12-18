@@ -216,7 +216,7 @@ console.log(l.read().gates, l.read().margin)
 - ugv 的 dust 以千分数输入。rutGrid 为 0 至 3，格距 0.025/2^rutGrid m。tread 为 0、1、2。grains 是可选 Float32Array，每组按 x、y、z、vx、vy、vz、质量、直径、年龄、扩散宽度、轮号、组号、净高度排列，使用 SI。遥测 sandAir、sandEjected、sandFall 以 g 显示，sandMassError 以 kg 表示。列名及版本以 [parcelFields](src/vehicle/saltation.ts) 和导出头为准。
 - `npm.cmd test -- field` 单独写 reports/field-trials.md 和 JSON，不覆盖全量报告。
 
-## 长程任务与机器人观察
+## 单项作业与机器人观察
 
 ```ts
 import {Lab} from './src/experiments/lab.ts'
@@ -236,3 +236,26 @@ console.log(result.tours, result.findings, replay.read().opEnergy)
 - `lab.act('opHold',1)` 保持，参数 0 恢复。`lab.act('opAbort',1)` 中止。状态 `opState` 的 0 至 5 依次为在途、作业、保持、完成、人工中止、未完成。`opIndex` 为从零开始的全局目标序号，`opLocal` 为轮内序号，`opRound` 从 1 开始。`opDone` 为验收数。每站用 `doneN`、`arrivalXN`、`arrivalZN`、`meanN`、`stdN`、`samplesN`、`usedN` 和 `pathN` 保存时刻、观测值与累计量，未验收时刻为 −1。
 - `opFault` 的 0 至 13 依次为正常、人工中止、超时、预算耗尽、定位中断、碰撞或失稳、临边保护、驱动故障、作业超时、越站、作业报文失联、触板过载、不足以再出发、临边测距失联。保护是试验终止条件。
 - `workRecord` 返回 `steps`、`tours` 和 `findings`。未验收的读数用 null 表示。`workCsv` 返回带 UTF-8 BOM 的节点表。`Lab.recipe()` 生成版本 1 的重演输入，结果汇总和重演输入用途不同。
+
+## 南湾泵站长程任务
+
+可从 Node.js 24 的 ESM 直接导入。下面在测量返回时派车，在检测到卡堵时发出减载指令。修改决策后由同一求解器重算。
+
+```ts
+import {Recovery} from './src/recovery/run.ts'
+import {situations} from './src/recovery/spec.ts'
+const sim = new Recovery(situations[7].p)
+while (!sim.ended) {
+  sim.step()
+  if (sim.awaiting) sim.apply('west')
+  if (sim.awaitingRepair) sim.apply('unload')
+}
+console.log(sim.state(), sim.file(), sim.logs)
+```
+
+- `Recovery(Partial<Incident>)` 接受初始水位 initial（m）、初始来水 runoff（L/s）、浅滩静水深 tide（m）、含污量 silt（g/m³）、电量比例 charge、故障编号 fault（1 到 3）、随机种子 seed、水尺丢帧率 instrumentLoss、清污耙是否正常 rake。branch 的 0、1、2、3 依次为自动、东井、西井、现场选路。rescue 的 0、1、2 依次为卡堵保护停机、自动减载、现场处置。
+- `step()` 推进 0.1 s。结束后禁止继续积分。`state()` 返回站内真值、仪表、设备摘要和任务时刻。`record()` 还返回各活动平台的三维帧，并消耗一次车辙增量，记录程序每步只调用一次。`file()` 复制可重演配方。
+- `apply(id)` 在当前整数 tick 执行一次合法干预。east / west 派车，pauseAux / resumeAux 请求应急泵启停，clear 请求清污，unload / pull 选择均压或维持原泵指令反转，abort 中止。无权限的动作会抛错且不记入存档。命令在对应 tick 完成积分后、下一步前生效。
+- `parseRecovery(text)` 解析 `{version:1,type:'lift-station',spec,events:[{tick,id}],tick}`。早期没有 rescue 的存档按 0 处理。最多 8192 条命令，最长 27000 步。人工中止须为最后一条指令且截止 tick 相同。载入还要在相应状态检查动作是否合法。
+- `Session.respond(request,budgetMs)` 接受 init、advance、act。`Tape.snapshot(tick)` 截取进度，`decision()` 和 `intervention()` 返回分支点以前的配方，不保留原分支点当帧的决定。`recoveryCSV` 为分行生成器。文件名含空格时在命令行加双引号。
+- `npm.cmd run recovery:replay -- progress.json` 输出 10 Hz CSV 和带日志的 JSON。也可输入带 file、result、logs 的报告。追加与报告配套的 **每秒及事件帧** CSV 路径时，比对公共列，输出同样的采样步距。数字绝对差大于 1e-8、文本差异、终态或事件不一致都使验证失败。输出位于 `reports/runs/`。

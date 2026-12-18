@@ -307,7 +307,7 @@ on('thermalReport',async()=>{
 on('help',()=>modal('实验室操作说明',`
  <p>按 Ctrl K 搜索实验。仿真视图显示关键测量与前三个常用参数，点击全部参数可设置求解器。切换到装配或分析时，实验继续使用同一组数据。数值参数变更会重新初始化实验，带圆点标记的输入可在运行中变化。单位采用 SI 制，输入上的角度与长度例外已标明。</p>
  <dl><dt>空格</dt><dd>运行 / 暂停</dd><dt>→ / ←</dt><dd>单步 / 上一帧</dd><dt>R</dt><dd>按当前设置复位</dd><dt>F</dt><dd>聚焦所选零件或主刚体</dd><dt>I / Shift 拖动</dt><dd>在运动刚体的受力点绘制冲量箭头，方向在相机平面内。拖动 180 像素对应施加约束前，沿箭头方向的受力点速度增量 1 m/s。松开鼠标施加，Esc 取消。</dd><dt>1 ～ 4</dt><dd>默认、正视、俯视、侧视</dd></dl>
- <p>五个外场名称旁均可进入长程任务，也可以在实验库搜索「长程」。任务使用连续仿真，在达到位置、稳定性与作业观测要求后才会切换节点。就地保持仍计算能耗与任务限时。空格暂停全部计算。任务记录可导出，点击已完成节点可回到验收帧。</p>
+ <p>进入「长程任务」可调度五台设备，完成南湾泵站抢排并验证独立排涝。「单项作业」保留逐台设备实验，达到位置、稳定性与作业观测要求后才会切换节点。就地保持仍计算能耗与任务限时。空格暂停全部计算。任务记录可导出，点击已完成节点可回到验收帧。</p>
  <p>机器人视角下，按 0 轮换五处机构特写，O 显示装配光轴，V 切换左右眼预览，1 返回。右侧「双目俯角微调」以向下为正，修改会重置实验。预览绘制当前三维场景，测距帧需在台阶感知或落足感知的感知视图中读取。</p>
  <p>左键旋转，右键平移，滚轮缩放。点击三维对象检查真值。测量工具依次点选两个网格表面点，读数为世界坐标直线距离。冲量箭头使用压缩长度以显示大小趋势。</p>
  <p>点击关键读数可查看实时曲线，滚轮在图上缩放时间轴，双击恢复全程。拖动刻度尺可回看已计算帧或继续计算到选定时刻，白色小三角标记输入操作。回放时按运行会先播放记录，再继续求解。对比按钮固定本次数据，同场景修改参数后虚线显示此前结果。存档保存初值、步数和操作记录，读取时由求解器重演。</p>
@@ -968,7 +968,20 @@ window.addEventListener('hashchange',()=>{
  const next=catalog.find(d=>d.id===location.hash.slice(1))
  if(next&&next.id!==def.id)openScene(next.id)
 })
+el('recoveryEntry').onclick=()=>{
+ pause()
+ try{
+  sessionStorage.setItem('re-return',def.id)
+  if(frames.length)sessionStorage.setItem('re-return-recipe',JSON.stringify(archive()))
+ }catch{/* A storage-limited browser can still navigate. */}
+ location.hash='recovery'
+}
 let devResume:Recipe|undefined
+try{
+ const prior=sessionStorage.getItem('re-return-recipe')
+ if(prior&&JSON.parse(prior).scene===initial)devResume=JSON.parse(prior)
+ sessionStorage.removeItem('re-return-recipe')
+}catch{/* Ignore unavailable session storage. */}
 if(import.meta.hot){
  try{
   const cached=sessionStorage.getItem('re-dev-resume')

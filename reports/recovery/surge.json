@@ -1,0 +1,663 @@
+{
+  "id": "surge",
+  "title": "高水头 · 急流",
+  "passed": true,
+  "file": {
+    "version": 1,
+    "type": "lift-station",
+    "spec": {
+      "initial": 1.18,
+      "runoff": 42,
+      "tide": 0.595,
+      "silt": 33,
+      "charge": 0.92,
+      "fault": 3,
+      "branch": 0,
+      "seed": 127,
+      "instrumentLoss": 0,
+      "rake": true
+    },
+    "tick": 15954,
+    "events": []
+  },
+  "result": {
+    "tick": 15954,
+    "t": 1595.4,
+    "phase": "success",
+    "entries": 64,
+    "units": {
+      "uav": {
+        "unit": "uav",
+        "branch": 0,
+        "isolate": 0,
+        "start": 0,
+        "stop": 319,
+        "locked": false,
+        "rest": 0,
+        "current": "已归位",
+        "next": "降至观测高度，稳定保持",
+        "state": 3,
+        "step": 8,
+        "nodes": 8,
+        "distance": 53.42342815464929,
+        "wh": 1.3564631015919206
+      },
+      "usv": {
+        "unit": "usv",
+        "branch": 0,
+        "isolate": 0,
+        "start": 138,
+        "stop": 686,
+        "locked": false,
+        "rest": 0,
+        "current": "已归位",
+        "next": "降速并稳定保持起点位置",
+        "state": 3,
+        "step": 4,
+        "nodes": 4,
+        "distance": 20.588227335896956,
+        "wh": 0.6939574757546942
+      },
+      "quadruped": {
+        "unit": "quadruped",
+        "branch": 0,
+        "isolate": 0,
+        "start": 138,
+        "stop": 648,
+        "locked": false,
+        "rest": 0,
+        "current": "已归位",
+        "next": "沿已通过的检修道倒退，稳定站立",
+        "state": 3,
+        "step": 5,
+        "nodes": 5,
+        "distance": 19.13710425904479,
+        "wh": 1.0885705954911638
+      },
+      "humanoid": {
+        "unit": "humanoid",
+        "branch": 0,
+        "isolate": 3,
+        "start": 410,
+        "stop": 5865,
+        "locked": false,
+        "rest": 493.2,
+        "current": "已归位",
+        "next": "退回检修道入口并恢复站姿",
+        "state": 3,
+        "step": 4,
+        "nodes": 4,
+        "distance": 10.651974274350799,
+        "wh": 1.785493066245741
+      },
+      "ugv": {
+        "unit": "ugv",
+        "branch": 2,
+        "isolate": 3,
+        "start": 564,
+        "stop": 6998,
+        "locked": false,
+        "rest": 572.5,
+        "current": "已归位",
+        "next": "回到出发区，四轮制动并停车",
+        "state": 3,
+        "step": 10,
+        "nodes": 10,
+        "distance": 112.07146268108434,
+        "wh": 3.159154762237927
+      }
+    },
+    "why": "",
+    "sight": {
+      "time": 13.666666666666051,
+      "fore": 1.189083042706963,
+      "inlet": 0.04168366188554043
+    },
+    "tail": 3.6464133333333333,
+    "check": 0.03202666666666676,
+    "hotId": 3,
+    "firstC": 74.65714285714284,
+    "secondC": 74.69999999999999,
+    "route": {
+      "branch": 2,
+      "east": {
+        "branch": 1,
+        "seconds": 688,
+        "needWh": 689.9276851025035,
+        "availableWh": 724.9920000000001,
+        "arrivalLevel": 1.254331793635488,
+        "feasible": false
+      },
+      "west": {
+        "branch": 2,
+        "seconds": 498.6666666666667,
+        "needWh": 469.12557454204006,
+        "availableWh": 724.9920000000001,
+        "arrivalLevel": 1.2579654330169165,
+        "feasible": true
+      }
+    },
+    "dock": 0.009417075261349404,
+    "coupling": 0.949267260704957,
+    "isolated": 3,
+    "relay": 3.314092942036404,
+    "bus": true,
+    "proof": 30,
+    "attempts": 15,
+    "measured": {
+      "t": 1595.1,
+      "fore": 0.4161405221878668,
+      "well": 0.40992489302693963,
+      "incoming": 0.018914886858732452,
+      "grid": 0.01897300690029835,
+      "aux": 0,
+      "hot": 24.171716713174163,
+      "soc": 0.1893059404592017,
+      "rake": -0.008588042684181387,
+      "position": 5.245226915018059,
+      "power": -1.0384948125337286
+    },
+    "fore": 0.4155325101234644,
+    "well": 0.4107005236499735,
+    "inlet": 0.01912218736903179,
+    "link": 0.01946916181329422,
+    "crest": 1.258814202377218,
+    "auxiliary": 0,
+    "mains": 0.019628515477916077,
+    "auxN": 0,
+    "mainN": 0.7299740344298383,
+    "auxAngle": 4.381017512056622,
+    "mainAngle": 0.8970136848308847,
+    "wh": 567.9322238020475,
+    "gridWh": 837.8603368632691,
+    "soc": 0.18914652002227356,
+    "power": 0,
+    "gridPower": 1016.1727806611879,
+    "hot": 24.137061139694886,
+    "batteryC": 27.158410725448512,
+    "driveC": 41.029233604222235,
+    "blocked": 0.22787350806491058,
+    "removed": 1.8560999999999839,
+    "clean": false,
+    "rake": 5.245499999999964,
+    "cycles": 4,
+    "permit": true,
+    "reset": true,
+    "unplugged": true,
+    "returned": true,
+    "ready": true,
+    "solo": true,
+    "manual": false,
+    "massError": 5.258016244624741e-13,
+    "volume": 21.134174178614796,
+    "inVolume": 45.243647051807116,
+    "spilled": 0,
+    "dcVolume": 34.77756518176761,
+    "acVolume": 49.36790769142523
+  },
+  "logs": [
+    {
+      "tick": 0,
+      "tag": "station",
+      "title": "泵站跳闸",
+      "detail": "主回路断开，前池仍在进水。先取得水位与流量观测。",
+      "severity": "warn"
+    },
+    {
+      "tick": 0,
+      "tag": "uav",
+      "title": "Q-470 出动",
+      "detail": "辨读水尺",
+      "severity": "info"
+    },
+    {
+      "tick": 138,
+      "tag": "uav",
+      "title": "水尺解算完成",
+      "detail": "11 帧有效投影，水位 1.189 m，来水 41.7 L/s。",
+      "severity": "ok"
+    },
+    {
+      "tick": 138,
+      "tag": "usv",
+      "title": "M-140 出动",
+      "detail": "测定尾水",
+      "severity": "info"
+    },
+    {
+      "tick": 138,
+      "tag": "quadruped",
+      "title": "K-12 出动",
+      "detail": "定位热故障",
+      "severity": "info"
+    },
+    {
+      "tick": 319,
+      "tag": "uav",
+      "title": "Q-470 撤回完成",
+      "detail": "本次水平航程 53.42 m，驱动耗电 1.356 Wh。",
+      "severity": "info"
+    },
+    {
+      "tick": 410,
+      "tag": "quadruped",
+      "title": "锁定 C 路热故障",
+      "detail": "初测 74.7 °C，回访 74.7 °C，远离其他回路。",
+      "severity": "ok"
+    },
+    {
+      "tick": 410,
+      "tag": "humanoid",
+      "title": "H-24 出动",
+      "detail": "隔离、送电与复位，前往 C 路",
+      "severity": "info"
+    },
+    {
+      "tick": 564,
+      "tag": "usv",
+      "title": "排口测深可信",
+      "detail": "尾水高程估计 3.646 m，坡段回测差 32.0 mm。",
+      "severity": "ok"
+    },
+    {
+      "tick": 564,
+      "tag": "station",
+      "title": "调度至西井低阻旁通",
+      "detail": "预计东井需 690 Wh，西井需 469 Wh。保留计划能量余量。",
+      "severity": "info"
+    },
+    {
+      "tick": 564,
+      "tag": "ugv",
+      "title": "R-620 出动",
+      "detail": "供电与回收",
+      "severity": "info"
+    },
+    {
+      "tick": 579,
+      "tag": "humanoid",
+      "title": "C 路已隔离",
+      "detail": "触板稳态均值 8.07 mm，收臂复位后切断故障热源。",
+      "severity": "ok"
+    },
+    {
+      "tick": 627,
+      "tag": "ugv",
+      "title": "带载通过性评估",
+      "detail": "四轮沉陷 14.2 mm，后续限速 2.65 m/s。",
+      "severity": "info"
+    },
+    {
+      "tick": 642,
+      "tag": "humanoid",
+      "title": "静候接驳",
+      "detail": "双足支撑、收臂静止，进入工位支承模式，继续计入待机能耗。",
+      "severity": "info"
+    },
+    {
+      "tick": 648,
+      "tag": "quadruped",
+      "title": "K-12 撤回完成",
+      "detail": "本次水平航程 19.14 m，驱动耗电 1.089 Wh。",
+      "severity": "info"
+    },
+    {
+      "tick": 686,
+      "tag": "usv",
+      "title": "M-140 撤回完成",
+      "detail": "本次水平航程 20.59 m，驱动耗电 0.694 Wh。",
+      "severity": "info"
+    },
+    {
+      "tick": 935,
+      "tag": "ugv",
+      "title": "供电车接驳完成",
+      "detail": "耦合偏差 9.4 mm，可用效率 94.9%。",
+      "severity": "ok"
+    },
+    {
+      "tick": 968,
+      "tag": "humanoid",
+      "title": "应急母线闭合",
+      "detail": "第二触板行程 8.06 mm，移动电源接入排水系统。",
+      "severity": "ok"
+    },
+    {
+      "tick": 1006,
+      "tag": "humanoid",
+      "title": "就地等待复位许可",
+      "detail": "双足支撑、收臂静止，进入工位支承模式，继续计入待机能耗。",
+      "severity": "info"
+    },
+    {
+      "tick": 5645,
+      "tag": "station",
+      "title": "主泵复位条件满足",
+      "detail": "前池与柜温均已回到许可区，等待 H-24 复位触板。",
+      "severity": "ok"
+    },
+    {
+      "tick": 5677,
+      "tag": "humanoid",
+      "title": "主泵复位触板释放",
+      "detail": "第三触板行程 7.93 mm，允许固定泵试车。",
+      "severity": "ok"
+    },
+    {
+      "tick": 5679,
+      "tag": "station",
+      "title": "主泵获得启动许可",
+      "detail": "前池降至 1.032 m，隔离回路冷却到 31.6 °C。开始变频接管。",
+      "severity": "ok"
+    },
+    {
+      "tick": 5765,
+      "tag": "station",
+      "title": "清污耙投入",
+      "detail": "两池水位差 123.2 mm，清除格栅积污。",
+      "severity": "warn"
+    },
+    {
+      "tick": 5865,
+      "tag": "humanoid",
+      "title": "H-24 撤回完成",
+      "detail": "本次水平航程 10.65 m，驱动耗电 1.785 Wh。",
+      "severity": "info"
+    },
+    {
+      "tick": 5941,
+      "tag": "station",
+      "title": "清污完成",
+      "detail": "累计清除 0.80 kg，重新核对过流能力。",
+      "severity": "ok"
+    },
+    {
+      "tick": 5943,
+      "tag": "station",
+      "title": "清污耙投入",
+      "detail": "两池水位差 126.6 mm，清除格栅积污。",
+      "severity": "warn"
+    },
+    {
+      "tick": 5953,
+      "tag": "station",
+      "title": "清污完成",
+      "detail": "累计清除 0.80 kg，重新核对过流能力。",
+      "severity": "ok"
+    },
+    {
+      "tick": 5955,
+      "tag": "station",
+      "title": "清污耙投入",
+      "detail": "两池水位差 122.4 mm，清除格栅积污。",
+      "severity": "warn"
+    },
+    {
+      "tick": 5965,
+      "tag": "station",
+      "title": "清污完成",
+      "detail": "累计清除 0.80 kg，重新核对过流能力。",
+      "severity": "ok"
+    },
+    {
+      "tick": 6631,
+      "tag": "station",
+      "title": "撤去外接泵负载",
+      "detail": "固定泵流量达到 54.5 L/s，转入独立调节。",
+      "severity": "ok"
+    },
+    {
+      "tick": 6660,
+      "tag": "ugv",
+      "title": "接驳断开，电源回收",
+      "detail": "应急泵轴已停，端口电流归零。解除驻车，沿车辙倒车撤离。",
+      "severity": "ok"
+    },
+    {
+      "tick": 6998,
+      "tag": "ugv",
+      "title": "R-620 撤回完成",
+      "detail": "本次水平航程 112.07 m，驱动耗电 3.159 Wh。",
+      "severity": "info"
+    },
+    {
+      "tick": 13044,
+      "tag": "station",
+      "title": "清污耙投入",
+      "detail": "两池水位差 121.2 mm，清除格栅积污。",
+      "severity": "warn"
+    },
+    {
+      "tick": 13276,
+      "tag": "station",
+      "title": "清污完成",
+      "detail": "累计清除 1.86 kg，重新核对过流能力。",
+      "severity": "ok"
+    },
+    {
+      "tick": 15164,
+      "tag": "station",
+      "title": "开始独立稳态验收",
+      "detail": "核对流入与排出、水位、备用电源负载及格栅压差。",
+      "severity": "info"
+    },
+    {
+      "tick": 15180,
+      "tag": "station",
+      "title": "稳态窗口重置",
+      "detail": "工况超出允许范围，重新调节。",
+      "severity": "warn"
+    },
+    {
+      "tick": 15208,
+      "tag": "station",
+      "title": "开始独立稳态验收",
+      "detail": "核对流入与排出、水位、备用电源负载及格栅压差。",
+      "severity": "info"
+    },
+    {
+      "tick": 15210,
+      "tag": "station",
+      "title": "稳态窗口重置",
+      "detail": "工况超出允许范围，重新调节。",
+      "severity": "warn"
+    },
+    {
+      "tick": 15222,
+      "tag": "station",
+      "title": "开始独立稳态验收",
+      "detail": "核对流入与排出、水位、备用电源负载及格栅压差。",
+      "severity": "info"
+    },
+    {
+      "tick": 15232,
+      "tag": "station",
+      "title": "稳态窗口重置",
+      "detail": "工况超出允许范围，重新调节。",
+      "severity": "warn"
+    },
+    {
+      "tick": 15242,
+      "tag": "station",
+      "title": "开始独立稳态验收",
+      "detail": "核对流入与排出、水位、备用电源负载及格栅压差。",
+      "severity": "info"
+    },
+    {
+      "tick": 15250,
+      "tag": "station",
+      "title": "稳态窗口重置",
+      "detail": "工况超出允许范围，重新调节。",
+      "severity": "warn"
+    },
+    {
+      "tick": 15260,
+      "tag": "station",
+      "title": "开始独立稳态验收",
+      "detail": "核对流入与排出、水位、备用电源负载及格栅压差。",
+      "severity": "info"
+    },
+    {
+      "tick": 15264,
+      "tag": "station",
+      "title": "稳态窗口重置",
+      "detail": "工况超出允许范围，重新调节。",
+      "severity": "warn"
+    },
+    {
+      "tick": 15274,
+      "tag": "station",
+      "title": "开始独立稳态验收",
+      "detail": "核对流入与排出、水位、备用电源负载及格栅压差。",
+      "severity": "info"
+    },
+    {
+      "tick": 15298,
+      "tag": "station",
+      "title": "稳态窗口重置",
+      "detail": "工况超出允许范围，重新调节。",
+      "severity": "warn"
+    },
+    {
+      "tick": 15322,
+      "tag": "station",
+      "title": "开始独立稳态验收",
+      "detail": "核对流入与排出、水位、备用电源负载及格栅压差。",
+      "severity": "info"
+    },
+    {
+      "tick": 15328,
+      "tag": "station",
+      "title": "稳态窗口重置",
+      "detail": "工况超出允许范围，重新调节。",
+      "severity": "warn"
+    },
+    {
+      "tick": 15338,
+      "tag": "station",
+      "title": "开始独立稳态验收",
+      "detail": "核对流入与排出、水位、备用电源负载及格栅压差。",
+      "severity": "info"
+    },
+    {
+      "tick": 15344,
+      "tag": "station",
+      "title": "稳态窗口重置",
+      "detail": "工况超出允许范围，重新调节。",
+      "severity": "warn"
+    },
+    {
+      "tick": 15360,
+      "tag": "station",
+      "title": "开始独立稳态验收",
+      "detail": "核对流入与排出、水位、备用电源负载及格栅压差。",
+      "severity": "info"
+    },
+    {
+      "tick": 15364,
+      "tag": "station",
+      "title": "稳态窗口重置",
+      "detail": "工况超出允许范围，重新调节。",
+      "severity": "warn"
+    },
+    {
+      "tick": 15374,
+      "tag": "station",
+      "title": "开始独立稳态验收",
+      "detail": "核对流入与排出、水位、备用电源负载及格栅压差。",
+      "severity": "info"
+    },
+    {
+      "tick": 15414,
+      "tag": "station",
+      "title": "稳态窗口重置",
+      "detail": "工况超出允许范围，重新调节。",
+      "severity": "warn"
+    },
+    {
+      "tick": 15424,
+      "tag": "station",
+      "title": "开始独立稳态验收",
+      "detail": "核对流入与排出、水位、备用电源负载及格栅压差。",
+      "severity": "info"
+    },
+    {
+      "tick": 15448,
+      "tag": "station",
+      "title": "稳态窗口重置",
+      "detail": "工况超出允许范围，重新调节。",
+      "severity": "warn"
+    },
+    {
+      "tick": 15458,
+      "tag": "station",
+      "title": "开始独立稳态验收",
+      "detail": "核对流入与排出、水位、备用电源负载及格栅压差。",
+      "severity": "info"
+    },
+    {
+      "tick": 15484,
+      "tag": "station",
+      "title": "稳态窗口重置",
+      "detail": "工况超出允许范围，重新调节。",
+      "severity": "warn"
+    },
+    {
+      "tick": 15498,
+      "tag": "station",
+      "title": "开始独立稳态验收",
+      "detail": "核对流入与排出、水位、备用电源负载及格栅压差。",
+      "severity": "info"
+    },
+    {
+      "tick": 15578,
+      "tag": "station",
+      "title": "稳态窗口重置",
+      "detail": "工况超出允许范围，重新调节。",
+      "severity": "warn"
+    },
+    {
+      "tick": 15588,
+      "tag": "station",
+      "title": "开始独立稳态验收",
+      "detail": "核对流入与排出、水位、备用电源负载及格栅压差。",
+      "severity": "info"
+    },
+    {
+      "tick": 15654,
+      "tag": "station",
+      "title": "稳态窗口重置",
+      "detail": "工况超出允许范围，重新调节。",
+      "severity": "warn"
+    },
+    {
+      "tick": 15664,
+      "tag": "station",
+      "title": "开始独立稳态验收",
+      "detail": "核对流入与排出、水位、备用电源负载及格栅压差。",
+      "severity": "info"
+    },
+    {
+      "tick": 15954,
+      "tag": "station",
+      "title": "固定泵独立排涝通过",
+      "detail": "累计外排 84.15 m³，连续 30 s 未取用移动电源。",
+      "severity": "ok"
+    }
+  ],
+  "maxResidual": 7.247535904753022e-13,
+  "peakDrop": 0.14370811457579125,
+  "fieldTicks": 1565,
+  "wall": 103.9069671,
+  "checks": {
+    "surge 终态": true,
+    "surge 质量与电量约束": true,
+    "surge 送电联锁": true,
+    "surge 来水积分": true,
+    "surge 清污质量": true,
+    "surge 三次压板与许可": true,
+    "surge 传感决策": true,
+    "surge 五平台收尾": true,
+    "surge 独立运行": true
+  }
+}

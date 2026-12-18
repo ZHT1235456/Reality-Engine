@@ -1,0 +1,27 @@
+.study{font-size:13px;color:#dceaf6}
+.study .compareTools,.study [data-bind=tip],.study [data-bind=legend],.study [data-bind=launch]{display:flex;align-items:center;gap:16px;justify-content:space-between}
+.study .compareTools select,.study [data-bind=launch] button{font:inherit;padding:10px 14px;border-radius:9px;border:1px solid #324a5f;cursor:pointer;background:#16293b;color:#deebff}
+.study .compareTools select:first-child{flex:1;min-width:0}
+.study [data-bind=launch] button{flex:auto;font-weight:600}
+.study [data-bind=launch] button:hover{color:#a7efe2;background:#183d44}
+.study [data-bind=why]{font-size:13px;line-height:1.75;color:#b1c8dc;margin:17px 0}
+.study [data-bind=legend]{justify-content:flex-start;gap:24px;font-weight:650}
+.study [data-bind=trace]{cursor:crosshair;touch-action:pan-y;margin-top:10px}
+.study [data-bind=trace] svg{display:block;width:100%;height:auto}
+.study [data-bind=cursor]{width:91%;margin:5px 0 5px 6%;display:block;accent-color:#7bd8cb;cursor:ew-resize}
+.study [data-bind=tip],.study [data-bind=table]>div{display:grid;grid-template-columns:26% 1fr 1fr;gap:12px;border-bottom:1px solid #273c4e;padding:9px 4px}
+.study [data-bind=tip]{font:14px 'IBM Plex Mono',Consolas,monospace;color:#d9e3ed;background:#17293a;border-radius:7px;margin:8px 0}
+.study [data-bind=table]>div span{color:#9fb2c7}
+.study [data-bind=table]>div b,.study [data-bind=tip] b{font-weight:520}
+.study [data-bind=launch]{margin:16px 0}
+.study>small{display:block;margin:13px 0 0;font-size:11px;line-height:1.8;color:#94a7ba}
+#modal:has(.study){width:min(810px,96vw)}
+@media(max-width:560px){
+ .study,.study [data-bind=why]{font-size:12px}.study [data-bind=tip]{font-size:11px}
+ .study .compareTools select,.study [data-bind=launch] button{padding:8px}.study [data-bind=legend]{gap:8px;flex-wrap:wrap}
+}
+
+.study .studyRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.study .studyRow button{background:#193146;color:#a7e6ff;font:inherit;cursor:pointer;white-space:nowrap;padding:5px 10px;border:1px solid #36556a;border-radius:9px}
+.study .studyRow button[hidden]{display:none}
+.study .studyRow button:hover{color:#72f8d0}

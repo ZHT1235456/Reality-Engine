@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Reality Engine · 长程任务记录</title>
+<title>Reality Engine · 单项作业记录</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;--bg:#0b0e14;--panel:#141923;--rim:#28313e;--ink:#f1f5fa;--soft:#9baabd;--green:#a7f9cd;--cyan:#8adfff}
 body{margin:0;background:radial-gradient(ellipse 60% 460px at 80% 0%,#13212b,transparent),var(--bg);color:var(--ink);font:14px/1.55 'Segoe UI','Microsoft YaHei UI',sans-serif}
@@ -105,7 +105,7 @@ function select(which){
   b.setAttribute('aria-pressed',String(c===item));b.onclick=()=>select(c)
   return b
  }))
- $('stamp').textContent='长程任务记录　/　'+recipe.hz+' Hz'
+ $('stamp').textContent='单项作业记录　/　'+recipe.hz+' Hz'
  $('tours').innerHTML=multi?r.tours.map(s=>'<section><b>第 '+s.round+' 轮　'+fmt(s.duration_s)+' s</b><span>'+fmt(s.distance_m)+' m　/　'+fmt(s.energy_Wh,3)+' Wh</span></section>').join(''):''
  ;[...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(kind===def[i].kind)))
  if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)

@@ -1,8 +1,8 @@
 {
-  "timestamp": "2026-12-18T14:10:51.566Z",
+  "timestamp": "2026-12-18T15:40:11.140Z",
   "node": "v24.22.3",
-  "passed": 16,
-  "count": 16,
+  "passed": 23,
+  "count": 23,
   "results": [
     {
       "stage": 10,
@@ -52,11 +52,11 @@
         }
       ],
       "data": {},
-      "ms": 1.8362999999999374
+      "ms": 1.0531000000000859
     },
     {
       "stage": 10,
-      "title": "长程记录 · 人工保持、恢复、中止与重演",
+      "title": "单项作业记录 · 人工保持、恢复、中止与重演",
       "checks": [
         {
           "name": "保持未耗电或误达站",
@@ -121,7 +121,7 @@
           }
         ]
       },
-      "ms": 1491.7181999999993
+      "ms": 800.4036000000001
     },
     {
       "stage": 10,
@@ -189,7 +189,7 @@
           }
         ]
       },
-      "ms": 4397.8492
+      "ms": 2115.0341000000003
     },
     {
       "stage": 10,
@@ -253,7 +253,7 @@
         }
       ],
       "data": {},
-      "ms": 1.4544000000005326
+      "ms": 0.1386000000002241
     },
     {
       "stage": 10,
@@ -289,7 +289,7 @@
         }
       ],
       "data": {},
-      "ms": 3761.5239
+      "ms": 2000.0459
     },
     {
       "stage": 10,
@@ -399,6 +399,17 @@
           "expected": 8,
           "measure": "标板成像宽度",
           "unit": "px",
+          "findings": [
+            {
+              "round": 1,
+              "title": "标板测距",
+              "summary": "221.5 px，正视近似距离 2.15 m",
+              "values": {
+                "width_px": 221.54999999999998,
+                "frontoparallel_m": 2.1470439707282223
+              }
+            }
+          ],
           "acceptedSamples": 10,
           "steps": [
             {
@@ -528,7 +539,7 @@
         "cycles": 16,
         "finalSensorTime": 13.666666666666051
       },
-      "ms": 12881.7725
+      "ms": 5666.874100000001
     },
     {
       "stage": 10,
@@ -673,6 +684,26 @@
           "expected": 16,
           "measure": "标板成像宽度",
           "unit": "px",
+          "findings": [
+            {
+              "round": 1,
+              "title": "标板测距",
+              "summary": "221.5 px，正视近似距离 2.15 m",
+              "values": {
+                "width_px": 221.54999999999998,
+                "frontoparallel_m": 2.1470439707282223
+              }
+            },
+            {
+              "round": 2,
+              "title": "标板测距",
+              "summary": "221.2 px，正视近似距离 2.15 m",
+              "values": {
+                "width_px": 221.15,
+                "frontoparallel_m": 2.150927387360785
+              }
+            }
+          ],
           "acceptedSamples": 20,
           "steps": [
             {
@@ -922,7 +953,7 @@
         "cycles": 48,
         "finalSensorTime": 45.4999999999997
       },
-      "ms": 18560.956099999996
+      "ms": 8129.429200000002
     },
     {
       "stage": 10,
@@ -1032,6 +1063,17 @@
           "expected": 5,
           "measure": "平均轮下沉陷",
           "unit": "mm",
+          "findings": [
+            {
+              "round": 1,
+              "title": "已测最大沉陷",
+              "summary": "取样 03 · 14.61 mm",
+              "values": {
+                "station": 3,
+                "sinkage_mm": 14.605
+              }
+            }
+          ],
           "acceptedSamples": 110,
           "steps": [
             {
@@ -1116,7 +1158,7 @@
         "cycles": 8,
         "finalSensorTime": 35.625000000001386
       },
-      "ms": 59875.6038
+      "ms": 22607.137199999997
     },
     {
       "stage": 10,
@@ -1268,6 +1310,27 @@
           "expected": 10,
           "measure": "平均轮下沉陷",
           "unit": "mm",
+          "findings": [
+            {
+              "round": 1,
+              "title": "已测最大沉陷",
+              "summary": "取样 03 · 14.61 mm",
+              "values": {
+                "station": 3,
+                "sinkage_mm": 14.605
+              }
+            },
+            {
+              "round": 2,
+              "title": "已测最大沉陷",
+              "summary": "回测 02 · 15.90 mm，较上轮同站 +2.56 mm",
+              "values": {
+                "station": 2,
+                "sinkage_mm": 15.896818181818182,
+                "delta_mm": 2.55681818181818
+              }
+            }
+          ],
           "acceptedSamples": 198,
           "steps": [
             {
@@ -1427,7 +1490,7 @@
         "cycles": 24,
         "finalSensorTime": 76.33333333334608
       },
-      "ms": 75896.91849999999
+      "ms": 49741.1205
     },
     {
       "stage": 10,
@@ -1544,6 +1607,20 @@
           "expected": 5,
           "measure": "阀体表观温度",
           "unit": "°C",
+          "findings": [
+            {
+              "round": 1,
+              "title": "高温复核报警",
+              "summary": "阀组 03 · 63.36 → 63.36 °C，阈值 50 °C",
+              "values": {
+                "valve": 3,
+                "first_C": 63.364285714285714,
+                "second_C": 63.36000000000001,
+                "threshold_C": 50,
+                "alarm": true
+              }
+            }
+          ],
           "acceptedSamples": 57,
           "steps": [
             {
@@ -1628,7 +1705,7 @@
         "cycles": 8,
         "finalSensorTime": 42.25000000000666
       },
-      "ms": 25535.12929999997
+      "ms": 21801.192500000005
     },
     {
       "stage": 10,
@@ -1794,6 +1871,32 @@
           "expected": 10,
           "measure": "阀体表观温度",
           "unit": "°C",
+          "findings": [
+            {
+              "round": 1,
+              "title": "高温复核报警",
+              "summary": "阀组 03 · 63.36 → 63.36 °C，阈值 50 °C",
+              "values": {
+                "valve": 3,
+                "first_C": 63.364285714285714,
+                "second_C": 63.36000000000001,
+                "threshold_C": 50,
+                "alarm": true
+              }
+            },
+            {
+              "round": 2,
+              "title": "高温复核报警",
+              "summary": "阀组 03 · 63.39 → 63.39 °C，阈值 50 °C",
+              "values": {
+                "valve": 3,
+                "first_C": 63.39285714285715,
+                "second_C": 63.39333333333334,
+                "threshold_C": 50,
+                "alarm": true
+              }
+            }
+          ],
           "acceptedSamples": 114,
           "steps": [
             {
@@ -1953,7 +2056,7 @@
         "cycles": 24,
         "finalSensorTime": 98.93749999999218
       },
-      "ms": 51616.05970000001
+      "ms": 42559.14929999999
     },
     {
       "stage": 10,
@@ -2070,6 +2173,17 @@
           "expected": 3,
           "measure": "压板行程",
           "unit": "mm",
+          "findings": [
+            {
+              "round": 1,
+              "title": "联锁复位",
+              "summary": "2 / 2 处已复位，最小站均行程 7.96 mm",
+              "values": {
+                "released": 2,
+                "minMeanTravel_mm": 7.961111111111112
+              }
+            }
+          ],
           "acceptedSamples": 36,
           "steps": [
             {
@@ -2124,7 +2238,7 @@
         "cycles": 8,
         "finalSensorTime": 20.387499999999164
       },
-      "ms": 29517.30660000001
+      "ms": 19410.634899999975
     },
     {
       "stage": 10,
@@ -2276,6 +2390,26 @@
           "expected": 6,
           "measure": "压板行程",
           "unit": "mm",
+          "findings": [
+            {
+              "round": 1,
+              "title": "联锁复位",
+              "summary": "2 / 2 处已复位，最小站均行程 7.96 mm",
+              "values": {
+                "released": 2,
+                "minMeanTravel_mm": 7.961111111111112
+              }
+            },
+            {
+              "round": 2,
+              "title": "联锁复位",
+              "summary": "2 / 2 处已复位，最小站均行程 7.72 mm",
+              "values": {
+                "released": 2,
+                "minMeanTravel_mm": 7.722222222222222
+              }
+            }
+          ],
           "acceptedSamples": 72,
           "steps": [
             {
@@ -2375,7 +2509,7 @@
         "cycles": 24,
         "finalSensorTime": 56.58750000001807
       },
-      "ms": 76924.56409999996
+      "ms": 32029.19530000002
     },
     {
       "stage": 10,
@@ -2485,6 +2619,18 @@
           "expected": 4,
           "measure": "换能器斜距",
           "unit": "m",
+          "findings": [
+            {
+              "round": 1,
+              "title": "水下剖面",
+              "summary": "滩顶斜距 0.447 m，坡段复测差 31.2 mm",
+              "values": {
+                "repeatDifference_mm": 31.186666666666696,
+                "shelfSlant_m": 0.44706666666666667,
+                "slopeSlant_m": 0.9261933333333333
+              }
+            }
+          ],
           "acceptedSamples": 45,
           "steps": [
             {
@@ -2554,7 +2700,7 @@
         "cycles": 4,
         "finalSensorTime": 54.749999999997534
       },
-      "ms": 78796.08360000001
+      "ms": 32670.655299999984
     },
     {
       "stage": 10,
@@ -2713,6 +2859,28 @@
           "expected": 8,
           "measure": "换能器斜距",
           "unit": "m",
+          "findings": [
+            {
+              "round": 1,
+              "title": "水下剖面",
+              "summary": "滩顶斜距 0.447 m，坡段复测差 31.2 mm",
+              "values": {
+                "repeatDifference_mm": 31.186666666666696,
+                "shelfSlant_m": 0.44706666666666667,
+                "slopeSlant_m": 0.9261933333333333
+              }
+            },
+            {
+              "round": 2,
+              "title": "水下剖面",
+              "summary": "滩顶斜距 0.445 m，坡段复测差 36.3 mm",
+              "values": {
+                "repeatDifference_mm": 36.30666666666671,
+                "shelfSlant_m": 0.44525333333333333,
+                "slopeSlant_m": 0.9301
+              }
+            }
+          ],
           "acceptedSamples": 90,
           "steps": [
             {
@@ -2842,7 +3010,7 @@
         "cycles": 12,
         "finalSensorTime": 109.00000000003281
       },
-      "ms": 133631.4586
+      "ms": 73349.73860000001
     },
     {
       "stage": 10,
@@ -2959,6 +3127,20 @@
           "expected": 5,
           "measure": "阀体表观温度",
           "unit": "°C",
+          "findings": [
+            {
+              "round": 1,
+              "title": "未达双次报警条件",
+              "summary": "阀组 02 · 63.37 → 63.39 °C，阈值 75 °C",
+              "values": {
+                "valve": 2,
+                "first_C": 63.371428571428574,
+                "second_C": 63.385714285714286,
+                "threshold_C": 75,
+                "alarm": false
+              }
+            }
+          ],
           "acceptedSamples": 56,
           "steps": [
             {
@@ -3043,7 +3225,749 @@
         "cycles": 8,
         "finalSensorTime": 48.87500000001193
       },
-      "ms": 32584.070899999933
+      "ms": 17740.60360000003
+    },
+    {
+      "stage": 10,
+      "title": "泵站 · 流量反算、量程与泵曲线",
+      "checks": [
+        {
+          "name": "英制堰流转换 0.014",
+          "value": 6.071532165918825e-17,
+          "limit": 1e-12,
+          "unit": "m³/s",
+          "pass": true
+        },
+        {
+          "name": "流量反算 0.014",
+          "value": 5.898059818321144e-17,
+          "limit": 1e-12,
+          "unit": "m³/s",
+          "pass": true
+        },
+        {
+          "name": "英制堰流转换 0.031",
+          "value": 4.0592529337857286e-16,
+          "limit": 1e-12,
+          "unit": "m³/s",
+          "pass": true
+        },
+        {
+          "name": "流量反算 0.031",
+          "value": 4.0939474033052647e-16,
+          "limit": 1e-12,
+          "unit": "m³/s",
+          "pass": true
+        },
+        {
+          "name": "英制堰流转换 0.042",
+          "value": 1.9637069748057456e-15,
+          "limit": 1e-12,
+          "unit": "m³/s",
+          "pass": true
+        },
+        {
+          "name": "流量反算 0.042",
+          "value": 1.9637069748057456e-15,
+          "limit": 1e-12,
+          "unit": "m³/s",
+          "pass": true
+        },
+        {
+          "name": "英制堰流转换 0.068",
+          "value": 3.2890357104520263e-15,
+          "limit": 1e-12,
+          "unit": "m³/s",
+          "pass": true
+        },
+        {
+          "name": "流量反算 0.068",
+          "value": 3.316791286067655e-15,
+          "limit": 1e-12,
+          "unit": "m³/s",
+          "pass": true
+        },
+        {
+          "name": "泵曲线与管网交点 225",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "停转止回 225",
+          "value": 0,
+          "limit": 0,
+          "unit": "m³/s",
+          "pass": true
+        },
+        {
+          "name": "有用功超限 225",
+          "value": 0,
+          "limit": 0,
+          "unit": "W",
+          "pass": true
+        },
+        {
+          "name": "泵曲线与管网交点 610",
+          "value": 4.440892098500626e-16,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "停转止回 610",
+          "value": 0,
+          "limit": 0,
+          "unit": "m³/s",
+          "pass": true
+        },
+        {
+          "name": "有用功超限 610",
+          "value": 0,
+          "limit": 0,
+          "unit": "W",
+          "pass": true
+        },
+        {
+          "name": "泵曲线与管网交点 405",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "停转止回 405",
+          "value": 0,
+          "limit": 0,
+          "unit": "m³/s",
+          "pass": true
+        },
+        {
+          "name": "有用功超限 405",
+          "value": 0,
+          "limit": 0,
+          "unit": "W",
+          "pass": true
+        }
+      ],
+      "data": {},
+      "ms": 0.5471999999717809
+    },
+    {
+      "stage": 10,
+      "title": "泵站 · 断电积水、冷却解析解与时间步敏感性",
+      "checks": [
+        {
+          "name": "来水与库存复核 0.1",
+          "value": 3.801403636316536e-13,
+          "limit": 1e-8,
+          "unit": "m³",
+          "pass": true
+        },
+        {
+          "name": "未经送电发生抽排 0.1",
+          "value": 0,
+          "limit": 0,
+          "unit": "m³",
+          "pass": true
+        },
+        {
+          "name": "隔离后冷却 0.1",
+          "value": 3.552713678800501e-14,
+          "limit": 1e-9,
+          "unit": "°C",
+          "pass": true
+        },
+        {
+          "name": "污物平衡 0.1",
+          "value": 1.6653345369377348e-16,
+          "limit": 1e-8,
+          "unit": "kg",
+          "pass": true
+        },
+        {
+          "name": "来水与库存复核 0.05",
+          "value": 1.0658141036401503e-14,
+          "limit": 1e-8,
+          "unit": "m³",
+          "pass": true
+        },
+        {
+          "name": "未经送电发生抽排 0.05",
+          "value": 0,
+          "limit": 0,
+          "unit": "m³",
+          "pass": true
+        },
+        {
+          "name": "隔离后冷却 0.05",
+          "value": 6.750155989720952e-14,
+          "limit": 1e-9,
+          "unit": "°C",
+          "pass": true
+        },
+        {
+          "name": "污物平衡 0.05",
+          "value": 1.1102230246251565e-16,
+          "limit": 1e-8,
+          "unit": "kg",
+          "pass": true
+        },
+        {
+          "name": "来水与库存复核 0.025",
+          "value": 2.0961010704922955e-13,
+          "limit": 1e-8,
+          "unit": "m³",
+          "pass": true
+        },
+        {
+          "name": "未经送电发生抽排 0.025",
+          "value": 0,
+          "limit": 0,
+          "unit": "m³",
+          "pass": true
+        },
+        {
+          "name": "隔离后冷却 0.025",
+          "value": 7.105427357601002e-15,
+          "limit": 1e-9,
+          "unit": "°C",
+          "pass": true
+        },
+        {
+          "name": "污物平衡 0.025",
+          "value": 5.273559366969494e-16,
+          "limit": 1e-8,
+          "unit": "kg",
+          "pass": true
+        },
+        {
+          "name": "来水与库存复核 0.0125",
+          "value": 3.375077994860476e-13,
+          "limit": 1e-8,
+          "unit": "m³",
+          "pass": true
+        },
+        {
+          "name": "未经送电发生抽排 0.0125",
+          "value": 0,
+          "limit": 0,
+          "unit": "m³",
+          "pass": true
+        },
+        {
+          "name": "隔离后冷却 0.0125",
+          "value": 1.0658141036401503e-13,
+          "limit": 1e-9,
+          "unit": "°C",
+          "pass": true
+        },
+        {
+          "name": "污物平衡 0.0125",
+          "value": 7.216449660063518e-16,
+          "limit": 1e-8,
+          "unit": "kg",
+          "pass": true
+        },
+        {
+          "name": "未出现边界溢流",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "0.05 → 0.0125 s 溢流差",
+          "value": 3.304023721284466e-13,
+          "limit": 0.004,
+          "unit": "m³",
+          "pass": true
+        }
+      ],
+      "data": {
+        "runs": [
+          {
+            "h": 0.1,
+            "well": 1.88,
+            "overflow": 8.261071976021196,
+            "peak": 3.9257486150745535e-13
+          },
+          {
+            "h": 0.05,
+            "well": 1.88,
+            "overflow": 8.261071976021572,
+            "peak": 1.616484723854228e-13
+          },
+          {
+            "h": 0.025,
+            "well": 1.88,
+            "overflow": 8.261071976021366,
+            "peak": 6.52811138479592e-13
+          },
+          {
+            "h": 0.0125,
+            "well": 1.88,
+            "overflow": 8.261071976021242,
+            "peak": 9.396927680427325e-13
+          }
+        ]
+      },
+      "ms": 63.43919999996433
+    },
+    {
+      "stage": 10,
+      "title": "泵站 · 带负载运行的时间步敏感性",
+      "checks": [
+        {
+          "name": "相对细步长的液位差",
+          "value": 2.240309733281265e-7,
+          "limit": 0.00002,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "相对细步长的累计外排差",
+          "value": 0.000011212758897372055,
+          "limit": 0.001,
+          "unit": "m³",
+          "pass": true
+        },
+        {
+          "name": "相对细步长的端口能量差",
+          "value": 0.0004312818069536206,
+          "limit": 0.02,
+          "unit": "Wh",
+          "pass": true
+        },
+        {
+          "name": "各步长水量账",
+          "value": 7.034373084024992e-13,
+          "limit": 1e-8,
+          "unit": "m³",
+          "pass": true
+        }
+      ],
+      "data": {
+        "runs": [
+          {
+            "h": 0.2,
+            "fore": 1.1111873173278286,
+            "well": 1.1103302552062317,
+            "water": 11.993830695110832,
+            "delivery": 237.89971868690589,
+            "peak": 1.438849039914203e-13
+          },
+          {
+            "h": 0.1,
+            "fore": 1.111202486304665,
+            "well": 1.1103454279456242,
+            "water": 11.993057032141051,
+            "delivery": 237.89008875616895,
+            "peak": 3.4994229736184934e-13
+          },
+          {
+            "h": 0.05,
+            "fore": 1.111198830250967,
+            "well": 1.1103417398009134,
+            "water": 11.99324387597174,
+            "delivery": 237.89144083294855,
+            "peak": 4.0323300254385686e-13
+          },
+          {
+            "h": 0.025,
+            "fore": 1.1111995384624185,
+            "well": 1.1103424396316797,
+            "water": 11.99320785775623,
+            "delivery": 237.89086279210397,
+            "peak": 3.1441516057384433e-13
+          },
+          {
+            "h": 0.0125,
+            "fore": 1.111199243877185,
+            "well": 1.1103421388954542,
+            "water": 11.993222955414911,
+            "delivery": 237.8909020106961,
+            "peak": 3.126388037344441e-13
+          },
+          {
+            "h": 0.00625,
+            "fore": 1.1111990542819403,
+            "well": 1.1103419460968351,
+            "water": 11.993232663212842,
+            "delivery": 237.8910095511416,
+            "peak": 7.034373084024992e-13
+          }
+        ]
+      },
+      "ms": 75.789300000004
+    },
+    {
+      "stage": 10,
+      "title": "泵站 · 功率限幅、停转和电源守恒",
+      "checks": [
+        {
+          "name": "随转速爬升后才排水",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "功率超限",
+          "value": 0,
+          "limit": 0.000002,
+          "unit": "W",
+          "pass": true
+        },
+        {
+          "name": "端口功率闭合",
+          "value": 9.094947017729282e-13,
+          "limit": 1e-7,
+          "unit": "W",
+          "pass": true
+        },
+        {
+          "name": "端口与电阻热",
+          "value": 7.44648787076585e-12,
+          "limit": 1e-7,
+          "unit": "Wh",
+          "pass": true
+        },
+        {
+          "name": "放电保护余量",
+          "value": 0,
+          "limit": 1e-7,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "耗尽后仍排水",
+          "value": 0,
+          "limit": 1e-9,
+          "unit": "m³/s",
+          "pass": true
+        },
+        {
+          "name": "轴能与水力功",
+          "value": 0,
+          "limit": 1e-7,
+          "unit": "Wh",
+          "pass": true
+        }
+      ],
+      "data": {},
+      "ms": 4.651000000012573
+    },
+    {
+      "stage": 10,
+      "title": "泵站 · 观测选路、复位许可与连续稳态",
+      "checks": [
+        {
+          "name": "按测量与余量选路 0.031",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "操作员可指定路径 0.031",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "延迟派车未抬高预计液位 0.031",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "按测量与余量选路 0.042",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "操作员可指定路径 0.042",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "延迟派车未抬高预计液位 0.042",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "收到主泵触板前越权",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "复位后未接管",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "稳态积分窗口",
+          "value": 8.881784197001252e-16,
+          "limit": 1e-8,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "旧样本重复计时",
+          "value": 8.881784197001252e-16,
+          "limit": 1e-8,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "流量突变未清空窗口",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {},
+      "ms": 4.568900000012945
+    },
+    {
+      "stage": 10,
+      "title": "泵站 · 带载反转的接触条件、温升与机械功",
+      "checks": [
+        {
+          "name": "手掌未接触时产生行程",
+          "value": 0,
+          "limit": 0,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "缺电时产生行程",
+          "value": 0,
+          "limit": 0,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "高水头差仍然反转",
+          "value": 0,
+          "limit": 0,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "堵转升温解析解",
+          "value": 1.4210854715202004e-14,
+          "limit": 1e-9,
+          "unit": "°C",
+          "pass": true
+        },
+        {
+          "name": "接触中断仍在移动",
+          "value": 0,
+          "limit": 0,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "反转稳态行程",
+          "value": 0,
+          "limit": 1e-10,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "未退出卡槽",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "反转克服阻力做功",
+          "value": 1.4210854715202004e-14,
+          "limit": 1e-9,
+          "unit": "J",
+          "pass": true
+        },
+        {
+          "name": "热平衡",
+          "value": 2.2737367544323206e-12,
+          "limit": 1e-8,
+          "unit": "J",
+          "pass": true
+        },
+        {
+          "name": "堵转热保护未锁定",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "reverse": {
+          "stage": "extract",
+          "mode": "pull",
+          "held": true,
+          "force": 0,
+          "travel": 0.18,
+          "heat": 44.1185882420325,
+          "peak": 46.02277614287086,
+          "work": 64.15856279999998,
+          "input": 2073.422645815778,
+          "free": true,
+          "tripped": false
+        },
+        "stall": {
+          "stage": "extract",
+          "mode": "pull",
+          "held": true,
+          "force": 0,
+          "travel": 0,
+          "heat": 60.37451848183646,
+          "peak": 67.05565098115784,
+          "work": 0,
+          "input": 3999,
+          "free": false,
+          "tripped": true
+        }
+      },
+      "ms": 1.4050999999744818
+    },
+    {
+      "stage": 10,
+      "title": "泵站 · 复算存档、未授权动作与输入边界",
+      "checks": [
+        {
+          "name": "前置条件未满足仍执行 west",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "前置条件未满足仍执行 clear",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "前置条件未满足仍执行 pauseAux",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "前置条件未满足仍执行 pull",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "前置条件未满足仍执行 unload",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "在已结束时仍推进",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "异常存档未拒绝 0",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "异常存档未拒绝 1",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "异常存档未拒绝 2",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "异常存档未拒绝 3",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "异常存档未拒绝 4",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "干预后复算记录分歧",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "分批回放遗漏",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "回看早期帧包含未来操作",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "时间索引错误",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "错误操作推进了时间",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {},
+      "ms": 602.009400000039
     }
   ]
 }

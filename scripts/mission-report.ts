@@ -7,7 +7,7 @@ const dir='reports/missions/'
 const read=(f:string)=>readFileSync(dir+f,'utf8')
 type Card={key:string;r:ReturnType<typeof workRecord>;recipe:Recipe;data:(number|null)[][];brief:string;name:string;kind:string;digits:number;note:string}
 const cards:Card[]=[]
-const lines=['# 长程任务记录','','[打开离线曲线与节点记录](index.html) · [验收明细](../stage-10.md) · [回访定位对照](revisit.md) · [假设与限制](../../MISSIONS.md)','',
+const lines=['# 单项作业记录','','[打开离线曲线与节点记录](index.html) · [验收明细](../stage-10.md) · [回访定位对照](revisit.md) · [假设与限制](../../MISSIONS.md)','',
  '| 平台 | 任务 | 节点 | 仿真秒数 | 水平航程 m | 正向耗电 Wh | 有效样本 | 下载 |','|---|---|---:|---:|---:|---:|---:|---|']
 for(const plan of plans){
  for(const suffix of plan.platform==='quadruped'?['','-double','-alternate']:plan.platform==='ugv'?['','-double','-revisit']:['','-double']){

@@ -29,7 +29,7 @@ export function setupOperation(lab:Lab,a:Actions){
  const plan=lab.rig.mission?.plan,link=forPlatform(lab.def.id)
  const entry=el('operationEntry'),box=el('missionDeck')
  entry.hidden=!plan&&!link
- entry.innerHTML=icon(plan?'ArrowUpFromLine':'Waypoints',14)+(plan?'外场实验':'长程任务')+icon('ArrowUpRight',12)
+ entry.innerHTML=icon(plan?'ArrowUpFromLine':'Waypoints',14)+(plan?'外场实验':'单项作业')+icon('ArrowUpRight',12)
  entry.onclick=()=>{const id=plan?.platform??link?.id;if(id)a.open(id)}
  box.hidden=!plan
  el('workspace').classList.toggle('inMission',!!plan)
