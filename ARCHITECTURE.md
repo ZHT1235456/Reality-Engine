@@ -115,3 +115,5 @@ src/hydro/maneuver.ts 和 math/least-squares.ts 为另一路面向外部实船�
 有限快门在单独的 Worker 恢复实验和操作记录，在曝光时段通过 World.onDrift 收集每个活动刚体的运动段。复算末态通过核对后，LongExposure 才把采样绑定到 Film.exposurePose。每次绘制后恢复观察姿态。摄影历史缓冲采用 RGBA32F，精细模式为 RGBA16F。
 
 交互计时分为 `diagnostics/frames.ts` 的步数与帧间隔归并、`view/meter.ts` 的异步 GPU 环形队列、`view/resources-audit.ts` 的逻辑资源估算和 `ui/run-desk.ts` 的前台控制。渲染调用的 ID 与采集序列号联合识别异步结果。帧间隔只使用发生实际绘制的循环起始时间。逐步物理代价按 Worker 批次总时长除以步数。
+
+每次载入实验创建独立的 CadBank，供组件按几何、表面处理和颜色共用资源。`view/instances.ts` 在实时实体绘制期间暂时以更新后的实例矩阵替换重复件。观察相机中的反射、阴影与主视图使用同一份姿态。按局部原点计算实例变换，水下部件保留单件视锥测试。曝光和导出继续使用原始装配。`view/image-audit.ts` 支持独立的同帧回读。

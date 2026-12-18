@@ -67,3 +67,7 @@
 生产版悬停三次测得 22.87、30.12、60.03 FPS，首轮两次未达 RTF 1，第三次实时因子 1.000。其它五平台中的 R-620、H-24、K-12 和 M-140 单次实测为 59.17、49.98、54.16、45.62 FPS。水槽每步平均 24.09 ms，RTF 0.492。不同轮次系统负载与初始编译会干扰结果，尚不能声称持续达到 60 FPS。
 
 耗时使用 [WebGL 异步计时查询](https://developer.mozilla.org/en-US/docs/Web/API/EXT_disjoint_timer_query)，丢弃时钟中断时的在途样本。绘制计数来自 [Three.js 渲染器信息](https://threejs.org/docs/pages/WebGLRenderer.html)。采样过程中不查询显存驻留量。[JS 堆接口](https://developer.mozilla.org/en-US/docs/Web/API/Performance/memory)为可选非标准读数，可能漏计 Worker 也可能与其它页面共享。环境可能隐藏[图形设备信息](https://developer.mozilla.org/en-US/docs/Web/API/WEBGL_debug_renderer_info)。
+
+### 重复件与反射
+
+[配对记录](reports/frames-pairs.md)含 1590 个帧间隔，另存[水下物体裁剪修正结果](reports/frames-reflection.md)75 个。减少调用后，GPU 时间与帧率的方向因场景而异。CPU 最慢的一轮 H-24 每步 39.89 ms。Q-470 从 475 次绘制到 127，帧率接近 60。M-140 首帧修正后从 1010 次绘制到 487，总三角形数保持 327172。[变换、同帧核对与计时方法](reports/instances.md)。

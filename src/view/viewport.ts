@@ -6,6 +6,7 @@ import {Guidance} from './guidance.ts'
 import {OceanView} from './ocean.ts'
 import {bearing} from './bearing.ts'
 import {buildTerrain} from './terrain.ts'
+import {Instances} from './instances.ts'
 import {Film} from './film.ts'
 import {FieldView} from './fields.ts'
 import {theme,monochrome,spectral} from '../ui/themes.ts'
@@ -15,7 +16,7 @@ import {mesh,primitive,finish,testBall,dispose} from './resources.ts'
 import type {ExposurePoint} from '../experiments/shutter.ts'
 import type {Lab,Frame} from '../experiments/lab.ts'
 import type {V} from '../math/linear.ts'
-import {skinGeometry,CadView,mechanismMotion,gearModel,linkModel} from './cad.ts'
+import {skinGeometry,CadBank,CadView,mechanismMotion,gearModel,linkModel} from './cad.ts'
 
 export type Mode=`sonar:${string}`|`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'particles'|`field:${string}`|`glyph:${string}`
 export class Viewport{
@@ -24,6 +25,8 @@ export class Viewport{
  film:Film;renderer:T.WebGLRenderer;controls:OrbitControls;host:HTMLElement
  lights:(target:V,span:number)=>void;world=new T.Group()
  objects=new Map<string,T.Group>()
+ instances?:Instances
+ useInstances=true
  cad=new Map<string,CadView>();motion?: (f:ExposurePoint)=>void
  explode=0;cut=false;section=false;sectionPlane=new T.Plane();hiddenParts=new Set<string>()
  shells=new Map<string,T.Group>();colliders=new Map<string,T.Group>()
@@ -111,6 +114,7 @@ export class Viewport{
   this.volumeFocus=undefined
   this.focusing=false;this.film.exposure.focus=0
   this.film.exposurePose=undefined;this.film.preparing=false;this.film.exposure.shutter=0
+  this.instances?.dispose();this.instances=undefined
   this.field?.dispose();dispose(this.world);this.world=new T.Group();this.scene.add(this.world)
   this.contactArrows=[];this.helpers.clear();this.objects.clear();this.shells.clear();this.colliders.clear();this.paths.clear();this.vectors.clear()
   this.lab=lab;this.primary=lab.rig.primary.id;this.selected='';this.part='';this.section=false;this.renderer.localClippingEnabled=false;this.lastFrame=undefined
@@ -122,6 +126,7 @@ export class Viewport{
   this.camera.near=Math.max(1e-5,span*.0004);this.camera.far=span*60;this.camera.updateProjectionMatrix()
   this.controls.minDistance=span*.025;this.controls.maxDistance=span*(lab.def.id==='aerial'?20:8)
   this.relight()
+  const bank=new CadBank()
   for(const v of lab.rig.visuals){
    if(v.style==='ground')continue
    const b=lab.w.get(v.id),g=new T.Group(),shell=new T.Group(),coll=new T.Group()
@@ -130,7 +135,7 @@ export class Viewport{
    const assembly=lab.rig.assemblies?.[v.id]
    const custom=assembly||['gear','pinion','link'].includes(v.style??'')
    if(assembly){
-    const cad=new CadView(shell,assembly)
+    const cad=new CadView(shell,assembly,bank)
     this.cad.set(v.id,cad)
     for(const entry of cad.entries){
      const m=entry.mesh.material as T.Material
@@ -158,6 +163,12 @@ export class Viewport{
     const line=new T.Line(geometry,new T.LineBasicMaterial({color:v.id===this.primary?theme().chart:theme().compare,transparent:true,opacity:.68}))
     line.frustumCulled=false;this.paths.set(v.id,line);this.world.add(line)
    }
+  }
+  if(this.cad.size&&!lab.def.project){
+   const members=[...this.cad.values()].flatMap(g=>g.entries.map(e=>e.mesh))
+   const anchor=this.objects.get(this.primary)?.position??new T.Vector3()
+   this.instances=new Instances(this.world,members,anchor,Math.min(25,4*this.span))
+   if(this.ocean)this.instances.reflectionY=0
   }
   const grid=lab.rig.grid
   this.field=grid?new FieldView(grid,grid.owner?this.shells.get(grid.owner)!:this.world,this.span):undefined
@@ -437,7 +448,10 @@ export class Viewport{
   const g=this.selectedObject()
   this.boxHelper.visible=!!g&&g.visible&&!!this.objects.get(this.selected)?.visible&&this.mode!=='collision'
   if(g&&this.boxHelper.visible)this.boxHelper.box.setFromObject(g).expandByScalar((this.part?.0015:.006)*this.span)
-  this.film.present(this.scene,this.camera,{playing,solid,span:this.span,distance:dist,changed:true});this.drawAxes()
+  const render=()=>this.film.present(this.scene,this.camera,{playing,solid,span:this.span,distance:dist,changed:true})
+  if(playing&&solid&&this.useInstances&&this.instances&&!this.explode&&!this.cut&&!this.section)this.instances.present(render)
+  else render()
+  this.drawAxes()
   return true
  }
  drawAxes(){

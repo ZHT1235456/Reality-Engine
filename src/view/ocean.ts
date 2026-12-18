@@ -2,6 +2,7 @@ import * as T from 'three'
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js'
 import {type V,dot,sub,tangent,cross,norm2} from '../math/linear.ts'
 import {type Frame,type Ocean} from '../experiments/lab.ts'
+import {WaveSurface} from '../hydro/wave-surface.ts'
 import {WaveGrid} from '../hydro/wavegrid.ts'
 import {waterNormal} from '../hydro/flood.ts'
 import {compressed} from '../hydro/crush.ts'
@@ -126,7 +127,7 @@ function gridMesh(){
 export class OceanView{
  ocean:Ocean;grid:WaveGrid;surface=gridMesh();volumes:ReturnType<typeof ballast>[]
  last?:Frame
- indices=new Int32Array(count)
+ samples=new WaveSurface(half)
  constructor(stage:T.Group,rig:Ocean){
   this.grid=new WaveGrid(rig.spec,rig.wave)
   this.ocean=rig
@@ -135,10 +136,7 @@ export class OceanView{
    const v=ballast();stage.add(v.mesh)
    return v
   })
-  for(let i=0;i<count;i++){
-   const d=Math.abs(i-half)
-   this.indices[i]=Math.sign(i-half)*(d<=64?d:64+Math.round(.56*(d-64)**2))
-  }
+
  }
  dispose(){this.surface.mesh.getRenderTarget().dispose()}
  update(f:Frame,mode:string,assembly:boolean,visible:boolean){
@@ -164,22 +162,7 @@ export class OceanView{
   this.last=f
   const grid=this.grid
   grid.reconstruct(f.wave)
-  const {step:d,incident:l,height,dx,dz}=grid,mask=grid.n-1,c=l.surface.current
-  const X=c[0]*f.time,Z=c[2]*f.time
-  const m=Math.round((b.p[0]-X)/d),r=Math.round((b.p[2]-Z)/d)
-  const ax=l.direction[0]*l.k,az=l.direction[2]*l.k
-  let k=0
-  for(const iz of this.indices){
-   const j=iz+r,z=j*d+Z,phase=z*az-l.frequency*f.time
-   const row=(j&mask)*grid.n
-   for(const ix of this.indices){
-    const i=m+ix,q=row+(i&mask),x=i*d+X
-    const w=phase+x*ax,eta=height[q]+l.amplitude*Math.cos(w)
-    const v=l.amplitude*Math.sin(w),sx=dx[q]-ax*v,sz=dz[q]-az*v
-    const u=1/Math.sqrt(1+sx*sx+sz*sz)
-    a.setXYZ(k,x,-z,eta);normal.setXYZ(k++,-sx*u,sz*u,u)
-   }
-  }
+  this.samples.fill(grid,b.p,f.time,a.array as Float32Array,normal.array as Float32Array)
   a.needsUpdate=true;normal.needsUpdate=true
  }
 }

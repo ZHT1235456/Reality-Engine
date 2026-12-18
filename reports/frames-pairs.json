@@ -1,0 +1,2168 @@
+{
+  "series": "pairs",
+  "sha256": "2c7921a182c8925ebd615d0b79946f61d117bc548ba831632376f3d381cd08e1",
+  "count": 1590,
+  "ngpu": 1590,
+  "results": [
+    {
+      "name": "inst-uav",
+      "summary": {
+        "seconds": 4.006300000011921,
+        "fps": 59.90564860327132,
+        "rtf": 0.9984274767211887,
+        "steps": 1920,
+        "batches": 240,
+        "workerMs": 370.6000002324581,
+        "msPerStep": 0.19302083345440527,
+        "startTick": 240,
+        "endTick": 2160,
+        "frame": {
+          "count": 240,
+          "mean": 16.692916666716336,
+          "min": 8.800000011920929,
+          "median": 16.600000023841858,
+          "p95": 23.599999994039536,
+          "p99": 26.899999976158142,
+          "max": 28.900000005960464
+        },
+        "gpu": {
+          "count": 240,
+          "mean": 5.975930824999997,
+          "min": 4.802967,
+          "median": 5.342395,
+          "p95": 7.2768749999999995,
+          "p99": 10.249322,
+          "max": 10.815311999999999
+        },
+        "main": {
+          "count": 240,
+          "mean": 7.13333333308498,
+          "min": 4.799999982118607,
+          "median": 7,
+          "p95": 9.300000011920929,
+          "p99": 10.299999982118607,
+          "max": 10.5
+        },
+        "render": {
+          "count": 240,
+          "mean": 4.972916667535901,
+          "min": 3.5,
+          "median": 4.800000011920929,
+          "p95": 6.800000011920929,
+          "p99": 7.600000023841858,
+          "max": 8
+        },
+        "calls": {
+          "count": 240,
+          "mean": 127,
+          "min": 127,
+          "median": 127,
+          "p95": 127,
+          "p99": 127,
+          "max": 127
+        },
+        "triangles": {
+          "count": 240,
+          "mean": 181538,
+          "min": 181538,
+          "median": 181538,
+          "p95": 181538,
+          "p99": 181538,
+          "max": 181538
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 240,
+          "mean": 0.5683333334823449,
+          "min": 0.19999998807907104,
+          "median": 0.5999999940395355,
+          "p95": 0.800000011920929,
+          "p99": 1,
+          "max": 1.199999988079071
+        },
+        "gaugesMs": {
+          "count": 240,
+          "mean": 1.2262500004221997,
+          "min": 0.5,
+          "median": 1.2999999821186066,
+          "p95": 1.7000000178813934,
+          "p99": 2,
+          "max": 2.2000000178813934
+        },
+        "timelineMs": {
+          "count": 240,
+          "mean": 0.1779166653752327,
+          "min": 0,
+          "median": 0.19999998807907104,
+          "p95": 0.30000001192092896,
+          "p99": 0.5,
+          "max": 0.9000000059604645
+        },
+        "infoMs": {
+          "count": 240,
+          "mean": 0.09750000002483526,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.20000001788139343,
+          "p99": 0.30000001192092896,
+          "max": 0.4000000059604645
+        },
+        "plotMs": {
+          "count": 240,
+          "mean": 0.002499999850988388,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0.09999999403953552,
+          "max": 0.09999999403953552
+        },
+        "labelsMs": {
+          "count": 240,
+          "mean": 0.09750000002483526,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.20000001788139343,
+          "p99": 0.30000001192092896,
+          "max": 0.4000000059604645
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 2359552,
+          "textures": 24554180,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 60468164
+        },
+        "film": 58060800,
+        "estimatedBytes": 118528964,
+        "geometryCount": 65,
+        "textureCount": 14,
+        "programCount": 33,
+        "jsHeapBytes": 31459706
+      },
+      "config": {
+        "name": "四旋翼悬停",
+        "scene": "uav",
+        "hz": 480,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T02:25:47.188Z",
+        "speed": 1,
+        "params": {
+          "altitude": 0.6,
+          "goalX": 0,
+          "wind": 0,
+          "payload": 0,
+          "shift": 0,
+          "tilt": 0,
+          "noise": 0,
+          "radius": 0.235,
+          "rho": 1.225,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 4000,
+        "scope": "sim",
+        "tracking": false,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "instances": true,
+        "annotations": true,
+        "eye": [
+          0.8200000000000001,
+          1.22,
+          0.267
+        ],
+        "look": [
+          0,
+          0.588,
+          0
+        ],
+        "imported": false
+      },
+      "warmup": 511.69999998807907
+    },
+    {
+      "name": "direct-uav",
+      "summary": {
+        "seconds": 4.0115,
+        "fps": 59.82799451576717,
+        "rtf": 0.9971332419294529,
+        "steps": 1920,
+        "batches": 240,
+        "workerMs": 362.70000010728836,
+        "msPerStep": 0.18890625005587935,
+        "startTick": 234,
+        "endTick": 2154,
+        "frame": {
+          "count": 240,
+          "mean": 16.714583333333334,
+          "min": 8.400000005960464,
+          "median": 16.599999994039536,
+          "p95": 23.80000001192093,
+          "p99": 28,
+          "max": 32.19999998807907
+        },
+        "gpu": {
+          "count": 240,
+          "mean": 5.019203012499999,
+          "min": 4.383228,
+          "median": 4.64625,
+          "p95": 6.167864,
+          "p99": 7.972290999999999,
+          "max": 10.946562
+        },
+        "main": {
+          "count": 240,
+          "mean": 7.415416665499409,
+          "min": 5.0999999940395355,
+          "median": 7.200000017881393,
+          "p95": 9.599999994039536,
+          "p99": 10.800000011920929,
+          "max": 13.400000005960464
+        },
+        "render": {
+          "count": 240,
+          "mean": 5.069999999180436,
+          "min": 3.899999976158142,
+          "median": 4.800000011920929,
+          "p95": 6.9000000059604645,
+          "p99": 8.100000023841858,
+          "max": 10.300000011920929
+        },
+        "calls": {
+          "count": 240,
+          "mean": 475,
+          "min": 475,
+          "median": 475,
+          "p95": 475,
+          "p99": 475,
+          "max": 475
+        },
+        "triangles": {
+          "count": 240,
+          "mean": 181538,
+          "min": 181538,
+          "median": 181538,
+          "p95": 181538,
+          "p99": 181538,
+          "max": 181538
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 240,
+          "mean": 0.5983333326876163,
+          "min": 0.30000001192092896,
+          "median": 0.5999999940395355,
+          "p95": 0.800000011920929,
+          "p99": 0.9000000059604645,
+          "max": 1.0999999940395355
+        },
+        "gaugesMs": {
+          "count": 240,
+          "mean": 1.3904166673620542,
+          "min": 0.30000001192092896,
+          "median": 1.4000000059604645,
+          "p95": 2,
+          "p99": 2.2999999821186066,
+          "max": 2.5
+        },
+        "timelineMs": {
+          "count": 240,
+          "mean": 0.17208333387970925,
+          "min": 0,
+          "median": 0.19999998807907104,
+          "p95": 0.30000001192092896,
+          "p99": 0.30000001192092896,
+          "max": 0.5999999940395355
+        },
+        "infoMs": {
+          "count": 240,
+          "mean": 0.09458333241442839,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.20000001788139343,
+          "p99": 0.20000001788139343,
+          "max": 0.30000001192092896
+        },
+        "plotMs": {
+          "count": 240,
+          "mean": 0.0020833333333333333,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0.09999999403953552,
+          "max": 0.10000002384185791
+        },
+        "labelsMs": {
+          "count": 240,
+          "mean": 0.0779166662444671,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.19999998807907104,
+          "p99": 0.20000001788139343,
+          "max": 0.30000001192092896
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 2359552,
+          "textures": 24554180,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 60468164
+        },
+        "film": 58060800,
+        "estimatedBytes": 118528964,
+        "geometryCount": 65,
+        "textureCount": 14,
+        "programCount": 28,
+        "jsHeapBytes": 29931566
+      },
+      "config": {
+        "name": "四旋翼悬停",
+        "scene": "uav",
+        "hz": 480,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T02:25:54.107Z",
+        "speed": 1,
+        "params": {
+          "altitude": 0.6,
+          "goalX": 0,
+          "wind": 0,
+          "payload": 0,
+          "shift": 0,
+          "tilt": 0,
+          "noise": 0,
+          "radius": 0.235,
+          "rho": 1.225,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 4000,
+        "scope": "sim",
+        "tracking": false,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "instances": false,
+        "annotations": true,
+        "eye": [
+          0.8200000000000001,
+          1.22,
+          0.267
+        ],
+        "look": [
+          0,
+          0.588,
+          0
+        ],
+        "imported": false
+      },
+      "warmup": 506.30000001192093
+    },
+    {
+      "name": "direct-ugv",
+      "summary": {
+        "seconds": 4.00359999999404,
+        "fps": 46.20841242888286,
+        "rtf": 0.9991008092731428,
+        "steps": 960,
+        "batches": 185,
+        "workerMs": 1053.6000001430511,
+        "msPerStep": 1.0975000001490116,
+        "startTick": 116,
+        "endTick": 1076,
+        "frame": {
+          "count": 185,
+          "mean": 21.641081081048863,
+          "min": 13.400000005960464,
+          "median": 19.099999994039536,
+          "p95": 37.5,
+          "p99": 44.599999994039536,
+          "max": 45.900000005960464
+        },
+        "gpu": {
+          "count": 185,
+          "mean": 9.193019243243242,
+          "min": 6.022708,
+          "median": 8.760624,
+          "p95": 12.639790999999999,
+          "p99": 13.980988,
+          "max": 14.204842999999999
+        },
+        "main": {
+          "count": 185,
+          "mean": 12.6978378382889,
+          "min": 8.099999994039536,
+          "median": 12.699999988079071,
+          "p95": 15.799999982118607,
+          "p99": 16.599999994039536,
+          "max": 29.900000005960464
+        },
+        "render": {
+          "count": 185,
+          "mean": 10.35729729726508,
+          "min": 6.800000011920929,
+          "median": 10.300000011920929,
+          "p95": 13.099999994039536,
+          "p99": 13.900000005960464,
+          "max": 20.099999994039536
+        },
+        "calls": {
+          "count": 185,
+          "mean": 959,
+          "min": 959,
+          "median": 959,
+          "p95": 959,
+          "p99": 959,
+          "max": 959
+        },
+        "triangles": {
+          "count": 185,
+          "mean": 578332,
+          "min": 578332,
+          "median": 578332,
+          "p95": 578332,
+          "p99": 578332,
+          "max": 578332
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 185,
+          "mean": 0.7897297290531364,
+          "min": 0.4000000059604645,
+          "median": 0.7999999821186066,
+          "p95": 1,
+          "p99": 2.300000011920929,
+          "max": 4.200000017881393
+        },
+        "gaugesMs": {
+          "count": 185,
+          "mean": 1.18918918967247,
+          "min": 0.30000001192092896,
+          "median": 1.2000000178813934,
+          "p95": 1.7999999821186066,
+          "p99": 3.699999988079071,
+          "max": 4.399999976158142
+        },
+        "timelineMs": {
+          "count": 185,
+          "mean": 0.1983783791194091,
+          "min": 0,
+          "median": 0.19999998807907104,
+          "p95": 0.30000001192092896,
+          "p99": 0.4000000059604645,
+          "max": 0.5
+        },
+        "infoMs": {
+          "count": 185,
+          "mean": 0.07081081093968572,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.19999998807907104,
+          "p99": 0.30000001192092896,
+          "max": 0.4000000059604645
+        },
+        "plotMs": {
+          "count": 185,
+          "mean": 0.004324324066574509,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0.09999999403953552,
+          "max": 0.09999999403953552
+        },
+        "labelsMs": {
+          "count": 185,
+          "mean": 0.15351351257917042,
+          "min": 0,
+          "median": 0.10000002384185791,
+          "p95": 0.29999998211860657,
+          "p99": 0.3999999761581421,
+          "max": 0.4000000059604645
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 3684196,
+          "textures": 23767712,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 61006340
+        },
+        "film": 58060800,
+        "estimatedBytes": 119067140,
+        "geometryCount": 63,
+        "textureCount": 11,
+        "programCount": 20,
+        "jsHeapBytes": 31231432
+      },
+      "config": {
+        "name": "四驱无人车",
+        "scene": "ugv",
+        "hz": 240,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T02:26:07.591Z",
+        "speed": 1,
+        "params": {
+          "target": 3,
+          "steer": 0,
+          "brake": 0,
+          "auto": 1,
+          "throttle": 0,
+          "grip": 1,
+          "initial": 0,
+          "lateral": 0,
+          "bump": 44,
+          "width": 0.56,
+          "at": 1.7,
+          "single": 0,
+          "grade": 0,
+          "bank": 0,
+          "soil": 0,
+          "wall": 0,
+          "payload": 0,
+          "shift": -0.055,
+          "spring": 3800,
+          "damping": 105,
+          "tab": 3.5,
+          "rolling": 0.018,
+          "drop": 0,
+          "roll": 0,
+          "wind": 0,
+          "rho": 1.225,
+          "noise": 0,
+          "seed": 43,
+          "rate": 480,
+          "refine": 1,
+          "iter": 10,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 4000,
+        "scope": "sim",
+        "tracking": true,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "instances": false,
+        "annotations": true,
+        "eye": [
+          1.3052529447446246,
+          1.0516953785155332,
+          1.56
+        ],
+        "look": [
+          -0.0047470552553754795,
+          0.23169537851553287,
+          -3.097606452370823e-18
+        ],
+        "imported": false
+      },
+      "warmup": 509.59999999403954
+    },
+    {
+      "name": "inst-ugv",
+      "summary": {
+        "seconds": 4.028599999994039,
+        "fps": 52.37551506734652,
+        "rtf": 1.0001406609424188,
+        "steps": 967,
+        "batches": 211,
+        "workerMs": 943.3000002205372,
+        "msPerStep": 0.9754912101556744,
+        "startTick": 116,
+        "endTick": 1083,
+        "frame": {
+          "count": 211,
+          "mean": 19.092890995232416,
+          "min": 10.5,
+          "median": 16.899999976158142,
+          "p95": 34.599999994039536,
+          "p99": 38.79999998211861,
+          "max": 40
+        },
+        "gpu": {
+          "count": 211,
+          "mean": 9.102181009478675,
+          "min": 5.2173419999999995,
+          "median": 8.48302,
+          "p95": 13.381978,
+          "p99": 15.527291,
+          "max": 20.113802
+        },
+        "main": {
+          "count": 211,
+          "mean": 9.871090048438566,
+          "min": 6.4000000059604645,
+          "median": 10,
+          "p95": 12,
+          "p99": 13,
+          "max": 13.699999988079071
+        },
+        "render": {
+          "count": 211,
+          "mean": 7.646919430855891,
+          "min": 4.799999982118607,
+          "median": 7.799999982118607,
+          "p95": 9.5,
+          "p99": 10.699999988079071,
+          "max": 11.199999988079071
+        },
+        "calls": {
+          "count": 211,
+          "mean": 125,
+          "min": 125,
+          "median": 125,
+          "p95": 125,
+          "p99": 125,
+          "max": 125
+        },
+        "triangles": {
+          "count": 211,
+          "mean": 578332,
+          "min": 578332,
+          "median": 578332,
+          "p95": 578332,
+          "p99": 578332,
+          "max": 578332
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 211,
+          "mean": 0.7454976319419264,
+          "min": 0.3999999761581421,
+          "median": 0.7000000178813934,
+          "p95": 1,
+          "p99": 1.199999988079071,
+          "max": 1.4000000059604645
+        },
+        "gaugesMs": {
+          "count": 211,
+          "mean": 1.1568720373214703,
+          "min": 0.4000000059604645,
+          "median": 1.199999988079071,
+          "p95": 1.699999988079071,
+          "p99": 1.9000000059604645,
+          "max": 2.300000011920929
+        },
+        "timelineMs": {
+          "count": 211,
+          "mean": 0.1658767783811307,
+          "min": 0,
+          "median": 0.19999998807907104,
+          "p95": 0.29999998211860657,
+          "p99": 0.3999999761581421,
+          "max": 0.5
+        },
+        "infoMs": {
+          "count": 211,
+          "mean": 0.07772511794668803,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.19999998807907104,
+          "p99": 0.30000001192092896,
+          "max": 0.4000000059604645
+        },
+        "plotMs": {
+          "count": 211,
+          "mean": 0.0014218010043645921,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0.09999999403953552,
+          "max": 0.10000002384185791
+        },
+        "labelsMs": {
+          "count": 211,
+          "mean": 0.14597156417878318,
+          "min": 0,
+          "median": 0.10000002384185791,
+          "p95": 0.30000001192092896,
+          "p99": 0.4000000059604645,
+          "max": 1
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 3684196,
+          "textures": 23767712,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 61006340
+        },
+        "film": 58060800,
+        "estimatedBytes": 119067140,
+        "geometryCount": 63,
+        "textureCount": 11,
+        "programCount": 26,
+        "jsHeapBytes": 46219736
+      },
+      "config": {
+        "name": "四驱无人车",
+        "scene": "ugv",
+        "hz": 240,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T02:26:15.325Z",
+        "speed": 1,
+        "params": {
+          "target": 3,
+          "steer": 0,
+          "brake": 0,
+          "auto": 1,
+          "throttle": 0,
+          "grip": 1,
+          "initial": 0,
+          "lateral": 0,
+          "bump": 44,
+          "width": 0.56,
+          "at": 1.7,
+          "single": 0,
+          "grade": 0,
+          "bank": 0,
+          "soil": 0,
+          "wall": 0,
+          "payload": 0,
+          "shift": -0.055,
+          "spring": 3800,
+          "damping": 105,
+          "tab": 3.5,
+          "rolling": 0.018,
+          "drop": 0,
+          "roll": 0,
+          "wind": 0,
+          "rho": 1.225,
+          "noise": 0,
+          "seed": 43,
+          "rate": 480,
+          "refine": 1,
+          "iter": 10,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 4000,
+        "scope": "sim",
+        "tracking": true,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "instances": true,
+        "annotations": true,
+        "eye": [
+          1.3052529447446246,
+          1.0516953785155332,
+          1.56
+        ],
+        "look": [
+          -0.0047470552553754795,
+          0.23169537851553287,
+          -3.097606452370823e-18
+        ],
+        "imported": false
+      },
+      "warmup": 522.3000000119209
+    },
+    {
+      "name": "inst-usv",
+      "summary": {
+        "seconds": 4.004,
+        "fps": 40.209790209790214,
+        "rtf": 1.0198135198135199,
+        "steps": 490,
+        "batches": 161,
+        "workerMs": 1099.8000002205372,
+        "msPerStep": 2.2444897963684434,
+        "startTick": 5,
+        "endTick": 495,
+        "frame": {
+          "count": 161,
+          "mean": 24.869565217391305,
+          "min": 15.900000005960464,
+          "median": 21.80000001192093,
+          "p95": 40.10000002384186,
+          "p99": 54.400000005960464,
+          "max": 63.900000005960464
+        },
+        "gpu": {
+          "count": 161,
+          "mean": 13.513060565217394,
+          "min": 9.310832999999999,
+          "median": 12.070205999999999,
+          "p95": 18.170989,
+          "p99": 20.083748999999997,
+          "max": 35.617965999999996
+        },
+        "main": {
+          "count": 161,
+          "mean": 17.181366458812857,
+          "min": 13,
+          "median": 16.700000017881393,
+          "p95": 21.30000001192093,
+          "p99": 23,
+          "max": 27.099999994039536
+        },
+        "render": {
+          "count": 161,
+          "mean": 10.216770186187318,
+          "min": 6.5999999940395355,
+          "median": 9.800000011920929,
+          "p95": 13.799999982118607,
+          "p99": 16.599999994039536,
+          "max": 19.299999982118607
+        },
+        "calls": {
+          "count": 161,
+          "mean": 380,
+          "min": 380,
+          "median": 380,
+          "p95": 380,
+          "p99": 380,
+          "max": 380
+        },
+        "triangles": {
+          "count": 161,
+          "mean": 341764,
+          "min": 341764,
+          "median": 341764,
+          "p95": 341764,
+          "p99": 341764,
+          "max": 341764
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 161,
+          "mean": 6.1596273293036115,
+          "min": 4.5999999940395355,
+          "median": 6.299999982118607,
+          "p95": 7.200000017881393,
+          "p99": 8,
+          "max": 8.300000011920929
+        },
+        "gaugesMs": {
+          "count": 161,
+          "mean": 0.5055900627041455,
+          "min": 0.29999998211860657,
+          "median": 0.5,
+          "p95": 0.7000000178813934,
+          "p99": 0.800000011920929,
+          "max": 1.300000011920929
+        },
+        "timelineMs": {
+          "count": 161,
+          "mean": 0.17018633451521026,
+          "min": 0,
+          "median": 0.19999998807907104,
+          "p95": 0.30000001192092896,
+          "p99": 0.30000001192092896,
+          "max": 0.30000001192092896
+        },
+        "infoMs": {
+          "count": 161,
+          "mean": 0.045962732771168587,
+          "min": 0,
+          "median": 0,
+          "p95": 0.10000002384185791,
+          "p99": 0.20000001788139343,
+          "max": 0.20000001788139343
+        },
+        "plotMs": {
+          "count": 161,
+          "mean": 0.0012422361359092759,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0.09999999403953552,
+          "max": 0.10000002384185791
+        },
+        "labelsMs": {
+          "count": 161,
+          "mean": 0.10683229769238774,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.20000001788139343,
+          "p99": 0.3999999761581421,
+          "max": 0.4000000059604645
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 4233232,
+          "textures": 24466760,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 62254424
+        },
+        "film": 58060800,
+        "estimatedBytes": 120315224,
+        "geometryCount": 129,
+        "textureCount": 14,
+        "programCount": 41,
+        "jsHeapBytes": 43701500
+      },
+      "config": {
+        "name": "双体无人艇",
+        "scene": "usv",
+        "hz": 120,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T02:26:24.003Z",
+        "speed": 1,
+        "params": {
+          "auto": 1,
+          "target": 1,
+          "course": 0,
+          "throttle": 0,
+          "rudder": 0,
+          "voltage": 16,
+          "initial": 0,
+          "yaw": 0,
+          "roll": 0,
+          "pitch": 0,
+          "heave": 0,
+          "wave": 0,
+          "period": 1.7,
+          "waveDir": 180,
+          "stream": 0,
+          "streamDir": 90,
+          "depth": 2,
+          "shoal": 0,
+          "wall": 0,
+          "impactHz": 2880,
+          "payload": 0,
+          "trim": 0,
+          "breach": 0,
+          "discharge": 1,
+          "hole": 15,
+          "wallT": 1.45,
+          "rho": 998.2,
+          "viscosity": 1.004,
+          "grip": 0.48,
+          "g": 9.81,
+          "noise": 0,
+          "added": 1,
+          "panels": 0,
+          "band": 10,
+          "spread": 0
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 4000,
+        "scope": "sim",
+        "tracking": true,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "instances": true,
+        "annotations": true,
+        "eye": [
+          1.765706408980617,
+          1.2076567487314658,
+          2.1600245943763503
+        ],
+        "look": [
+          -0.06429359101938317,
+          0.14765674873146578,
+          0.000024594376350318774
+        ],
+        "imported": false
+      },
+      "warmup": 1202.9000000059605
+    },
+    {
+      "name": "direct-usv",
+      "summary": {
+        "seconds": 4.018800000011921,
+        "fps": 40.55937095638412,
+        "rtf": 0.995321986659733,
+        "steps": 480,
+        "batches": 163,
+        "workerMs": 1030.7000000476837,
+        "msPerStep": 2.147291666766008,
+        "startTick": 58,
+        "endTick": 538,
+        "frame": {
+          "count": 163,
+          "mean": 24.655214723999514,
+          "min": 17.599999994039536,
+          "median": 22.5,
+          "p95": 37,
+          "p99": 39.099999994039536,
+          "max": 39.60000002384186
+        },
+        "gpu": {
+          "count": 163,
+          "mean": 12.17936238650307,
+          "min": 8.549218,
+          "median": 11.963956999999999,
+          "p95": 15.930625,
+          "p99": 17.564999999999998,
+          "max": 18.430311
+        },
+        "main": {
+          "count": 163,
+          "mean": 18.49815950858081,
+          "min": 13.700000017881393,
+          "median": 18.30000001192093,
+          "p95": 21.5,
+          "p99": 23.30000001192093,
+          "max": 29
+        },
+        "render": {
+          "count": 163,
+          "mean": 11.328834354877472,
+          "min": 7.899999976158142,
+          "median": 11,
+          "p95": 14.299999982118607,
+          "p99": 15.300000011920929,
+          "max": 15.5
+        },
+        "calls": {
+          "count": 163,
+          "mean": 1012,
+          "min": 1012,
+          "median": 1012,
+          "p95": 1012,
+          "p99": 1012,
+          "max": 1012
+        },
+        "triangles": {
+          "count": 163,
+          "mean": 327172,
+          "min": 327172,
+          "median": 327172,
+          "p95": 327172,
+          "p99": 327172,
+          "max": 327172
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 163,
+          "mean": 6.356441718120516,
+          "min": 5,
+          "median": 6.399999976158142,
+          "p95": 7.100000023841858,
+          "p99": 7.5999999940395355,
+          "max": 14.400000005960464
+        },
+        "gaugesMs": {
+          "count": 163,
+          "mean": 0.5453987721285206,
+          "min": 0.19999998807907104,
+          "median": 0.5,
+          "p95": 0.800000011920929,
+          "p99": 1.0999999940395355,
+          "max": 1.100000023841858
+        },
+        "timelineMs": {
+          "count": 163,
+          "mean": 0.13742331328567553,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.20000001788139343,
+          "p99": 0.30000001192092896,
+          "max": 0.4000000059604645
+        },
+        "infoMs": {
+          "count": 163,
+          "mean": 0.04969325204568407,
+          "min": 0,
+          "median": 0,
+          "p95": 0.10000002384185791,
+          "p99": 0.20000001788139343,
+          "max": 0.30000001192092896
+        },
+        "plotMs": {
+          "count": 163,
+          "mean": 0.0012269937918961413,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0.09999999403953552,
+          "max": 0.09999999403953552
+        },
+        "labelsMs": {
+          "count": 163,
+          "mean": 0.12576687153131683,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.29999998211860657,
+          "p99": 0.4000000059604645,
+          "max": 0.4000000059604645
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 4233232,
+          "textures": 24466760,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 62254424
+        },
+        "film": 58060800,
+        "estimatedBytes": 120315224,
+        "geometryCount": 129,
+        "textureCount": 14,
+        "programCount": 29,
+        "jsHeapBytes": 41561303
+      },
+      "config": {
+        "name": "双体无人艇",
+        "scene": "usv",
+        "hz": 120,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T02:26:32.039Z",
+        "speed": 1,
+        "params": {
+          "auto": 1,
+          "target": 1,
+          "course": 0,
+          "throttle": 0,
+          "rudder": 0,
+          "voltage": 16,
+          "initial": 0,
+          "yaw": 0,
+          "roll": 0,
+          "pitch": 0,
+          "heave": 0,
+          "wave": 0,
+          "period": 1.7,
+          "waveDir": 180,
+          "stream": 0,
+          "streamDir": 90,
+          "depth": 2,
+          "shoal": 0,
+          "wall": 0,
+          "impactHz": 2880,
+          "payload": 0,
+          "trim": 0,
+          "breach": 0,
+          "discharge": 1,
+          "hole": 15,
+          "wallT": 1.45,
+          "rho": 998.2,
+          "viscosity": 1.004,
+          "grip": 0.48,
+          "g": 9.81,
+          "noise": 0,
+          "added": 1,
+          "panels": 0,
+          "band": 10,
+          "spread": 0
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 4000,
+        "scope": "sim",
+        "tracking": true,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "instances": false,
+        "annotations": true,
+        "eye": [
+          1.765706408980617,
+          1.2076567487314658,
+          2.1600245943763503
+        ],
+        "look": [
+          -0.06429359101938317,
+          0.14765674873146578,
+          0.000024594376350318774
+        ],
+        "imported": false
+      },
+      "warmup": 504.2999999821186
+    },
+    {
+      "name": "direct-humanoid",
+      "summary": {
+        "seconds": 4.002800000011921,
+        "fps": 17.48775856894962,
+        "rtf": 0.07286566070395675,
+        "steps": 70,
+        "batches": 70,
+        "workerMs": 2792.0000000596046,
+        "msPerStep": 39.88571428656578,
+        "startTick": 22,
+        "endTick": 92,
+        "frame": {
+          "count": 70,
+          "mean": 57.18285714302744,
+          "min": 21.900000005960464,
+          "median": 50.400000005960464,
+          "p95": 99.5,
+          "p99": 183.10000002384186,
+          "max": 183.10000002384186
+        },
+        "gpu": {
+          "count": 70,
+          "mean": 10.965371585714285,
+          "min": 4.665833,
+          "median": 10.735778,
+          "p95": 16.349217,
+          "p99": 21.918488999999997,
+          "max": 21.918488999999997
+        },
+        "main": {
+          "count": 70,
+          "mean": 19.18285714473043,
+          "min": 11.400000005960464,
+          "median": 18.19999998807907,
+          "p95": 27.5,
+          "p99": 40.20000001788139,
+          "max": 40.20000001788139
+        },
+        "render": {
+          "count": 70,
+          "mean": 17.5628571420908,
+          "min": 9.900000005960464,
+          "median": 16.899999976158142,
+          "p95": 25.099999994039536,
+          "p99": 39.30000001192093,
+          "max": 39.30000001192093
+        },
+        "calls": {
+          "count": 70,
+          "mean": 1002,
+          "min": 1002,
+          "median": 1002,
+          "p95": 1002,
+          "p99": 1002,
+          "max": 1002
+        },
+        "triangles": {
+          "count": 70,
+          "mean": 282592,
+          "min": 282592,
+          "median": 282592,
+          "p95": 282592,
+          "p99": 282592,
+          "max": 282592
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 70,
+          "mean": 0.6800000003405979,
+          "min": 0.4000000059604645,
+          "median": 0.5999999940395355,
+          "p95": 1.5,
+          "p99": 2.0999999940395355,
+          "max": 2.0999999940395355
+        },
+        "gaugesMs": {
+          "count": 70,
+          "mean": 0.5971428568874086,
+          "min": 0.19999998807907104,
+          "median": 0.4000000059604645,
+          "p95": 1.7999999821186066,
+          "p99": 3.699999988079071,
+          "max": 3.699999988079071
+        },
+        "timelineMs": {
+          "count": 70,
+          "mean": 0.18142857253551484,
+          "min": 0,
+          "median": 0.19999998807907104,
+          "p95": 0.30000001192092896,
+          "p99": 0.5999999940395355,
+          "max": 0.5999999940395355
+        },
+        "infoMs": {
+          "count": 70,
+          "mean": 0.07285714362348829,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.20000001788139343,
+          "p99": 0.6000000238418579,
+          "max": 0.6000000238418579
+        },
+        "plotMs": {
+          "count": 70,
+          "mean": 0.001428571343421936,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0.09999999403953552,
+          "max": 0.09999999403953552
+        },
+        "labelsMs": {
+          "count": 70,
+          "mean": 0.2657142873321261,
+          "min": 0.09999999403953552,
+          "median": 0.19999998807907104,
+          "p95": 0.9000000059604645,
+          "p99": 2.7000000178813934,
+          "max": 2.7000000178813934
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 6202012,
+          "textures": 23767712,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 63524156
+        },
+        "film": 58060800,
+        "estimatedBytes": 121584956,
+        "geometryCount": 188,
+        "textureCount": 11,
+        "programCount": 20,
+        "jsHeapBytes": 57052773
+      },
+      "config": {
+        "name": "人形机器人",
+        "scene": "humanoid",
+        "hz": 240,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T02:29:23.319Z",
+        "speed": 1,
+        "params": {
+          "target": 0.26,
+          "gait": 1,
+          "grip": 0.86,
+          "mu": 0.65,
+          "lift": 48,
+          "gain": 1,
+          "balance": 1,
+          "cut": 52,
+          "payload": 0,
+          "push": 3,
+          "shaft": 1,
+          "drop": 0,
+          "start": 0,
+          "grade": 0,
+          "wind": 0,
+          "bump": 0,
+          "at": 0.9,
+          "width": 0.49,
+          "stones": 0,
+          "rise": 0,
+          "tread": 0.3,
+          "firstStep": 0.49,
+          "stairs": 3,
+          "noise": 0,
+          "delay": 0,
+          "dropout": 0,
+          "seed": 193,
+          "rate": 960,
+          "iter": 10,
+          "refine": 1,
+          "self": 1,
+          "horizon": 10,
+          "optimizer": 40,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 4000,
+        "scope": "sim",
+        "tracking": true,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "instances": false,
+        "annotations": true,
+        "eye": [
+          2.424867064936263,
+          1.5222045734227367,
+          2.71
+        ],
+        "look": [
+          0.004867064936262883,
+          0.7792045734227366,
+          9.423004245579e-19
+        ],
+        "imported": false
+      },
+      "warmup": 524.5999999940395
+    },
+    {
+      "name": "inst-humanoid",
+      "summary": {
+        "seconds": 4.012799999982119,
+        "fps": 29.156698564723225,
+        "rtf": 0.3613437001610998,
+        "steps": 348,
+        "batches": 117,
+        "workerMs": 2586.400000035763,
+        "msPerStep": 7.432183908148744,
+        "startTick": 42,
+        "endTick": 390,
+        "frame": {
+          "count": 117,
+          "mean": 34.297435897283066,
+          "min": 19.399999976158142,
+          "median": 33.400000005960464,
+          "p95": 50.599999994039536,
+          "p99": 59.60000002384186,
+          "max": 62.30000001192093
+        },
+        "gpu": {
+          "count": 117,
+          "mean": 10.7870292991453,
+          "min": 6.3177069999999995,
+          "median": 10.638384,
+          "p95": 15.097187,
+          "p99": 16.441717,
+          "max": 16.551769999999998
+        },
+        "main": {
+          "count": 117,
+          "mean": 13.123931622148579,
+          "min": 10.399999976158142,
+          "median": 13,
+          "p95": 15.5,
+          "p99": 16.099999994039536,
+          "max": 17.099999994039536
+        },
+        "render": {
+          "count": 117,
+          "mean": 11.514529912899702,
+          "min": 9.299999982118607,
+          "median": 11.5,
+          "p95": 13.400000005960464,
+          "p99": 14.799999982118607,
+          "max": 15.400000005960464
+        },
+        "calls": {
+          "count": 117,
+          "mean": 370,
+          "min": 370,
+          "median": 370,
+          "p95": 370,
+          "p99": 370,
+          "max": 370
+        },
+        "triangles": {
+          "count": 117,
+          "mean": 282592,
+          "min": 282592,
+          "median": 282592,
+          "p95": 282592,
+          "p99": 282592,
+          "max": 282592
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 117,
+          "mean": 0.547863247557583,
+          "min": 0.29999998211860657,
+          "median": 0.5,
+          "p95": 0.9000000059604645,
+          "p99": 1.0999999940395355,
+          "max": 1.100000023841858
+        },
+        "gaugesMs": {
+          "count": 117,
+          "mean": 0.7598290586064005,
+          "min": 0.29999998211860657,
+          "median": 0.6000000238418579,
+          "p95": 1.5,
+          "p99": 2.199999988079071,
+          "max": 2.199999988079071
+        },
+        "timelineMs": {
+          "count": 117,
+          "mean": 0.14358974369163188,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.20000001788139343,
+          "p99": 0.9000000059604645,
+          "max": 1.199999988079071
+        },
+        "infoMs": {
+          "count": 117,
+          "mean": 0.07350427523637429,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.20000001788139343,
+          "p99": 0.4000000059604645,
+          "max": 0.7000000178813934
+        },
+        "plotMs": {
+          "count": 117,
+          "mean": 0.0025641026659908458,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0.09999999403953552,
+          "max": 0.10000002384185791
+        },
+        "labelsMs": {
+          "count": 117,
+          "mean": 0.19914529822830462,
+          "min": 0,
+          "median": 0.19999998807907104,
+          "p95": 0.30000001192092896,
+          "p99": 0.30000001192092896,
+          "max": 0.4000000059604645
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 6202012,
+          "textures": 23767712,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 63524156
+        },
+        "film": 58060800,
+        "estimatedBytes": 121584956,
+        "geometryCount": 188,
+        "textureCount": 11,
+        "programCount": 26,
+        "jsHeapBytes": 88263380
+      },
+      "config": {
+        "name": "人形机器人",
+        "scene": "humanoid",
+        "hz": 240,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T02:29:31.997Z",
+        "speed": 1,
+        "params": {
+          "target": 0.26,
+          "gait": 1,
+          "grip": 0.86,
+          "mu": 0.65,
+          "lift": 48,
+          "gain": 1,
+          "balance": 1,
+          "cut": 52,
+          "payload": 0,
+          "push": 3,
+          "shaft": 1,
+          "drop": 0,
+          "start": 0,
+          "grade": 0,
+          "wind": 0,
+          "bump": 0,
+          "at": 0.9,
+          "width": 0.49,
+          "stones": 0,
+          "rise": 0,
+          "tread": 0.3,
+          "firstStep": 0.49,
+          "stairs": 3,
+          "noise": 0,
+          "delay": 0,
+          "dropout": 0,
+          "seed": 193,
+          "rate": 960,
+          "iter": 10,
+          "refine": 1,
+          "self": 1,
+          "horizon": 10,
+          "optimizer": 40,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 4000,
+        "scope": "sim",
+        "tracking": true,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "instances": true,
+        "annotations": true,
+        "eye": [
+          2.424867064936263,
+          1.5222045734227367,
+          2.71
+        ],
+        "look": [
+          0.004867064936262883,
+          0.7792045734227366,
+          9.423004245579e-19
+        ],
+        "imported": false
+      },
+      "warmup": 529.4000000059605
+    },
+    {
+      "name": "inst-quadruped",
+      "summary": {
+        "seconds": 4.00059999999404,
+        "fps": 24.746288056828348,
+        "rtf": 0.2760002666270839,
+        "steps": 265,
+        "batches": 99,
+        "workerMs": 2288.0999998748302,
+        "msPerStep": 8.63433962216917,
+        "startTick": 97,
+        "endTick": 362,
+        "frame": {
+          "count": 99,
+          "mean": 40.410101010040805,
+          "min": 16.400000005960464,
+          "median": 33.400000005960464,
+          "p95": 87.09999999403954,
+          "p99": 150.60000002384186,
+          "max": 150.60000002384186
+        },
+        "gpu": {
+          "count": 99,
+          "mean": 9.61421312121212,
+          "min": 5.955519,
+          "median": 9.028958,
+          "p95": 15.568593,
+          "p99": 17.370884999999998,
+          "max": 17.370884999999998
+        },
+        "main": {
+          "count": 99,
+          "mean": 10.71616161682389,
+          "min": 8.5,
+          "median": 10.5,
+          "p95": 13.099999994039536,
+          "p99": 20.30000001192093,
+          "max": 20.30000001192093
+        },
+        "render": {
+          "count": 99,
+          "mean": 9.059595960559268,
+          "min": 7.0999999940395355,
+          "median": 8.800000011920929,
+          "p95": 11.100000023841858,
+          "p99": 18.19999998807907,
+          "max": 18.19999998807907
+        },
+        "calls": {
+          "count": 99,
+          "mean": 136,
+          "min": 136,
+          "median": 136,
+          "p95": 136,
+          "p99": 136,
+          "max": 136
+        },
+        "triangles": {
+          "count": 99,
+          "mean": 199540,
+          "min": 199540,
+          "median": 199540,
+          "p95": 199540,
+          "p99": 199540,
+          "max": 199540
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 99,
+          "mean": 0.5353535350525018,
+          "min": 0.29999998211860657,
+          "median": 0.5,
+          "p95": 0.9000000059604645,
+          "p99": 2.9000000059604645,
+          "max": 2.9000000059604645
+        },
+        "gaugesMs": {
+          "count": 99,
+          "mean": 0.8202020194795396,
+          "min": 0.3999999761581421,
+          "median": 0.7999999821186066,
+          "p95": 1.300000011920929,
+          "p99": 2,
+          "max": 2
+        },
+        "timelineMs": {
+          "count": 99,
+          "mean": 0.14343434451806425,
+          "min": 0,
+          "median": 0.10000002384185791,
+          "p95": 0.20000001788139343,
+          "p99": 0.30000001192092896,
+          "max": 0.30000001192092896
+        },
+        "infoMs": {
+          "count": 99,
+          "mean": 0.06666666570335927,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.10000002384185791,
+          "p99": 0.20000001788139343,
+          "max": 0.20000001788139343
+        },
+        "plotMs": {
+          "count": 99,
+          "mean": 0.0030303028496828947,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0.09999999403953552,
+          "max": 0.09999999403953552
+        },
+        "labelsMs": {
+          "count": 99,
+          "mean": 0.18888888937054257,
+          "min": 0.09999999403953552,
+          "median": 0.19999998807907104,
+          "p95": 0.30000001192092896,
+          "p99": 0.4000000059604645,
+          "max": 0.4000000059604645
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 2994244,
+          "textures": 24117236,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 60665912
+        },
+        "film": 58060800,
+        "estimatedBytes": 118726712,
+        "geometryCount": 71,
+        "textureCount": 12,
+        "programCount": 28,
+        "jsHeapBytes": 46997617
+      },
+      "config": {
+        "name": "四足机器人",
+        "scene": "quadruped",
+        "hz": 240,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T02:29:40.987Z",
+        "speed": 1,
+        "params": {
+          "target": 0.52,
+          "gait": 2,
+          "grip": 0.86,
+          "mu": 0.65,
+          "lift": 62,
+          "gain": 1,
+          "balance": 1,
+          "cut": 52,
+          "payload": 0,
+          "push": 2,
+          "shaft": 1,
+          "drop": 0,
+          "start": 0,
+          "grade": 0,
+          "wind": 0,
+          "bump": 0,
+          "at": 0.9,
+          "width": 0.49,
+          "stones": 0,
+          "rise": 0,
+          "tread": 0.3,
+          "firstStep": 0.49,
+          "stairs": 3,
+          "noise": 0,
+          "delay": 0,
+          "dropout": 0,
+          "seed": 193,
+          "rate": 960,
+          "iter": 10,
+          "refine": 1,
+          "self": 1,
+          "horizon": 10,
+          "optimizer": 40,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 4000,
+        "scope": "sim",
+        "tracking": true,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "instances": true,
+        "annotations": true,
+        "eye": [
+          0.942673176773394,
+          0.6325494611974396,
+          1.2199999999999998
+        ],
+        "look": [
+          0.0006731767733941047,
+          0.2125494611974395,
+          5.158334012209242e-19
+        ],
+        "imported": false
+      },
+      "warmup": 560.5999999940395
+    },
+    {
+      "name": "direct-quadruped",
+      "summary": {
+        "seconds": 4.0005,
+        "fps": 25.996750406199226,
+        "rtf": 0.2728825563471233,
+        "steps": 262,
+        "batches": 104,
+        "workerMs": 2250.499999910593,
+        "msPerStep": 8.589694656147302,
+        "startTick": 22,
+        "endTick": 284,
+        "frame": {
+          "count": 104,
+          "mean": 38.46634615384615,
+          "min": 17.69999998807907,
+          "median": 34.30000001192093,
+          "p95": 66.40000000596046,
+          "p99": 78.90000000596046,
+          "max": 100
+        },
+        "gpu": {
+          "count": 104,
+          "mean": 9.640814346153844,
+          "min": 5.004999,
+          "median": 9.488228,
+          "p95": 13.893279999999999,
+          "p99": 15.172550999999999,
+          "max": 16.139582
+        },
+        "main": {
+          "count": 104,
+          "mean": 11.715384615441927,
+          "min": 9.5,
+          "median": 11.299999982118607,
+          "p95": 13.800000011920929,
+          "p99": 17,
+          "max": 43.30000001192093
+        },
+        "render": {
+          "count": 104,
+          "mean": 10.301923075547585,
+          "min": 8.099999994039536,
+          "median": 9.900000005960464,
+          "p95": 12.799999982118607,
+          "p99": 13.5,
+          "max": 42
+        },
+        "calls": {
+          "count": 104,
+          "mean": 621,
+          "min": 621,
+          "median": 621,
+          "p95": 621,
+          "p99": 621,
+          "max": 621
+        },
+        "triangles": {
+          "count": 104,
+          "mean": 199540,
+          "min": 199540,
+          "median": 199540,
+          "p95": 199540,
+          "p99": 199540,
+          "max": 199540
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 104,
+          "mean": 0.5009615381176655,
+          "min": 0.29999998211860657,
+          "median": 0.5,
+          "p95": 0.800000011920929,
+          "p99": 1.100000023841858,
+          "max": 1.5
+        },
+        "gaugesMs": {
+          "count": 104,
+          "mean": 0.5971153831252685,
+          "min": 0.29999998211860657,
+          "median": 0.5999999940395355,
+          "p95": 1,
+          "p99": 1.199999988079071,
+          "max": 1.300000011920929
+        },
+        "timelineMs": {
+          "count": 104,
+          "mean": 0.17500000246442282,
+          "min": 0,
+          "median": 0.10000002384185791,
+          "p95": 0.29999998211860657,
+          "p99": 0.4000000059604645,
+          "max": 2.5
+        },
+        "infoMs": {
+          "count": 104,
+          "mean": 0.05673076871495981,
+          "min": 0,
+          "median": 0,
+          "p95": 0.19999998807907104,
+          "p99": 0.20000001788139343,
+          "max": 0.30000001192092896
+        },
+        "plotMs": {
+          "count": 104,
+          "mean": 0.0019230768084526062,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0.09999999403953552,
+          "max": 0.09999999403953552
+        },
+        "labelsMs": {
+          "count": 104,
+          "mean": 0.18942307537564865,
+          "min": 0.09999999403953552,
+          "median": 0.19999998807907104,
+          "p95": 0.30000001192092896,
+          "p99": 0.30000001192092896,
+          "max": 0.4000000059604645
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 2994244,
+          "textures": 24117236,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 60665912
+        },
+        "film": 58060800,
+        "estimatedBytes": 118726712,
+        "geometryCount": 71,
+        "textureCount": 12,
+        "programCount": 24,
+        "jsHeapBytes": 51406745
+      },
+      "config": {
+        "name": "四足机器人",
+        "scene": "quadruped",
+        "hz": 240,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T02:29:53.925Z",
+        "speed": 1,
+        "params": {
+          "target": 0.52,
+          "gait": 2,
+          "grip": 0.86,
+          "mu": 0.65,
+          "lift": 62,
+          "gain": 1,
+          "balance": 1,
+          "cut": 52,
+          "payload": 0,
+          "push": 2,
+          "shaft": 1,
+          "drop": 0,
+          "start": 0,
+          "grade": 0,
+          "wind": 0,
+          "bump": 0,
+          "at": 0.9,
+          "width": 0.49,
+          "stones": 0,
+          "rise": 0,
+          "tread": 0.3,
+          "firstStep": 0.49,
+          "stairs": 3,
+          "noise": 0,
+          "delay": 0,
+          "dropout": 0,
+          "seed": 193,
+          "rate": 960,
+          "iter": 10,
+          "refine": 1,
+          "self": 1,
+          "horizon": 10,
+          "optimizer": 40,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 4000,
+        "scope": "sim",
+        "tracking": true,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "instances": false,
+        "annotations": true,
+        "eye": [
+          0.942673176773394,
+          0.6325494611974396,
+          1.2199999999999998
+        ],
+        "look": [
+          0.0006731767733941047,
+          0.2125494611974395,
+          5.158334012209242e-19
+        ],
+        "imported": false
+      },
+      "warmup": 548.2000000178814
+    }
+  ]
+}

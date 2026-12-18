@@ -90,8 +90,7 @@ export class Film{
      this.sample(scene,src,span,cameraMode?e.aperture:0)
     }finally{this.exposurePose?.()}
    }else{
-    r.render(scene,src)
-    this.logGeometry()
+    this.scenePass(scene,src)
    }
   }finally{
    r.shadowMap.autoUpdate=auto
@@ -99,6 +98,13 @@ export class Film{
    this.meter.end()
   }
   return true
+ }
+ /** Preserve every shadow and nested reflector call for this scene.
+  * Reset before the next external render as the renderer normally does. */
+ private scenePass(scene:T.Scene,camera:T.Camera){
+  const r=this.renderer,auto=r.info.autoReset
+  r.info.reset();r.info.autoReset=false
+  try{r.render(scene,camera);this.logGeometry()}finally{r.info.autoReset=auto}
  }
  private logGeometry(){
   const stats=this.renderer.info.render
@@ -116,8 +122,7 @@ export class Film{
   const b=this.buffer
   aimSample(src,shot,this.count,w,h,this.focus,aperture)
   r.setRenderTarget(b.image)
-  r.render(scene,shot)
-  this.logGeometry()
+  this.scenePass(scene,shot)
   const u=blend.uniforms,p=shot.projectionMatrix.elements
   u.image.value=b.image.texture;u.previous.value=b.past.texture;u.depth.value=b.image.depthTexture
   u.scaleOffset.value.set(1/p[0],1/p[5],p[8],p[9])

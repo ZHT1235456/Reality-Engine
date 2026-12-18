@@ -102,3 +102,5 @@ node scripts/sim.ts replay file=reports/runs/flange/workcell.json out=reports/ru
 暂停后从「摄影」选择有限快门，可观察四旋翼、单桨、硬着陆和基础刚体等 16 组实验的段内运动。示例为 [Q-470 的曝光积分与采样收敛](reports/shutter.md)。
 
 右下波形按钮打开性能测量。可由导出的逐帧数据重新计算 FPS、P95、RTF、主线程、GPU 和 Worker 开销。[七场景初测](reports/frames-initial.md)。
+
+实体视图的重复零件支持实例绘制，可在性能测量里比较同一帧的两种提交方式。[读回差异](reports/instances.md)列出了实际测量值和局限。

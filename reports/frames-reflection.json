@@ -1,0 +1,230 @@
+{
+  "series": "reflection",
+  "sha256": "833ef1115caf8ae13f6db04399bd192d57db35f629489cfd6deb38ccc89d0bfe",
+  "count": 75,
+  "ngpu": 75,
+  "results": [
+    {
+      "name": "water-inst-usv",
+      "summary": {
+        "seconds": 4.02309999999404,
+        "fps": 18.642340483734213,
+        "rtf": 0.15535283736445177,
+        "steps": 75,
+        "batches": 75,
+        "workerMs": 2412.700000077486,
+        "msPerStep": 32.16933333436648,
+        "startTick": 8,
+        "endTick": 83,
+        "frame": {
+          "count": 75,
+          "mean": 53.64133333325386,
+          "min": 23.19999998807907,
+          "median": 50.70000001788139,
+          "p95": 91.5,
+          "p99": 115.40000000596046,
+          "max": 115.40000000596046
+        },
+        "gpu": {
+          "count": 75,
+          "mean": 15.19897698666667,
+          "min": 9.935103,
+          "median": 14.797499,
+          "p95": 21.426613,
+          "p99": 25.605362,
+          "max": 25.605362
+        },
+        "main": {
+          "count": 75,
+          "mean": 25.045333332220714,
+          "min": 19.400000005960464,
+          "median": 24.69999998807907,
+          "p95": 29.099999994039536,
+          "p99": 41.5,
+          "max": 41.5
+        },
+        "render": {
+          "count": 75,
+          "mean": 17.811999999682108,
+          "min": 13.300000011920929,
+          "median": 17.799999982118607,
+          "p95": 21.69999998807907,
+          "p99": 34.19999998807907,
+          "max": 34.19999998807907
+        },
+        "calls": {
+          "count": 75,
+          "mean": 472.96,
+          "min": 451,
+          "median": 472,
+          "p95": 489,
+          "p99": 489,
+          "max": 489
+        },
+        "triangles": {
+          "count": 75,
+          "mean": 327069.6,
+          "min": 326852,
+          "median": 327172,
+          "p95": 327172,
+          "p99": 327172,
+          "max": 327172
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 75,
+          "mean": 6.335999997456868,
+          "min": 4.9000000059604645,
+          "median": 6.200000017881393,
+          "p95": 7.699999988079071,
+          "p99": 9.700000017881393,
+          "max": 9.700000017881393
+        },
+        "gaugesMs": {
+          "count": 75,
+          "mean": 0.510666667620341,
+          "min": 0.29999998211860657,
+          "median": 0.5,
+          "p95": 0.800000011920929,
+          "p99": 1.2000000178813934,
+          "max": 1.2000000178813934
+        },
+        "timelineMs": {
+          "count": 75,
+          "mean": 0.2093333335717519,
+          "min": 0.09999999403953552,
+          "median": 0.19999998807907104,
+          "p95": 0.30000001192092896,
+          "p99": 0.699999988079071,
+          "max": 0.699999988079071
+        },
+        "infoMs": {
+          "count": 75,
+          "mean": 0.06266666650772094,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.19999998807907104,
+          "p99": 0.20000001788139343,
+          "max": 0.20000001788139343
+        },
+        "plotMs": {
+          "count": 75,
+          "mean": 0.002666666507720947,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0.09999999403953552,
+          "max": 0.09999999403953552
+        },
+        "labelsMs": {
+          "count": 75,
+          "mean": 0.12666666666666668,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.20000001788139343,
+          "p99": 0.30000001192092896,
+          "max": 0.30000001192092896
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 4233232,
+          "textures": 24466760,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 62254424
+        },
+        "film": 58060800,
+        "estimatedBytes": 120315224,
+        "geometryCount": 129,
+        "textureCount": 14,
+        "programCount": 39,
+        "jsHeapBytes": 57401165
+      },
+      "config": {
+        "name": "双体无人艇",
+        "scene": "usv",
+        "hz": 120,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T02:31:22.002Z",
+        "speed": 1,
+        "params": {
+          "auto": 1,
+          "target": 1,
+          "course": 0,
+          "throttle": 0,
+          "rudder": 0,
+          "voltage": 16,
+          "initial": 0,
+          "yaw": 0,
+          "roll": 0,
+          "pitch": 0,
+          "heave": 0,
+          "wave": 0,
+          "period": 1.7,
+          "waveDir": 180,
+          "stream": 0,
+          "streamDir": 90,
+          "depth": 2,
+          "shoal": 0,
+          "wall": 0,
+          "impactHz": 2880,
+          "payload": 0,
+          "trim": 0,
+          "breach": 0,
+          "discharge": 1,
+          "hole": 15,
+          "wallT": 1.45,
+          "rho": 998.2,
+          "viscosity": 1.004,
+          "grip": 0.48,
+          "g": 9.81,
+          "noise": 0,
+          "added": 1,
+          "panels": 0,
+          "band": 10,
+          "spread": 0
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 4000,
+        "scope": "sim",
+        "tracking": true,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "instances": true,
+        "annotations": true,
+        "eye": [
+          1.765706408980617,
+          1.2076567487314658,
+          2.1600245943763503
+        ],
+        "look": [
+          -0.06429359101938317,
+          0.14765674873146578,
+          0.000024594376350318774
+        ],
+        "imported": false
+      },
+      "warmup": 531.9000000059605
+    }
+  ]
+}

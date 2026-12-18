@@ -162,17 +162,28 @@ function paintGroup(p:AssemblyModel['parts'][number]){
  return ''
 }
 export type CadEntry={mesh:T.Mesh;home:T.Vector3;orientation:T.Quaternion;part:AssemblyModel['parts'][number]}
+/** Per-scene cache. Textures, materials and stocks never escape a scene
+ * lifetime. Imported skin identity also carries its smoothing policy. */
+export class CadBank{
+ /** Optional material override for geometry-only clients. */
+ coating?:(part:CadEntry['part'])=>T.Material
+ mats=new Map<string,T.Material>()
+ geos=new Map<string|Stock,T.BufferGeometry>()
+ turned=new Map<Stock,T.BufferGeometry>()
+}
 export class CadView{
  entries:CadEntry[]=[];groups=new Map<string,T.Mesh[]>()
  model:AssemblyModel
- constructor(root:T.Group,model:AssemblyModel){
+ constructor(root:T.Group,model:AssemblyModel,cache=new CadBank()){
   this.model=model
-  const mats=new Map<string,T.Material>(),geos=new Map<string|Stock,T.BufferGeometry>()
+  const mats=cache.mats
   for(const part of model.parts){
    const process=grain(part)
+   const geos:Map<string|Stock,T.BufferGeometry>=part.stock.kind==='skin'&&process==='turned'?cache.turned:cache.geos
    const key=part.finish+part.color+paintGroup(part)+process+JSON.stringify(part.pbr??null)+(part.stock.kind==='blade'?'blade'+String(part.stock.sections.at(-1)![0]>.08):''),stock=part.stock.kind==='skin'?part.stock:JSON.stringify(part.stock)
    if(!mats.has(key)){
-    if(part.stock.kind==='blade'&&part.stock.sections.at(-1)![0]>.08){
+    if(cache.coating)mats.set(key,cache.coating(part))
+    else if(part.stock.kind==='blade'&&part.stock.sections.at(-1)![0]>.08){
      const map=texture(512,32,c=>{
       const g=c.createLinearGradient(0,0,0,32)
       g.addColorStop(0,'#454647');g.addColorStop(.23,'#242527');g.addColorStop(.98,'#36373a')
@@ -203,7 +214,7 @@ export class CadView{
    this.groups.get(part.group)!.push(m)
    this.entries.push({mesh:m,home:m.position.clone(),orientation:m.quaternion.clone(),part})
   }
-  this.recolor()
+  if(!cache.coating)this.recolor()
  }
  recolor(){
   const seen=new Set<T.Material>()
