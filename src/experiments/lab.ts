@@ -110,7 +110,7 @@ export class Lab{
   this.actions.push({tick:this.w.tick,id,arg})
  }
  recipe():Recipe{return {version:1,scene:this.def.id,...(this.def.project?{project:this.def.project}:{}),hz:Math.round(1/this.dt),values:this.initial,tick:this.w.tick,actions:this.actions.slice()}}
- static restore(def:Experiment,r:Recipe,onFrame?:(f:Frame)=>void){
+ static restore(def:Experiment,r:Recipe,onFrame?:(f:Frame)=>void,onStep?:(tick:number)=>void){
   if(r.version!==1||def.id!==r.scene||!Number.isInteger(r.tick)||r.tick<0||r.tick>2e6||!Array.isArray(r.actions))throw Error('Invalid experiment archive')
   const l=new Lab(def,r.values,r.hz)
   let j=0
@@ -118,7 +118,7 @@ export class Lab{
    while(j<r.actions.length&&r.actions[j].tick===i){
     l.apply(r.actions[j++])
    }
-   onFrame?.(l.frame());if(i<r.tick)l.step()
+   onStep?.(i);onFrame?.(l.frame());if(i<r.tick)l.step()
   }
   if(j!==r.actions.length)throw Error('Action history does not match timeline')
   return l

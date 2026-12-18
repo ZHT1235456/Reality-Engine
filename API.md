@@ -160,3 +160,11 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 ## 水层光学
 
 `refractiveIndex(temperature,rho,nm=589)`、`waterTension(temperature)` 和 `transmittance(length,alpha?)` 定义在 src/materials/water.ts。分别使用摄氏度、kg/m³、nm、m 和 m⁻¹。`new OpticalCells(spec,dims)` 接收水槽几何和三个格数。`fromVolume(f,n)` 读取 X 方向最快的体积分数和按点交错的局部平面法向，`fromParticles(net)` 读取已完成密度重建的网格。`path(x,u)` 返回从 x 沿 u 射入的总水长，支持起点在槽外，方向不必归一化。`auditWater(renderer,light)` 需要 WebGL 2 上下文，同步执行 3,072 条光线以核对片元程序。
+
+### 液面与剖面
+
+`VolumeSurface(display,passes?,accelerate?)` 实例按 `update(x)` 从等质量粒子重建。设置 `fit=false` 恢复局部核。读取 `stats` 中体积、质心、相对偏差、质心距离与迭代信息。构造器默认 TS，视图默认启用 WASM 请求。场单位与物理世界一致，标量是用于显示的隐式支持值。
+
+`geometry/water-section.ts` 的 `captureWater` 拷贝有向面与壁面索引，`sectionOfWater(snapshot,z)` 从后壁起量，返回以槽底左角为 (0,0) 的 [x₀,y₀,x₁,y₁,wall]。wall=0 表示流体界面，±1、±2、±3 分别表示 ±X、±Y、±Z 固壁。`probeColumn(section,x)` 按有向绕数列出全部水层，closed 为假表示测线异常，gap=null 表示无底层液体。CSV 用 water、dry、open 和层号区分结果。单位 SI。关闭剖面不会注入动作或替换主场景记录。
+
+`node scripts/sections.ts` 生成固定对照，追加不带后缀的文件前缀可逐项核对界面导出的同名 .json、.csv，使用本地实现重放。

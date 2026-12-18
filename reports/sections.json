@@ -1,0 +1,123 @@
+{
+  "time": 0.9,
+  "cursor": 0.26139999999999997,
+  "z": 0.15,
+  "recipe": {
+    "version": 1,
+    "scene": "fluid",
+    "hz": 60,
+    "values": {
+      "method": 0,
+      "kernel": 1,
+      "seed": 0,
+      "shake": 0,
+      "frequency": 0.8,
+      "n": 6,
+      "spacing": 84,
+      "rho": 998.2,
+      "nu": 1.004,
+      "sigma": 0,
+      "sound": 32,
+      "g": 9.81
+    },
+    "tick": 54,
+    "actions": []
+  },
+  "peer": {
+    "version": 1,
+    "hz": 60,
+    "tick": 54,
+    "scene": "vof",
+    "values": {
+      "seed": 0,
+      "n": 6,
+      "shake": 0,
+      "frequency": 0.8,
+      "rho": 998.2,
+      "air": 1.204,
+      "nu": 1.004,
+      "airNu": 15,
+      "cfl": 0.32,
+      "g": 9.81
+    },
+    "actions": []
+  },
+  "records": [
+    {
+      "id": "fit",
+      "model": "APIC",
+      "sectionArea": 0.17652058403710813,
+      "wetLength": 1.4735964238643646,
+      "floor": 0.4420785287482617,
+      "probe": {
+        "layers": [
+          [
+            0,
+            0.07508356880406555
+          ]
+        ],
+        "closed": true,
+        "depth": 0.07508356880406555,
+        "gap": 0,
+        "crest": 0.07508356880406555
+      },
+      "open": 0,
+      "layerPeak": 5,
+      "columns": 90060,
+      "volume": 0.05399881381281359,
+      "reference": 0.05399998776283601,
+      "err": -0.0000011739500224219879
+    },
+    {
+      "id": "raw",
+      "model": "APIC",
+      "sectionArea": 0.17551858844686336,
+      "wetLength": 1.3393839001655579,
+      "floor": 0.4021621345790528,
+      "probe": {
+        "layers": [
+          [
+            0.017950479789414327,
+            0.07236706839437225
+          ]
+        ],
+        "closed": true,
+        "depth": 0.05441658860495792,
+        "gap": 0.017950479789414327,
+        "crest": 0.07236706839437225
+      },
+      "open": 0,
+      "layerPeak": 6,
+      "columns": 90060,
+      "volume": 0.05296756146349521,
+      "reference": 0.052967357024916645,
+      "err": 2.044385785660019e-7
+    },
+    {
+      "id": "plic",
+      "model": "VOF",
+      "sectionArea": 0.1799999968666301,
+      "wetLength": 1.5,
+      "floor": 0.45000001788139377,
+      "probe": {
+        "layers": [
+          [
+            0,
+            0.07270075463946359
+          ]
+        ],
+        "closed": true,
+        "depth": 0.07270075463946359,
+        "gap": 0,
+        "crest": 0.07270075463946359
+      },
+      "open": 0,
+      "layerPeak": 3,
+      "columns": 90060,
+      "volume": 0.053999999059988944,
+      "reference": 0.054000001809253365,
+      "err": -2.749264420287556e-9
+    }
+  ],
+  "digest": "6ef5b2041feef24d56e39999ac6cb48398e096496295f326a69247dc2bac6b78"
+}

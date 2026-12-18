@@ -1,0 +1,57 @@
+#dialog:has(.ws){width:min(1080px,96vw);max-height:95dvh;background:radial-gradient(ellipse at 15% -40%,var(--tint),transparent 64%),var(--panel)}
+#dialog:has(.ws) #content{line-height:1.48;padding:0 23px 20px}
+.ws{--pad:16px;display:grid;gap:14px}
+.wsBar,.wsFoot,.wsBar>div,.wsArea,.wsStatus{display:flex;align-items:center;gap:9px}
+.wsBar span:first-child,.wsBar span:nth-child(2){font:12px var(--mono);padding:6px 9px;border-radius:8px;background:var(--tile);color:var(--ink)}
+.wsBar span:first-child{color:var(--accent)}
+.wsTitle{font-size:12px;margin-left:8px;color:var(--muted)}
+.wsBar>div{margin-left:auto;background:var(--tile);padding:3px;border-radius:12px;gap:1px}
+.wsBar button{border-radius:9px;font-size:12px;min-height:27px;padding:4px 11px}
+.wsBar [aria-pressed=true]{background:var(--tint);color:var(--accent);box-shadow:var(--shadow)}
+.wsGrid{display:grid;grid-template-columns:minmax(0,1fr) 249px;gap:16px}
+.wsPlot,.wsMetrics article{background:var(--chart);border:1px solid var(--rim);border-radius:18px}
+.wsPlot{display:grid;grid-template-rows:minmax(245px,1fr) auto;overflow:hidden;padding:8px 7px 0}
+.wsPlot canvas{display:block;cursor:crosshair;touch-action:none;width:100%;height:100%;min-width:0;min-height:0}
+.wsControls{display:grid;grid-template-columns:auto 1fr 74px;gap:8px 12px;align-items:center;font-size:12px;padding:12px 13px 14px;border-top:1px solid var(--rim)}
+.wsControls output{text-align:right;font:12px var(--mono);color:var(--ink)}
+.wsControls input{width:100%;margin:0}
+.wsControls input:disabled{opacity:.42}
+.wsMetrics{display:flex;flex-direction:column;justify-content:flex-start;gap:9px;min-height:min(434px,51vh)}
+.wsMetrics article{padding:10px 14px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.wsMetrics article:has([aria-pressed=false]){opacity:.58}
+.wsMetrics article button{color:var(--ink);font-size:13px;min-height:24px;font-weight:650;justify-content:start;padding:3px 0}
+.wsMetrics button i{width:10px;height:10px;border-radius:50%;background:var(--curve)}
+.wsMetrics button svg{margin-left:auto;color:var(--curve)}
+.wsMetrics button[aria-pressed=false] svg{color:var(--muted)}
+.wsStatus,.wsArea{font-size:12px;justify-content:space-between;color:var(--secondary)}
+.wsStatus{color:var(--curve)}
+.wsMeasures{display:flex;justify-content:space-between;gap:4px;margin-block:4px 6px}
+.wsMeasures label{font-size:11px;color:var(--muted);white-space:nowrap}
+.wsMeasures b{font:500 13px var(--mono);color:var(--ink)}
+.wsArea{border-top:1px solid var(--rim);padding-top:6px;font-size:11px;color:var(--muted)}
+.wsNote{font-size:12px;color:var(--muted);line-height:1.75}
+.wsNote span{color:var(--secondary)}
+.wsFoot{flex-wrap:wrap}
+.wsFoot button{background:var(--tile);color:var(--ink);font-size:12px;min-height:32px}
+.wsFoot button:hover:not(:disabled){color:var(--accent);background:var(--tint)}
+#wsFind{color:var(--accent);margin-right:auto;background:var(--tint)}
+.wsFoot button:disabled{opacity:.5}
+@media(max-height:800px){
+ .ws{gap:9px}
+ .wsMetrics{min-height:332px}
+ .wsMetrics article{padding:6px 12px;gap:3px}
+ .wsMeasures{margin:2px 0 3px}
+ .wsArea{padding-top:4px}
+ .wsControls{padding:8px 10px 10px;row-gap:6px}
+ #dialog:has(.ws) #content{padding-bottom:14px}
+}
+@media(max-width:820px){
+ .wsGrid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .wsMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(192px,100%),1fr));min-height:0}
+ .wsPlot{grid-template-rows:clamp(230px,39vh,355px) auto}
+ .wsMetrics article{padding:6px 9px}
+ .wsMeasures{flex-wrap:wrap}
+ .wsTitle{display:none}
+ #dialog:has(.ws) #content{padding:0 14px 15px}
+ .wsBar{flex-wrap:wrap}
+}

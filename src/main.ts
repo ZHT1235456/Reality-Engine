@@ -65,6 +65,21 @@ const workspace=createWorkspace(id=>openScene(id,{},undefined,undefined,null),()
  view.resize();refresh()
 })
 const walls=new WallTools(view,refresh)
+el('waterSection').onclick=async()=>{
+ pause()
+ const record=archive(),sample=current().field,display=lab.rig.grid?.liquid
+ if(!sample||!display)return
+ modal('水槽　/　剖面对照','<div id="sectionHost">正在提取三角网格…</div>')
+ const host=el('sectionHost')
+ try{
+  const {showSection}=await import('./ui/water-section.ts')
+  if(!host.isConnected)return
+  const done=showSection(host,{recipe:record,display,sample},(ext,data)=>{
+   void downloadFile('Reality-'+record.scene+'-'+record.tick+'-section.'+ext,data,notify)
+  })
+  dialog.addEventListener('close',done,{once:true})
+ }catch(e){host.textContent=String(e)}
+}
 const rayTest=document.createElement('button')
 rayTest.id='testWaterLight'
 rayTest.hidden=true;rayTest.textContent='显卡校验'

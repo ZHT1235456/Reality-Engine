@@ -14,6 +14,7 @@ export class WallTools{
  private tools=el('waterTools')
  private relative=document.createElement('output')
  private offset=document.createElement('output')
+ private group=document.createElement('div')
  private variants:HTMLButtonElement[]=[]
  private readout=document.createElement('div')
  private label=document.createElement('label')
@@ -54,12 +55,18 @@ export class WallTools{
   const out=this.readout
   out.className='fitReadout'
   out.append('ΔV',this.relative,'Δ质心',this.offset)
-  this.tools.append(row,out)
+  const section=document.createElement('button')
+  section.id='waterSection';section.type='button'
+  section.innerHTML=icon('ScanLine',16)+'剖面对照'+icon('ArrowUpRight',14)
+  section.title='用当前帧比较接触线、液下气隙和水层厚度'
+  this.group.append(row,out)
+  this.tools.append(this.group,section)
  }
  update(){
   const v=this.view,tank=v.field?.tank,e=this.parent,shown=v.mode==='wet'&&!!tank
   const n=tank?.particles
-  this.tools.hidden=!n||!tank||!(tank.water.visible||shown)
+  this.tools.hidden=!tank||!(tank.water.visible||shown)
+  this.group.hidden=!n
   if(n&&!this.tools.hidden&&n.stats){
    const a=n.stats,excess=Math.abs(a.relative)>.001||a.centroidError>n.spec.pitch*.02
    this.variants.forEach((b,i)=>b.setAttribute('aria-pressed',String(n.fit===(i===0))))
