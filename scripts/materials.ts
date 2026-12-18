@@ -18,5 +18,6 @@ for(const m of materials){
 lines.push('','## 数据审查','',
  '已将 g/cm³、MPa、GPa、psi、kJ/(kg·K)、mPa·s 换算至 SI。土体采用标准重力下的湿容重换算体密度范围。橡胶预设选择密度单位可核查的 EPDM 表。空气与液体只对应所列温度、盐度与压力，当前不作跨状态外推。高分子长期蠕变、强化玻璃残余应力层以及土体含水率耦合仍缺。')
 lines.push('','水槽沿用 [Smits 表 C.3](https://courses.washington.edu/me431/handouts/Smits_text_part1.pdf#page=309) 的 20 °C 淡水密度 998.2 kg/m³ 与运动黏度 1.004×10⁻⁶ m²/s，与上述另一张表舍入精度略有差别。水槽默认关闭毛细项。独立球滴考题取给定 0.072 N/m。实际温度关系见 [IAPWS 2014](https://iapws.org/public/documents/CH-L9/Surf-H2O-2014.pdf)。')
+lines.push('',...["## 外部工程的质量来源","","外观颜色不推断材质。没有声明密度或质量的普通几何默认以 2,700 kg/m³ 试算，可编辑。该数只是缺省假设，不能作为牌号证据。MJCF 的未指定几何密度按其语义取 1,000 kg/m³。URDF 声明连杆惯量时不再叠加零件质量。M-475 样机的克重分配、驱动额定值和关节摩擦均为设计输入，尚未进行实机标定。细则见 [工程模型](ENGINEERING.md)。"])
 writeFileSync('MATERIAL_DATABASE.md',lines.join('\n')+'\n')
 writeFileSync('data/materials.json',JSON.stringify({units,materials},null,2)+'\n')

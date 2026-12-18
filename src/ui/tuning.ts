@@ -22,7 +22,7 @@ function controls(f:Input,value:number){
 }
 
 export function tuning(def:Experiment,p:Values,preset:(v:Values)=>void,update:Update,notify:(s:string)=>void){
- const opts=conditions[def.id]??[],chooser=el('conditions')
+ const opts=def.project?[]:conditions[def.id]??[],chooser=el('conditions')
  chooser.hidden=!opts.length
  chooser.innerHTML=opts.length?'<label class="select">'+icon('SlidersHorizontal',15)+'<select aria-label="切换工况并重置实验" title="切换工况会重置本次实验"><option value="-1" disabled>自定义工况</option>'+
  opts.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')+'</select>'+icon('ChevronDown',13)+'</label>':''

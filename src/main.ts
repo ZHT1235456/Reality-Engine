@@ -6,6 +6,8 @@ import {tuning} from './ui/tuning.ts'
 import {telemetry,printSignal,timeline} from './ui/instruments.ts'
 import {ImpulseTool} from './ui/impulse.ts'
 import './ui/pouch.css'
+import './ui/engineering.css'
+import {ToolTarget} from './ui/tcp.ts'
 import {Markers} from './ui/markers.ts'
 import './ui/colors.css'
 import './ui/style.css'
@@ -16,7 +18,9 @@ import {VolumeTools} from './ui/volume.ts'
 import {SensorDesk} from './ui/sensing.ts'
 import {estimateRecording} from './sensors/rig.ts'
 import {lastEcho,echoPLY,lastElevation,elevationPLY,lastSensors,depthPGM,rgbPPM,sweepPLY} from './sensors/export.ts'
-import {desktop,attachDesktop,saveNative} from './ui/desktop.ts'
+import {downloadFile} from './ui/files.ts'
+import {type Payload,readRecipe} from './exchange/transfer.ts'
+import {attachDesktop} from './ui/desktop.ts'
 import {theme,themes,restoreTheme,setTheme,type Theme} from './ui/themes.ts'
 import {el,icon,btn,layout} from './ui/layout.ts'
 import {mountAssembly,showComponent,assemblyCsv} from './ui/assembly.ts'
@@ -24,9 +28,10 @@ import {drawSpectrum,spectra} from './ui/spectral-plot.ts'
 import {spectrumCSV,type Trace} from './sensors/trace.ts'
 import {drawPlot,format,sample} from './ui/plot.ts'
 import {Viewport,type Mode} from './view/viewport.ts'
+import type {Project} from './exchange/model.ts'
 import {catalog,getExperiment} from './experiments/catalog.ts'
 import {Lab,type Recipe,type Frame,type Experiment,type Values} from './experiments/lab.ts'
-import {csv,bodyCsv,vtk,json} from './experiments/io.ts'
+import {csv,bodyRows,vtk,jsonParts} from './experiments/io.ts'
 import type {Response,Request} from './experiments/worker.ts'
 
 restoreTheme()
@@ -46,7 +51,7 @@ let timeWindow:[number,number]|undefined
 let hover=-1,plotBounds:ReturnType<typeof drawPlot>,renderData=false
 let desiredTick=-1,estimatedStep=.15
 let live:ReturnType<typeof telemetry>
-const workspace=createWorkspace(id=>openScene(id),()=>{
+const workspace=createWorkspace(id=>openScene(id,{},undefined,undefined,null),()=>{
  if(lab.rig.grid?.volume&&el('workspace').dataset.space==='cad'&&view.field?.group.visible){
   sel('mode').value='solid';view.setMode('solid')
  }
@@ -69,6 +74,21 @@ const impulse=new ImpulseTool(view,()=>{
  }
  if(running&&index<duration())togglePlay()
 },text=>notify(text))
+const toolTarget=new ToolTarget(view,{
+ begin(){
+  if(index!==frames.length-1||desiredTick>=0){notify('请返回记录末尾，再拖动目标');return}
+  const was=playing
+  pause()
+  return was
+ },
+ end(delta,resume){
+  if(delta){
+   for(const [key,value] of Object.entries(delta))if(value!==lab.p[key])act(key,value)
+   renderParams();workspace.extend()
+  }
+  if(resume&&index<duration())togglePlay()
+ }
+})
 const durations:number[]=[]
 const current=()=>frames[index]
 const speed=()=>parseFloat(sel('speed').value)
@@ -78,6 +98,30 @@ function notify(text:string,ms=3200){
  const m=el('msg');m.textContent=text;m.hidden=false
  clearTimeout(msgTimer);msgTimer=window.setTimeout(()=>m.hidden=true,ms)
 }
+async function openEditor(files?:File[],page:'part'|'import'|'review'='import'){
+ pause()
+ closeMenus()
+ try{
+  const {engineering}=await import('./ui/engineering.ts')
+  engineering({current:lab,save:download,start:(design,density)=>{
+   const success=openScene('workcell',design?{density}:{},undefined,undefined,design)
+   if(success){
+    workspace.change('sim')
+    if(lab.rig.engineering?.static)notify('已进入静态检查，查看几何报告可核对质量与释放条件。',6000)
+   }
+   return success
+  }},files,page)
+ }catch(e){notify('无法打开模型 '+String(e),7000)}
+}
+on('engineering',()=>void openEditor())
+on('editProject',()=>void openEditor())
+on('engineeringSummary',()=>void openEditor(undefined,'review'))
+window.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault()})
+window.addEventListener('drop',e=>{
+ if(!e.dataTransfer?.files.length)return
+ e.preventDefault()
+ if(!document.querySelector('dialog[open]'))void openEditor([...e.dataTransfer.files])
+})
 function modal(title:string,html:string){
  el('dialogTitle').textContent=title;el('content').innerHTML=html;dialog.showModal()
 }
@@ -204,8 +248,9 @@ function drawLegend(){
  lo.textContent=val(m.lo);hi.textContent=val(m.hi)
  e.querySelector('i')!.style.background=m.lo!==m.hi?'linear-gradient(90deg,'+m.colors.join(',')+')':m.colors[0]
 }
-function openScene(id:string,params:Values={},hz?:number,restore?:Recipe){
- const old=def?.id,next=getExperiment(id)
+function openScene(id:string,params:Values={},hz?:number,restore?:Recipe,design?:Project|null){
+ const old=def?.id,doc=restore?restore.project:design===null?undefined:design??(old===id?def.project:undefined)
+ const next=doc&&doc===def?.project?def:getExperiment(id,doc)
  let prepared:Lab,initialFrame:Frame
  try{
   prepared=new Lab(next,params,hz);initialFrame=prepared.frame()
@@ -226,14 +271,15 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe){
  timeWindow=undefined
  def=next;playing=false;desiredTick=-1;estimatedStep=.15;debt=0;waiting=0;index=0
  if(old!==id){setFrequency(false);pinned=[];el('pin').classList.remove('active');sel('speed').value=def.duration<.1?'0.01×':(def.speed??1)+'×'}
- lab=prepared;frames=[initialFrame];recipe=restore??lab.recipe()
+ lab=prepared;frames=[initialFrame];recipe=restore?{...restore,project:next.project}:lab.recipe()
  if(old!==id&&innerWidth<880){el('hideTuning').click()}
  if(old!==id){view.follow=!!def.follow;el('follow').classList.toggle('active',view.follow)}
  el('view-pad').hidden=id!=='aerial'
- fieldModes(old!==id);view.load(lab);volume.bind();markers.bind(lab);impulse.bind()
+ fieldModes(old!==id);view.load(lab);volume.bind();markers.bind(lab);impulse.bind();toolTarget.bind()
  renderPanels();view.resize();transport();refresh()
  post({op:'init',epoch:++epoch,recipe})
  history.replaceState(null,'','#'+id)
+ return true
 }
 function reset(){openScene(def.id,lab.p,Math.round(1/lab.dt))}
 function togglePlay(){
@@ -267,7 +313,7 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
  if(r.epoch!==epoch)return
  waiting=Math.max(0,waiting-1)
  if(r.error){pause();notify(r.error,12000);el('engine').textContent='求解停止';return}
- if(r.recipe)recipe=r.recipe
+ if(r.recipe)recipe=def.project?{...r.recipe,project:def.project}:r.recipe
  if(lab.rig.grid?.volume){
   let held=r.init?undefined:frames.at(-1)?.field
   for(const f of r.frames){
@@ -300,6 +346,13 @@ function renderParams(){
 }
 function fill(s:HTMLInputElement){s.style.setProperty('--pct',(s.valueAsNumber-Number(s.min))/(Number(s.max)-Number(s.min)||1)*100+'%')}
 function renderPanels(){
+ const meta=lab.rig.engineering,summary=el('engineeringSummary')
+ summary.hidden=!meta
+ if(meta){
+  const report=meta.compiled.report
+  summary.innerHTML=icon('FileBox',15)+'<span>'+(meta.static?'静态检查':report.parts+' 件 · '+report.contacts+' 个碰撞体')+(report.warnings.length?' · '+report.warnings.length+' 条提示':'')+'</span>'+icon('ArrowUpRight',14)
+  summary.title='查看质量和接触报告'
+ }
  renderParams();workspace.setup(def);sensors.bind(lab)
  live=telemetry(def,key=>{
   const openSpectrum=def.id==='spin'&&key==='spectrum'
@@ -438,11 +491,16 @@ new ResizeObserver(()=>{if(def)plot()}).observe(chart)
 new ResizeObserver(()=>{if(def)renderData=true}).observe(el('timeline'))
 document.fonts.ready.then(()=>{renderData=true})
 function archive():Recipe{return {...recipe,tick:index,actions:recipe.actions.filter(a=>a.tick<=index)}}
-function download(ext:string,content:string){
- const name='Reality-'+def.id+'-'+index+ext
- if(desktop){void saveNative(name,content).then(ok=>{if(ok)notify('已保存实验文件')}).catch(e=>notify('保存失败 '+String(e),9000));return}
- const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:'application/octet-stream'}))
- a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+function download(ext:string,content:Payload){
+ void downloadFile('Reality-'+def.id+'-'+index+ext,content,notify)
+}
+async function exportModel(){
+ pause()
+ const here=epoch
+ try{
+  const {modelDialog}=await import('./ui/output.ts')
+  if(here===epoch&&!document.querySelector('dialog[open]'))modelDialog(lab,current(),view.selected,modal,notify)
+ }catch(e){notify('导出不可用 '+String(e),7800)}
 }
 function sensorData(what:'echo'|'map'|'cloud'|'image'|'right'|'sensor'|'depth'|'truth'){
  const c=lab.rig.sensors?.config
@@ -469,9 +527,11 @@ function sensorData(what:'echo'|'map'|'cloud'|'image'|'right'|'sensor'|'depth'|'
  download(suffix+'.pgm',depthPGM(c.camera.intrinsics,image,what==='truth'))
 }
 pop('export','exports',[
+ ['expModel',icon('FileBox',17)+'三维模型…',()=>void exportModel()],
+ ['expArchive','实验存档 · JSON',()=>download('-archive.json',JSON.stringify(archive()))],
  ['expCsv','测量值 · CSV',()=>download('.csv',csv(frames.slice(0,index+1)))],
- ['expBodies','刚体真值 · CSV',()=>download('-bodies.csv',bodyCsv(frames.slice(0,index+1)))],
- ['expJson','完整记录 · JSON',()=>download('.json',json(archive(),frames.slice(0,index+1),lab.rig.grid,lab.rig.sensors?.config))],
+ ['expBodies','刚体真值 · CSV',()=>download('-bodies.csv',bodyRows(frames.slice(0,index+1)))],
+ ['expJson','完整记录 · JSON',()=>download('.json',jsonParts(archive(),frames.slice(0,index+1),lab.rig.grid,lab.rig.sensors?.config))],
  ['expBom','装配清单 · CSV',()=>{if(view.cad.size)download('-BOM.csv','\ufeff'+assemblyCsv(lab));else notify('本实验没有零部件装配。')}],
  ['expVtk','当前场数据 · VTK',()=>download('.vtk',vtk(current(),lab.rig.grid))],
  ['expImage','彩色图 · PPM',()=>sensorData('image')],
@@ -484,23 +544,24 @@ pop('export','exports',[
  ['expSensor','传感器标定 · JSON',()=>sensorData('sensor')]
 ])
 const slot='reality-lab/1'
-on('save',()=>{pause();try{localStorage.setItem(slot,JSON.stringify(archive()));notify('进度已存入此浏览器 · '+current().time.toFixed(4)+' s')}catch{download('-archive.json',JSON.stringify(archive()))}})
+on('save',()=>{pause();try{localStorage.setItem(slot,JSON.stringify(archive()));notify('进度已存入本机 · '+current().time.toFixed(4)+' s')}catch{download('-archive.json',JSON.stringify(archive()))}})
 function loadArchive(text:string){
  try{
-  const a=JSON.parse(text),r:Recipe=a.recipe??a,d=getExperiment(r.scene)
+  const a=JSON.parse(text),r:Recipe=a.recipe??a,d=getExperiment(r.scene,r.project)
   if(r.version!==1||!Number.isInteger(r.tick)||r.tick<0||r.tick>Math.ceil(d.duration*r.hz)||!Array.isArray(r.actions)||!Number.isInteger(r.hz)||r.hz>24000||r.hz<1)throw Error()
   openScene(d.id,r.values,r.hz,r);notify('正在按记录重演实验')
  }catch{notify('存档无效或版本不匹配')}
 }
 on('load',()=>{
  pause();const saved=localStorage.getItem(slot)
- modal('读取实验','<p>读取将重建场景，并从初值重演至所保存的步数。</p><div class="modalButtons">'+(saved?btn('readLocal','FolderOpen','恢复本地进度','恢复本地进度'):'')+btn('readFile','Upload','从文件读取','导入 JSON')+'</div>')
+ modal('读取实验','<p>接受实验存档和完整记录 JSON。仅读取初值与操作序列，重新计算到保存的步数。</p><div class="modalButtons">'+(saved?btn('readLocal','FolderOpen','恢复本地进度','恢复本地进度'):'')+btn('readFile','Upload','从文件读取','导入 JSON')+'</div>')
  if(saved)on('readLocal',()=>{dialog.close();loadArchive(saved)})
  on('readFile',()=>{dialog.close();input('file').click()})
 })
-input('file').onchange=async()=>{const f=input('file').files?.[0];if(f)loadArchive(await f.text());input('file').value=''}
+input('file').onchange=async()=>{const f=input('file').files?.[0];try{if(f)loadArchive(await readRecipe(f))}catch(e){notify('无法读取实验记录 '+String(e))}finally{input('file').value=''}}
 window.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.metaKey||e.altKey||dialog.open||workspace.library.open||['INPUT','SELECT','TEXTAREA'].includes((e.target as HTMLElement).tagName))return
+ if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||workspace.library.open||['INPUT','SELECT','TEXTAREA'].includes((e.target as HTMLElement).tagName))return
+ if(toolTarget.drag){if(e.code==='Escape')toolTarget.cancel();return}
  if(impulse.drag){if(e.code==='Escape')impulse.cancel();return}
  const keys:Record<string,()=>void>={KeyI:()=>{if(!el('impulse').hidden)el('impulse').click()},Space:togglePlay,KeyR:reset,ArrowRight:()=>{pause();advance(1)},ArrowLeft:()=>go(index-1),KeyF:()=>view.orient('focus'),Digit1:()=>view.orient('home'),Digit2:()=>view.orient('front'),Digit3:()=>view.orient('top'),Digit4:()=>view.orient('side'),Escape:()=>{impulse.cancel();closeMenus();selectBody('');if(el('workspace').classList.contains('full'))el('full').click();if(desiredTick>=0)pause()}}
  if(keys[e.code]){e.preventDefault();keys[e.code]()}
@@ -520,7 +581,7 @@ function loop(now:number){
   durations.push(elapsed*1000)
  }
  if(renderData)refresh()
- if(view.draw()){markers.draw();drawn++}
+ if(view.draw()){markers.draw();toolTarget.draw();drawn++}
  if(now-lastStats>=750){
   const sec=(now-lastStats)/1000
   const p95=durations.sort((a,b)=>a-b)[Math.floor(.95*durations.length)]

@@ -18,10 +18,52 @@ export function crossing(d:number,v:number,a:number,h:number){
  const t=v<0?2*d/(-v+s):(-v-s)/a
  return t>timeEps&&t<=h?t:Infinity
 }
-function planeTOI(a:Proxy,b:Proxy,acc:V,h:number,skin:number,threshold:number){
+/** Constant-angular-velocity prediction for d(t) = d0 + v*t + g*t²/2
+ * + c*(cos(w*t)-1) + s*sin(w*t). Bound the second derivative over
+ * the entire interval and advance to the first root of its lower parabola.
+ * The world confirms each event by evaluating the actual configuration. */
+export function rotatingTOI(d:number,v:number,g:number,w:number,c:number,s:number,h:number,threshold=0){
+ const rate=v+w*s,k=g-w*w*Math.hypot(c,s)
+ if(d< -1e-8||d<=1e-8&&rate<=threshold)return Infinity
+ let t=0,y=d,slope=rate
+ for(let i=0;i<32;i++){
+  const dt=crossing(y,slope,k,h-t)
+  if(!Number.isFinite(dt))return Infinity
+  t+=dt
+  const cos=Math.cos(t*w),sin=Math.sin(t*w)
+  y=d+t*(v+.5*g*t)+c*(cos-1)+s*sin
+  slope=v+g*t+w*(s*cos-c*sin)
+  if(y<=1e-8&&slope<0)return t
+ }
+ return Infinity
+}
+function planeTOI(a:Proxy,b:Proxy,acc:V,h:number,skin:number,threshold:number,sweep:boolean){
  const n=rotate(a.q,Y),g=dot(n,acc),s=b.shape
  if(s.kind==='plane')return Infinity
  const distance=dot(n,sub(b.p,a.p))
+ if(sweep&&norm2(b.body.w)>1e-18){
+  const omega=norm(b.body.w),u=scale(b.body.w,1/omega),v=dot(n,b.body.v)
+  const offset=sub(b.p,b.body.p)
+  let best=Infinity
+  const test=(r:V,y:number)=>{
+   const c=dot(r,n)-dot(r,u)*dot(n,u),s=dot(cross(u,r),n)
+   if(y<skin&&Math.abs(v+omega*s)<threshold&&Math.abs(g)*h+omega*omega*h*Math.hypot(c,s)<threshold)return
+   const t=rotatingTOI(y,v,g,omega,c,s,Math.min(best,h),threshold)
+   if(t<best)best=t
+  }
+  if(s.kind==='sphere')test(offset,distance-s.r)
+  else{
+   const lo=b.bounds.lo,hi=b.bounds.hi
+   const gap=n.reduce((t,u,i)=>t+u*((u>=0?lo:hi)[i]-a.p[i]),0)
+   const reach=norm(sub(hi,lo))*.5+norm(offset)
+   if(gap>(Math.abs(v)+.5*Math.abs(g)*h+omega*reach)*h)return Infinity
+   for(const p of vertices(s)){
+    const delta=rotate(b.q,p)
+    test(plus(offset,delta,1),distance+dot(n,delta))
+   }
+  }
+  return best
+ }
  if(s.kind==='sphere'){
   const v=dot(b.body.velocityAt(b.p),n)
   if(distance-s.r<=1e-8&&v<=threshold)return Infinity
@@ -104,7 +146,7 @@ export function boxBoxTOI(a:Proxy,b:Proxy,acc:V,h:number,threshold:number){
  }
  return fast&&enter>timeEps?enter:Infinity
 }
-export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled:Set<string>,skin:number,threshold:number,sweepBoxes=false,covered?:Set<string>){
+export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled:Set<string>,skin:number,threshold:number,sweepBoxes=false,covered?:Set<string>,sweepPlanes=false){
  let t=h
  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
   const a=all[i],b=all[j],A=a.body,B=b.body
@@ -113,8 +155,8 @@ export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled
   if(covered?.has(A.id+':'+a.index+'|'+B.id+':'+b.index))continue
   const aa=accelerations.get(A)??zero(),ab=accelerations.get(B)??zero()
   let time=Infinity
-  if(a.shape.kind==='plane')time=planeTOI(a,b,ab,t,skin,threshold)
-  else if(b.shape.kind==='plane')time=planeTOI(b,a,aa,t,skin,threshold)
+  if(a.shape.kind==='plane')time=planeTOI(a,b,ab,t,skin,threshold,sweepPlanes)
+  else if(b.shape.kind==='plane')time=planeTOI(b,a,aa,t,skin,threshold,sweepPlanes)
   else if(a.shape.kind==='sphere')time=ballTOI(a,b,sub(aa,ab),t)
   else if(b.shape.kind==='sphere')time=ballTOI(b,a,sub(ab,aa),t)
   else if(sweepBoxes&&a.shape.kind==='box'&&b.shape.kind==='box')time=boxBoxTOI(a,b,sub(aa,ab),t,threshold)

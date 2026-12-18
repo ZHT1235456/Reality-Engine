@@ -87,3 +87,10 @@ src/models/quad.ts 建立 Q-470 的装配、轴线、手性、脚点和转动惯
 src/experiments/shoal.ts 组合了 marine.ts 的六自由度船舶、固定测量夹具、干湿界面的光学传感、双程声呐与电调监测。IMU 与 GNSS 经 Helm 导航模块交给 control/bathymetry.ts。声学传感从静态碰撞体建独立 BVH，接收艇的变化质心通过 designPoint 修正固定安装点。底部拟合的接口 Ping 排除真值和误差字段。回波在物理子步交付，外层输出仅发送到达事件。图形按历史索引回溯，逐束测量工具与视图同步。ref 侧 reference/keel.ts 在未读取估计值的条件下计算整船离底间隙。
 
 src/hydro/maneuver.ts 和 math/least-squares.ts 为另一路面向外部实船记录的平面推进和参数辨识。实验协议、输入哈希、拟合参数、留出评分和重复航次审计分别保存在 reference、data/maneuver 和 reports。scripts/hydro-summary.ts 只提取前端所需图线，工具栏按需加载。报告图的坐标轴保持同一缩尺，所有误差统计取完整分辨率。
+
+## 工程模型交换与操作
+
+- `exchange/import.ts` 统一接入磁盘选中的显式字节集合。浏览器的导入 Worker 可终止，120 s 超时。STEP / IGES / BREP 使用本地 [OCCT 转换器](https://github.com/kovacsv/occt-import-js)。`model.ts` 约束可序列化 Project，`topology.ts` 检查有向闭壳，`physical.ts` 把可见装配、接触代理和质量来源同时编译到同一连杆坐标系。外部标识符不作为运行时刚体 ID。
+- `ui/engineering.ts` 独立预览，`exchange/history.ts` 用不可变修订实现 40 步撤销，跨修订复用未改几何。进入实验才提交至 `experiments/workcell.ts`。装配本地零位、质量中心和实验地面平移分开存储。世界与预览的质量均来自同一编译器。控制器通过编码读数和速度电机工作。场景帧携带测头位置和目标，拖动只记录参数事件。
+- 工程跟随初始化配方进入动力学 Worker，仅随初始请求发送。Worker 回传配方增量时由主线程重新附上原始设计。序列化输出由 `exchange/output.ts` 区分几何快照与关节设计。`snapshot.ts` 用 CPU 表面构造器和真值状态，离屏也可运行。
+- 桌面端使用 [Tauri 原始 IPC](https://docs.rs/tauri/latest/tauri/ipc/struct.Request.html)，每次最多 1 MiB 数据和 8 B 顺序头，单任务、无路径访问接口。Rust 由系统对话框获得文件名，核对后缀，写入同目录临时文件，结束时核对块数和字节总量、刷盘并[替换目标](https://docs.rs/tempfile/latest/tempfile/struct.NamedTempFile.html#method.persist)。浏览器下载使用分块 Blob，CLI 按块写文件。

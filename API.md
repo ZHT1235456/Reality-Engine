@@ -116,3 +116,9 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 - `shoal` 默认 120 Hz 输出，船体 240 Hz 最低子步。policy 取 0 航向、1 跟线、2 加测深、3 再加雷达、4 再加动态余量与电调失压反馈。时间参数 echoLag、timeout 使用毫秒，reserve 使用毫米，shoal=0 为关闭地形坡面。动作 mute=1/0 切断或恢复测深发射，blackout=1/0 切断或恢复左推进电调供电。
 - `Frame.sensors.echo` 在观测包抵达的首个输出步出现。time、range 为逐束秒与米，time=0 表示无效。point、truth 在世界 X/Y/Z 中以米计，每束三分量。errors 是测量 Y 减真值 Y，和正向下水深误差的符号相反。position 是发射中心的导航估计。available 是理论首次可交付时刻。计数顺序为前视行内按左舷到右舷排列，第一行后向 12°。校准记录含 sonar，flow 与 c 是参考值，flowEstimate 与 estimate 是反算设置。点集 PLY 不输出无效量。诊断字段 bottom、ttl 在不可用时为 −1，limit 和 laserGap 在未检出时为 −1，stopCause 为 0 未驻停、1 声学、2 雷达，lossTime 是首次低压持续检出的时刻。
 - `Maneuver` 是独立平面试航对照。提供 v 与 p 时按三分量给出，接口 step(dt,wrench) 接收体轴合力、合矩。示例见 [18 组独立参考](reference/planar.py)与[数据处理](scripts/maneuvers.ts)。
+
+## 几何交换与重演
+
+- `readEngineering(sources: Source[], settings?: ReadOptions): Promise<Project>` 仅接受显式字节集合，`deflection` 为米。CLI 同名参数为毫米。约束与单位见 [模型交换](ENGINEERING.md)。
+- `compile(project, mapping?): Compiled` 返回每个连杆的设计坐标、装配实体和检查结果。`getExperiment('workcell',project)` 构造实验，`Lab.recipe()` 携带自定义工程。使用 `Lab.restore(getExperiment(r.scene,r.project),r)` 复算。
+- `modelFile(lab,frame,format,bodyID?)` 返回后缀和 Payload。`chunks(payload)` 迭代最多 1 MiB 的 Uint8Array，`jsonParts` 和 `bodyRows` 支持增量记录。`readRecipe(blob)` 读取标准完整记录的头部或独立存档，用于重演，不验证帧段内容。

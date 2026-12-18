@@ -14,7 +14,9 @@ export class Markers{
   this.entries=[];el('markers').replaceChildren()
   const marks:Mark[]=[]
   const id=l.def.id
-  if(id==='absorber'){
+  if(id==='workcell'&&!l.def.project){
+   marks.push({id:'link2',part:'肩轴电机',title:'肩摆',signal:'axis2',unit:'°',digits:1,side:-1},{id:'link4',part:'测量球',title:'距目标',signal:'gap',unit:'mm',digits:2,side:1})
+  }else if(id==='absorber'){
    marks.push({id:'fixture',part:'端部质量 · 传感器',title:'主梁',signal:'dynamic',unit:'mm',digits:3},
     {id:'fixture',part:'右配重 · 质量套',title:'横臂',signal:'absorber',unit:'mm',digits:3},
     {id:'fixture',part:'压紧夹具 · 上钳口',title:'梁根',signal:'root',unit:'MPa',digits:2})

@@ -14,6 +14,7 @@ export type BodyFrame={p:V;q:Q;v:V;w:V;a:V;L:V;mass:number}
 export type Ocean={spec:import('../hydro/sea.ts').SurfaceSpec;wave:import('../hydro/sea.ts').WaveSpec;cells:import('../models/hulls.ts').HullCell[];center:V}
 export type Frame={sensors?:import('../sensors/rig.ts').SensorBundle;wave?:Float32Array;depth?:Float32Array;field?:FieldFrame;time:number;tick:number;bodies:Record<string,BodyFrame>;values:Values;extra:Values;events:World['events']}
 export type Rig={
+ engineering?:{design:import('../exchange/model.ts').Project;compiled:import('../exchange/physical.ts').Compiled;shift:V;static:boolean}
  sensors?:import('../sensors/rig.ts').MountedSensors
  /** Delegated inertial response for systems in reduced coordinates. */
  impulse?:{apply:(hit:AppliedImpulse)=>number;inverseMass:(frame:Frame,body:string,point:V,dir:V)=>number}
@@ -31,6 +32,7 @@ export type Rig={
  read?:()=>Values;extra?:()=>Values;command?:(name:string,arg:number)=>void
 }
 export type Experiment={
+ project?:import('../exchange/model.ts').Project
  id:string;rates?:number[];speed?:number;follow?:boolean;sensors?:boolean;minHz?:number;stage:number;name:string;description:string;category:string;duration:number;hz:number
  inputs:Input[];channels:Channel[];camera:(p:Values)=>{eye:V;look:V;span:number;followOffset?:V}
  setup:(p:Values,dt:number)=>Rig
@@ -51,7 +53,7 @@ export function parameters(def:Experiment,overrides:Values={}){
 }
 export type AppliedImpulse={body:string;point:V;vector:V}
 export type Action={tick:number;id:string;arg:number;impulse?:AppliedImpulse}
-export type Recipe={version:1;scene:string;hz:number;values:Values;tick:number;actions:Action[]}
+export type Recipe={version:1;project?:import('../exchange/model.ts').Project;scene:string;hz:number;values:Values;tick:number;actions:Action[]}
 export class Lab{
  def:Experiment;rig:Rig;p:Values;initial:Values;dt:number;actions:Action[]=[];impulseWork=0;appliedImpulse=0
  constructor(def:Experiment,params:Values={},hz=def.hz){
@@ -98,12 +100,12 @@ export class Lab{
  }
  act(id:string,arg:number){
   const f=this.def.inputs.find(f=>f.key===id&&f.live)
-  if(f){if(!(arg>=f.min&&arg<=f.max))throw Error('Out of range');this.p[id]=arg}
+  if(f){if(!(Number.isFinite(arg)&&arg>=f.min&&arg<=f.max)||((f.choices||f.step===1&&f.min===0&&f.max===1)&&!Number.isInteger(arg)))throw Error('Out of range');this.p[id]=arg}
   else if(this.def.commands?.some(c=>c.id===id&&c.arg===arg))this.rig.command?.(id,arg)
   else throw Error('Unknown action '+id)
   this.actions.push({tick:this.w.tick,id,arg})
  }
- recipe():Recipe{return {version:1,scene:this.def.id,hz:Math.round(1/this.dt),values:this.initial,tick:this.w.tick,actions:this.actions.slice()}}
+ recipe():Recipe{return {version:1,scene:this.def.id,...(this.def.project?{project:this.def.project}:{}),hz:Math.round(1/this.dt),values:this.initial,tick:this.w.tick,actions:this.actions.slice()}}
  static restore(def:Experiment,r:Recipe,onFrame?:(f:Frame)=>void){
   if(r.version!==1||def.id!==r.scene||!Number.isInteger(r.tick)||r.tick<0||r.tick>2e6||!Array.isArray(r.actions))throw Error('Invalid experiment archive')
   const l=new Lab(def,r.values,r.hz)

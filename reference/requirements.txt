@@ -4,3 +4,6 @@ CoolProp==8.1.0
 pypdf==7.4.0
 h5py==3.16.0
 gsw==3.6.23
+trimesh==5.2.5
+cadquery-ocp-novtk==8.0.1.1.0
+yourdfpy==0.0.60

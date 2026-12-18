@@ -77,3 +77,16 @@
 ### 浅滩测绘与实航对照
 
 [场景 35](http://127.0.0.1:5173/#shoal) 在 M-140S 上装有多波束阵列、相机、测距与电调观测，支持暂停选束、触底对照与失压保护。可运行 `npm.cmd run sim -- shoal seconds=10 policy=4`。界面文件与帮助可打开等比例实航轨迹、短窗速度误差与数值水槽净空。参见[实航预留结果](reports/maneuvers.md)、[两版控制](reports/reserve.md)、[首轮水槽](reports/shoal.md)及[温盐物性](reports/water.md)。
+
+## 工程模型与测量臂
+
+打开 [四轴测量臂](http://127.0.0.1:5173/#workcell)，拖动测量球旁的目标，按空格启动，或从顶栏工程模型打开 [F-116 法兰](public/models/F-116.step)。支持本地 STEP、IGES、BREP、OBJ、STL、glTF、GLB、URDF、MJCF 和可编辑 .reality。支持的子集及质量规则见 [模型交换说明](ENGINEERING.md)。模型导出在右上角的导出菜单中。
+
+```powershell
+npm.cmd test -- 9
+node scripts/sim.ts workcell seconds=2 geometry=glb,urdf,reality out=reports/runs/arm
+node scripts/sim.ts workcell model=public/models/F-116.step deflection=0.01 seconds=1 geometry=glb out=reports/runs/flange
+node scripts/sim.ts replay file=reports/runs/flange/workcell.json out=reports/runs/replay
+```
+
+[工具点控制与碰撞](reports/workcell.md) · [STEP 离散](reports/cad.md) · [独立坐标复核](reports/exchange.md) · [第九阶段回归](reports/stage-9.md)

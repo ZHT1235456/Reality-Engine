@@ -86,7 +86,7 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()
  })
  window.addEventListener('keydown',e=>{
-  if((e.ctrlKey||e.metaKey)&&e.code==='KeyK'&&!el<HTMLDialogElement>('dialog').open){
+  if((e.ctrlKey||e.metaKey)&&e.code==='KeyK'&&!el<HTMLDialogElement>('dialog').open&&!el<HTMLDialogElement>('projectDialog').open){
    e.preventDefault();showLibrary()
   }
  })
@@ -106,10 +106,10 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
    el('simSpace').setAttribute('aria-pressed','true');el('senseSpace').setAttribute('aria-pressed','false')
    fold(compact.matches)
   }
-  el('sceneIndex').textContent='EXP '+String(catalog.indexOf(d)+1).padStart(2,'0')
+  el('sceneIndex').textContent='EXP '+String(catalog.findIndex(item=>item.id===d.id)+1).padStart(2,'0')
   el('category').textContent=d.category
   const machines:Record<string,string>={shoal:'M-140S',trail:'K-12',stair:'H-24',absorber:'T-380',spin:'Q-470',thermal:'4S-33',endurance:'Q-470',aerial:'Q-470',survey:'R-620',uav:'Q-470',takeoff:'Q-470',landing:'Q-470',ugv:'R-620',usv:'M-140',quadruped:'K-12',humanoid:'H-24'}
-  const platform=machines[d.id]??''
+  const platform=d.id==='workcell'?d.project?.format??'M-475':machines[d.id]??''
   el('platform').textContent=platform
   el('title').textContent=d.name;el('desc').textContent=platform?d.description.replace(platform,'').replace(/^[ /·]+/,''):d.description
   el('nchannels').textContent=String(d.channels.length)

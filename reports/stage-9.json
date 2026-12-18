@@ -1,0 +1,1574 @@
+{
+  "timestamp": "2026-12-18T00:32:27.498Z",
+  "node": "v24.22.3",
+  "passed": 22,
+  "count": 22,
+  "results": [
+    {
+      "stage": 9,
+      "title": "旋转接触 · 端部掠过平面和分离后回碰",
+      "checks": [
+        {
+          "name": "相角绝对误差",
+          "value": 3.3356079010005146e-9,
+          "limit": 1e-7,
+          "unit": "rad",
+          "pass": true
+        },
+        {
+          "name": "碰前误报",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "距离始终为正的误报",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "rows": [
+          {
+            "sign": -1,
+            "w": 1,
+            "ref": 0.74096470220302,
+            "t": 0.7409647022010052
+          },
+          {
+            "sign": 1,
+            "w": 1,
+            "ref": 3.8825573557928132,
+            "t": 3.8825573524572055
+          },
+          {
+            "sign": -1,
+            "w": 40,
+            "ref": 0.0185241175550755,
+            "t": 0.01852411755502513
+          },
+          {
+            "sign": 1,
+            "w": 40,
+            "ref": 0.09706393389482033,
+            "t": 0.09706393381143014
+          },
+          {
+            "sign": -1,
+            "w": 500,
+            "ref": 0.00148192940440604,
+            "t": 0.0014819294044020105
+          },
+          {
+            "sign": 1,
+            "w": 500,
+            "ref": 0.007765114711585626,
+            "t": 0.007765114704914411
+          },
+          {
+            "sign": -1,
+            "w": 3000,
+            "ref": 0.00024698823406767335,
+            "t": 0.00024698823406700174
+          },
+          {
+            "sign": 1,
+            "w": 3000,
+            "ref": 0.0012941857852642711,
+            "t": 0.0012941857841524019
+          }
+        ]
+      },
+      "ms": 0.45440000000007785
+    },
+    {
+      "stage": 9,
+      "title": "四轴测量臂 · 质量分配和三维工具雅可比",
+      "checks": [
+        {
+          "name": "装配质量差",
+          "value": 1.3322676295501878e-15,
+          "limit": 1e-10,
+          "unit": "kg",
+          "pass": true
+        },
+        {
+          "name": "外观部件差",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "接触几何差",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "缺失惯量",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "工具坐标 0",
+          "value": 0,
+          "limit": 1e-13,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "工具坐标 1",
+          "value": 0,
+          "limit": 1e-13,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "工具坐标 2",
+          "value": 0,
+          "limit": 1e-13,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "工具坐标 3",
+          "value": 0,
+          "limit": 1e-13,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "工具坐标 4",
+          "value": 0,
+          "limit": 1e-13,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "工具坐标 5",
+          "value": 0,
+          "limit": 1e-13,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "工具坐标 6",
+          "value": 0,
+          "limit": 1e-13,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "工具坐标 7",
+          "value": 0,
+          "limit": 1e-13,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "中心差分雅可比列误差",
+          "value": 1.2418986192829946e-11,
+          "limit": 1e-9,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "worst": 1.2418986192829946e-11,
+        "elbowCenter": [
+          0.09896992894322122,
+          0.1942394222730642,
+          0.049
+        ]
+      },
+      "ms": 35.329599999999914
+    },
+    {
+      "stage": 9,
+      "title": "差分逆运动学 · 主动限位、速度限幅与奇异姿态",
+      "checks": [
+        {
+          "name": "越过限位",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "超出额定速度",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "条件估计有限",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "maxCondition": 3.057221559285063
+      },
+      "ms": 2.4248000000000047
+    },
+    {
+      "stage": 9,
+      "title": "M-475 · 延迟编码闭环跟踪和在线改目标复算",
+      "checks": [
+        {
+          "name": "初态距目标过近",
+          "value": 0,
+          "limit": 0,
+          "unit": "mm",
+          "pass": true
+        },
+        {
+          "name": "末态定位偏差",
+          "value": 0.08128936294670559,
+          "limit": 1,
+          "unit": "mm",
+          "pass": true
+        },
+        {
+          "name": "关节锚点间距",
+          "value": 0.00999148309234668,
+          "limit": 0.05,
+          "unit": "mm",
+          "pass": true
+        },
+        {
+          "name": "相同操作重演差异",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "gap": 0.08128936294670559,
+        "originGap": 184.8408382310051,
+        "servoWork": 0.208861891193355,
+        "maxError": 0.00999148309234668
+      },
+      "ms": 4252.2666
+    },
+    {
+      "stage": 9,
+      "title": "测量臂从 120 mm 自由跌落 · 碰撞耦合约束",
+      "checks": [
+        {
+          "name": "首次接触所在采样步",
+          "value": 0.0019209559321784198,
+          "limit": 0.004166666666666667,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "探测时穿透量",
+          "value": 0.062107673902984245,
+          "limit": 0.12,
+          "unit": "mm",
+          "pass": true
+        },
+        {
+          "name": "锚点误差",
+          "value": 0.026369552473230685,
+          "limit": 0.045,
+          "unit": "mm",
+          "pass": true
+        },
+        {
+          "name": "非物理能量增长",
+          "value": 0,
+          "limit": 0.001,
+          "unit": "J",
+          "pass": true
+        },
+        {
+          "name": "碰后耗散",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "t": 0.156412377401155,
+        "hit": 0.1583333333333334,
+        "growth": 0,
+        "depth": 0.062107673902984245,
+        "defect": 0.026369552473230685,
+        "total": 9.694892993547171,
+        "last": 4.168872017668721
+      },
+      "ms": 1545.5527999999995
+    },
+    {
+      "stage": 9,
+      "title": "工程物体 · 10 mm 立方体自由落下与固定工具点",
+      "checks": [
+        {
+          "name": "重读密度后的质量",
+          "value": 2.224004456380522e-16,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "静止高度",
+          "value": 8.673617379884035e-19,
+          "limit": 0.00002,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "末速",
+          "value": 8.934705143126638e-19,
+          "limit": 0.0001,
+          "unit": "m/s",
+          "pass": true
+        },
+        {
+          "name": "无伺服时保持有限坐标",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "x": 1.8088285938557596e-19,
+        "y": 0.005000000000000001,
+        "z": 1.763001726068176e-18,
+        "speed": 8.934705143126638e-19,
+        "vy": -2.7800055704752573e-21,
+        "kinetic": 3.290108474673986e-39,
+        "potential": 0.00038259000000000014,
+        "total": 0.00038259000000000014,
+        "appliedImpulse": 0,
+        "appliedWork": 0,
+        "contacts": 4,
+        "mass": 0.007800000000000001,
+        "depth": 8.673617379884035e-16,
+        "servoWork": 0,
+        "effortPct": 0,
+        "defect": 0,
+        "tipX": 1.8088285938557596e-16,
+        "tipY": -15,
+        "tipZ": 1.7630017260681758e-15,
+        "gap": 15
+      },
+      "ms": 88.41299999999956
+    },
+    {
+      "stage": 9,
+      "title": "闭壳积分 · 反向面、内腔、远坐标与退化面",
+      "checks": [
+        {
+          "name": "体积相对误差",
+          "value": 7.913555823812868e-10,
+          "limit": 1e-8,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "质心位置误差",
+          "value": 0,
+          "limit": 1e-8,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "惯量相对误差",
+          "value": 6.961817035915616e-10,
+          "limit": 1e-8,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "内腔漏计",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "退化面漏计",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "输入原始壳被修改",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "report": {
+          "removed": 1,
+          "merged": 0,
+          "area": 43.52239999964358,
+          "volume": 0.21760800017220555,
+          "boundary": 0,
+          "nonmanifold": 0,
+          "islands": 2,
+          "flips": 12,
+          "cavities": 1,
+          "tolerance": 3.741657386773941e-8
+        },
+        "properties": {
+          "mass": 0.21760800017220555,
+          "center": [
+            421000,
+            -180000,
+            63000
+          ],
+          "inertia": [
+            0.3317297074309451,
+            0,
+            -6.938893903907228e-18,
+            0,
+            0.2580530673705157,
+            0,
+            -6.938893903907228e-18,
+            0,
+            0.14810842732317608
+          ]
+        }
+      },
+      "ms": 1.0283999999992375
+    },
+    {
+      "stage": 9,
+      "title": "外包几何 · 半空间覆盖与接触代理",
+      "checks": [
+        {
+          "name": "顶点超出外包几何",
+          "value": 0,
+          "limit": 1e-9,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "面数超限",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "faces": 24,
+        "points": 44
+      },
+      "ms": 6.8659999999999854
+    },
+    {
+      "stage": 9,
+      "title": "开放网格拒绝自动质量、显式估算与非流形检查",
+      "checks": [
+        {
+          "name": "开放边计数",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未授权质量",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "错误放行",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "显式外包质量",
+          "value": 2.220446049250313e-16,
+          "limit": 1e-12,
+          "unit": "kg",
+          "pass": true
+        },
+        {
+          "name": "估算标记缺失",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "非流形误判为实体",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {},
+      "ms": 18.874799999999595
+    },
+    {
+      "stage": 9,
+      "title": "胶囊解析质量、旋转惯量与编辑撤销",
+      "checks": [
+        {
+          "name": "质量差",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "极惯量差",
+          "value": 4.116565517076156e-16,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "编辑与重做",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "kg",
+          "pass": true
+        },
+        {
+          "name": "撤销到初值",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "kg",
+          "pass": true
+        },
+        {
+          "name": "错误后状态被破坏",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "奇异姿态读写误差",
+          "value": 1.0175362097255202e-15,
+          "limit": 1e-7,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {},
+      "ms": 13.72689999999966
+    },
+    {
+      "stage": 9,
+      "title": "OBJ 凹多边形、负索引、本地 MTL 与毫米制",
+      "checks": [
+        {
+          "name": "三角剖分",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "面积差",
+          "value": 6.938893903907228e-18,
+          "limit": 1e-12,
+          "unit": "m²",
+          "pass": true
+        },
+        {
+          "name": "错误材质",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "遗漏来源",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "Z 向上转换",
+          "value": 2.7755575615628914e-17,
+          "limit": 1e-10,
+          "unit": "m",
+          "pass": true
+        }
+      ],
+      "data": {},
+      "ms": 16.717399999999543
+    },
+    {
+      "stage": 9,
+      "title": "ASCII STL 与多单位工业文件 · STEP / IGES / STL / BREP",
+      "checks": [
+        {
+          "name": "英寸换算",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "体积相对差 cube-10x10mm/Cube 10x10.stp",
+          "value": 1.6062254407192656e-16,
+          "limit": 0.000001,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "体积相对差 cube-10x10mm/Cube 10x10.igs",
+          "value": 1.6062254407192656e-16,
+          "limit": 0.000001,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "体积相对差 cube-10x10mm/Cube 10x10.stl",
+          "value": 1.6062254407192656e-16,
+          "limit": 0.000001,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "体积相对差 cube-units/cube-m.step",
+          "value": 0,
+          "limit": 0.000001,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "体积相对差 cube-units/cube-mm.step",
+          "value": 0,
+          "limit": 0.000001,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "体积相对差 cube-units/cube-in.step",
+          "value": 3.705348785000819e-14,
+          "limit": 0.000001,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "BREP 实例缺失",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {},
+      "ms": 1115.0698999999995
+    },
+    {
+      "stage": 9,
+      "title": "F-116 键槽法兰 STEP · 弦偏差收敛",
+      "checks": [
+        {
+          "name": "输入散列 0.0001",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "输入散列 0.00001",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "输入散列 0.000001",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "体积相对差",
+          "value": 0.000005750265967176988,
+          "limit": 0.00001,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "质心偏差",
+          "value": 4.405355137896194e-8,
+          "limit": 5e-7,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "转轴惯量相对差",
+          "value": 0.000017661769703678428,
+          "limit": 0.00004,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "体积误差细粗比",
+          "value": 0.004745823643202952,
+          "limit": 0.02,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "rows": [
+          {
+            "deflection": 0.0001,
+            "n": 3560,
+            "volume": 0.00121164762947157,
+            "center": 0.000003600261830670857,
+            "I": 0.002351983704740199
+          },
+          {
+            "deflection": 0.00001,
+            "n": 6488,
+            "volume": 0.000058037260950170645,
+            "center": 4.3803790824718047e-7,
+            "I": 0.000176697857536207
+          },
+          {
+            "deflection": 0.000001,
+            "n": 20292,
+            "volume": 0.000005750265967176988,
+            "center": 4.405355137896194e-8,
+            "I": 0.000017661769703678428
+          }
+        ]
+      },
+      "ms": 2476.3355
+    },
+    {
+      "stage": 9,
+      "title": "glTF 稀疏位置、交错缓冲区、索引与镜像层级",
+      "checks": [
+        {
+          "name": "面积差",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "m²",
+          "pass": true
+        },
+        {
+          "name": "镜像后最小坐标",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "三角带绕序 0",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "三角带绕序 1",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "缓冲区越界未拦截",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {},
+      "ms": 3.115799999999581
+    },
+    {
+      "stage": 9,
+      "title": "URDF 刚体坐标与非对角质心惯量",
+      "checks": [
+        {
+          "name": "赋值惯量优先",
+          "value": 0,
+          "limit": 0,
+          "unit": "kg",
+          "pass": true
+        },
+        {
+          "name": "惯性积",
+          "value": 8.326672684688674e-17,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "质心变换",
+          "value": 1.4752290795525882e-16,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "关节轴归一化",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "摩擦",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "无质量基座释放",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "误禁止动态子体",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "碰撞外观重复计入",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {},
+      "ms": 4.423999999999069
+    },
+    {
+      "stage": 9,
+      "title": "MJCF 默认类、fromto 与参考角变换",
+      "checks": [
+        {
+          "name": "质量相对差",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "端点质心",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "位姿",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "关节阻尼",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "参考角平移",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "屏蔽外观件",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "箱体、胶囊中段与两端",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {},
+      "ms": 6.146499999998923
+    },
+    {
+      "stage": 9,
+      "title": "工程输入边界 · 非法长度、惯量、文档类型与外部依赖",
+      "checks": [
+        {
+          "name": "名字未转义",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "应拒绝却接受",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "input": [
+          [
+            "x.xml",
+            "rejected"
+          ],
+          [
+            "u.xml",
+            "rejected"
+          ],
+          [
+            "g.urdf",
+            "rejected"
+          ],
+          [
+            "b.mjcf",
+            "rejected"
+          ],
+          [
+            "f.stl",
+            "rejected"
+          ],
+          [
+            "f.obj",
+            "rejected"
+          ],
+          [
+            "f.gltf",
+            "rejected"
+          ],
+          [
+            "b.glb",
+            "rejected"
+          ],
+          [
+            "bad.reality",
+            "rejected"
+          ],
+          [
+            "bad.zip",
+            "rejected"
+          ]
+        ]
+      },
+      "ms": 4.470099999998638
+    },
+    {
+      "stage": 9,
+      "title": "多格式回读 · 真实刚体姿态、单位和朝向",
+      "checks": [
+        {
+          "name": "obj 几何中心",
+          "value": 5.675663752184202e-17,
+          "limit": 0.000001,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "obj 体积",
+          "value": 7.450579522337591e-9,
+          "limit": 0.000002,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "obj 翻转三角形",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "gltf 几何中心",
+          "value": 5.617906835520358e-17,
+          "limit": 0.000001,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "gltf 体积",
+          "value": 7.450579933531304e-9,
+          "limit": 0.000002,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "gltf 颜色",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "gltf 翻转三角形",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "glb 几何中心",
+          "value": 5.617906835520358e-17,
+          "limit": 0.000001,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "glb 体积",
+          "value": 7.450579933531304e-9,
+          "limit": 0.000002,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "glb 颜色",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "glb 翻转三角形",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "stl 几何中心",
+          "value": 7.751674096249983e-9,
+          "limit": 0.000001,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "stl 体积",
+          "value": 4.269332322512947e-8,
+          "limit": 0.000002,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "stl 翻转三角形",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "导出修改物理状态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "labCenter": [
+          -0.0007233796296296297,
+          0.4077519051851085,
+          0.00043402777777777775
+        ]
+      },
+      "ms": 20.000899999999092
+    },
+    {
+      "stage": 9,
+      "title": "五平台与测量臂 GLB · Khronos、绕序、逐件闭合",
+      "checks": [
+        {
+          "name": "uav 格式错误与警告",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "uav 丢失零件",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "uav 未闭合",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "uav 翻转三角面",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "ugv 格式错误与警告",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "ugv 丢失零件",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "ugv 未闭合",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "ugv 翻转三角面",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "humanoid 格式错误与警告",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "humanoid 丢失零件",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "humanoid 未闭合",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "humanoid 翻转三角面",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "quadruped 格式错误与警告",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "quadruped 丢失零件",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "quadruped 未闭合",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "quadruped 翻转三角面",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "usv 格式错误与警告",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "usv 丢失零件",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "usv 未闭合",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "usv 翻转三角面",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "workcell 格式错误与警告",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "workcell 丢失零件",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "workcell 未闭合",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "workcell 翻转三角面",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "rows": [
+          {
+            "id": "uav",
+            "parts": 235,
+            "bytes": 2118352,
+            "triangles": 91376,
+            "validator": "2.0.0-dev.3.10"
+          },
+          {
+            "id": "ugv",
+            "parts": 480,
+            "bytes": 4105792,
+            "triangles": 279328,
+            "validator": "2.0.0-dev.3.10"
+          },
+          {
+            "id": "humanoid",
+            "parts": 500,
+            "bytes": 4851084,
+            "triangles": 130864,
+            "validator": "2.0.0-dev.3.10"
+          },
+          {
+            "id": "quadruped",
+            "parts": 310,
+            "bytes": 2029336,
+            "triangles": 89512,
+            "validator": "2.0.0-dev.3.10"
+          },
+          {
+            "id": "usv",
+            "parts": 347,
+            "bytes": 2610524,
+            "triangles": 90388,
+            "validator": "2.0.0-dev.3.10"
+          },
+          {
+            "id": "workcell",
+            "parts": 175,
+            "bytes": 1250600,
+            "triangles": 28120,
+            "validator": "2.0.0-dev.3.10"
+          }
+        ]
+      },
+      "ms": 6407.9220000000005
+    },
+    {
+      "stage": 9,
+      "title": "URDF 压缩包 · 偏心关节、质心和惯量投影",
+      "checks": [
+        {
+          "name": "相同设计压缩包不一致",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "连杆计数差",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "接触体计数差",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "0 质心",
+          "value": 1.8673877223426683e-16,
+          "limit": 1e-10,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "0 惯量",
+          "value": 1.3394395294086688e-18,
+          "limit": 1e-11,
+          "unit": "kg·m²",
+          "pass": true
+        },
+        {
+          "name": "1 质心",
+          "value": 2.276126435504334e-16,
+          "limit": 1e-10,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "1 惯量",
+          "value": 6.448496930319376e-19,
+          "limit": 1e-11,
+          "unit": "kg·m²",
+          "pass": true
+        },
+        {
+          "name": "2 质心",
+          "value": 2.3714374201337736e-16,
+          "limit": 1e-10,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "2 惯量",
+          "value": 9.670694419296951e-18,
+          "limit": 1e-11,
+          "unit": "kg·m²",
+          "pass": true
+        },
+        {
+          "name": "3 质心",
+          "value": 2.1677797545656835e-16,
+          "limit": 1e-10,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "3 惯量",
+          "value": 1.1950839452729165e-18,
+          "limit": 1e-11,
+          "unit": "kg·m²",
+          "pass": true
+        },
+        {
+          "name": "4 质心",
+          "value": 1.5700924586837752e-16,
+          "limit": 1e-10,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "4 惯量",
+          "value": 6.978646828453544e-20,
+          "limit": 1e-11,
+          "unit": "kg·m²",
+          "pass": true
+        },
+        {
+          "name": "CRC 损坏未拦截",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "sha256": "6cfe2c5a0987b33b5603cca69418633cda4aadd1f5ceeacd0bbe15fa3bbdb73e"
+      },
+      "ms": 375.64300000000003
+    },
+    {
+      "stage": 9,
+      "title": "工程重放 · 分块读取长记录头与中文字符边界",
+      "checks": [
+        {
+          "name": "存档头改写",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "完整帧未复现",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "CSV 分行不一致",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "块 4 B",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "块 5 B",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "块 7 B",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "块 47 B",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "块 200 B",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "bytes": 815818,
+        "tick": 28
+      },
+      "ms": 564.1285000000025
+    },
+    {
+      "stage": 9,
+      "title": "二进制传输 · 2 MiB 边界、丢块和中断",
+      "checks": [
+        {
+          "name": "包头与次序",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "完整字节长度",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "内容不同",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "中断状态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "不完整块数差",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "status": [
+          {
+            "commit": true,
+            "seq": 3,
+            "n": 2097155
+          },
+          {
+            "commit": false,
+            "seq": 0,
+            "n": 0
+          },
+          {
+            "commit": false,
+            "seq": 1,
+            "n": 1048576
+          }
+        ]
+      },
+      "ms": 12.255000000001019
+    }
+  ]
+}

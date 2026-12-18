@@ -22,7 +22,10 @@
     "@fontsource-variable/unbounded": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@tauri-apps/api": "2.13.0",
+    "fflate": "0.8.4",
     "lucide": "^1.94.0",
+    "occt-import-js": "0.0.23",
+    "saxes": "6.0.0",
     "three": "^0.187.0"
   },
   "devDependencies": {
@@ -30,6 +33,7 @@
     "@types/node": "^24.19.5",
     "@types/three": "^0.187.0",
     "@webgpu/types": "^0.1.74",
+    "gltf-validator": "2.0.0-dev.3.10",
     "prettier": "^3.10.3",
     "typescript": "^7.0.2",
     "vite": "^8.4.4"

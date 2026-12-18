@@ -5,9 +5,9 @@ import {firstTOI} from '../collision/ccd.ts'
 import {ContactRow,contacts,type Cache,type ContactEvent,type Constraint,type Point} from '../constraints/contact.ts'
 
 export interface WorldOptions{
- gravity:V;iterations:number;positionIterations:number;skin:number;slop:number;bounceThreshold:number;maxSplits:number;midpointConstraints:boolean;ccd:boolean;sweepBoxes:boolean;warmStart:boolean
+ gravity:V;iterations:number;positionIterations:number;skin:number;slop:number;bounceThreshold:number;maxSplits:number;midpointConstraints:boolean;ccd:boolean;sweepBoxes:boolean;sweepPlanes:boolean;coupledImpact:boolean;warmStart:boolean
 }
-const defaults:WorldOptions={gravity:[0,-9.81,0],iterations:24,positionIterations:4,skin:0.0004,slop:1e-5,bounceThreshold:0.06,maxSplits:32,midpointConstraints:false,ccd:true,sweepBoxes:false,warmStart:true}
+const defaults:WorldOptions={gravity:[0,-9.81,0],iterations:24,positionIterations:4,skin:0.0004,slop:1e-5,bounceThreshold:0.06,maxSplits:32,midpointConstraints:false,ccd:true,sweepBoxes:false,sweepPlanes:false,coupledImpact:false,warmStart:true}
 export type Snapshot={time:number;tick:number;bodies:Record<string,BodyState>;cache:[string,import('../constraints/contact.ts').CachePoint[]][];previousH:number}
 export class World{
  options:WorldOptions
@@ -89,9 +89,11 @@ export class World{
   const joints=instant?[]:this.constraints
   // Stabilize constraints over a nominal step, even for arbitrarily short CCD splits.
   for(const j of joints)j.prepare(h,nominalH)
+  const impacts=instant&&this.options.coupledImpact?this.constraints.flatMap(c=>c.impactProjection?.()??[]):[]
   for(const row of rows)row.warm()
   if(rows.length||joints.length)for(let i=0;i<iterations;i++){
     for(const j of joints)j.solve()
+    for(const j of impacts)j.solve()
     for(const r of rows)r.solve()
   }
   for(const r of rows)r.measure()
@@ -137,7 +139,7 @@ export class World{
     this.solve(points,0,true);points=this.detect()
    }
    const covered=points.some(p=>p.speculative)?new Set(points.filter(p=>p.speculative).map(p=>p.key)):undefined
-   const h=o.ccd?firstTOI(this.broad.proxies(this.bodies),acc,remaining,this.disabled,o.skin,o.bounceThreshold,o.sweepBoxes,covered):remaining
+   const h=o.ccd?firstTOI(this.broad.proxies(this.bodies),acc,remaining,this.disabled,o.skin,o.bounceThreshold,o.sweepBoxes,covered,o.sweepPlanes):remaining
    if(h<remaining)this.stats.splits++
    const active=points.filter(p=>p.pre<=o.bounceThreshold||p.depth>o.slop)
    const constrained=new Set<Body>()

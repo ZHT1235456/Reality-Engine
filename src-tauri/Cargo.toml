@@ -12,6 +12,7 @@ tauri-build = { version = "2" }
 [dependencies]
 tauri = { version = "2" }
 rfd = "0.17"
+tempfile = "3"
 
 [profile.release]
 opt-level = 3

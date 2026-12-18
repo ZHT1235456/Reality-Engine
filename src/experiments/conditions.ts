@@ -4,6 +4,7 @@ import {parameters} from './lab.ts'
 type Condition=[string,Values]
 const flight:Condition[]=[['定点悬停',{}],['稳定侧风 · 5 m/s',{wind:5}],['水平移位 · 1 m',{goalX:1}],['偏载 · 20 mm',{shift:20}],['有噪声观测',{noise:1}]]
 export const conditions:Record<string,Condition[]>={
+ workcell:[['测头定位',{}],['反向回转',{xGoal:230,yGoal:312,zGoal:240}],['越界目标',{xGoal:485,yGoal:430,zGoal:-150}],['驱动力不足',{authority:8}],['编码延迟 35 ms',{latency:35}],['断电下落',{drive:0}],['自由跌落',{drive:0,fixed:0,clearance:120}]],
  trail:[['起伏 · 双传感器',{}],['机载里程计 · 起伏',{odometry:1}],['点接触里程计',{odometry:2}],['平面控制对照',{vision:0}],['主动测距 · 仅相机',{source:1}],['扇扫 · 仅雷达',{source:2}],
   ['碎石 · 24 mm',{bump:0,stones:24}],['连续上阶 · 30 mm',{bump:0,rise:30,policy:1}],['上坡 · 12%',{bump:0,grade:12}],
   ['湿路 · 横风',{rain:40,film:.62,wind:4,gust:.8}],['光学丢帧 80%',{loss:80}],['强衰减 · 停步',{visibility:.42}]],
@@ -44,7 +45,7 @@ export const conditions:Record<string,Condition[]>={
    ['失稳测试 · 60 mm',{target:.34,rise:60}],['跌落 · 减薄轴',{shaft:.54,drop:.21}]]
 }
 export function conditionIndex(def:Experiment,p:Values){
- const list=conditions[def.id]
+ const list=def.project?undefined:conditions[def.id]
  if(!list)return -1
  return list.findIndex(([,params])=>Object.entries(parameters(def,params)).every(([k,v])=>v===p[k]))
 }

@@ -5,6 +5,7 @@ import {theme} from './themes.ts'
 import type {Channel,Frame,Experiment,Action} from '../experiments/lab.ts'
 
 const preferred:Record<string,string[]>={
+ workcell:['gap','effortPct','mass','kinetic'],
  shoal:['surge','bottom','beams','cloudRMSE'],trail:['comV','available','mapMAE','tilt'],stair:['distance','available','planError','tilt'],
  absorber:['dynamic','f1','f2','absorber'],spin:['rpm','tipZ','spectrum','modeHz'],thermal:['peak','current','voltage','weakest'],endurance:['y','lift','minV','driveGain'],aerial:['y','estError','attError','power'],survey:['vx','stopGap','estError','laserHits'],usv:['surge','roll','draft','liters'],
  quadruped:['comV','height','support','torque'],humanoid:['comV','distance','tilt','support'],

@@ -34,10 +34,13 @@ import {testEnergy} from '../tests/energy.ts'
 import {testHeat} from '../tests/heat.ts'
 import {testAerial} from '../tests/aerial.ts'
 import {testInertial} from '../tests/inertial.ts'
-const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testHydro();testResistance();testPotential();testMarine()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()}]
+import {testExchange} from '../tests/exchange.ts'
+import {testWorkcell} from '../tests/workcell.ts'
+import {testOutput} from '../tests/output.ts'
+const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testHydro();testResistance();testPotential();testMarine()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()},async()=>{testWorkcell();await testExchange();await testOutput()}]
 const selected=Number(process.argv[2]??0)
 if(selected&& !stages[selected-1])throw Error('Unknown stage')
-stages.forEach((s,i)=>{if(!selected||i===selected-1)s()})
+for(const [i,s] of stages.entries())if(!selected||i===selected-1)await s()
 const done=results.filter(passed).length
 mkdirSync('reports',{recursive:true})
 const out='reports/'+(selected?'stage-'+selected:'validation')

@@ -6,7 +6,7 @@ import type {Proxy} from '../collision/bvh.ts'
 export type Point=Hit & {speculative?:boolean;a:Body;b:Body;tagA:string;tagB:string;key:string;pre:number}
 export type CachePoint={localA:V;localB:V;n:V;normal:number;tangent:V}
 export type Cache=Map<string,CachePoint[]>
-export interface Constraint{beginMidpoint?():void;prepare(h:number,nominalH?:number):void;solve():void; complete?(h:number,t:number):void; bodies:Body[]}
+export interface Constraint{impactProjection?():{solve():void}|undefined;beginMidpoint?():void;prepare(h:number,nominalH?:number):void;solve():void; complete?(h:number,t:number):void; bodies:Body[]}
 export type ContactEvent={time:number;duration:number;a:string;b:string;tagA:string;tagB:string;x:V;n:V;depth:number;jn:number;jt:V;before:number;after:number;impact:boolean;work:number}
 const relative=(a:Body,b:Body,x:V)=>sub(b.velocityAt(x),a.velocityAt(x))
 export function contacts(pairs:[Proxy,Proxy][],skin:number){

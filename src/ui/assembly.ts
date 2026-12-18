@@ -2,12 +2,12 @@ import {el,btn,icon} from './layout.ts'
 import type {Viewport} from '../view/viewport.ts'
 import type {Lab} from '../experiments/lab.ts'
 import type {Component} from '../geometry/assembly.ts'
-const basis={density:'按密度计算',design:'设计质量',visual:'仅外观'}
+const basis={density:'按密度计算',design:'设计质量',visual:'仅外观',aggregate:'连杆声明整体惯性，单件质量未知',unknown:'未取得闭壳，质量未知',envelope:'外包盒质量估算'}
 type Pick=(id:string,part?:string)=>void
 export function assemblyCsv(lab:Lab){
  const lines=['body,group,name,material,geometry,basis,mass_kg,volume_m3,cx_m,cy_m,cz_m,Ixx,Ixy,Ixz,Iyx,Iyy,Iyz,Izx,Izy,Izz']
  for(const [id,m] of Object.entries(lab.rig.assemblies??{}))for(const p of m.parts){
-  lines.push([id,p.group,p.name,p.material,p.stock.kind,p.basis,p.props.mass,p.volume,...p.props.center,...p.props.inertia].map(x=>'"'+String(x).replaceAll('"','""')+'"').join(','))
+  lines.push([id,p.group,p.name,p.material,p.stock.kind,p.basis,p.props.mass,p.volume,...p.props.center,...p.props.inertia].map(x=>'"'+String(x).replace(/^([=+@-])/u,mark=>typeof x==='string'?"'"+mark:mark).replaceAll('"','""')+'"').join(','))
  }
  return lines.join('\r\n')+'\r\n'
 }
@@ -98,7 +98,7 @@ export function showComponent(view:Viewport,id:string,name:string,select:Pick,re
  if(!part)return
  strip.innerHTML='<div><strong></strong><small></small></div>'+btn('focusPart','Focus','聚焦部件')+btn('hidePart','EyeOff','隐藏部件')+btn('clearPart','X','取消部件选择')
  strip.querySelector('strong')!.textContent=part.name
- strip.querySelector('small')!.textContent=part.material+'  ·  '+dimensions(part)+' mm  ·  '+(1000*part.props.mass).toFixed(2)+' g'
+ strip.querySelector('small')!.textContent=part.material+'  ·  '+dimensions(part)+' mm  ·  '+(['unknown','aggregate'].includes(part.basis)?basis[part.basis]:(1000*part.props.mass).toFixed(2)+' g')
  strip.title=basis[part.basis]
  el('focusPart').onclick=()=>view.orient('focus')
  el('hidePart').onclick=()=>{

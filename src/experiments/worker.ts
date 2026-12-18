@@ -10,12 +10,13 @@ self.onmessage=(e:MessageEvent<Request>)=>{
  try{
   if(r.op==='init'){
    epoch=r.epoch;fieldTime=undefined
-   l=Lab.restore(getExperiment(r.recipe.scene),r.recipe,f=>result.frames.push(f))
+   l=Lab.restore(getExperiment(r.recipe.scene,r.recipe.project),r.recipe,f=>result.frames.push(f))
   }else if(epoch!==r.epoch)return
   else if(r.op==='advance'){
    for(let i=0;i<r.n;i++){l.step();result.frames.push(l.frame())}
   }else {l.apply(r);result.frames=[l.frame()];result.replace=true}
   result.recipe=l.recipe()
+  delete result.recipe.project
  }catch(err){result.error=String(err)}
  result.ms=performance.now()-t
  const owned:Transferable[]=[]

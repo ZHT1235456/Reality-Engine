@@ -54,6 +54,16 @@ export class Connection extends Joint{
   this.reference=params.reference??mul(conj(a.q),b.q)
   this.origin=params.rest??norm(sub(params.anchorB??params.anchor,params.anchor))
  }
+ /** Instantaneous rigid constraints share the contact impulse. Actuator
+  * torques, compliance and position correction cannot supply an impulse. */
+ impactProjection(){
+  if(this.params.type==='spring')return
+  const impact=Object.assign(Object.create(Connection.prototype) as Connection,this)
+  impact.rows=[]
+  impact.params={...this.params,motor:undefined,friction:0,damping:0,stiffness:0,erp:0}
+  impact.prepare(0,1)
+  return impact
+ }
  anchors(){return [this.a.world(this.la),this.b.world(this.lb)] as [V,V]}
  angle(){
   const q=mul(mul(conj(this.a.q),this.b.q),conj(this.reference))
@@ -103,6 +113,11 @@ export class Connection extends Joint{
   }
   if(p.limits){
    const [lo,hi]=p.limits
+   if(!h){
+    if(q<=lo+1e-8)this.rows.push(new Row(J,0,0))
+    if(q>=hi-1e-8)this.rows.push(new Row(J,0,-Infinity,0))
+    return
+   }
    const speed=J.reduce((s,j)=>s+dot(j.body.v,j.v)+dot(j.body.w,j.w),0)
    if(q<=lo||q+h*speed<lo)this.limit=new Row(J,(q-lo)*(q<lo?gain:1/h),0)
    if(q>=hi||q+h*speed>hi)this.limit=new Row(J,(q-hi)*(q>hi?gain:1/h),-Infinity,0)

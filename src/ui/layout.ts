@@ -1,13 +1,13 @@
-import {BatteryCharging,Activity,Axis3d,Box,Boxes,ChartNoAxesCombined,ChevronDown,CircleHelp,Crosshair,Download,Eye,EyeOff,FolderOpen,Focus,Frame,Grid3x3,Layers3,ListTree,Magnet,Maximize2,Minimize2,Mouse,Move3d,Orbit,PanelLeft,PanelRight,Pause,Play,Plus,RefreshCcw,RotateCcw,Route,Ruler,Save,ScanLine,Settings2,SkipForward,SlidersHorizontal,SquareStack,Timer,TriangleRight,Upload,Wind,X,ChartSpline,View,Waypoints,Drone,Car,Ship,PersonStanding,Dog,Waves,FlaskConical,Scan,Clock3,Minus,Palette,LayoutGrid,Ellipsis,Tags,ArrowUpRight,ChevronRight,ChevronUp,Unplug,PlugZap,Power,ArrowDownToLine,ArrowUpFromLine,Search,MousePointer2} from 'lucide'
+import {FolderInput,FileBox,Undo2,Redo2,ScanSearch,Import,BatteryCharging,Activity,Axis3d,Box,Boxes,ChartNoAxesCombined,ChevronDown,CircleHelp,Crosshair,Download,Eye,EyeOff,FolderOpen,Focus,Frame,Grid3x3,Layers3,ListTree,Magnet,Maximize2,Minimize2,Mouse,Move3d,Orbit,PanelLeft,PanelRight,Pause,Play,Plus,RefreshCcw,RotateCcw,Route,Ruler,Save,ScanLine,Settings2,SkipForward,SlidersHorizontal,SquareStack,Timer,TriangleRight,Upload,Wind,X,ChartSpline,View,Waypoints,Drone,Car,Ship,PersonStanding,Dog,Waves,FlaskConical,Scan,Clock3,Minus,Palette,LayoutGrid,Ellipsis,Tags,ArrowUpRight,ChevronRight,ChevronUp,Unplug,PlugZap,Power,ArrowDownToLine,ArrowUpFromLine,Search,MousePointer2} from 'lucide'
 
-const icons={BatteryCharging,Activity,Axis3d,Box,Boxes,ChartNoAxesCombined,ChevronDown,CircleHelp,Crosshair,Download,Eye,EyeOff,FolderOpen,Focus,Frame,Grid3x3,Layers3,ListTree,Magnet,Maximize2,Minimize2,Mouse,Move3d,Orbit,PanelLeft,PanelRight,Pause,Play,Plus,RefreshCcw,RotateCcw,Route,Ruler,Save,ScanLine,Settings2,SkipForward,SlidersHorizontal,SquareStack,Timer,TriangleRight,Upload,Wind,X,ChartSpline,View,Waypoints,Drone,Car,Ship,PersonStanding,Dog,Waves,FlaskConical,Scan,Clock3,Minus,Palette,LayoutGrid,Ellipsis,Tags,ArrowUpRight,ChevronRight,ChevronUp,Unplug,PlugZap,Power,ArrowDownToLine,ArrowUpFromLine,Search,MousePointer2}
+const icons={FolderInput,FileBox,Undo2,Redo2,ScanSearch,Import,BatteryCharging,Activity,Axis3d,Box,Boxes,ChartNoAxesCombined,ChevronDown,CircleHelp,Crosshair,Download,Eye,EyeOff,FolderOpen,Focus,Frame,Grid3x3,Layers3,ListTree,Magnet,Maximize2,Minimize2,Mouse,Move3d,Orbit,PanelLeft,PanelRight,Pause,Play,Plus,RefreshCcw,RotateCcw,Route,Ruler,Save,ScanLine,Settings2,SkipForward,SlidersHorizontal,SquareStack,Timer,TriangleRight,Upload,Wind,X,ChartSpline,View,Waypoints,Drone,Car,Ship,PersonStanding,Dog,Waves,FlaskConical,Scan,Clock3,Minus,Palette,LayoutGrid,Ellipsis,Tags,ArrowUpRight,ChevronRight,ChevronUp,Unplug,PlugZap,Power,ArrowDownToLine,ArrowUpFromLine,Search,MousePointer2}
 export type Icon=keyof typeof icons
 export function icon(name:Icon,size=16){
  return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+icons[name].map(([tag,attrs])=>'<'+tag+' '+Object.entries(attrs).filter(([k])=>k!=='key').map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'
 }
 export const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 export const btn=(id:string,i:Icon,title:string,label='',cl='')=>'<button id="'+id+'" class="'+cl+'" aria-label="'+title+'" title="'+title+'">'+icon(i,17)+label+'</button>'
-export const sceneIcons:Record<string,Icon>={shoal:'Ship',trail:'Dog',stair:'PersonStanding',absorber:'Waves',spin:'Activity',thermal:'BatteryCharging',endurance:'Drone',aerial:'Drone',survey:'ScanLine',drop:'Orbit',elastic:'Magnet',projectile:'Route',stack:'Boxes',incline:'TriangleRight',wall:'ScanLine',rotor:'Axis3d',uav:'Drone',takeoff:'Move3d',prop:'Wind',landing:'Drone',shell:'Layers3',mpm:'Grid3x3',beam:'Activity',solid:'Boxes',fracture:'ScanLine',ugv:'Car',usv:'Ship',humanoid:'PersonStanding',quadruped:'Dog',fluid:'Waves',hertz:'Scan',pendulum:'Orbit',double:'Waypoints',gears:'Settings2',spring:'Activity'}
+export const sceneIcons:Record<string,Icon>={workcell:'Boxes',shoal:'Ship',trail:'Dog',stair:'PersonStanding',absorber:'Waves',spin:'Activity',thermal:'BatteryCharging',endurance:'Drone',aerial:'Drone',survey:'ScanLine',drop:'Orbit',elastic:'Magnet',projectile:'Route',stack:'Boxes',incline:'TriangleRight',wall:'ScanLine',rotor:'Axis3d',uav:'Drone',takeoff:'Move3d',prop:'Wind',landing:'Drone',shell:'Layers3',mpm:'Grid3x3',beam:'Activity',solid:'Boxes',fracture:'ScanLine',ugv:'Car',usv:'Ship',humanoid:'PersonStanding',quadruped:'Dog',fluid:'Waves',hertz:'Scan',pendulum:'Orbit',double:'Waypoints',gears:'Settings2',spring:'Activity'}
 export function layout(){
  el('app').innerHTML=`
  <header>
@@ -18,9 +18,10 @@ export function layout(){
    ${btn('simSpace','Orbit','仿真视图','仿真','active')}${btn('cadSpace','Boxes','装配视图','装配')}${btn('senseSpace','ScanLine','感知视图','感知')}${btn('dataSpace','ChartSpline','分析视图','分析')}
   </nav>
   <div class="actions">
+   ${btn('engineering','FolderInput','工程模型 · 导入与编辑','','editorLink')}
    <div class="dropdown">${btn('palette','Palette','界面配色')}<div class="popup" id="themes" hidden></div></div>
    <div class="dropdown">${btn('more','Ellipsis','文件与帮助')}<div class="popup" id="files" hidden>
-   ${btn('load','FolderOpen','读取存档','读取存档')}${btn('save','Save','保存进度到本机','保存进度')}${btn('thermalReport','ChartSpline','电芯实测对照','电芯实测对照')}${btn('benchReport','Activity','振动与推力对照','振动与推力对照')}${btn('sailingReport','Ship','实航与测深对照','实航与测深对照')}${btn('walkingReport','Waypoints','步态与定位对照','步态与定位对照')}${btn('help','CircleHelp','快捷键与说明','快捷键与说明')}
+   ${btn('editProject','FileBox','导入与编辑模型','工程模型')}${btn('load','FolderOpen','读取存档','读取存档')}${btn('save','Save','保存进度到本机','保存进度')}${btn('thermalReport','ChartSpline','电芯实测对照','电芯实测对照')}${btn('benchReport','Activity','振动与推力对照','振动与推力对照')}${btn('sailingReport','Ship','实航与测深对照','实航与测深对照')}${btn('walkingReport','Waypoints','步态与定位对照','步态与定位对照')}${btn('help','CircleHelp','快捷键与说明','快捷键与说明')}
    </div></div>
    <div class="dropdown">${btn('export','ArrowUpRight','导出实验数据','导出','outline')}<div id="exports" class="popup" hidden></div></div>
   </div>
@@ -52,7 +53,7 @@ export function layout(){
    <aside id="right">
     <section id="tuning" class="sideview">
      <h2>实验参数 ${btn('defaults','RefreshCcw','恢复场景默认参数')}${btn('hideTuning','ChevronRight','收起实验参数')}</h2>
-     <div class="scroll controls"><div id="conditions" hidden></div><div id="parameters"></div>
+     <div class="scroll controls"><button id="engineeringSummary" hidden></button><div id="conditions" hidden></div><div id="parameters"></div>
       <div class="solver"><span>求解频率</span><label class="select"><select id="hz" aria-label="求解频率"></select>${icon('ChevronDown',12)}</label></div>
      </div>
      <div id="supportLoads" hidden></div>
@@ -104,6 +105,7 @@ export function layout(){
   <div id="library" class="scroll"></div>
  </dialog>
  <dialog id="dialog"><div class="dialogHeader"><h2 id="dialogTitle"></h2>${btn('close','X','关闭')}</div><div id="content" class="scroll"></div></dialog>
+ <dialog id="projectDialog" aria-label="工程模型工作区"></dialog>
  <input type="file" accept=".json" id="file" hidden>
  `
 }

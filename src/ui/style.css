@@ -78,7 +78,7 @@ h1{font-weight:650;font-size:clamp(29px,2.6vw,52px);letter-spacing:.01em;line-he
 #telemetry canvas{position:absolute;right:12px;bottom:10px;width:33%;height:20px}
 #telemetry .moreSignals{display:inline-flex;align-self:flex-start;font-size:12px;gap:7px;margin-top:-6px;color:var(--secondary);min-height:30px}
 #markers{position:absolute;inset:0;pointer-events:none;z-index:2}
-.callout{position:absolute;top:0;left:0;pointer-events:auto;font:11px var(--mono);padding:3px 7px;min-height:25px;width:103px;gap:5px;border-radius:7px;color:var(--secondary);box-shadow:0 2px 10px #0001;background:color-mix(in srgb,var(--panel) 54%,transparent)}
+.callout{transition:color .15s,background .15s;position:absolute;top:0;left:0;pointer-events:auto;font:11px var(--mono);padding:3px 7px;min-height:25px;width:103px;gap:5px;border-radius:7px;color:var(--secondary);box-shadow:0 2px 10px #0001;background:color-mix(in srgb,var(--panel) 54%,transparent)}
 .callout strong{font-weight:400;color:var(--ink)}
 .callout small{font-size:10px;color:var(--secondary)}
 .callout span{border-right:1px solid var(--rim);padding-right:6px}

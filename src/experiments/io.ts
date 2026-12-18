@@ -12,8 +12,12 @@ export function csv(frames:Frame[]){
  return [['tick','time_s',...keys],...frames.map(f=>[f.tick,f.time,...keys.map(k=>f.values[k])])].map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n'
 }
 export function bodyCsv(frames:Frame[]){
+ return [...bodyRows(frames)].join('')
+}
+export function* bodyRows(frames:Frame[]){
  const header='tick,time_s,id,mass_kg,x,y,z,vx,vy,vz,ax,ay,az,qx,qy,qz,qw,wx,wy,wz,Lx,Ly,Lz'
- return [header,...frames.flatMap(f=>Object.entries(f.bodies).map(([id,b])=>[f.tick,f.time,id,b.mass,...b.p,...b.v,...b.a,...b.q,...b.w,...b.L].map(csvCell).join(',')))].join('\r\n')+'\r\n'
+ yield header+'\r\n'
+ for(const f of frames)yield Object.entries(f.bodies).map(([id,b])=>[f.tick,f.time,id,b.mass,...b.p,...b.v,...b.a,...b.q,...b.w,...b.L].map(csvCell).join(',')+'\r\n').join('')
 }
 export function vtk(frame:Frame,grid?:Grid){
  if(grid&&frame.field)return gridVtk(grid,frame.field,frame.time)

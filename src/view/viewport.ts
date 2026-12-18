@@ -347,8 +347,14 @@ export class Viewport{
     if(line.visible){
      const step=Math.max(1,Math.ceil(index/640)),points=line.geometry.getAttribute('position')
      let count=0
-     for(let i=0;i<index;i+=step){const s=history[i].bodies[id];if(s)points.setXYZ(count++,...s.p)}
-     points.setXYZ(count++,...b.p);points.needsUpdate=true;line.geometry.setDrawRange(0,count)
+     const tcp=id===this.primary&&this.lab.rig.engineering?.design.tool
+     const record=(frame:Frame)=>{
+      const s=frame.bodies[id]
+      if(tcp)points.setXYZ(count++,frame.extra.tcpX,frame.extra.tcpY,frame.extra.tcpZ)
+      else if(s)points.setXYZ(count++,...s.p)
+     }
+     for(let i=0;i<index;i+=step)record(history[i])
+     record(f);points.needsUpdate=true;line.geometry.setDrawRange(0,count)
     }
    }
   }

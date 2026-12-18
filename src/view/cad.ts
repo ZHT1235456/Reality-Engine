@@ -13,10 +13,12 @@ function plateGeometry(outline:Point2[],thickness:number,holes:Hole[],bevel:numb
  const shape=new T.Shape(outline.map(([x,z])=>new T.Vector2(x,-z)))
  shape.closePath()
  for(const h of holes){
-  const p=new T.Path();p.absarc(h.x,-h.z,h.r,0,Math.PI*2,true);shape.holes.push(p)
+  // Through-hole walls face inwards. They must wind counterclockwise
+  // in this XY sketch, including when the outer path is already clockwise.
+  const p=new T.Path();p.absarc(h.x,-h.z,h.r,0,Math.PI*2,false);shape.holes.push(p)
  }
  const b=Math.min(bevel,thickness*.2)
- const g=new T.ExtrudeGeometry(shape,{depth:thickness-2*b,steps:1,curveSegments:18,bevelEnabled:b>0,bevelSegments:2,bevelSize:b,bevelThickness:b})
+ const g=new T.ExtrudeGeometry(shape,{depth:thickness-2*b,steps:1,curveSegments:18,bevelEnabled:b>0,bevelSegments:2,bevelSize:b,bevelThickness:b,bevelOffset:-b})
  g.translate(0,0,-thickness/2+b);g.rotateX(-Math.PI/2)
  const uv=g.getAttribute('uv')
  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*10,uv.getY(i)*10)
@@ -74,7 +76,25 @@ export function stockGeometry(s:Stock):T.BufferGeometry{
  }
  case 'wire':{
   const path=new T.CatmullRomCurve3(s.path.map(v=>new T.Vector3(...v)))
-  return new T.TubeGeometry(path,Math.max(16,Math.min(200,s.path.length*4)),s.r,8,false)
+  const n=Math.max(16,Math.min(200,s.path.length*4)),sides=8
+  const tube=new T.TubeGeometry(path,n,s.r,sides,false)
+  const points=tube.getAttribute('position')
+  const ends=[0,n].map(k=>{
+   // Use the exact boundary ring so exported wires are closed surfaces.
+   const cap=new T.BufferGeometry(),xyz:number[]=[],uv:number[]=[],idx:number[]=[]
+   for(let j=0;j<sides;j++){
+    const i=k*(sides+1)+j,t=j*2*Math.PI/sides
+    xyz.push(points.getX(i),points.getY(i),points.getZ(i))
+    uv.push(.5+.5*Math.cos(t),.5+.5*Math.sin(t))
+    if(j>1)idx.push(0,k?j:j-1,k?j-1:j)
+   }
+   cap.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+   cap.setAttribute('uv',new T.Float32BufferAttribute(uv,2));cap.setIndex(idx);cap.computeVertexNormals()
+   return cap
+  })
+  const closed=mergeGeometries([tube,...ends])!
+  tube.dispose();ends.forEach(g=>g.dispose())
+  return closed
  }
  }
 }
@@ -107,6 +127,7 @@ export function surface(type:Finish,color:number){
  }
 }
 function paintGroup(p:AssemblyModel['parts'][number]){
+ if(p.pbr)return ''
  const name=p.name
  if(/石墨色中脊|锁紧箍|标识环|前部防护 · 铝合金护杠|侧壁筋|制动 · 通风盘|自锁螺帽|防擦胶条|调节螺母|雷达防尘盖|滑轨 /.test(name))return 'trim'
  if(/侧护板|上舱盖|整流外壳 · 上盖|端部导流罩/.test(name))return 'pearl'
@@ -121,9 +142,9 @@ export class CadView{
  model:AssemblyModel
  constructor(root:T.Group,model:AssemblyModel){
   this.model=model
-  const mats=new Map<string,T.Material>(),geos=new Map<string,T.BufferGeometry>()
+  const mats=new Map<string,T.Material>(),geos=new Map<string|Stock,T.BufferGeometry>()
   for(const part of model.parts){
-   const key=part.finish+part.color+paintGroup(part)+(part.stock.kind==='blade'?'blade'+String(part.stock.sections.at(-1)![0]>.08):''),stock=JSON.stringify(part.stock)
+   const key=part.finish+part.color+paintGroup(part)+JSON.stringify(part.pbr??null)+(part.stock.kind==='blade'?'blade'+String(part.stock.sections.at(-1)![0]>.08):''),stock=part.stock.kind==='skin'?part.stock:JSON.stringify(part.stock)
    if(!mats.has(key)){
     if(part.stock.kind==='blade'&&part.stock.sections.at(-1)![0]>.08){
      const map=texture(512,32,c=>{
@@ -136,6 +157,8 @@ export class CadView{
       c.fillStyle='#acadaf';c.font='bold 9px Arial';c.fillText('RE  10  /  4.7',82,19)
      })
      mats.set(key,new T.MeshStandardMaterial({map,roughness:.47,metalness:.11}))
+    }else if(part.pbr){
+     mats.set(key,new T.MeshStandardMaterial({color:part.color,metalness:part.pbr.metal,roughness:part.pbr.roughness,side:part.pbr.twoSided?T.DoubleSide:T.FrontSide}))
     }else mats.set(key,surface(part.finish,part.color))
    }
    if(!geos.has(stock))geos.set(stock,stockGeometry(part.stock))
@@ -176,7 +199,7 @@ export class CadView{
    e.mesh.position.copy(e.home);e.mesh.quaternion.copy(e.orientation)
    e.mesh.scale.set(1,1,1)
    e.mesh.matrixAutoUpdate=true
-   const change=motion[e.part.name]??motion[e.part.group]
+   const change=Object.hasOwn(motion,e.part.name)?motion[e.part.name]:Object.hasOwn(motion,e.part.group)?motion[e.part.group]:undefined
    if(change){
     const origin=new T.Vector3(...sub(change.pivot,this.model.props.center))
     const q=new T.Quaternion(...change.q)

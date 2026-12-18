@@ -39,3 +39,7 @@
 ### 足式测绘
 
 用 `node scripts/bench.ts trail stair` 测量 240 Hz 下的 720 个输出步，另有一个回归进程同时运行。[CPU 表](reports/bench-trail-stair.md)中 K-12 平均 3.05 ms、P95 13.74 ms，H-24 平均 4.11 ms、P95 11.28 ms，含异步光学采样造成的峰值。H-24 在 1280 × 720 的预览窗口一次读数为 28 FPS、P95 49.9 ms，未达到 60 FPS。另见[真实扫描计算](reports/jeplo.md)的计时范围，Stairs 单帧平均 6.66 ms、P95 13.64 ms。
+
+## 工程交换与 M-475
+
+[首轮测量臂单场景](reports/bench-workcell.md) · 240 Hz，每步至少 3 个子步，40 次速度迭代。720 步均值 8.184 ms，P95 为 13.344 ms，RTF 约 0.51。该次负载下未达到实时要求。与 [41 项扫描](reports/workcell.md) 的时长有明显差异，不能跨次直接归因。另有 [CAD 解码与积分计时](reports/cad.md)，计时包括文件解码、拓扑检查、质量积分和粗接触代理构建。

@@ -3,7 +3,7 @@ import {cpus,totalmem,release} from 'node:os'
 import {Lab} from '../src/experiments/lab.ts'
 import {catalog,getExperiment} from '../src/experiments/catalog.ts'
 const select=process.argv.slice(2),rows=[]
-for(const d of select.length?select.map(getExperiment):catalog){
+for(const d of select.length?select.map(id=>getExperiment(id)):catalog){
  const n=Math.min(Math.ceil(d.duration*d.hz),Math.max(240,Math.min(1200,d.hz*3)))
  const warm=new Lab(d)
  for(let i=0;i<Math.min(80,n);i++)warm.step()
