@@ -1,10 +1,17 @@
+import {expose,type ExposureJob,type ExposureResult} from './shutter.ts'
 import {getExperiment} from './catalog.ts'
 import {Lab,type Recipe,type Frame,type AppliedImpulse} from './lab.ts'
 export type Request={epoch:number} & ({op:'init';recipe:Recipe}|{op:'advance';n:number}|{op:'act';id:string;arg:number;impulse?:AppliedImpulse})
 export type Response={epoch:number;frames:Frame[];ms:number;error?:string;recipe?:Recipe;init:boolean;replace?:boolean}
 let l:Lab,epoch=0,fieldTime:number|undefined
-self.onmessage=(e:MessageEvent<Request>)=>{
+self.onmessage=(e:MessageEvent<Request|ExposureJob>)=>{
  const r=e.data
+ if(r.op==='expose'){
+  const start=performance.now(),result:ExposureResult={ms:0}
+  try{result.interval=expose(getExperiment(r.recipe.scene),r)}catch(err){result.error=String(err)}
+  result.ms=performance.now()-start
+  self.postMessage(result);return
+ }
  const result:Response={epoch:r.epoch,frames:[],ms:0,init:r.op==='init'}
  const t=performance.now()
  try{

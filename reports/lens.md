@@ -12,7 +12,7 @@
 
 ## 图像读回
 
-以 Q-470 第零步的单次定格为例。相同几何与视角，1920 × 1080，摄影 64 次，EV 0。具体操作见[复核说明](../reference/LENS.md)，`python reference/lens.py` 生成[机器报告](lens.json)，含软件版本和 5 份本机导出文件的散列。保留在本次工作目录的原片包括[中心对焦 PNG](runs/lens/center.png)、[线性 EXR](runs/lens/center.exr)、[电机对焦 PNG](runs/lens/motor.png)、[大光圈自动对焦](runs/lens/center28.png)和[大光圈近焦](runs/lens/motor28.png)。原片不随 Git 提交。
+初版以 Q-470 第零步的单次定格为例。相同几何与视角，1920 × 1080，摄影 64 次，EV 0。具体操作见[复核说明](../reference/LENS.md)，`python reference/lens.py --legacy` 生成[机器报告](lens.json)，含软件版本和 5 份本机导出文件的散列。保留在本次工作目录的原片包括[中心对焦 PNG](runs/lens/center.png)、[线性 EXR](runs/lens/center.exr)、[电机对焦 PNG](runs/lens/motor.png)、[大光圈自动对焦](runs/lens/center28.png)和[大光圈近焦](runs/lens/motor28.png)。原片不随 Git 提交。
 
 - 读取的 RGBA16F 全部有限，RGB 从 0.0014963 到 3.02734，超过 1 的通道有 9383 个。未做辐射计标定，值无物理单位。
 - 独立 CPU 按安装版本的 ACES 近似与标准 sRGB 函数复算，再与 PNG 全画面 6,220,800 个 RGB 通道对照。以一个 8 位码值为单位，MAE 为 0.000596，RMSE 为 0.02441，最大偏差 1。以行序颠倒作负对照，MAE 升至 12.458。
@@ -24,3 +24,7 @@
 | 追加 f/2.8 | 1.86686 | 0.58775 | 是 |
 
 大光圈使焦外细节进一步衰减，趋势与几何预期一致。没有针对图像测试调整光学模型。首轮上盖的下降仅为 18.19%。测量没有覆盖眩光、衍射、滚动读出或实际镜片误差。
+
+## 32 位历史复测
+
+执行 `python reference/lens.py` 生成[复测数据](lens32.json)。曝光、焦平面、ROI 和阈值不变。[新原片](runs/lens/float32/center.exr)为 RGBA32F，有 9918 个通道大于 1，最大值 3.05711。PNG 对照的 MAE 为 0.000576，RMSE 为 0.02399，最大偏差 1，行序颠倒时 MAE 为 12.638。电机与上盖两个区域的能量比在 f/5.6 下为 1.23691 和 0.81755，在 f/2.8 下为 1.86335 和 0.58791。两次判据与初试一致。[转动与快门积分](shutter.md)记录了更换历史精度的原因。

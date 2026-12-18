@@ -5,20 +5,22 @@ import {displayPass,integratePass} from './occlusion.ts'
 import {RenderMeter} from './meter.ts'
 
 export type ImageQuality='live'|'detail'|'camera'
-export type Exposure={quality:ImageQuality;ev:number;aperture:number;focus:number;occlusion:number;count:number}
-export function defaults():Exposure{return {quality:'detail',ev:0,aperture:5.6,focus:0,occlusion:1,count:64}}
+export type Exposure={quality:ImageQuality;ev:number;aperture:number;focus:number;occlusion:number;count:number;shutter:number}
+export function defaults():Exposure{return {quality:'detail',ev:0,aperture:5.6,focus:0,occlusion:1,count:64,shutter:0}}
 export const MAX_FILM_PIXELS=9_000_000
 class BufferSet{
  image:T.WebGLRenderTarget
  past:T.WebGLRenderTarget
  next:T.WebGLRenderTarget
- constructor(w:number,h:number){
+ constructor(w:number,h:number,high:boolean){
   const options={type:T.HalfFloatType,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter}
   this.image=new T.WebGLRenderTarget(w,h,{...options,depthBuffer:true,depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType)})
-  this.past=new T.WebGLRenderTarget(w,h,options)
-  this.next=new T.WebGLRenderTarget(w,h,options)
+  const history={...options,type:high?T.FloatType:T.HalfFloatType}
+  this.past=new T.WebGLRenderTarget(w,h,history)
+  this.next=new T.WebGLRenderTarget(w,h,history)
  }
- get bytes(){return 28*this.image.width*this.image.height}
+ get high(){return this.past.texture.type===T.FloatType}
+ get bytes(){return (this.high?44:28)*this.image.width*this.image.height}
  dispose(){
   this.image.dispose();this.past.dispose();this.next.dispose()
  }
@@ -38,6 +40,8 @@ export class Film{
  count=0;goal=0;triangles=0;calls=0;frameId=0
  focus=1;focal=.035
  fallback=''
+ exposurePose?:(k?:number)=>void
+ preparing=false
  constructor(renderer:T.WebGLRenderer){
   this.renderer=renderer
   this.meter=new RenderMeter(renderer)
@@ -71,7 +75,7 @@ export class Film{
   const work=solid&&!this.fallback&&e.quality!=='live'
   if(!work&&this.buffer)this.release()
   this.goal=work?(cameraMode?e.count:12):0
-  const still=work&&!playing&&!changed&&this.count<this.goal&&now-this.lastMovement>=85
+  const still=work&&!playing&&!this.preparing&&!changed&&this.count<this.goal&&now-this.lastMovement>=85
   if(!changed&&!still)return false
   const auto=r.shadowMap.autoUpdate
   this.frameId=this.meter.begin(still)
@@ -79,8 +83,12 @@ export class Film{
    // Numerical colour maps keep their original exposure and palette.
    r.toneMappingExposure=1.04*(solid?2**e.ev:1)
    if(still){
-    r.shadowMap.autoUpdate=false
-    this.sample(scene,src,span,cameraMode?e.aperture:0)
+    // Integrate light and its cast shadows over the same exposure.
+    r.shadowMap.autoUpdate=!!this.exposurePose
+    try{
+     this.exposurePose?.(this.count)
+     this.sample(scene,src,span,cameraMode?e.aperture:0)
+    }finally{this.exposurePose?.()}
    }else{
     r.render(scene,src)
     this.logGeometry()
@@ -99,9 +107,10 @@ export class Film{
  private sample(scene:T.Scene,src:T.PerspectiveCamera,span:number,aperture:number){
   const {renderer:r,camera:shot,blend}=this
   const {x:w,y:h}=this.size
-  if(!this.buffer||this.buffer.image.width!==w||this.buffer.image.height!==h){
+  const high=this.exposure.quality==='camera'
+  if(!this.buffer||this.buffer.high!==high||this.buffer.image.width!==w||this.buffer.image.height!==h){
    this.release()
-   this.buffer=new BufferSet(w,h)
+   this.buffer=new BufferSet(w,h,high)
    this.goal=this.exposure.quality==='camera'?this.exposure.count:12
   }
   const b=this.buffer

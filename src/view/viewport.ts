@@ -12,6 +12,7 @@ import {theme,monochrome,spectral} from '../ui/themes.ts'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {illuminate,floorGrid,dropBench} from './studio.ts'
 import {mesh,primitive,finish,testBall,dispose} from './resources.ts'
+import type {ExposurePoint} from '../experiments/shutter.ts'
 import type {Lab,Frame} from '../experiments/lab.ts'
 import type {V} from '../math/linear.ts'
 import {skinGeometry,CadView,mechanismMotion,gearModel,linkModel} from './cad.ts'
@@ -22,7 +23,7 @@ export class Viewport{
  film:Film;renderer:T.WebGLRenderer;controls:OrbitControls;host:HTMLElement
  lights:(target:V,span:number)=>void;world=new T.Group()
  objects=new Map<string,T.Group>()
- cad=new Map<string,CadView>();motion?: (f:Frame)=>void
+ cad=new Map<string,CadView>();motion?: (f:ExposurePoint)=>void
  explode=0;cut=false;section=false;sectionPlane=new T.Plane();hiddenParts=new Set<string>()
  shells=new Map<string,T.Group>();colliders=new Map<string,T.Group>()
  paths=new Map<string,T.Line>()
@@ -107,6 +108,7 @@ export class Viewport{
  load(lab:Lab){
   this.volumeFocus=undefined
   this.focusing=false;this.film.exposure.focus=0
+  this.film.exposurePose=undefined;this.film.preparing=false;this.film.exposure.shutter=0
   this.field?.dispose();dispose(this.world);this.world=new T.Group();this.scene.add(this.world)
   this.contactArrows=[];this.helpers.clear();this.objects.clear();this.shells.clear();this.colliders.clear();this.paths.clear();this.vectors.clear()
   this.lab=lab;this.primary=lab.rig.primary.id;this.selected='';this.part='';this.section=false;this.renderer.localClippingEnabled=false;this.lastFrame=undefined
@@ -398,6 +400,18 @@ export class Viewport{
    this.camera.position.add(target.clone().sub(this.controls.target));this.controls.target.copy(target)
   }
   this.lastFrame=f;this.dirty=true
+ }
+ // Called synchronously only between begin/end of one sample. The live
+ // frame, constraints, annotations, ruler and controls are never advanced.
+ poseForLight(shot:ExposurePoint){
+  this.motion?.(shot)
+  for(const [id,g] of this.objects){
+   const b=shot.bodies[id]
+   if(!b)continue
+   g.position.set(...b.p);g.quaternion.set(...b.q)
+   this.cad.get(id)?.update(this.explode,this.hiddenParts,this.cut,this.lab.rig.motion?.(id,shot.extra))
+   g.updateMatrixWorld(true)
+  }
  }
  get canExpose(){return this.mode==='solid'&&!this.field?.legend}
  draw(playing=false){

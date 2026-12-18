@@ -98,3 +98,5 @@ node scripts/sim.ts replay file=reports/runs/flange/workcell.json out=reports/ru
 ### 材质、微距和图像导出
 
 左下角「镜头与成像」可选实时、精细和摄影，用 Alt 单击零件对焦。支持 PNG 与线性 OpenEXR。[观察相机的几何与像素检查](reports/lens.md)含导出复核说明。
+
+暂停后从「摄影」选择有限快门，可观察四旋翼、单桨、硬着陆和基础刚体等 16 组实验的段内运动。示例为 [Q-470 的曝光积分与采样收敛](reports/shutter.md)。

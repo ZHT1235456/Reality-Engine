@@ -1,0 +1,69 @@
+{
+  "scene": "uav",
+  "tick": 0,
+  "width": 1920,
+  "height": 1080,
+  "focus_mm": [
+    1069.0,
+    864.2
+  ],
+  "samples": 64,
+  "dtype": "float32",
+  "aperture": 5.6,
+  "exposure_ev": 0,
+  "occlusion": 1,
+  "package": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pillow": "13.0.0",
+    "OpenEXR": "3.5.5"
+  },
+  "files": {
+    "center.png": "f7b0719d401699da6f6b1c9f3a8568e7f390131ed392694563347aa62a053b88",
+    "center.exr": "5afdb7cd8f8288cba8e9208a726cb5064f27d126177a18b1e08ba9439b90707d",
+    "motor.png": "79b3c7440a0add5aa182975a1ba9c1643565a795ef7ee6e33d15a9aff92080ea",
+    "center28.png": "a7a7cbbe73a6facd054c6ac6ef8eda6818616a3cb119e31faf8052c836ed989c",
+    "motor28.png": "4ff9c08971124bfaa2a7fb7ac25f782cf5d39cbcd43d8bcb475a70ec57c14f88"
+  },
+  "minimum": 0.00151115283370018,
+  "maximum": 3.057108163833618,
+  "over_white": 9918,
+  "channels": 6220800,
+  "mae": 0.0005756494341563786,
+  "rmse": 0.023992695433326758,
+  "max_abs": 1.0,
+  "inverted_mae": 12.638009098508231,
+  "regions": {
+    "motor": {
+      "roi": [
+        658,
+        598,
+        741,
+        698
+      ],
+      "center": 16993.764181537445,
+      "focused": 21019.694219779543,
+      "ratio": 1.2369063142947456,
+      "center28": 11195.511154091566,
+      "focused28": 20861.179383088387,
+      "ratio28": 1.8633521146075014
+    },
+    "body": {
+      "roi": [
+        806,
+        329,
+        985,
+        480
+      ],
+      "center": 29275.954857088163,
+      "focused": 23934.543726199096,
+      "ratio": 0.8175495502379547,
+      "center28": 27931.29825643522,
+      "focused28": 16421.114225194848,
+      "ratio28": 0.5879108831402604
+    }
+  },
+  "pilot_f56": false,
+  "new_f28": true,
+  "stronger": true
+}

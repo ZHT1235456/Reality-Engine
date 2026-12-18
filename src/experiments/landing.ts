@@ -148,6 +148,7 @@ export class LandingTest{
  rig():Rig{
   const s=this.s
   return {world:s.world,primary:s.primary,visuals:this.visuals,assemblies:this.models,substeps:this.multiplier,
+   shafts:s.design.rotors.map((r,i)=>({hand:r.hand,rpm:'rpm'+i,angle:'spin'+i})),
    grid:{type:'probes',count:12,radius:.011,scalars:[scalar('damage','连接损伤','',1,[0,1]),scalar('stress','连接弯曲应力','MPa',1e-6,[-310,310],true),
     scalar('set','连接残余转角','°',RAD,[-.35,.35],true),scalar('pressure','脚垫平均压力','MPa',1e-6)]},
    field:()=>{

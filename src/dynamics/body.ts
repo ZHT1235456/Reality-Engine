@@ -102,6 +102,7 @@ export class Body{
   const half=mul(expQ(this.w,h/2),this.q)
   const omega=rotate(half,mv(this.localInv,unrotate(half,this.L)))
   this.q=qnorm(mul(expQ(omega,h),this.q));this.sync()
+  return omega
  }
 }
 export type MovingFrame={acceleration:V;omega:V;alpha:V}

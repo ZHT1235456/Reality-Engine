@@ -10,7 +10,7 @@ export async function capture(view:Viewport,format:'png'|'exr'){
  if(format==='exr'){
   const {EXRExporter,ZIP_COMPRESSION}=await import('three/examples/jsm/exporters/EXRExporter.js')
   if(!ready()||film.frameId!==id||!film.finished||!film.source)throw Error('请在精细或摄影模式下定格画面。')
-  return new EXRExporter().parse(r,film.source,{compression:ZIP_COMPRESSION})
+  return new EXRExporter().parse(r,film.source,{compression:ZIP_COMPRESSION,type:film.source.texture.type})
  }
  if(film.finished)film.display()
  else r.render(view.scene,view.camera)

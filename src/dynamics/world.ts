@@ -1,4 +1,4 @@
-import {add,sub,cross,scale,plus,dot,norm2,zero,type V} from '../math/linear.ts'
+import {add,sub,cross,scale,plus,dot,norm2,zero,type V,type Q} from '../math/linear.ts'
 import {Body,inertialAcceleration,type MovingFrame,type BodySpec,type BodyState} from './body.ts'
 import {sharedSurface} from '../geometry/triangle-tree.ts'
 import {pairSweep} from '../multibody/sweep.ts'
@@ -14,6 +14,10 @@ export type Snapshot={time:number;tick:number;bodies:Record<string,BodyState>;ca
 export class World{
  options:WorldOptions
  traceImpacts=false
+ /** Read-only access to a realised drift, including its projected starting
+  * pose, mid-step velocity and the exact rotation vector used by Body.drift.
+  * Vectors are borrowed. An undefined acceleration denotes linear drift. */
+ onDrift?:(id:string,t:number,h:number,p:V,q:Q,v:V,omega?:V,acceleration?:V)=>void
  bodies:Body[]=[]
  constraints:Constraint[]=[]
  disabled=new Set<string>()
@@ -173,13 +177,17 @@ export class World{
    for(const b of dynamic)b.kick(acc.get(b)!,constrained.has(b)?h:h/2)
    this.solve(active,h,false,dt)
    for(const b of dynamic){
-    const old=initial?.get(b)
+    const old=initial?.get(b),p=b.p,q=b.q
     if(old){
      const endV=b.v,endL=b.L
      b.v=scale(add(old.v,endV),.5);b.L=scale(add(old.L,endL),.5);b.sync()
-     b.drift(h)
+     const omega=b.drift(h)
+     this.onDrift?.(b.id,this.time,h,p,q,b.v,omega)
      b.v=endV;b.L=endL;b.sync()
-    }else if(norm2(b.v)||norm2(b.L))b.drift(h)
+    }else{
+     const omega=norm2(b.v)||norm2(b.L)?b.drift(h):undefined
+     this.onDrift?.(b.id,this.time,h,p,q,b.v,omega,constrained.has(b)?undefined:acc.get(b))
+    }
     if(!constrained.has(b))b.kick(acc.get(b)!,h/2)
    }
    this.time+=h;remaining-=h

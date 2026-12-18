@@ -136,3 +136,7 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 ### 观察相机
 
 `aimSample(source,out,k,w,h,s,N)` 生成子样本相机，s 用米，N 为 0 表示针孔。`Film.present(scene,camera,state)` 在变更后立即显示，静止 85 ms 后才逐次细化。`capture(view,'png'|'exr')` 导出 Uint8Array，仅当采样已完成才允许读回 EXR。运行时波形与装配层等 HTML 不进入照片。
+
+### 曝光积分
+
+`src/experiments/shutter.ts` 的 `canSample(scene)` 查询支持范围。调用 `expose(def,{op:'expose',recipe,count,seconds,target})` 返回 Interval。target 必须来自该 recipe 的同一 Frame，含 time、bodies、extra。count 为 1 到 1024 的整数，seconds ∈ (0, 0.25]。samples 按物理时间排列，order 是成像顺序。World.onDrift 是同步诊断钩子，参数依次为对象 ID、段首时间、段长、段首位置与姿态、漂移用速度和角速度、可选自由加速度。不得改写数组。

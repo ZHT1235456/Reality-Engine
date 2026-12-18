@@ -97,7 +97,7 @@ const toolTarget=new ToolTarget(view,{
   if(resume&&index<duration())togglePlay()
  }
 })
-const lens=new LensDesk(view,{pause,closeMenus,status:notify,cancelTools(){
+const lens=new LensDesk(view,{recipe:archive,pause,closeMenus,status:notify,cancelTools(){
  impulse.cancel()
  if(view.measuring)el('ruler').click()
 }})

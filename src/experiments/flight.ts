@@ -142,7 +142,7 @@ export class FlightSystem{
   return out
  }
  rig():Rig{
-  return {world:this.world,primary:this.primary,assemblies:{quad:this.design.model},visuals:[
+  return {world:this.world,primary:this.primary,shafts:this.design.rotors.map((r,i)=>({hand:r.hand,rpm:'rpm'+i,angle:'angle'+i})),assemblies:{quad:this.design.model},visuals:[
    {id:'floor',label:'基准地面',color:0,style:'ground'},
    {id:'quad',label:'Q-470 四旋翼',color:0x565656,style:'quad'}],
    before:h=>this.step(h),after:()=>this.after(),read:()=>this.values(),extra:()=>this.extra(),motion:this.motion,command:(id,arg)=>this.command(id,arg)}
@@ -202,7 +202,7 @@ export const propBench:Experiment={
   const groups=armGroups(0).slice(1),model=d.assembly.build(c=>groups.includes(c.group))
   const primary=world.add({id,mass:0,colliders:[],p:[0,.16,0]}),rotor=new Rotor(r.inertia)
   let bem=0,fit=0
-  return {world,primary,assemblies:{stand:model},visuals:[{id,label:'单桨台架',color:0x35495a}],
+  return {world,primary,shafts:[{hand:r.hand,angle:'angle',rpm:'rpm'}],assemblies:{stand:model},visuals:[{id,label:'单桨台架',color:0x35495a}],
    before(h){rotor.step(p.rpm,h,14.8,p.rho,0,Infinity,25);bem=bemt(rotor.omega,p.rho).thrust;fit=bemt(rotor.omega,p.rho,0,effectivePolar(rotor.omega*radToRPM)).thrust},
    read(){const u=propeller(rotor.omega,p.rho);return {rpm:u.rpm,force:u.thrust,power:u.power,bem,fit,amps:rotor.current}},
    extra:()=>({angle:r.hand*rotor.angle}),motion(_,e){const transform={pivot:r.pivot,q:expQ(Y,e.angle)};return {[groups[1]]:transform,[groups[2]]:transform}}}

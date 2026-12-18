@@ -8,7 +8,7 @@ import {legalize} from '../geometry/planar.ts'
 import {sub,type V} from '../math/linear.ts'
 import {theme,spectral,themes} from '../ui/themes.ts'
 import {mesh,texture,finish} from './resources.ts'
-import type {Frame} from '../experiments/lab.ts'
+import type {ExposurePoint} from '../experiments/shutter.ts'
 import type {Rig} from '../experiments/lab.ts'
 
 function improveLids(g:T.ExtrudeGeometry){
@@ -280,7 +280,7 @@ export function linkModel(g:T.Group,color:number){
  }
  mesh(g,mergeGeometries(pieces),surface('paint',color))
 }
-export function mechanismMotion(g:T.Group,id:string):((f:Frame)=>void)|undefined{
+export function mechanismMotion(g:T.Group,id:string):((f:ExposurePoint)=>void)|undefined{
  if(id==='pendulum'){
   const rod=mesh(g,new T.CylinderGeometry(.006,.006,1,12),finish(0xb2ccce,.75,.24))
   return f=>{

@@ -24,17 +24,21 @@
 #optics label{display:grid;grid-template-columns:1fr auto;gap:1px;align-items:center;color:var(--secondary)}
 #optics input{grid-column:1/-1;width:100%;height:19px}
 #optics label+label,#iris{margin-top:7px}
-#optics output,#optics strong,#shotStats,#lensSamples{font:12px var(--mono);color:var(--ink)}
+#optics output,#optics strong,#shotStats,#lensTime,#lensSamples{font:12px var(--mono);color:var(--ink)}
 #optics .dof{border-block:1px solid var(--rim);margin:5px 0 9px;padding:10px 0}
 #optics .dof span,#optics strong{display:block}
 #optics .dof div{flex:1;color:var(--secondary)}
 #optics strong{margin-top:1px;font-size:13px}
-#lensSamples{background-color:var(--inset);border-radius:7px;height:26px;padding:0 7px}
+#optics .sample-settings{display:flex;justify-content:space-between;gap:10px}
+#optics .sample-settings label{display:flex;gap:5px;margin:0}
+#optics .sample-settings select{background-color:var(--inset);border-radius:7px;height:26px;padding:0 7px}
 #optics .lens-state{display:grid;grid-template-columns:1fr auto;row-gap:8px;align-items:center}
 #shotStats{font-size:11px;color:var(--muted)}
 #optics .lens-state>div{height:2px;background:var(--rim);grid-column:1/-1}
 #filmProgress{display:block;height:100%;background:var(--accent);transition:width .11s;border:none}
 #optics p{font-size:12px;line-height:1.6;color:var(--muted)}
+#optics .film-details{display:flex;align-items:center;gap:6px}
+#optics #moreSamples{font-size:11px;color:var(--accent);border:1px solid var(--rim);background:var(--tile);min-height:23px;height:23px;border-radius:6px;margin-left:auto;flex:none;padding:1px 6px}
 #optics .pictures{gap:9px}
 #optics .pictures button{background-color:var(--tile);color:var(--ink);border:1px solid var(--rim)}
 #optics .pictures button:hover{border-color:var(--secondary)}
