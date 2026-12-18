@@ -1,5 +1,6 @@
 import {axes,cross,scale,dot,norm,norm2,plus,rotate,sub,unrotate,Y,zero,type V} from '../math/linear.ts'
 import {pointInBox,vertices} from '../geometry/shapes.ts'
+import {sweptCandidates,turnRadius} from './swept-pairs.ts'
 import {triangleTree} from '../geometry/triangle-tree.ts'
 import {ballSurfaceTOI,convexBoundary} from './surface-sweep.ts'
 import {eligible,type Proxy} from './bvh.ts'
@@ -47,7 +48,7 @@ function planeTOI(a:Proxy,b:Proxy,acc:V,h:number,skin:number,threshold:number,sw
   const surface=b.refinement,tree=triangleTree(surface),nn=unrotate(b.q,n)
   const omega=norm(b.body.w),v=dot(b.body.v,n)
   if(!sweep&&omega>1e-9)return Infinity
-  const reach=norm(sub(b.bounds.hi,b.bounds.lo))*.5+norm(b.offset)
+  const reach=turnRadius(b)
   const max= -distance+Math.max(0,-v*h-.5*g*h*h, g>0&&v<0&&-v/g<h?.5*v*v/g:0)+omega*h*reach+1e-9
   let best=Infinity,min=Infinity
   const seen=new Set<number>(),offset=sub(b.p,b.body.p),u=omega?scale(b.body.w,1/omega):zero()
@@ -82,7 +83,7 @@ function planeTOI(a:Proxy,b:Proxy,acc:V,h:number,skin:number,threshold:number,sw
   else{
    const lo=b.bounds.lo,hi=b.bounds.hi
    const gap=n.reduce((t,u,i)=>t+u*((u>=0?lo:hi)[i]-a.p[i]),0)
-   const reach=norm(sub(hi,lo))*.5+norm(offset)
+   const reach=turnRadius(b)
    if(gap>(Math.abs(v)+.5*Math.abs(g)*h+omega*reach)*h)return Infinity
    for(const p of vertices(s)){
     const delta=rotate(b.q,p)
@@ -120,6 +121,13 @@ export function ballBoxTOI(p:V,v:V,a:V,r:number,half:V,h:number){
 }
 function ballTOI(a:Proxy,b:Proxy,acc:V,h:number,skin:number,threshold:number){
  if(a.shape.kind!=='sphere')return Infinity
+ if(b.refinement||b.shape.kind==='hull'||b.shape.kind==='box'){
+  const spin=h*(norm(a.body.w)*turnRadius(a)+norm(b.body.w)*turnRadius(b))
+  for(let i=0;i<3;i++){
+   const d=h*(Math.abs(a.body.v[i]-b.body.v[i])+.5*Math.abs(acc[i])*h)+spin+5e-8
+   if(a.bounds.hi[i]+d<b.bounds.lo[i]||b.bounds.hi[i]+d<a.bounds.lo[i])return Infinity
+  }
+ }
  if(b.refinement)return ballSurfaceTOI(a,b,acc,h,skin,threshold)
  if(b.shape.kind==='hull'||b.shape.kind==='box'&&(norm2(b.body.w)>1e-20||norm2(a.body.w)*norm2(a.offset)>1e-24))
   return ballSurfaceTOI(a,{...b,refinement:convexBoundary(b.shape)},acc,h,skin,threshold)
@@ -176,14 +184,14 @@ export function boxBoxTOI(a:Proxy,b:Proxy,acc:V,h:number,threshold:number){
  }
  return fast&&enter>timeEps?enter:Infinity
 }
-export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled:Set<string>,skin:number,threshold:number,sweepBoxes=false,covered?:Set<string>,sweepPlanes=false,supported?:Set<string>){
+export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled:Set<string>,skin:number,threshold:number,sweepBoxes=false,covered?:Set<string>,sweepPlanes=false,supported?:Set<string>,prune=all.length>=36){
  let t=h
- for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
+ function test(i:number,j:number){
   const a=all[i],b=all[j],A=a.body,B=b.body
-  if(!eligible(A,B)||!(A.invMass&&A.ccd||B.invMass&&B.ccd))continue
-  if(disabled.size&&(disabled.has(A.id+'|'+B.id)||disabled.has(B.id+'|'+A.id)))continue
+  if(!eligible(A,B)||!(A.invMass&&A.ccd||B.invMass&&B.ccd))return
+  if(disabled.size&&(disabled.has(A.id+'|'+B.id)||disabled.has(B.id+'|'+A.id)))return
   const key=covered||supported?A.id+':'+a.index+'|'+B.id+':'+b.index:''
-  if(covered?.has(key))continue
+  if(covered?.has(key))return
   const near=supported?.has(key)?skin:0
   const aa=accelerations.get(A)??zero(),ab=accelerations.get(B)??zero()
   let time=Infinity
@@ -193,6 +201,12 @@ export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled
   else if(b.shape.kind==='sphere')time=ballTOI(b,a,sub(ab,aa),t,near,threshold)
   else if(sweepBoxes&&a.shape.kind==='box'&&b.shape.kind==='box')time=boxBoxTOI(a,b,sub(aa,ab),t,threshold)
   t=Math.min(t,time)
+ }
+ const n=all.length,candidates=prune?sweptCandidates(all,accelerations,h,sweepBoxes):undefined
+ if(candidates){
+  for(let i=0;i<candidates.length;i++)test(Math.floor(candidates[i]/n),candidates[i]%n)
+ }else{
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)test(i,j)
  }
  return t
 }

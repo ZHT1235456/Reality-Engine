@@ -61,8 +61,11 @@ export function logQ(q:Q):V{
  return scale(v,d<1e-12?2*Math.sign(q[3]):2*Math.atan2(d,Math.abs(q[3]))/d*(q[3]<0?-1:1))
 }
 export const rotate=(q:Q,v:V)=>{
- const a:V=[q[0],q[1],q[2]],b=cross(a,v)
- return plus(plus(v,b,2*q[3]),cross(a,b),2)
+ // v + 2w (qv × v) + 2 qv × (qv × v). Keep the reference
+ // operation order without creating four intermediate vectors.
+ const x=q[0],y=q[1],z=q[2],s=2*q[3],a=v[0],b=v[1],c=v[2]
+ const i=y*c-z*b,j=z*a-x*c,k=x*b-y*a
+ return [a+i*s+(y*k-z*j)*2,b+j*s+(z*i-x*k)*2,c+k*s+(x*j-y*i)*2] as V
 }
 export const unrotate=(q:Q,v:V)=>rotate(conj(q),v)
 export const rotation=([a,b,c,d]:Q):M=>[

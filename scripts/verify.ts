@@ -36,10 +36,11 @@ import {testAerial} from '../tests/aerial.ts'
 import {testInertial} from '../tests/inertial.ts'
 import {testExchange} from '../tests/exchange.ts'
 import {testWorkcell} from '../tests/workcell.ts'
+import {testSweep} from '../tests/sweep.ts'
 import {testImpacts} from '../tests/impacts.ts'
 import {testSurface} from '../tests/surface.ts'
 import {testOutput} from '../tests/output.ts'
-const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testHydro();testResistance();testPotential();testMarine()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()},async()=>{testSurface();testImpacts();testWorkcell();await testExchange();await testOutput()}]
+const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testHydro();testResistance();testPotential();testMarine()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()},async()=>{testSurface();testImpacts();testSweep();testWorkcell();await testExchange();await testOutput()}]
 const selected=Number(process.argv[2]??0)
 if(selected&& !stages[selected-1])throw Error('Unknown stage')
 for(const [i,s] of stages.entries())if(!selected||i===selected-1)await s()

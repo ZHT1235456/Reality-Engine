@@ -130,3 +130,5 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 - `World.traceImpacts` 原生默认关闭，`Lab` 打开。瞬发冲击可带 `ContactEvent.sample`。a、b 保存各自碰撞体的世界坐标 p、q、刚体质心 center 和形状索引。before、after 是接触点速度 B − A。事件最外层 before、after 是沿 n 的分量，jn ≥ 0，jt 是世界轴下 B 收到的切向冲量，work 是两体冲量做功。持续支撑行的 time 为该分段起点，duration 为正。
 - `contactRows(frames)` 按事件展开 30 列 CSV，SI 单位。CLI 有接触时生成 `-contacts.csv`。使用 stride 后，JSON 的 contactSteps 只装跳过的接触步，不与 frames 重复。CSV 中外部名称若以公式字符起头则加单引号，JSON 保存原名。
 - 场景 `clearance` 的 first 以 ms 记，未发生为 −1。incidence 为法兰外向接触法线与水平面的仰角，单位 °，缺测 −181。depth 以 μm 记，loss 以 mJ 记，用户施加外冲量时需一并检查 appliedWork。
+
+- `new World({fastJoints:false})` 显式使用逐行关节迭代。默认快速路径在每轮仍按约束原序计算。自定义约束无需实现新接口。普通速度快照始终在每次解算之前保存。

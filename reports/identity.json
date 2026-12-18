@@ -1,0 +1,158 @@
+{
+  "base": "8fd2866",
+  "node": "v24.22.3",
+  "rows": [
+    {
+      "id": "drop",
+      "n": 600,
+      "count": 3,
+      "state": "b95cf3c22f3c34b59162f25b1bf1bf8f34cd71aa920f7b1548e8b4ed609931bc",
+      "all": "cf273a2337940f0b7f860361b29a1cf340efc236fa5aac7aa752e569fb0f0bc6"
+    },
+    {
+      "id": "wall",
+      "n": 120,
+      "count": 1,
+      "state": "9d8f08e7d6ea66b51289f81e5afaeecf5657758cf2f053f116851407251a73dc",
+      "all": "f7cb39abb30319eb74e348e01c62b55fefdc74eb254b7c4bb246d2af166caba8"
+    },
+    {
+      "id": "elastic",
+      "n": 220,
+      "count": 1,
+      "state": "b76c957b7fa23249439f7dd9906a837d14b96d029404555abac4a370ad4b5269",
+      "all": "73f7c1fdbe0515ee5879e91441e0e0996e2d9332b9829b12f789f654b66c4179"
+    },
+    {
+      "id": "stack",
+      "n": 480,
+      "count": 14982,
+      "state": "33fc27524491493bd0d979285ad0beb099bb51a323f60be4fa1a15e17eee7a79",
+      "all": "3dcb43e142c2534006e707fe8ef77f13ad3fd7317d8bcc39c638ccd44f407da7"
+    },
+    {
+      "id": "pendulum",
+      "n": 600,
+      "count": 0,
+      "state": "83ffaf4091cd05e1a72f42c98e52da2e32b26b92322bd4faee20e8e9ad0a4cb2",
+      "all": "da1b64049aacdc4876078f205b036c1f598e7360ea6e6a99040bebcf767241f2"
+    },
+    {
+      "id": "double",
+      "n": 600,
+      "count": 0,
+      "state": "811f0a6f3ef56766383914d786409ca9fa88be4f61ac1cddd1a9cc367d3404b2",
+      "all": "55a7aaae44baa4203ff56ef484fd6505b87bc5558eb67a91e06eeb989d2e6c1e"
+    },
+    {
+      "id": "gears",
+      "n": 480,
+      "count": 0,
+      "state": "863e3caf42a9e1fef8be01e5f98ef306770c29a434c39a2eda84ff1fe2ed201e",
+      "all": "de0d847b6e8fb6de09ff79c7632105703924b5a4fedc9ccb84daf9bcadff3a29"
+    },
+    {
+      "id": "spring",
+      "n": 480,
+      "count": 0,
+      "state": "5a300623ea53ba5fdbd367c5096490730fc80bed4da096269b1c4a51f109caf0",
+      "all": "95296e39a82b333dfa8f80e11edae7e6bcbe23ebf93e87fe1780d742f287e699"
+    },
+    {
+      "id": "incline",
+      "n": 600,
+      "count": 2345,
+      "state": "8236bbdf318d7a1de6c222554a4cab17872de44deb16aab82c7ab2272793ede1",
+      "all": "f48b104afd815829e4edbef3c518af10477e561a87ec6b382521a3c15573da68"
+    },
+    {
+      "id": "rotor",
+      "n": 600,
+      "count": 0,
+      "state": "9ae44b754e243531c7d492a189c7c8fa176ac358fdf06059b8c06d629d17c86b",
+      "all": "0225a42d3c5a6a6af6c2fc93d9feba2cd3db56b76576a84fdc3a2948a0d2128d"
+    },
+    {
+      "id": "uav",
+      "n": 720,
+      "count": 0,
+      "state": "fb6d62a33c2187975b48f7eddc7c122099840a5f9e56aacb44a5625e68965aad",
+      "all": "6a88b64970ef67c05cb5d1b2a96a99ba73f61708830fc8ce224c1b2eac3774dd"
+    },
+    {
+      "id": "takeoff",
+      "n": 620,
+      "count": 472,
+      "state": "adbd6e7ae9b422312362a1623d5124da5b546ad84c330f486044d4f96ca5f5a3",
+      "all": "9b022ba166b24e5d2902f877c4a6c739aa9cf8f20423c67539b981f9d86c7495"
+    },
+    {
+      "id": "workcell",
+      "n": 480,
+      "count": 0,
+      "state": "984d462b30fc76c72714ac3abcf7bcd5480025a8c4eb4860f1e868b273890fbb",
+      "all": "d2673666a3eff749cf305a0182adb95803ee3ba0f165ab5f920680107075ad05"
+    },
+    {
+      "id": "workcell",
+      "n": 240,
+      "p": {
+        "drive": 0,
+        "fixed": 0,
+        "clearance": 120
+      },
+      "count": 2668,
+      "state": "d8f67c125d2835cc0c7b8ce68de50a7cb22efd698740c5ba1b238e5d568f40c0",
+      "all": "f59d459e673478c4b9d13fc5a939649e5d682f130ed3db877b7fb7b6516b6af0"
+    },
+    {
+      "id": "workcell",
+      "n": 240,
+      "p": {
+        "authority": 8
+      },
+      "count": 252,
+      "state": "b54dc637f72d04da178f22b244096dbf16f11285ff5c79a915c05a4d9c5adebe",
+      "all": "5d160ef3e5cea0936e6933b3bd7b41d1aea480077cc66c811d5d4307cd2666e5"
+    },
+    {
+      "id": "clearance",
+      "n": 312,
+      "count": 134,
+      "state": "0c3afb325c7a0b8720b6a1f9285559e945607ae4f59265a2a04a5588246ac52c",
+      "all": "e18f7c261d3eed5e41678d0b322206c83c4569679853bd8ed5d6eefe197fdc08"
+    },
+    {
+      "id": "clearance",
+      "n": 312,
+      "p": {
+        "radius": 13.5,
+        "offsetX": 0
+      },
+      "count": 891,
+      "state": "3a9e3631aa36687bfd7187fffdc1d6061359afae2f79aa2a9c02e9c6e65cea8e",
+      "all": "94df832d883247fd963594ac7560dcba88b11c71b707c0704386f3e3deccfe73"
+    },
+    {
+      "id": "landing",
+      "n": 150,
+      "count": 0,
+      "state": "30c40260ee5ae4d20b7e7a779c9b9c5a5ae2e618fa0aa7aee83b4d1f6c5c362f",
+      "all": "906e59bc9f337313a85745bb8c6848c83242e8cf4a3cdc595346fac64059fed6"
+    },
+    {
+      "id": "ugv",
+      "n": 340,
+      "count": 0,
+      "state": "6d37f00f16e0542b80cf81f3330cb7a17f3d716e034160eb6c6545ddbf773b36",
+      "all": "d8bb585f9da793a1bc2ad33a655d44ee49f33395442034136ca4e10c928f3a83"
+    },
+    {
+      "id": "usv",
+      "n": 100,
+      "count": 0,
+      "state": "ca4bc60f4f971202bfe1080faf367b82a43948cf32430acf43441a03bfe2fe27",
+      "all": "fcc0533c156bf7dfc28418e2e69b5f4d89af9607e0449f52b816b2842c2ee965"
+    }
+  ]
+}

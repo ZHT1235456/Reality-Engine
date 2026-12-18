@@ -1,5 +1,5 @@
 import {bounds,worldShape,type Bounds,type Geometry} from '../geometry/shapes.ts'
-import {sub,type V} from '../math/linear.ts'
+import {sub,type V,rotate,Y} from '../math/linear.ts'
 import type {Body} from '../dynamics/body.ts'
 
 export type Proxy=Geometry & {body:Body;index:number;order:number;bounds:Bounds}
@@ -74,10 +74,10 @@ export class BroadPhase{
   }
   return all
  }
- pairs(bodies:Body[],margin:number,disabled:Set<string>=new Set()){
-  const all=this.proxies(bodies),planes:Proxy[]=[],live=new Set<object>()
+ pairs(bodies:Body[],margin:number,disabled:Set<string>=new Set(),all=this.proxies(bodies)){
+  const planes:{p:Proxy;n:V}[]=[],live=new Set<object>()
   for(const a of all){
-   if(a.shape.kind==='plane'){planes.push(a);continue}
+   if(a.shape.kind==='plane'){planes.push({p:a,n:rotate(a.q,Y)});continue}
    const key=a.body.colliders[a.index]
    live.add(key)
    let n=this.leaves.get(key)
@@ -95,7 +95,13 @@ export class BroadPhase{
   }
   for(const a of all){
    if(a.shape.kind==='plane')continue
-   for(const b of planes)tryPair(a,b)
+   for(const {p,n} of planes){
+    const {lo,hi}=a.bounds
+    // A plane is infinite, but distant objects cannot be in its current
+    // contact shell. CCD examines the full motion separately.
+    const gap=n[0]*((n[0]>=0?lo:hi)[0]-p.p[0])+n[1]*((n[1]>=0?lo:hi)[1]-p.p[1])+n[2]*((n[2]>=0?lo:hi)[2]-p.p[2])
+    if(gap<=margin+1e-10)tryPair(a,p)
+   }
    if(!this.root)continue
    const stack=[this.root]
    while(stack.length){

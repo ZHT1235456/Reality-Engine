@@ -1,14 +1,15 @@
 import {add,sub,cross,scale,plus,dot,norm2,zero,type V} from '../math/linear.ts'
 import {Body,inertialAcceleration,type MovingFrame,type BodySpec,type BodyState} from './body.ts'
 import {sharedSurface} from '../geometry/triangle-tree.ts'
+import {pairSweep} from '../multibody/sweep.ts'
 import {BroadPhase} from '../collision/bvh.ts'
 import {firstTOI} from '../collision/ccd.ts'
 import {ContactRow,contacts,type Cache,type ContactEvent,type Constraint,type Point} from '../constraints/contact.ts'
 
 export interface WorldOptions{
- gravity:V;iterations:number;positionIterations:number;skin:number;slop:number;bounceThreshold:number;maxSplits:number;midpointConstraints:boolean;ccd:boolean;sweepBoxes:boolean;sweepPlanes:boolean;coupledImpact:boolean;warmStart:boolean
+ gravity:V;iterations:number;fastJoints:boolean;positionIterations:number;skin:number;slop:number;bounceThreshold:number;maxSplits:number;midpointConstraints:boolean;ccd:boolean;sweepBoxes:boolean;sweepPlanes:boolean;coupledImpact:boolean;warmStart:boolean
 }
-const defaults:WorldOptions={gravity:[0,-9.81,0],iterations:24,positionIterations:4,skin:0.0004,slop:1e-5,bounceThreshold:0.06,maxSplits:32,midpointConstraints:false,ccd:true,sweepBoxes:false,sweepPlanes:false,coupledImpact:false,warmStart:true}
+const defaults:WorldOptions={gravity:[0,-9.81,0],iterations:24,fastJoints:true,positionIterations:4,skin:0.0004,slop:1e-5,bounceThreshold:0.06,maxSplits:32,midpointConstraints:false,ccd:true,sweepBoxes:false,sweepPlanes:false,coupledImpact:false,warmStart:true}
 export type Snapshot={time:number;tick:number;bodies:Record<string,BodyState>;cache:[string,import('../constraints/contact.ts').CachePoint[]][];previousH:number}
 export class World{
  options:WorldOptions
@@ -64,8 +65,8 @@ export class World{
   }
   return {linear,angular,kinetic,potential,total:kinetic+potential}
  }
- detect(){
-  const {skin}=this.options,pairs=this.broad.pairs(this.bodies,skin,this.disabled)
+ detect(proxies=this.broad.proxies(this.bodies)){
+  const {skin}=this.options,pairs=this.broad.pairs(this.bodies,skin,this.disabled,proxies)
   // Preserve near-coplanar support polygons, but do not support a lone point across an air gap.
   const all=contacts(pairs,skin),raw=this.contactFilter?all.filter(this.contactFilter):all
   const touching=new Set(raw.filter(p=>p.depth>=-1e-8).map(p=>p.key))
@@ -105,7 +106,8 @@ export class World{
   for(const j of joints)j.prepare(h,nominalH)
   const impacts=instant&&this.options.coupledImpact?this.constraints.flatMap(c=>c.impactProjection?.()??[]):[]
   for(const row of rows)row.warm()
-  if(rows.length||joints.length)for(let i=0;i<iterations;i++){
+  const fast=this.options.fastJoints&&(joints.length>0||impacts.length>0)&&pairSweep(instant?impacts:joints,rows,iterations)
+  if(!fast&&(rows.length||joints.length||impacts.length))for(let i=0;i<iterations;i++){
     for(const j of joints)j.solve()
     for(const j of impacts)j.solve()
     for(const r of rows)r.solve()
@@ -146,15 +148,18 @@ export class World{
    if(this.frame)a=add(a,inertialAcceleration(this.frame,b.p,b.v))
    acc.set(b,a)
   }
-  let remaining=dt,splits=0,points=this.detect()
+  // The swept test starts at exactly the pose just examined. Rebuild
+  // only after a split, projection or any other configuration change.
+  let proxies=this.broad.proxies(this.bodies)
+  let remaining=dt,splits=0,points=this.detect(proxies)
   while(remaining>1e-13){
    if(++splits>o.maxSplits)throw Error('TOI split budget exceeded. Reduce dt.')
    if(points.some(p=>p.pre< -o.bounceThreshold)){
-    this.solve(points,0,true);points=this.detect()
+    this.solve(points,0,true);proxies=this.broad.proxies(this.bodies);points=this.detect(proxies)
    }
    const covered=points.some(p=>p.speculative&&!p.facet)?new Set(points.filter(p=>p.speculative&&!p.facet).map(p=>p.key)):undefined
    const supported=points.some(p=>p.facet)?new Set(points.filter(p=>p.facet&&!p.speculative&&Math.abs(p.pre)<=o.bounceThreshold).map(p=>p.key)):undefined
-   const h=o.ccd?firstTOI(this.broad.proxies(this.bodies),acc,remaining,this.disabled,o.skin,o.bounceThreshold,o.sweepBoxes,covered,o.sweepPlanes,supported):remaining
+   const h=o.ccd?firstTOI(proxies,acc,remaining,this.disabled,o.skin,o.bounceThreshold,o.sweepBoxes,covered,o.sweepPlanes,supported):remaining
    if(h<remaining)this.stats.splits++
    const active=points.filter(p=>p.pre<=o.bounceThreshold||p.depth>o.slop)
    const constrained=new Set<Body>()
@@ -180,7 +185,7 @@ export class World{
    this.time+=h;remaining-=h
    for(const j of this.constraints)j.complete?.(h,this.time)
    this.afterSubstep?.(h,this.time)
-   points=this.detect()
+   proxies=this.broad.proxies(this.bodies);points=this.detect(proxies)
   }
   if(points.some(p=>p.pre< -o.bounceThreshold))this.solve(points,0,true)
  }
