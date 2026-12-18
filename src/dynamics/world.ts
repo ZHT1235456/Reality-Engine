@@ -7,9 +7,9 @@ import {firstTOI} from '../collision/ccd.ts'
 import {ContactRow,contacts,type Cache,type ContactEvent,type Constraint,type Point} from '../constraints/contact.ts'
 
 export interface WorldOptions{
- gravity:V;iterations:number;fastJoints:boolean;positionIterations:number;skin:number;slop:number;bounceThreshold:number;maxSplits:number;midpointConstraints:boolean;ccd:boolean;sweepBoxes:boolean;sweepPlanes:boolean;coupledImpact:boolean;warmStart:boolean
+ gravity:V;iterations:number;fastJoints:boolean;positionIterations:number;skin:number;slop:number;bounceThreshold:number;maxSplits:number;midpointConstraints:boolean;ccd:boolean;sweepBoxes:boolean;sweepHulls:boolean;sweepPlanes:boolean;coupledImpact:boolean;warmStart:boolean
 }
-const defaults:WorldOptions={gravity:[0,-9.81,0],iterations:24,fastJoints:true,positionIterations:4,skin:0.0004,slop:1e-5,bounceThreshold:0.06,maxSplits:32,midpointConstraints:false,ccd:true,sweepBoxes:false,sweepPlanes:false,coupledImpact:false,warmStart:true}
+const defaults:WorldOptions={gravity:[0,-9.81,0],iterations:24,fastJoints:true,positionIterations:4,skin:0.0004,slop:1e-5,bounceThreshold:0.06,maxSplits:32,midpointConstraints:false,ccd:true,sweepBoxes:false,sweepHulls:false,sweepPlanes:false,coupledImpact:false,warmStart:true}
 export type Snapshot={time:number;tick:number;bodies:Record<string,BodyState>;cache:[string,import('../constraints/contact.ts').CachePoint[]][];previousH:number}
 export class World{
  options:WorldOptions
@@ -163,7 +163,7 @@ export class World{
    }
    const covered=points.some(p=>p.speculative&&!p.facet)?new Set(points.filter(p=>p.speculative&&!p.facet).map(p=>p.key)):undefined
    const supported=points.some(p=>p.facet)?new Set(points.filter(p=>p.facet&&!p.speculative&&Math.abs(p.pre)<=o.bounceThreshold).map(p=>p.key)):undefined
-   const h=o.ccd?firstTOI(proxies,acc,remaining,this.disabled,o.skin,o.bounceThreshold,o.sweepBoxes,covered,o.sweepPlanes,supported):remaining
+   const h=o.ccd?firstTOI(proxies,acc,remaining,this.disabled,o.skin,o.bounceThreshold,o.sweepBoxes,covered,o.sweepPlanes,supported,undefined,o.sweepHulls):remaining
    if(h<remaining)this.stats.splits++
    const active=points.filter(p=>p.pre<=o.bounceThreshold||p.depth>o.slop)
    const constrained=new Set<Body>()

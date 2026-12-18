@@ -1,5 +1,6 @@
 import {axes,cross,scale,dot,norm,norm2,plus,rotate,sub,unrotate,Y,zero,type V} from '../math/linear.ts'
 import {pointInBox,vertices} from '../geometry/shapes.ts'
+import {polytopeTOI} from './polytope-sweep.ts'
 import {sweptCandidates,turnRadius} from './swept-pairs.ts'
 import {triangleTree} from '../geometry/triangle-tree.ts'
 import {ballSurfaceTOI,convexBoundary} from './surface-sweep.ts'
@@ -184,7 +185,7 @@ export function boxBoxTOI(a:Proxy,b:Proxy,acc:V,h:number,threshold:number){
  }
  return fast&&enter>timeEps?enter:Infinity
 }
-export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled:Set<string>,skin:number,threshold:number,sweepBoxes=false,covered?:Set<string>,sweepPlanes=false,supported?:Set<string>,prune=all.length>=36){
+export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled:Set<string>,skin:number,threshold:number,sweepBoxes=false,covered?:Set<string>,sweepPlanes=false,supported?:Set<string>,prune=all.length>=36,sweepHulls=false){
  let t=h
  function test(i:number,j:number){
   const a=all[i],b=all[j],A=a.body,B=b.body
@@ -199,10 +200,11 @@ export function firstTOI(all:Proxy[],accelerations:Map<Body,V>,h:number,disabled
   else if(b.shape.kind==='plane')time=planeTOI(b,a,aa,t,skin,threshold,sweepPlanes)
   else if(a.shape.kind==='sphere')time=ballTOI(a,b,sub(aa,ab),t,near,threshold)
   else if(b.shape.kind==='sphere')time=ballTOI(b,a,sub(ab,aa),t,near,threshold)
+  else if(sweepHulls)time=polytopeTOI(a,b,aa,ab,t,threshold)
   else if(sweepBoxes&&a.shape.kind==='box'&&b.shape.kind==='box')time=boxBoxTOI(a,b,sub(aa,ab),t,threshold)
   t=Math.min(t,time)
  }
- const n=all.length,candidates=prune?sweptCandidates(all,accelerations,h,sweepBoxes):undefined
+ const n=all.length,candidates=prune?sweptCandidates(all,accelerations,h,sweepBoxes,undefined,sweepHulls):undefined
  if(candidates){
   for(let i=0;i<candidates.length;i++)test(Math.floor(candidates[i]/n),candidates[i]%n)
  }else{

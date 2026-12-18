@@ -99,11 +99,16 @@ export class Body{
  drift(h:number){
   this.p=plus(this.p,this.v,h)
   if(!norm2(this.L))return
-  const half=mul(expQ(this.w,h/2),this.q)
-  const omega=rotate(half,mv(this.localInv,unrotate(half,this.L)))
+  const omega=midSpin(this,h,this.L,this.w)
   this.q=qnorm(mul(expQ(omega,h),this.q));this.sync()
   return omega
  }
+}
+/** Shared by the actual drift and the continuous free-flight predictor.
+ * L must include the applied kick, w must refer to the starting attitude. */
+export function midSpin(b:Body,h:number,L:V,w:V){
+ const half=mul(expQ(w,h/2),b.q)
+ return rotate(half,mv(b.localInv,unrotate(half,L)))
 }
 export type MovingFrame={acceleration:V;omega:V;alpha:V}
 export function inertialAcceleration(frame:MovingFrame,p:V,v:V):V{

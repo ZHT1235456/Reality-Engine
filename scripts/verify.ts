@@ -47,6 +47,7 @@ import {testRadiance} from '../tests/radiance.ts'
 import {testTracing} from '../tests/tracing.ts'
 import {testLight} from '../tests/light.ts'
 import {testLens} from '../tests/lens.ts'
+import {testPolySweep} from '../tests/polysweep.ts'
 import {testSweep} from '../tests/sweep.ts'
 import {testImpacts} from '../tests/impacts.ts'
 import {testSections} from '../tests/sections.ts'
@@ -55,7 +56,7 @@ import {testSurface} from '../tests/surface.ts'
 import {testOutput} from '../tests/output.ts'
 import {testCapwave,testWaveMesh} from '../tests/capwave.ts'
 import {testMeniscus,testMeniscusMesh} from '../tests/meniscus.ts'
-const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testMixture();testMeniscus();testCapwave();testHydro();testResistance();testPotential();testMarine()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()},async()=>{testSurface();testFit();testSections();testMeniscusMesh();testWaveMesh();testImpacts();testSweep();testLens();testLight();testTracing();testRadiance();testOffshore();testCameraCalibration();testShutter();testProfile();testInstances();testKernels();testWorkcell();await testExchange();await testOutput()}]
+const stages=[()=>{testRigid();testContact();testPolySweep();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testMixture();testMeniscus();testCapwave();testHydro();testResistance();testPotential();testMarine()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()},async()=>{testSurface();testFit();testSections();testMeniscusMesh();testWaveMesh();testImpacts();testSweep();testLens();testLight();testTracing();testRadiance();testOffshore();testCameraCalibration();testShutter();testProfile();testInstances();testKernels();testWorkcell();await testExchange();await testOutput()}]
 const selected=Number(process.argv[2]??0)
 if(selected&& !stages[selected-1])throw Error('Unknown stage')
 for(const [i,s] of stages.entries())if(!selected||i===selected-1)await s()

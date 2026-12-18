@@ -110,7 +110,52 @@ function unique(dirs:V[]){
  for(const d of dirs)if(!out.some(v=>Math.abs(dot(v,d))>1-1e-10))out.push(d)
  return out
 }
-/** Full face + edge SAT. Clip the incident polygon in reference-face side planes. */
+/** Reliable fallback when a GJK witness pair is only nanometres apart.
+ * Any separating axis gives a lower bound on Euclidean separation.
+ * Face planes alone are insufficient for a grazing edge/edge hit. */
+export function axisSeparation(a:Geometry,b:Geometry){
+ const A=poly(a),B=poly(b)
+ let gap=-Infinity,n=Y
+ const inspect=(d:V)=>{
+  const inv=scale(d,-1)
+  const f=-dotMax(A.v,d)-dotMax(B.v,inv),g=-dotMax(B.v,d)-dotMax(A.v,inv)
+  if(f>gap){gap=f;n=d}
+  if(g>gap){gap=g;n=inv}
+ }
+ for(const f of A.f)inspect(f.n)
+ for(const f of B.f)inspect(f.n)
+ if(gap>1e-8)return {gap,n}
+ const du=unique(A.e.map(e=>e.dir)),dv=unique(B.e.map(e=>e.dir))
+ for(const u of du)for(const v of dv){
+  const d=cross(u,v)
+  if(norm2(d)>1e-16)inspect(unit(d))
+ }
+ return {gap,n}
+}
+/** Clip all incident facets that meet the contact slab. In a triangular
+ * hull the best-aligned triangle need not contain the support vertex,
+ * and a flat reference polygon may be split into many triangles. */
+function polyPatch(reference:Poly,incident:Poly,ref:Poly['f'][number],n:V,m:number){
+ const hits:Hit[]=[],d=ref.n,point=ref.points[0]
+ const front=incident.f.filter(f=>dot(f.n,d)<-1e-12&&f.points.some(v=>dot(d,sub(point,v))>=-m))
+ for(const plane of reference.f){
+  if(plane!==ref&&(dot(plane.n,d)<1-1e-12||Math.abs(dot(d,sub(plane.points[0],point)))>1e-9))continue
+  const pts=plane.points
+  const edges=pts.map((p,i)=>unit(cross(sub(pts[(i+1)%pts.length],p),d)))
+  for(const f of front){
+   let vs=f.points
+   for(let i=0;i<pts.length&&vs.length;i++)vs=clip(vs,edges[i],pts[i])
+   for(const p of vs){
+    const depth=dot(d,sub(point,p))
+    if(depth< -m)continue
+    const x=plus(p,d,depth*.5)
+    if(!hits.some(h=>norm2(sub(h.x,x))<1e-18))hits.push({n,depth,x})
+   }
+  }
+ }
+ return reduce(hits)
+}
+/** Full face + edge SAT with clipped manifolds. */
 export function sat(a:Geometry,b:Geometry,m=1e-7):Hit[]{
  const A=poly(a),B=poly(b)
  let depth=Infinity,n=Y,edge=false,edgeA=Y,edgeB=Y
@@ -141,6 +186,7 @@ export function sat(a:Geometry,b:Geometry,m=1e-7):Hit[]{
  const find=(p:Poly,d:V)=>p.f.reduce((a,b)=>dot(a.n,d)>dot(b.n,d)?a:b)
  const fa=find(A,n),fb=find(B,scale(n,-1)),refA=dot(fa.n,n)>=-dot(fb.n,n)-1e-10
  const ref=refA?fa:fb,inc=refA?fb:fa,pts=ref.points
+ if(a.shape.kind==='hull'||b.shape.kind==='hull')return polyPatch(refA?A:B,refA?B:A,ref,n,m)
  let verts=inc.points
  for(let i=0;i<pts.length;i++){
    const x=pts[i],y=pts[(i+1)%pts.length]
