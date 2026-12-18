@@ -52,7 +52,7 @@ export function openImage(host:HTMLElement,view:Viewport,recipe:Recipe){
  </div>
  <div class="pt-tools">
   <div class="pt-heading">${icon('SunMedium',16)} 光照与取景 ${btn('pt-reset','RotateCcw','恢复成像参数')}</div>
-  <label>灯光<select id="pt-light" aria-label="棚灯环境">${Object.entries(lights).map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('')}</select></label>
+  <label>灯光<select id="pt-light" aria-label="棚灯环境">${Object.entries(lights).map(([id,label])=>'<option value="'+id+'"'+(id==='sun'&&view.site?' selected':'')+'>'+label+'</option>').join('')}</select></label>
   <label>构图<select id="pt-view" aria-label="构图"><option value="center">主体居中</option><option value="viewport">沿用视口</option></select></label>
   <label>光圈<select id="pt-iris" aria-label="追踪光圈">${options(cameraStop,v=>v?'f / '+v:'针孔',stop)}</select></label>
   <div class="pt-focal"><div><span id="pt-mm"></span><b id="pt-depth"></b></div>${btn('pt-aim','Crosshair','旋转中心对焦')}</div>

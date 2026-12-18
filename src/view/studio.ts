@@ -2,6 +2,8 @@ import * as T from 'three'
 import {RectAreaLightUniformsLib} from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
 import {projectedSolidAngle,rimPanel} from './emitter.ts'
 import {theme,monochrome,themes,spectral} from '../ui/themes.ts'
+import type {Daylight} from './sky-light.ts'
+import type {Venue} from '../experiments/trials.ts'
 import {studioProbe} from './reflections.ts'
 import {line,mesh,texture,label3D} from './resources.ts'
 import type {V} from '../math/linear.ts'
@@ -20,7 +22,30 @@ export function illuminate(scene:T.Scene,renderer:T.WebGLRenderer){
  const fill=new T.HemisphereLight(0xf3f6ff,0x514c4c,.72)
  const strip=new T.DirectionalLight(0x67dfff,0);strip.position.set(-.46,.23,1.2);scene.add(strip)
  scene.add(sun,sun.target,rim,fill)
- return (target:V,span:number)=>{
+ return (target:V,span:number,day?:Daylight,site?:Venue)=>{
+  if(!scene.fog)scene.fog=new T.FogExp2(theme().fog,.185/span)
+  const c=sun.shadow.camera
+  if(day&&site){
+   const style=day.load(site)
+   scene.background=day.map?.dome??new T.Color(style.fog)
+   scene.environment=day.map?.dome??env.texture
+   scene.backgroundRotation.y=scene.environmentRotation.y=day.map?day.yaw:0
+   scene.backgroundIntensity=style.gain
+   scene.environmentIntensity=day.map?style.gain:.4
+   sun.intensity=1;sun.color.copy(day.color)
+   rim.intensity=strip.intensity=0
+   fill.intensity=day.map?0:.55
+   fill.color.setHex(0xc3ddfc);fill.groundColor.setHex(0x827462)
+   sun.target.position.set(...target);sun.position.copy(sun.target.position).addScaledVector(day.sun,span*4)
+   c.left=c.bottom=-1.32*span;c.right=c.top=1.32*span;c.near=span*.06;c.far=span*8;c.updateProjectionMatrix()
+   sun.shadow.bias=-.00005;sun.shadow.normalBias=span*.00034
+   scene.fog.color.setHex(style.fog);(scene.fog as T.FogExp2).density=style.haze
+   return
+  }
+  sun.shadow.bias=-.0002
+  scene.backgroundRotation.y=scene.environmentRotation.y=0
+  scene.backgroundIntensity=1
+  scene.environment=env.texture
   scene.background=new T.Color(theme().fog)
   sun.color.setHex(monochrome()?0xffffff:0xfff6e6)
   rim.color.setHex(monochrome()?0xf8f8fa:0xe2eaff)
@@ -43,10 +68,8 @@ export function illuminate(scene:T.Scene,renderer:T.WebGLRenderer){
   rim.position.copy(sun.target.position).addScaledVector(rear,distance)
   rim.lookAt(sun.target.position)
   rim.intensity/=omega
-  const c=sun.shadow.camera
   c.left=c.bottom=-span;c.right=c.top=span;c.near=span*.1;c.far=span*6;c.updateProjectionMatrix()
   sun.shadow.normalBias=span*.0005
-  if(!scene.fog)scene.fog=new T.FogExp2(theme().fog,.185/span)
   scene.fog.color.setHex(theme().fog);(scene.fog as T.FogExp2).density=(spectral()?.175:.145)/span
  }
 }

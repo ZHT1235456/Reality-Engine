@@ -42,7 +42,9 @@ export class RunDesk{
   panel.innerHTML=`<div class="dialogHeader"><h2>${icon('Activity',21)}性能测量</h2>${btn('frClose','X','关闭性能测量')}</div>
   <div class="scroll" id="frResults"></div>
   <div class="fr-choices">
-   <label id="frGroupRow"><input type="checkbox" id="frGroup">重复件实例绘制</label>
+   <label id="frGroupRow"><input type="checkbox" id="frGroup">实例绘制</label>
+   <label id="frJointRow" title="保留每个零件的空间变换与边界，合并相同材质的绘制指令"><input type="checkbox" id="frJoint">跨零件合批</label>
+   <label id="frSeaRow" title="加速波面显示网格的傅里叶重建与入射波叠加"><input type="checkbox" id="frSea">波面 SIMD</label>
    ${btn('frCheck','ScanEye','对照当前帧的逐件与实例绘制','核对当前帧')}
    <output id="frCheckInfo" hidden></output>
   </div>
@@ -65,7 +67,17 @@ export class RunDesk{
      (x.at?' ('+x.at.join(',')+')':'')+' · 偏差 > 8 的像素 '+x.above+' / '+x.pixels+' · 逐件复测最大 '+repeat.max
    }catch(e){o.textContent=String(e)}
   }
-  el<HTMLInputElement>('frGroup').onchange=e=>v.useInstances=(e.target as HTMLInputElement).checked
+  el<HTMLInputElement>('frGroup').onchange=e=>{
+   v.useInstances=(e.target as HTMLInputElement).checked
+   el<HTMLInputElement>('frJoint').disabled=!v.useInstances
+  }
+  el<HTMLInputElement>('frJoint').onchange=e=>{
+   if(v.instances)v.instances.multi=(e.target as HTMLInputElement).checked
+   el('frCheckInfo').hidden=true
+  }
+  el<HTMLInputElement>('frSea').onchange=e=>{
+   if(v.ocean)v.ocean.grid.native=(e.target as HTMLInputElement).checked
+  }
   el<HTMLSelectElement>('frLength').onchange=e=>this.seconds=Number((e.target as HTMLSelectElement).value)
   el('frMenu').onclick=el('runDialog').onclick=()=>{
    if(this.job){this.h.pause();return}
@@ -82,10 +94,15 @@ export class RunDesk{
   const note=el('frNote')
   el<HTMLSelectElement>('frLength').value=String(this.seconds)
   el('frScene').textContent=this.v.lab.def.name+' · '+s.hz+' Hz'
-  const enabled=this.v.instances?.clusters.length&&this.v.canExpose&&!this.v.explode&&!this.v.cut&&!this.v.section
+  const enabled=this.v.instances?.active.length&&this.v.canExpose&&!this.v.explode&&!this.v.cut&&!this.v.section
   el('frGroupRow').hidden=el('frCheck').hidden=!enabled
   el('frCheckInfo').hidden=true
   el<HTMLInputElement>('frGroup').checked=this.v.useInstances
+  el('frJointRow').hidden=!enabled||!this.v.instances?.available
+  el<HTMLInputElement>('frJoint').checked=!!this.v.instances?.multi
+  el<HTMLInputElement>('frJoint').disabled=!this.v.useInstances
+  el('frSeaRow').hidden=!this.v.ocean?.grid.swell
+  el<HTMLInputElement>('frSea').checked=!!this.v.ocean?.grid.native
   this.checkReady(true)
   const host=el('frResults')
   mountReport(host,result)
@@ -107,6 +124,7 @@ export class RunDesk{
    speed:h.speed(),params:r.values,actions:r.actions,device:gpuIdentity(v),durationMs:this.seconds*1000,
    scope:el('workspace').dataset.space??'',tracking:v.follow,trace:v.traces,grid:v.grid,
    theme:document.documentElement.dataset.theme,desktop,bundle:import.meta.env.PROD?'release':'development',
+   multiDraw:!!v.instances?.multi&&v.useInstances,waveGrid:v.ocean?.grid.swell&&v.ocean.grid.native?'SIMD':v.ocean?'TS':undefined,
    compute:v.lab.rig.compute??'CPU',instances:!el('frGroupRow').hidden&&v.useInstances,annotations:v.annotations,eye:v.camera.position.toArray(),look:v.controls.target.toArray(),imported:!!r.project
   }
   this.panel.close()

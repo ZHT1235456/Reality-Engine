@@ -7,12 +7,15 @@ import {catamaran,motorHand,fanGroup,motorPosition,rudderGroup,rudderPivot} from
 import {deck,foreFrame,sideName,sideZ} from '../models/hulls.ts'
 import {equilibrium,metacentric,aggregate} from '../hydro/statics.ts'
 import {type SurfaceSpec,type WaveSpec,calm,Incident,Wake} from '../hydro/sea.ts'
+import {PropellerWash} from '../hydro/wash.ts'
 import {PanelSource} from '../hydro/potential.ts'
 import {type Station,Drives,stations,sheets,hullLoads,addedWrench,designAdded,exterior} from '../hydro/loads.ts'
 import {Flooding,designPoint,rebase,outward,waterNormal,planeLevel} from '../hydro/flood.ts'
 import {CrushZones} from '../hydro/crush.ts'
 import {Helm,course} from '../control/course.ts'
 import {type Experiment,type Values,type Rig,type Visual,param,channel} from './lab.ts'
+import {harbourObstacles,install} from '../environment/installations.ts'
+import {groundTrial} from './trials.ts'
 import {type Grid,type FieldFrame,scalar} from './fields.ts'
 const deg=180/Math.PI
 const ship='ship'
@@ -23,31 +26,34 @@ export class MarineSystem{
  eq:ReturnType<typeof equilibrium>;flood:Flooding;crush?:CrushZones
  helm:Helm;drives=new Drives();incident:Incident;wake:Wake
  slices:Station[];loads:ReturnType<typeof hullLoads>;fluid:SurfaceSpec
- panels?:PanelSource
+ panels?:PanelSource;wash?:PropellerWash
  radiation:ReturnType<typeof designAdded>;addedEnergy=0;dragWork=0;wakeWork=0;dryCapacity=0
  wave:WaveSpec;visuals:Visual[];initialVolume=0;maxRoll=0;maxPitch=0;maxDraft=0;path=0;contactImpulse=0;firstContact=-1
+ berthImpulse=0;firstBerth=-1;maxBerthDepth=0
  instrument?:{antenna:V;seed:number}
  autopilot?:(h:number,t:number)=>void
  constructor(p:Values,instrument?:{antenna:V;seed:number}){
   this.instrument=instrument
   this.p=p
-  const vessel=this.vessel=catamaran(p.payload,p.trim,p.wallT*.001,!!instrument)
+  const vessel=this.vessel=catamaran(p.payload,p.trim,p.wallT*.001,!!instrument,!!p.outfit)
   const {model,cells}=vessel
   const u=rad(p.streamDir)
   const s=this.fluid={...calm,g:p.g,depth:p.depth,rho:p.rho,current:[p.stream*Math.cos(u),0,p.stream*Math.sin(u)],band:p.band,spread:p.spread*.001||(p.panels?.045:calm.spread)}
-  const wave=this.wave={height:p.wave,period:p.period,direction:rad(p.waveDir)}
+  const wave=this.wave={height:p.wave,period:p.period,direction:rad(p.waveDir),chop:(p.shortSea??0)*.001,windHeading:rad(p.windDir??p.waveDir)}
   this.incident=new Incident(s,wave)
   this.wake=new Wake(s)
+  if(p.site)this.wash=new PropellerWash(s)
   if(p.panels)this.panels=new PanelSource(s,this.wake.m,p.panels===1?2:4)
   const eq=this.eq=equilibrium(cells.map(c=>c.outer),model.props,s.rho)
   this.dryCapacity=eq.capacity*s.rho
   const q=mul(expQ(Y,rad(p.yaw)),mul(eq.attitude,mul(expQ(Z,rad(p.pitch)),expQ(X,rad(p.roll)))))
-  const world=this.world=new World({gravity:[0,-p.g,0],iterations:16,ccd:false})
+  const world=this.world=new World({gravity:[0,-p.g,0],iterations:16,ccd:!!p.site,sweepHulls:!!p.site,sweepPlanes:!!p.site})
   const origin:V=[0,p.heave-eq.level,0]
   const b=this.b=world.add({...bodyFromAssembly(model,ship,origin,q),v:rotate(expQ(Y,rad(p.yaw)),[p.initial,0,0]),
     surface:{restitution:.04,friction:p.grip,staticFriction:p.grip*1.1}})
   world.add({id:'bed',mass:0,shape:plane(),p:[0,-p.depth,0],surface:{friction:p.grip,staticFriction:p.grip*1.1,restitution:.04}})
   this.visuals=[{id:'bed',label:'水底',color:0x273145,style:'ground'},{id:ship,label:'M-140 双体无人艇',color:0xc1ceda}]
+  if(p.site)install(world,this.visuals,'moorings','固定导标与岸壁',harbourObstacles(p.depth))
   if(p.shoal>0){
    const length=4.8,grade=(p.depth-p.shoal)/length
    if(grade<0||grade>.36)throw Error('请将浅滩水深设在主水深以下，并将水深差限制在 1.72 m 以内')
@@ -115,7 +121,8 @@ export class MarineSystem{
   drives.duty=[helm.port,helm.starboard]
   const r=this.loads=this.pressure(t)
   this.dragWork+=r.dragPower*h;this.wakeWork+=r.wavePower*h
-  drives.step(h,b,this.center,incident,wake,t,helm.rudder,p.voltage)
+  drives.step(h,b,this.center,incident,wake,t,helm.rudder,p.voltage,this.wash)
+  this.wash?.trim(t+h)
   if(p.added){
    const {force,torque,metric,addedEnergy}=addedWrench(b,this.world.options.gravity,this.fluid.current,this.radiation)
    b.force=force;b.torque=torque;b.contactMetric=metric;this.addedEnergy=addedEnergy
@@ -146,6 +153,11 @@ export class MarineSystem{
   wake.advance(this.slices.map(s=>s.patch),t,r.flow.map(f=>({p:f.p,volume:f.mass/fluid.rho})),this.project(t))
  }
  finish(){
+  for(const e of this.world.events)if(e.a==='moorings'||e.b==='moorings'){
+   this.berthImpulse+=e.jn
+   this.maxBerthDepth=Math.max(this.maxBerthDepth,e.depth)
+   if(this.firstBerth<0)this.firstBerth=e.time
+  }
   for(const e of this.world.events)if([e.a,e.b].some(k=>k==='bed'||k==='slope'||k==='shelf')){
    this.contactImpulse+=e.jn
    if(this.firstContact<0)this.firstContact=e.time
@@ -178,12 +190,15 @@ export class MarineSystem{
     path:this.path,maxRoll:Math.max(this.maxRoll,Math.abs(roll)),maxPitch:Math.max(this.maxPitch,Math.abs(pitch)),maxDraft:Math.max(this.maxDraft,draft)*1000,
     power:drives.power,energy:drives.energy/3600,rpm:.5*(drives.motors[0].rpm+drives.motors[1].rpm),
     leftRpm:drives.motors[0].rpm,rightRpm:drives.motors[1].rpm,thrust:drives.thrust,
+    jetP:drives.motors[0].jet,jetS:drives.motors[1].jet,
+    jetWorkP:this.wash?.input[0]??0,jetWorkS:this.wash?.input[1]??0,entrained:(this.wash?.entrained??0)*1000,
     wetPort:drives.motors[0].fluidRatio,wetStarboard:drives.motors[1].fluidRatio,
     rudder:deg*drives.rudder,sideForce:drives.sideForce[0]+drives.sideForce[1],
     resistance:-dot(loads.resistance,forward)+drives.appendageDrag,dragW:loads.dragPower,dragLoss:this.dragWork,
     wakeForce:dot(loads.feedback,forward),wakeHeight:1000*wake.sample(b.p).eta,waveEnergy:wake.energy(),waveLoss:wake.loss,
     waveInput:wake.work,portWork:wake.portWork,hullWaveInput:wake.work-wake.portWork,feedbackWork:this.wakeWork,addedEnergy:this.addedEnergy,
     waveBalance:wake.energy()+wake.loss-wake.work,incident:this.incident.level(b.p[0],b.p[2],world.time),
+    berthTime:this.firstBerth,berthImpulse:this.berthImpulse,berthDepth:1000*this.maxBerthDepth,
     sounder:helm.clearance,gnss:helm.speed,compass:deg*helm.heading,bedImpulse:this.contactImpulse,bedTime:this.firstContact,
     residual:Math.max(0,...damaged.map(c=>1000*c.plastic)),crushWork:damaged.reduce((a,c)=>a+c.work,0),
     peak:Math.max(0,...damaged.map(c=>c.peak)),quayLoad:damaged.reduce((a,c)=>a+c.load,0),
@@ -271,6 +286,8 @@ export class MarineSystem{
   const {model,cells}=this.vessel,grid=this.grid()
   return {world:this.world,visuals:this.visuals,primary:this.b,assemblies:{[ship]:model},
    motion:(id,a)=>this.motion(id,a),frameOffset:centerOffset,
+   site:this.p.site?'harbour':undefined,
+   wash:this.wash?()=>this.wash!.frame(this.world.time):undefined,
    ocean:{spec:this.fluid,wave:this.wave,cells,center:model.props.center},wave:()=>new Float32Array(this.wake.state),
    grid,field:()=>this.field(grid.count),read:()=>this.read(),extra:()=>this.extra(),
    command:(id,a)=>this.command(id,a),after:()=>this.finish(),
@@ -280,7 +297,7 @@ export class MarineSystem{
 export const marine:Experiment={
  id:'usv',follow:true,stage:7,name:'双体无人艇',category:'水动力学',duration:16,hz:120,
  description:'M-140 · 六个水密舱、双桨双舵、自由液面与辐射波。求解静浮平衡后施加初始扰动。',
- camera:()=>({eye:[1.79,1.22,2.16],look:[-.04,.16,0],span:3.1,followOffset:[0,.075,0]}),
+ camera:p=>p.site?{eye:[1.59,.588,2.11],look:[-.02,.208,0],span:3.1,followOffset:[0,.125,0]}:({eye:[1.79,1.22,2.16],look:[-.04,.16,0],span:3.1,followOffset:[0,.075,0]}),
  inputs:[
   {...param('auto','驾驶模式','',1,0,1,1),choices:['手动开环','航速与航向']},
   {...param('target','目标航速','m/s',1,0,2.4,.05,true),active:p=>!!p.auto},
@@ -305,7 +322,11 @@ export const marine:Experiment={
   {...param('added','附加惯量','',1,0,1,1),choices:['关闭','常系数']},
   {...param('panels','双向波源','',0,0,2,1),choices:['六段体积','船壳面元','四阶面元 · 离线']},
   param('band','辐射波截断阶数','',10,0,24,1),
-  param('spread','波源平滑 · 0 自动','mm',0,0,340,5)
+  param('spread','波源平滑 · 0 自动','mm',0,0,340,5),
+  groundTrial('近岸'),
+  {...param('outfit','甲板配置','',0,0,1,1),choices:['标准','近岸巡检']},
+  param('shortSea','风浪有效波高','mm',0,0,50,1),
+  {...param('windDir','风浪传播方向','°',165,-180,180,1),active:p=>p.shortSea>0}
  ],
  commands:[{id:'breachPort',name:'左中舱破损',arg:2},{id:'breachPort',name:'六舱破损',arg:7},{id:'patch',name:'封堵破口',arg:1},
   {id:'blackout',name:'左桨断电',arg:1},{id:'blackout',name:'左桨恢复',arg:0},
@@ -319,6 +340,11 @@ export const marine:Experiment={
   channel('inflow','净进水流量','L/s'),channel('port','左舷进水量','L',2),channel('starboard','右舷进水量','L',2),
   channel('holeArea','总破口面积','cm²',2),channel('residual','永久压短量','mm',2),channel('crushWork','塑性耗散','J'),
   channel('peak','单艏峰值接触力','N',1),channel('quayLoad','艏部接触合力','N',1),channel('bedImpulse','水底累计法向冲量','N·s',2),
+  channel('jetP','左舷射流增速','m/s'),channel('jetS','右舷射流增速','m/s'),
+  channel('jetWorkP','外场左桨射流能','J',2),channel('jetWorkS','外场右桨射流能','J',2),
+  channel('wetPort','左桨浸没比例',''),channel('wetStarboard','右桨浸没比例',''),
+  channel('entrained','外场累计卷气估计','L',4),
+  channel('berthImpulse','航道设施累计法向冲量','N·s',2),channel('berthDepth','设施接触最大穿入','mm',4),
   channel('leftRpm','左桨转速','rpm',0),channel('rightRpm','右桨转速','rpm',0),channel('rudder','舵角','°',1),
   channel('sideForce','双舵法向力','N',2),channel('power','推进器电功率','W',1),channel('energy','推进与舵耗电','Wh'),
   channel('resistance','纵向阻力','N',2),channel('dragLoss','壳面阻尼耗散','J',2),channel('waveEnergy','辐射波能','J'),

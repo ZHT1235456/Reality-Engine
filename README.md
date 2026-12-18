@@ -142,3 +142,7 @@ node scripts/sim.ts replay file=reports/runs/flange/workcell.json out=reports/ru
 | 静水实时视口 | 四旋翼静帧 |
 |---|---|
 | ![静水压平衡](reports/gallery/tank-sealed.png) | ![四旋翼逐路径积分](reports/gallery/q470.png) |
+
+## 外场实验
+
+[近岸巡航与现场说明](FIELD_TRIALS.md)列出场地、配置差异、单位和验证范围。[M-140](http://127.0.0.1:5173/#usv) 默认以近岸套件进入港池。命令行用 `node scripts/sim.ts usv field=1 stride=120`。交互光照和贴图从[本地资源](public/sites/credits.json)读取。

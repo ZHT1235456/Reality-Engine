@@ -63,13 +63,22 @@ function sphereContacts(a:Geometry,b:Geometry,m:number):Hit[]{
 type Poly={v:V[];f:{n:V;points:V[]}[];e:{a:V;b:V;dir:V}[]}
 function poly(g:Geometry):Poly{
  const v=worldVerts(g),e:Poly['e']=[]
+ const directed=g.shape.kind==='hull'?new Map<number,V>():undefined
  const f=faces(g.shape as Box|Hull).map(idx=>{
   const points=idx.map(i=>v[i])
+  const n=unit(cross(sub(points[1],points[0]),sub(points[2],points[0])))
   for(let i=0;i<idx.length;i++){
    const j=(i+1)%idx.length
-   if(idx[i]<idx[j])e.push({a:points[i],b:points[j],dir:unit(sub(points[j],points[i]))})
+   if(directed){
+    // Shared diagonals in a tessellated planar face never contribute
+    // a separating axis. Use one copy only of each *physical* edge.
+    const other=directed.get(idx[j]*v.length+idx[i])
+    if(!other){directed.set(idx[i]*v.length+idx[j],n);continue}
+    if(dot(n,other)>1-1e-13)continue
+   }else if(idx[i]>=idx[j])continue
+   e.push({a:points[i],b:points[j],dir:unit(sub(points[j],points[i]))})
   }
-  return {points,n:unit(cross(sub(points[1],points[0]),sub(points[2],points[0])))}
+  return {points,n}
  })
  return {v,e,f}
 }

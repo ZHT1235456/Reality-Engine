@@ -51,7 +51,11 @@ export class SimulationStream{
    if(a.waterline)transfer.push(a.waterline.buffer)
    transfer.push(...[a.x,...Object.values(a.scalars),...Object.values(a.vectors??{})].map(x=>x.buffer as ArrayBuffer))
   }
-  for(const frame of result.frames)if(frame.wave)transfer.push(frame.wave.buffer as ArrayBuffer)
+  for(const frame of result.frames){
+   if(frame.wave)transfer.push(frame.wave.buffer as ArrayBuffer)
+   if(frame.wash)transfer.push(frame.wash.buffer as ArrayBuffer)
+   if(frame.depth)transfer.push(frame.depth.buffer as ArrayBuffer)
+  }
   return {result,transfer}
  }
 }

@@ -1,3 +1,4 @@
+import {windSea,elevation,dynamicHead,orbital} from './wind-sea.ts'
 import {type V,zero,plus,scale} from '../math/linear.ts'
 import {vec,type Vec} from '../math/sparse.ts'
 
@@ -5,7 +6,7 @@ export type SurfaceSpec={
  depth:number;g:number;rho:number;current:V;length:number;band:number;spread:number;decay:number
 }
 export const calm:SurfaceSpec={depth:2,g:9.81,rho:998.2,current:[0,0,0],length:9.6,band:10,spread:.16,decay:.42}
-export type WaveSpec={height:number;period:number;direction:number}
+export type WaveSpec={height:number;period:number;direction:number;chop?:number;windHeading?:number;windSeed?:number}
 export const still:WaveSpec={height:0,period:2,direction:0}
 const tau=2*Math.PI
 /** Positive solution to ω²=gk tanh(kH). */
@@ -23,10 +24,13 @@ export function waveNumber(omega:number,g:number,depth:number){
 }
 export class Incident{
  spec:WaveSpec;surface:SurfaceSpec;k:number;omega:number;direction:V
+ train:ReturnType<typeof windSea>;active:boolean
  amplitude:number;phaseSpeed:number;frequency:number
  constructor(surface:SurfaceSpec,wave:WaveSpec){
   this.spec=wave;this.surface=surface;this.omega=tau/wave.period
   this.k=waveNumber(this.omega,surface.g,surface.depth);this.amplitude=.5*wave.height
+  this.train=windSea(surface,wave.chop??0,wave.windHeading??wave.direction,wave.windSeed)
+  this.active=this.amplitude!==0||this.train.resolved.length>0
   if(this.k*this.amplitude>.32)throw Error('此波陡超出线性波模型范围，请减小波高或增大周期')
   const d=this.direction=[Math.cos(wave.direction),0,Math.sin(wave.direction)] as V
   this.frequency=this.omega+this.k*(surface.current[0]*d[0]+surface.current[2]*d[2])
@@ -34,25 +38,27 @@ export class Incident{
  }
  phase(x:number,z:number,t:number){return this.k*(x*this.direction[0]+z*this.direction[2])-this.frequency*t}
  level(x:number,z:number,t:number){
-  return this.amplitude?this.amplitude*Math.cos(this.phase(x,z,t)):0
+  const eta=this.amplitude?this.amplitude*Math.cos(this.phase(x,z,t)):0
+  return this.train.resolved.length?eta+elevation(this.train.resolved,x,z,t):eta
  }
  /** Gauge pressure head. Extend linearly to the crest above still water.
   * In deep water use exponentials to avoid overflow in the cosh ratio. */
  head(p:V,t:number){
-  if(!this.amplitude)return -p[1]
+  if(!this.active)return -p[1]
   const h=this.surface.depth,k=this.k,y=Math.min(0,Math.max(-h,p[1]))
   const shape=(Math.exp(k*y)+Math.exp(-k*(2*h+y)))/(1+Math.exp(-2*k*h))
-  return this.level(p[0],p[2],t)*shape-p[1]
+  const long=this.amplitude*Math.cos(this.phase(p[0],p[2],t))*shape-p[1]
+  return this.train.resolved.length?long+dynamicHead(this.train.resolved,p[0],y,p[2],t):long
  }
  velocity(p:V,t:number):V{
   const {depth:H,current}=this.surface
-  if(!this.amplitude)return [...current]
+  if(!this.active)return [...current]
   const k=this.k,y=Math.min(0,Math.max(-H,p[1])),a=this.phase(p[0],p[2],t)
   const c=this.amplitude*this.omega/(1-Math.exp(-2*k*H))
   const u=Math.exp(k*y),v=Math.exp(-k*(2*H+y))
   const out=plus(current,this.direction,c*(u+v)*Math.cos(a))
   out[1]+=c*(u-v)*Math.sin(a)
-  return out
+  return this.train.resolved.length?orbital(this.train.resolved,p[0],y,p[2],t,out):out
  }
 }
 export type Patch={

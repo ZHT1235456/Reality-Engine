@@ -3,6 +3,9 @@ import {fixtureMaterial,ScanOverlay} from './range.ts'
 import {Bathymetry,surveyBed} from './bathymetry.ts'
 import {ElevationView} from './elevation.ts'
 import {Guidance} from './guidance.ts'
+import {harbour} from './sites/harbour.ts'
+import {Daylight} from './sky-light.ts'
+import {jetView,type SurfaceWash} from '../hydro/wash.ts'
 import {OceanView} from './ocean.ts'
 import {bearing} from './bearing.ts'
 import {buildTerrain} from './terrain.ts'
@@ -18,12 +21,13 @@ import type {Lab,Frame} from '../experiments/lab.ts'
 import type {V} from '../math/linear.ts'
 import {skinGeometry,CadBank,CadView,mechanismMotion,gearModel,linkModel} from './cad.ts'
 
-export type Mode=`sonar:${string}`|`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'pure'|'path'|'particles'|'wet'|`field:${string}`|`glyph:${string}`
+export type Mode=`sonar:${string}`|`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'pure'|'jet'|'wash'|'path'|'particles'|'wet'|`field:${string}`|`glyph:${string}`
 export class Viewport{
  scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,.001,200)
  bounds={width:0,height:0,right:0}
  film:Film;renderer:T.WebGLRenderer;controls:OrbitControls;host:HTMLElement
- lights:(target:V,span:number)=>void;world=new T.Group()
+ daylight=new Daylight(()=>this.dirty=true)
+ lights:ReturnType<typeof illuminate>;world=new T.Group()
  objects=new Map<string,T.Group>()
  instances?:Instances
  useInstances=true
@@ -38,7 +42,10 @@ export class Viewport{
  terrain?:(depth?:Float32Array,film?:number)=>void
  field?:FieldView;ocean?:OceanView
  stage=new T.Group()
+ exterior?:T.Group
  mode:Mode='solid';follow=false;traces=true;grid=true;followOffset=new T.Vector3()
+ onWake?:(probe:ReturnType<SurfaceWash['probe']>)=>void
+ jetFocus?:{target:T.Vector3;eye:T.Vector3;body:T.Vector3}
  volumeFocus?:{target:T.Vector3;eye:T.Vector3;body:T.Vector3}
  lab!:Lab;primary='';span=1;eye:V=[1,1,1];look:V=[0,0,0]
  selected='';part='';onPick?:(id:string,part?:string)=>void;onMeasure?:(length:number)=>void;onWaterPath?:(length:number,approximate:boolean)=>void;onCell?:(index:number)=>void
@@ -70,17 +77,35 @@ export class Viewport{
     if(Math.hypot(x-e.clientX,y-e.clientY)<4&&e.button===0)this.pick(e)
   })
  }
+ get site(){
+  const active=this.grid&&(this.mode==='solid'||jetView(this.mode))&&!this.section&&!this.cut&&!this.explode&&this.host.parentElement?.dataset.space!=='cad'
+  return active?this.lab?.rig.site:undefined
+ }
  relight(){
-  this.lights(this.look,this.span)
+  this.lights(this.look,this.span,this.daylight,this.site)
   this.ocean?.dispose();this.ocean=undefined
   dispose(this.stage);this.stage=new T.Group();this.world.add(this.stage)
-  this.terrain=undefined
+  this.terrain=undefined;this.exterior=undefined
+  if(this.lab.rig.site){
+   const root=this.exterior=new T.Group()
+   const redraw=()=>{this.dirty=true}
+   this.stage.add(root)
+   if(this.lab.rig.site==='harbour'){
+    root.userData.body='moorings'
+    harbour(root,redraw,this.lab.p.depth)
+   }
+  }
   if(this.lab.rig.ocean){
    const bed=new T.Group()
    bed.position.y=-this.lab.rig.ocean.spec.depth;this.stage.add(bed)
    const {plane}=floorGrid(bed,this.span)
    plane.userData.seabedWidth=this.span*32
-   this.ocean=new OceanView(this.stage,this.lab.rig.ocean)
+   if(this.lab.rig.site){
+    const m=plane.material as T.MeshStandardMaterial
+    m.map?.dispose();m.map=null;m.roughness=1;m.metalness=0
+    m.color.setHex(0x817d62);m.envMapIntensity=.76
+   }
+   this.ocean=new OceanView(this.stage,this.lab.rig.ocean,!!this.lab.rig.site)
   }else if(this.lab.rig.terrain)this.terrain=buildTerrain(this.stage,this.lab.rig.terrain)
   else if(this.lab.def.id!=='incline')floorGrid(this.stage,this.span)
   if(this.lab.def.id==='drop')dropBench(this.stage,this.lab.p.h,this.lab.p.r,this.span)
@@ -102,7 +127,7 @@ export class Viewport{
   this.bounds={width:w,height:h,right}
   const left=full||w<680?0:space==='sim'?Math.min(w*.18,284):Math.min(w*.09,150)
   const legend=document.getElementById('legend')
-  const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)+((this.mode.startsWith('sonar:')||this.mode.startsWith('map:')||this.mode==='navigation'||this.mode==='wet'||this.mode==='path'||this.mode.startsWith('glyph:')||this.mode.startsWith('field:'))&&legend&&w>=880?62:0)
+  const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)+((jetView(this.mode)||this.mode.startsWith('sonar:')||this.mode.startsWith('map:')||this.mode==='navigation'||this.mode==='wet'||this.mode==='path'||this.mode.startsWith('glyph:')||this.mode.startsWith('field:'))&&legend&&w>=880?62:0)
   const bottom=full?h:document.querySelector('.viewbar')!.getBoundingClientRect().top
   const width=right-left,room=bottom-top
   const cx=(left+right)/2,cy=(top+bottom)/2
@@ -112,7 +137,7 @@ export class Viewport{
   this.camera.updateProjectionMatrix();this.dirty=true
  }
  load(lab:Lab){
-  this.volumeFocus=undefined
+  this.volumeFocus=undefined;this.jetFocus=undefined
   this.focusing=false;this.film.exposure.focus=0
   this.film.exposurePose=undefined;this.film.preparing=false;this.film.exposure.shutter=0
   this.instances?.dispose();this.instances=undefined
@@ -134,7 +159,7 @@ export class Viewport{
    g.name=v.id;g.userData.body=v.id;g.visible=!v.hidden;this.world.add(g);g.add(shell,coll)
    this.objects.set(v.id,g);this.shells.set(v.id,shell);this.colliders.set(v.id,coll)
    const assembly=lab.rig.assemblies?.[v.id]
-   const custom=assembly||['gear','pinion','link'].includes(v.style??'')
+   const custom=assembly||v.style==='installation'||['gear','pinion','link'].includes(v.style??'')
    if(assembly){
     const cad=new CadView(shell,assembly,bank)
     this.cad.set(v.id,cad)
@@ -168,7 +193,7 @@ export class Viewport{
   if(this.cad.size&&!lab.def.project){
    const members=[...this.cad.values()].flatMap(g=>g.entries.map(e=>e.mesh))
    const anchor=this.objects.get(this.primary)?.position??new T.Vector3()
-   this.instances=new Instances(this.world,members,anchor,Math.min(25,4*this.span))
+   this.instances=new Instances(this.world,members,anchor,Math.min(25,4*this.span),!!lab.rig.site&&this.renderer.extensions.has('WEBGL_multi_draw'))
    if(this.ocean)this.instances.reflectionY=0
   }
   const grid=lab.rig.grid
@@ -180,12 +205,24 @@ export class Viewport{
   this.sonar=sonar?new Bathymetry(this.world,sonar,lab.p.depth):undefined
   this.elevation=spacing?new ElevationView(this.world,spacing,lab.def.id==='stair'):undefined
   this.scan=lab.rig.sensors?new ScanOverlay(this.world,lab.rig.sensors.config):undefined
-  this.stage.visible=this.grid;this.setMode(this.mode);this.orient('home');this.update(lab.frame(),[],0)
+  this.stage.visible=this.grid;this.orient('home');this.lastFrame=lab.frame()
+  this.setMode(this.mode);this.update(this.lastFrame,[],0)
  }
  setMode(mode:Mode){
   const showPack=!!this.field?.grid.overlay&&!!this.field.volume&&(mode.startsWith('field:')||mode.startsWith('glyph:'))
   if(!showPack&&this.volumeFocus)this.inspectVolume(false)
   this.mode=mode
+  if(this.lastFrame&&this.lab.rig.wash&&jetView(mode)!==!!this.jetFocus){
+   const body=new T.Vector3(...this.lastFrame.bodies[this.primary].p)
+   if(jetView(mode)){
+    this.jetFocus={target:this.controls.target.clone(),eye:this.camera.position.clone(),body}
+    this.orient('top')
+   }else if(this.jetFocus){
+    const b=this.jetFocus,off=this.follow?body.sub(b.body):new T.Vector3()
+    this.camera.position.copy(b.eye).add(off);this.controls.target.copy(b.target).add(off)
+    this.controls.update();this.jetFocus=undefined
+   }
+  }
   for(const [id,g] of this.shells){
    g.visible=mode!=='collision'
    this.colliders.get(id)!.visible=mode==='collision'
@@ -221,17 +258,25 @@ export class Viewport{
   }
   this.dirty=true
  }
+ trackingCenter(f:Frame){
+  const b=f.bodies[this.primary],p=new T.Vector3(...b.p)
+  if(!this.jetFocus)return p.add(this.followOffset)
+  const d=new T.Vector3(-1,0,0).applyQuaternion(new T.Quaternion(...b.q))
+  d.y=0;p.y=0
+  return p.addScaledVector(d.normalize(),1.81)
+ }
  orient(view:string){
   const target=new T.Vector3(...this.look),eye=new T.Vector3(...this.eye)
   let dist=eye.distanceTo(target)
   if(this.lab.def.follow&&this.lastFrame&&view!=='pad'){
-   const point=new T.Vector3(...this.lastFrame.bodies[this.primary].p).add(this.followOffset)
+   const point=this.trackingCenter(this.lastFrame)
    eye.add(point.clone().sub(target));target.copy(point)
   }
   if(this.volumeFocus&&this.lastFrame&&this.field?.volume){
    target.copy(this.volumeCenter(this.lastFrame));dist=2.05*Math.max(...this.field.volume.spec.size)
    eye.set(-.26,.9,1).normalize().multiplyScalar(dist).add(target)
   }
+  if(this.jetFocus){dist=9.3;if(view==='home')view='top'}
   if(view==='pad'&&this.guidance){target.set(0,.86,0);eye.set(5.4,11.68,9.65)}
   if(view==='top')eye.copy(target).add(new T.Vector3(0,dist,.00001))
   if(view==='front')eye.copy(target).add(new T.Vector3(0,.0001,dist))
@@ -274,6 +319,11 @@ export class Viewport{
    for(let t:T.Object3D|null=h.object;t;t=t.parent)if(!t.visible)return false
    return h.object!==this.field?.arrows
   })
+  if(!this.measuring&&jetView(this.mode)&&!hit&&this.stage.visible&&this.ocean?.open){
+   const h=this.ray.intersectObject(this.ocean.surface.mesh,false)[0]
+   this.onWake?.(h?this.ocean.open.sheet.probe(h.point.x,h.point.z):undefined)
+   return
+  }
   if(!this.measuring&&this.mode==='path'&&tank){
    if(hit?.object===tank.water)this.onWaterPath?.(tank.optics.probe(hit,this.ray.ray.direction),!tank.net.spec.plic)
    else this.onWaterPath?.(0,!tank.net.spec.plic)
@@ -306,7 +356,7 @@ export class Viewport{
  }
  update(f:Frame,history:Frame[],index:number,chosenContact?:number){
   this.motion?.(f);this.terrain?.(f.depth,f.values.film)
-  this.azimuth?.(f,this.annotations&&this.mode==='solid'&&!this.explode&&this.host.parentElement?.dataset.space==='sim'&&!this.host.parentElement?.classList.contains('full'))
+  this.azimuth?.(f,!this.site&&this.annotations&&this.mode==='solid'&&!this.explode&&this.host.parentElement?.dataset.space==='sim'&&!this.host.parentElement?.classList.contains('full'))
   this.ocean?.update(f,this.mode,!!this.explode||this.cut||this.section,!!this.objects.get('ship')?.visible)
   this.elevation?.update(f,history,index,this.mode)
   this.sonar?.update(f,history,index,this.mode,this.traces)
@@ -417,7 +467,7 @@ export class Viewport{
    })
   }
   if(this.follow||this.volumeFocus){
-   const target=this.volumeFocus?this.volumeCenter(f):new T.Vector3(...f.bodies[this.primary].p).add(this.followOffset)
+   const target=this.volumeFocus?this.volumeCenter(f):this.trackingCenter(f)
    this.camera.position.add(target.clone().sub(this.controls.target));this.controls.target.copy(target)
   }
   this.lastFrame=f;this.dirty=true
@@ -445,13 +495,19 @@ export class Viewport{
   this.dirty=false
   const near=Math.max(1e-6,Math.min(this.span*.017,dist*.011))
   if(near!==this.camera.near){this.camera.near=near;this.camera.updateProjectionMatrix()}
-  if(this.lastFrame&&(this.lab.rig.terrain||this.ocean||this.guidance)){
+  const site=this.site
+  if(this.lastFrame&&(this.lab.rig.terrain||this.ocean||this.guidance||this.lab.rig.site)){
    const focus=dist>this.span*3?this.controls.target.toArray() as V:this.lastFrame.bodies[this.primary].p
-   this.lights(focus,Math.max(this.span,dist*.4))
+   this.lights(focus,Math.max(this.span,dist*.4),this.daylight,site)
   }
+  if(this.exterior){
+   const owner=this.exterior.userData.body
+   this.exterior.visible=!!site&&(!owner||this.objects.get(owner)?.visible!==false)
+  }
+  this.ocean?.display(site&&(this.camera.position.y>.025||jetView(this.mode))?this.daylight:undefined)
   // Studio haze adapts to the camera's scale, independently of simulated
   // visibility in the optical transport model.
-  if(this.scene.fog instanceof T.FogExp2)this.scene.fog.density=(spectral()?.175:.145)/Math.max(this.span,dist*.82)
+  if(!site&&this.scene.fog instanceof T.FogExp2)this.scene.fog.density=(spectral()?.175:.145)/Math.max(this.span,dist*.82)
   this.guidance?.scaleLabels(this.camera,this.annotations&&dist>2.5,this.bounds.height)
   const g=this.selectedObject()
   this.boxHelper.visible=!!g&&g.visible&&!!this.objects.get(this.selected)?.visible&&this.mode!=='collision'

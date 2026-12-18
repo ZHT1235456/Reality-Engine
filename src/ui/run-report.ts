@@ -8,7 +8,7 @@ export type RunConfig={
  device:ReturnType<typeof gpuIdentity>;durationMs:number;start:number;scope:string
  desktop:boolean;bundle:string;theme?:string;tracking:boolean;grid:boolean;trace:boolean
  annotations:boolean;eye:number[];look:number[];params:Recipe['values'];actions:Recipe['actions']
- imported:boolean;instances?:boolean;compute?:string
+ imported:boolean;instances?:boolean;compute?:string;multiDraw?:boolean;waveGrid?:string
 }
 export type RunRecord={
  version:1
@@ -67,6 +67,6 @@ export function mountReport(host:HTMLElement,r?:RunRecord){
  host.innerHTML=r?stamp(r):'<div class="fr-empty">'+icon('Activity',30)+'<strong>从当前步测量</strong><p>记录实际帧率、主线程与 GPU 时间、求解速度和图形资源。启动后窗口将关闭，测量结束时自动暂停。</p></div>'
  if(!r)return
  const {config:c}=r
- el('frDevice').textContent=c.device.gpu+' · '+c.device.hardwareConcurrency+' 逻辑线程 · '+(c.desktop?'桌面':'浏览器')+' · '+(c.compute??'CPU')+' · '+c.view+(c.instances?' · 实例绘制':' · 逐件绘制')
+ el('frDevice').textContent=c.device.gpu+' · '+c.device.hardwareConcurrency+' 逻辑线程 · '+(c.desktop?'桌面':'浏览器')+' · '+(c.compute??'CPU')+' · '+c.view+(c.instances?c.multiDraw?' · 多重绘制':' · 实例绘制':' · 逐件绘制')+(c.waveGrid?' · 波面 '+c.waveGrid:'')
  el('runName').textContent=c.name
 }

@@ -194,3 +194,7 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 `studio-worker` 消息依次为 `create {stage}`、`set {data:{quality,goal,paused,generation}}`，可选 `pick {u,v,generation}`。改变镜头或环境时增加 generation。返回 `ready`、`live`、`image`、`rest`、`pick` 或 `error`。仅 image 带完整 RGB 浮点数据。采样记录中 n 为每像素完整样本数，k 为下一轮已完成的像素数。点击保存会等待完整轮并暂停。EXR 未做色调变换，PNG 使用显示变换，JSON 保存场景配方、镜头、材质与按时间累计的计数，异常回溯仅限部分路径。记录没有嵌入完整三角形与纹理，复现需要同版场景和视图设置。
 
 `node scripts/imaging.ts` 对存档重算。传入形如 `标签=绝对或相对路径.json` 的参数可追加或替换对应的光线追踪样本，`--new` 从空表生成，当前报告要求至少一个第 54 步 960×540、256 次的水槽样本。Python `reference/verify-studio.py` 接收 EXR 路径或同名三件套的目录，可追加 `--report 文件.json`。
+
+## 外场
+
+`new Lab(def,entryParameters(def.id))` 以登记工况进入，传空参数仍是实验室基线。CLI 的 `field=1` 应用于指定机型，`node scripts/sim.ts field stride=120` 批量执行。水上外场的 `Frame.wash` 和 `washVtk()` 见[外场数据约定](FIELD_TRIALS.md)。`SurfaceWash.probe(x,z)` 输入世界坐标米，返回 ux、uz、speed、energy、air，越出窗口则返回 undefined。

@@ -61,7 +61,7 @@ export function hulls(a:Assembly,thickness=hullT){
      return skin({...mesh,vertices:mesh.vertices.map(v=>sub(v,p))})
     }
     const n=face<0?'左':'右'
-    part(name,n+'防擦胶条',strips(.161,.026,.003,.002),p,c.rubber,'epdm','rubber',.072*(max-min),identity(),'cover')
+    part(name,n+'防擦胶条',strips(.161,.026,.003,.002),p,c.rubber,'rubber','rubber',.072*(max-min),identity(),'cover')
     part(name,n+'锁紧箍标线',strips(.169,.005,.0006,.0053),p,0x82bcc8,'pom','paint',0,identity(),'cover')
     part(name,n+'下缘涂层',strips(.115,.042,.0002,.0003),p,c.gun,'al6061','paint',0,identity(),'cover')
    }

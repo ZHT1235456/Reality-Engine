@@ -1,3 +1,4 @@
+import {entryParameters,fieldTrials} from './experiments/trials.ts'
 import {Playback} from './experiments/playback.ts'
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/unbounded'
@@ -33,6 +34,7 @@ import {mountAssembly,showComponent,assemblyCsv} from './ui/assembly.ts'
 import {drawSpectrum,spectra} from './ui/spectral-plot.ts'
 import {spectrumCSV,type Trace} from './sensors/trace.ts'
 import {drawPlot,format,sample} from './ui/plot.ts'
+import {washBudget,jetView,washVtk,speedLimit} from './hydro/wash.ts'
 import {Viewport,type Mode} from './view/viewport.ts'
 import type {Project} from './exchange/model.ts'
 import {catalog,getExperiment} from './experiments/catalog.ts'
@@ -58,7 +60,7 @@ let timeWindow:[number,number]|undefined
 let hover=-1,plotBounds:ReturnType<typeof drawPlot>,renderData=false
 let desiredTick=-1,findImpact=false,stopped=''
 let live:ReturnType<typeof telemetry>
-const workspace=createWorkspace(id=>openScene(id,{},undefined,undefined,null),()=>{
+const workspace=createWorkspace(id=>openScene(id,undefined,undefined,undefined,null),()=>{
  if(lab.rig.grid?.volume&&el('workspace').dataset.space==='cad'&&view.field?.group.visible){
   sel('mode').value='solid';view.setMode('solid')
  }
@@ -346,6 +348,11 @@ const modes=sel('mode').innerHTML
 function fieldModes(newScene:boolean){
  const menu=sel('mode'),grid=lab.rig.grid,was=menu.value
  menu.innerHTML=modes
+ el('expWash').hidden=!lab.rig.wash
+ if(lab.rig.wash){
+  menu.add(new Option('桨后尾流 · 表层速度','wash'))
+  menu.add(new Option('桨后尾流 · 水下 15 cm','jet'))
+ }
  if(lab.rig.sensors?.config.sonar){
   menu.add(new Option('声呐 · 海床水深','sonar:depth'))
   menu.add(new Option('声呐 · 测高偏差','sonar:error'))
@@ -379,7 +386,7 @@ function fieldModes(newScene:boolean){
 function drawLegend(){
  rayTest.hidden=view.mode!=='path'
  if(walls.update())return
- const m=view.sonar?.legend??view.elevation?.legend??view.field?.legend,e=el('legend')
+ const m=view.ocean?.legend??view.sonar?.legend??view.elevation?.legend??view.field?.legend,e=el('legend')
  const active=view.mode==='navigation'&&!!view.guidance
  const change=e.hidden===(!!m||active)
  e.classList.toggle('navlegend',active)
@@ -399,12 +406,12 @@ function drawLegend(){
  if(!m)return
  const val=(v:number)=>v===0?'0':String(+v.toPrecision(4))
  e.querySelector('span')!.textContent=m.label+(m.unit?' · '+m.unit:'')
- e.title=view.mode==='path'?'按入射时的折射方向计算各段液体的总长度，跳过气隙。超过上限的颜色饱和，点击水面查看完整数值。':view.mode.startsWith('sonar:')?'海床等深线间距 0.1 m。亮点为当前回波，淡点为此前 38 帧。水深以静水面为零。':view.field?.volume&&view.mode==='glyph:flow'?'颜色表示热流密度，箭长按当前全场幅值的四次方根缩放。':''
+ e.title=jetView(view.mode)?'估算桨后速度增量，不含背景流。点击测量。观察窗 9.6 m，边缘淡出，超过 '+speedLimit(view.mode==='jet')+' m/s 饱和。':view.mode==='path'?'按入射时的折射方向计算各段液体的总长度，跳过气隙。超过上限的颜色饱和，点击水面查看完整数值。':view.mode.startsWith('sonar:')?'海床等深线间距 0.1 m。亮点为当前回波，淡点为此前 38 帧。水深以静水面为零。':view.field?.volume&&view.mode==='glyph:flow'?'颜色表示热流密度，箭长按当前全场幅值的四次方根缩放。':''
  const [lo,hi]=e.querySelectorAll('b')
  lo.textContent=val(m.lo);hi.textContent=val(m.hi)
  e.querySelector('i')!.style.background=m.lo!==m.hi?'linear-gradient(90deg,'+m.colors.join(',')+')':m.colors[0]
 }
-function openScene(id:string,params:Values={},hz?:number,restore?:Recipe,design?:Project|null){
+function openScene(id:string,params:Values=entryParameters(id),hz?:number,restore?:Recipe,design?:Project|null){
  const old=def?.id,doc=restore?restore.project:design===null?undefined:design??(old===id?def.project:undefined)
  const next=doc&&doc===def?.project?def:getExperiment(id,doc)
  let prepared:Lab,initialFrame:Frame
@@ -416,7 +423,7 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe,design?
    const snapshots=1+Math.ceil(next.duration/Math.max(prepared.dt,g.volume!.period))
    if(snapshots*g.count*36+(1+Math.ceil(next.duration/prepared.dt))*4096>256*1024**2)throw Error('热场全量回放预计超过 256 MiB，请降低记录频率或热场分辨率。')
   }
-  if(initialFrame.wave&&(1+Math.ceil(next.duration/prepared.dt))*(initialFrame.wave.byteLength+prepared.rig.grid!.count*36+3200)>256*1024**2)throw Error('波场全量回放将超过 256 MiB，请降低记录频率或辐射阶数。')
+  if(initialFrame.wave&&(1+Math.ceil(next.duration/prepared.dt))*(initialFrame.wave.byteLength+prepared.rig.grid!.count*36+3200+(prepared.rig.wash?washBudget:0))>256*1024**2)throw Error('波场全量回放将超过 256 MiB，请降低记录频率或辐射阶数。')
   if(prepared.rig.grid?.liquid&&initialFrame.field){
    const f=initialFrame.field
    const perFrame=(f.waterline?.byteLength??0)+[f.x,...Object.values(f.scalars),...Object.values(f.vectors??{})].reduce((s,a)=>s+a.byteLength,4096)
@@ -434,6 +441,15 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe,design?
  if(old!==id){setFrequency(false);pinned=[];el('pin').classList.remove('active');sel('speed').value=def.duration<.1?'0.01×':(def.speed??1)+'×'}
  lab=prepared;frames=[initialFrame];recipe=restore?{...restore,project:next.project}:lab.recipe()
  if(old!==id&&innerWidth<880){el('hideTuning').click()}
+ if(old!==id||lab.rig.site!==view.lab?.rig.site){
+  const field=!!lab.rig.site
+  view.annotations=markers.enabled=view.traces=!field
+  el('labels').classList.toggle('active',!field)
+  el('traces').classList.toggle('active',!field)
+  view.grid=true;el('grid').classList.add('active')
+  const gridLabel=field?'试验场景':'基准网格'
+  el('grid').title=gridLabel;el('grid').setAttribute('aria-label',gridLabel)
+ }
  if(old!==id){view.follow=!!def.follow;el('follow').classList.toggle('active',view.follow)}
  el('view-pad').hidden=id!=='aerial'
  const face=old===id?view.field?.tank?.face:undefined
@@ -539,6 +555,14 @@ function renderPanels(){
   summary.title='查看质量和接触报告'
  }
  renderParams();workspace.setup(def);sensors.bind(lab)
+ const site=lab.rig.site,trial=fieldTrials[def.id]
+ el('workspace').dataset.venue=site??''
+ document.documentElement.dataset.venue=site??''
+ if(site&&trial){
+  el('category').textContent=trial.label
+  el('title').textContent=trial.title
+  el('desc').textContent=trial.description
+ }
  live=telemetry(def,key=>{
   const openSpectrum=def.id==='spin'&&key==='spectrum'
   setFrequency(openSpectrum)
@@ -635,6 +659,7 @@ sel('signal').onchange=refresh
 sel('mode').onchange=()=>{
  if(findImpact)pause()
  view.setMode(sel('mode').value as Mode)
+ if(jetView(view.mode)&&!view.grid)el('grid').click()
  if(view.mode==='contact'){
   if(el('workspace').dataset.space!=='sim')workspace.change('sim')
   if(el('workspace').classList.contains('folded'))el('rightPanel').click()
@@ -650,6 +675,7 @@ on('impulse',()=>{
  if(impulse.armed)notify('在运动刚体上拖动施加冲量 · Esc 取消')
 })
 toggle('ruler',v=>{lens.cancel();impulse.cancel();view.measuring=v;view.start=undefined;if(v)notify('请依次点击两个表面点');else view.measureLine?.removeFromParent()})
+view.onWake=p=>notify(p?'增量 '+p.speed.toFixed(4)+' m/s　X '+p.ux.toFixed(4)+'　Z '+p.uz.toFixed(4)+'　湍动能 '+p.energy.toFixed(5)+' J/kg':'超出尾流观测范围。',5600)
 view.onWaterPath=(d,approx)=>notify((approx?'粒子密度场估计':'液相切面积分')+'　穿水长度 '+(d*1000).toFixed(2)+' mm',5600)
 view.onMeasure=d=>notify('两点距离  '+d.toFixed(6)+' m',9000)
 toggle('labels',v=>view.annotations=markers.enabled=v)
@@ -739,6 +765,10 @@ pop('export','exports',[
  ['expContacts','接触明细 · CSV',()=>download('-contacts.csv',contactRows(frames.slice(0,index+1)))],
  ['expJson','完整记录 · JSON',()=>download('.json',jsonParts(archive(),frames.slice(0,index+1),lab.rig.grid,lab.rig.sensors?.config))],
  ['expBom','装配清单 · CSV',()=>{if(view.cad.size)download('-BOM.csv','\ufeff'+assemblyCsv(lab));else notify('本实验没有零部件装配。')}],
+ ['expWash','双层尾流 · VTK',()=>{
+  const f=current()
+  if(f.wash)download('-wash.vtk',washVtk(f.wash,f.bodies.ship.p,lab.rig.ocean!.spec,f.time))
+ }],
  ['expVtk','当前场数据 · VTK',()=>download('.vtk',vtk(current(),lab.rig.grid))],
  ['expImage','彩色图 · PPM',()=>sensorData('image')],
  ['expRight','右目图 · PPM',()=>sensorData('right')],

@@ -24,7 +24,7 @@ export function compare8(a:Uint8Array,b:Uint8Array,width:number){
 export function checkImages(v:Viewport){
  const {renderer:r,instances:group,film}=v,gl=r.getContext()
  const {drawingBufferWidth:w,drawingBufferHeight:h}=gl
- if(!group||!group.clusters.length||v.dirty||r.getRenderTarget()||gl.isContextLost())throw Error('请等待观察视角稳定')
+ if(!group||!group.active.length||v.dirty||r.getRenderTarget()||gl.isContextLost())throw Error('请等待观察视角稳定')
  if(!w||!h||w*h>9_000_000)throw Error('同帧检查上限为 900 万像素')
  const auto=r.info.autoReset
  function draw(p:Uint8Array,packed:boolean){

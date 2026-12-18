@@ -16,7 +16,13 @@ export type Stock=
  |{kind:'wire';path:V[];r:number}
  |{kind:'blade';sections:[number,number,number][];hand:number;thickness:number}
 export type Finish='matte'|'metal'|'brushed'|'carbon'|'rubber'|'glass'|'led'|'paint'
+export type Marking={
+ design:'identity'|'plate'|'hazard'|'scale'|'grid'|'solar'|'brand'|'warning'|'traction'|'checker'
+ width:number;height:number
+ title?:string;subtitle?:string;signal?:number;ink?:number;base?:number
+}
 export type PartDef={
+ marking?:Marking
  name:string;group:string;stock:Stock;material:string;p:V;q:Q;color:number;finish:Finish;grain?:'linear'|'turned'
  pbr?:{roughness:number;metal:number;twoSided?:boolean};mass?:number;collision?:boolean|Convex;role?:'cover'|'inner'|'fastener'|'actuator'|'sensor'|'load'
 }

@@ -9,6 +9,7 @@ import {immersed,pressureLoad,wetTriangles,type Cut} from './section.ts'
 import {type Incident,type Patch,type Wake} from './sea.ts'
 import {waterNormal,planeLevel,designPoint} from './flood.ts'
 import type {Reaction} from './potential.ts'
+import type {PropellerWash} from './wash.ts'
 import {Thruster,diskFraction,diameter} from './propulsion.ts'
 
 export function frictionCoefficient(re:number){
@@ -67,7 +68,7 @@ export function wetDrag(b:Body,center:V,incident:Incident,t:number,cell:HullCell
   if(A<1e-17)return
   const r=sub(scale(add(add(a,d),e),1/3),center)
   const n=scale(N,.5/A)
-  const v=incident.amplitude
+  const v=incident.active
    ?unrotate(b.q,sub(b.v,incident.velocity(b.world(r),t))):v0
   const u=add(v,cross(omega,r)),vn=dot(u,n),vt=plus(u,n,-vn),s=norm(vt)
   const cf=frictionCoefficient(1.4*s/nu)
@@ -86,9 +87,9 @@ export function hullLoads(b:Body,center:V,slices:Station[],incident:Incident,wak
  let pressure=zero(),resistance=zero(),dragPower=0,wet=0,wavePower=0,feedback=zero()
  const zones=slices.map(({cell,cut,patch},j)=>{
   const skin=cell.outer,n=waterNormal(b.q),d=planeLevel(b,center,n)
-  const depth=skin.vertices.map(v=>incident.amplitude?incident.head(designPoint(b,center,v),t):d-dot(n,v))
+  const depth=skin.vertices.map(v=>incident.active?incident.head(designPoint(b,center,v),t):d-dot(n,v))
   let force:V
-  if(!incident.amplitude){
+  if(!incident.active){
    force=scale(Y,cut.volume*rg)
    b.applyForce(force,designPoint(b,center,cut.center))
   }else{
@@ -129,7 +130,7 @@ export class Drives{
  get energy(){return this.motors[0].energy+this.motors[1].energy+this.servoWork}
  get power(){return this.motors[0].power+this.motors[1].power}
  get thrust(){return this.motors[0].thrust+this.motors[1].thrust}
- step(h:number,b:Body,center:V,incident:Incident,wake:Wake,t:number,angle:number,voltage:number){
+ step(h:number,b:Body,center:V,incident:Incident,wake:Wake,t:number,angle:number,voltage:number,wash?:PropellerWash){
   const {rho}=incident.surface,q=b.q,forward=rotate(q,X)
   this.appendageDrag=0
   const delta=clamp((angle-this.rudder)*(1-Math.exp(-h/.12)),-h*2.65,h*2.65)
@@ -141,6 +142,7 @@ export class Drives{
    const depth=incident.head(p,t)+wake.sample(p,true).eta
    const wet=diskFraction(depth,Math.max(1e-6,.5*diameter*Math.sqrt(Math.max(0,1-forward[1]**2))))
    m.step(h,this.active[i]?this.duty[i]:0,voltage,rho,wet,v)
+   wash?.release(i,t,h,p,depth,forward,m.thrust,m.jet,wet)
    b.applyForce(scale(forward,m.thrust),p)
    b.applyTorque(scale(add(scale(forward,m.drive),scale(cross(b.w,forward),m.inertia*m.omega)),-motorHand(i)))
    const drag=scale(plus(scale(u,.007),forward,-.0059*v),-.5*rho*wet*norm(u))

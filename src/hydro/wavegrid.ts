@@ -1,3 +1,4 @@
+import {surfaceSlope} from './wind-sea.ts'
 import {type SurfaceSpec,type WaveSpec,Incident,modes} from './sea.ts'
 import {type V} from '../math/linear.ts'
 import {vec,type Vec} from '../math/sparse.ts'
@@ -17,6 +18,8 @@ export class FourierSquare extends FourierPlan{
  }
 }
 export class WaveGrid{
+ native=true
+ swell?:import('../native/swell.ts').Swell
  n:number;step:number;fft:FourierSquare;incident:Incident
  m:ReturnType<typeof modes>;height:Vec;padding:Vec;dx:Vec;dz:Vec
  constructor(s:SurfaceSpec,w:WaveSpec,n=128){
@@ -41,13 +44,15 @@ export class WaveGrid{
    x[v]=-q.kx*b+q.kz*a;z[v]=-q.kx*a-q.kz*b
    j+=4
   }
-  this.fft.transform(h,p);this.fft.transform(x,z)
+  if(this.native&&this.swell)this.swell.api.transform()
+  else {this.fft.transform(h,p);this.fft.transform(x,z)}
  }
  sample(i:number,j:number,t:number){
   const {n,height,dx,dz,incident:l,step:d}=this,c=l.surface.current
   const q=(j&(n-1))*n+(i&(n-1)),x=i*d+c[0]*t,z=j*d+c[2]*t
   const a=l.phase(x,z,t),delta=-l.amplitude*l.k*Math.sin(a)
-  return {p:[x,height[q]+l.amplitude*Math.cos(a),z] as V,
-    grad:[dx[q]+delta*l.direction[0],0,dz[q]+delta*l.direction[2]] as V}
+  const short=surfaceSlope(l.train.resolved,x,z,t)
+  return {p:[x,height[q]+l.level(x,z,t),z] as V,
+    grad:[dx[q]+delta*l.direction[0]+short[0],0,dz[q]+delta*l.direction[2]+short[2]] as V}
  }
 }

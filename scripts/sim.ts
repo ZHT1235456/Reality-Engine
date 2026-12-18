@@ -5,7 +5,9 @@ import {sensorFiles} from '../src/sensors/export.ts'
 import type {SensorBundle} from '../src/sensors/rig.ts'
 import {join} from 'node:path'
 import {catalog,getExperiment} from '../src/experiments/catalog.ts'
+import {fieldTrials,entryParameters} from '../src/experiments/trials.ts'
 import {Lab,type Action,type Values,type Frame,type Recipe} from '../src/experiments/lab.ts'
+import {washVtk} from '../src/hydro/wash.ts'
 import {type ContactFrame,contactRows,csv,bodyRows,jsonParts,vtk} from '../src/experiments/io.ts'
 
 const [id='drop',...options]=process.argv.slice(2)
@@ -24,9 +26,14 @@ const n=Number(args.repeat??1)
 if(!Number.isSafeInteger(n)||n<1||n>10000)throw Error('Invalid repeat')
 mkdirSync(out,{recursive:true})
 type Job=ModelArgs&{id:string;params?:Values;hz?:number;seconds?:number;actions?:Action[];geometry?:string;body?:string;archive?:Recipe}
-const commands=['file','out','seconds','hz','repeat','stride','actions','sensors','model','assets','unit','up','deflection','geometry','body']
+const commands=['file','out','seconds','hz','repeat','stride','actions','sensors','model','assets','unit','up','deflection','geometry','body','field']
 const params=Object.fromEntries(Object.entries(args).filter(([k])=>!commands.includes(k)).map(([k,v])=>[k,Number(v)]))
 async function plan():Promise<Job[]>{
+ if(args.field!==undefined&&!(args.field==='1'&&Object.hasOwn(fieldTrials,id)))throw Error('field=1 requires a platform with an outdoor trial')
+ if(id==='field'){
+  if(Object.keys(params).length||args.model||args.actions)throw Error('For input overrides run a single platform with field=1')
+  return Object.keys(fieldTrials).map(id=>({id,params:entryParameters(id)}))
+ }
  if(id==='batch')return JSON.parse(readFileSync(args.file,'utf8'))
  if(id==='all')return catalog.map(d=>({id:d.id}))
  if(id==='replay'){
@@ -36,7 +43,7 @@ async function plan():Promise<Job[]>{
   if(Object.keys(params).length||args.model||args.actions||args.hz||args.seconds)throw Error('Replay uses the archived inputs, step count and clock')
   return [{id:r.scene,archive:r,params:r.values,actions:r.actions,hz:r.hz}]
  }
- return [{id,params,model:args.model,assets:args.assets?.split(','),unit:args.unit,up:args.up,
+ return [{id,params:args.field?{...entryParameters(id),...params}:params,model:args.model,assets:args.assets?.split(','),unit:args.unit,up:args.up,
   deflection:args.deflection?Number(args.deflection):undefined,actions:args.actions?JSON.parse(readFileSync(args.actions,'utf8')):[]}]
 }
 const jobs=await plan()
@@ -50,7 +57,7 @@ for(let i=0;i<jobs.length;i++)for(let j=0;j<n;j++){
  if(!Array.isArray(actions)||actions.some((a,i)=>!Number.isSafeInteger(a.tick)||a.tick<0||a.tick>steps||i&&a.tick<actions[i-1].tick||typeof a.id!=='string'||!Number.isFinite(a.arg)))throw Error('Invalid actions for '+job.id)
  let jAction=0
  const seen:SensorBundle={},sensors=l.rig.sensors
- const base=join(out,d.id+(id==='batch'?'-'+i:'')+(n>1?'-'+j:''))
+ const base=join(out,d.id+(id==='field'||args.field?'-field':'')+(id==='batch'?'-'+i:'')+(n>1?'-'+j:''))
  const save=(name:string,text:string)=>writeFileSync(base+name,text)
  const start=performance.now()
  for(let t=0;t<=steps;t++){
@@ -84,6 +91,8 @@ for(let i=0;i<jobs.length;i++)for(let j=0;j<n;j++){
   if(record==='last')sensorFiles(sensors.config,seen,save)
   save('-calibration.json',JSON.stringify(sensors.config,null,2)+'\n')
  }
+ const end=frames.at(-1)!
+ if(end.wash)saveParts(base+'-wash.vtk',washVtk(end.wash,end.bodies.ship.p,l.rig.ocean!.spec,end.time))
  saveParts(base+'.csv',csv(frames));saveParts(base+'-bodies.csv',bodyRows(frames));saveParts(base+'.vtk',vtk(frames.at(-1)!,l.rig.grid))
  if(contacts.length)saveParts(base+'-contacts.csv',contactRows(contacts))
  saveParts(base+'.json',jsonParts(l.recipe(),frames,l.rig.grid,sensors?.config,arrivals,intermediate))

@@ -3,7 +3,9 @@ import {CadBank,CadView} from '../src/view/cad.ts'
 import {compare8} from '../src/view/image-audit.ts'
 import {Instances,instanceSafe} from '../src/view/instances.ts'
 import {getExperiment} from '../src/experiments/catalog.ts'
+import {entryParameters} from '../src/experiments/trials.ts'
 import {Lab} from '../src/experiments/lab.ts'
+import {Swell} from '../src/native/swell.ts'
 import {WaveSurface} from '../src/hydro/wave-surface.ts'
 import {WaveGrid} from '../src/hydro/wavegrid.ts'
 import {calm} from '../src/hydro/sea.ts'
@@ -11,6 +13,34 @@ import type {V} from '../src/math/linear.ts'
 import {experiment} from './harness.ts'
 
 export function testInstances(){
+ experiment(9,'近岸与实验池 · Rust SIMD 与 TypeScript 双精度波面逐点核对',check=>{
+  let total=0,frequency=0,bad=0,worst=0
+  for(const [n,band,chop] of [[64,0,0],[128,9,0],[128,24,.01],[256,14,.028],[256,64,.05]]){
+   const spec={...calm,band,current:[-.7,0,.88] as V}
+   const wave={height:.094,period:1.15,direction:-1.73,chop}
+   const g=new WaveGrid(spec,wave,n),h=new WaveGrid(spec,wave,n)
+   const s=n===256?new WaveSurface(132,96,2.36):new WaveSurface()
+   new Swell(h,s.count)
+   const p=new Float32Array(3*s.count*s.count),q=p.slice(),a=p.slice(),b=p.slice()
+   for(const t of [0,1.13,6.791,15.98]){
+    const x:V=[1.42*t-.34,-.2,2.73*t-.61]
+    const source=Float32Array.from({length:4*g.m.length+1},(_,j)=>.0004*Math.sin(t+39*j))
+    h.reconstruct(source);g.reconstruct(source)
+    for(const field of ['height','padding','dx','dz'] as const){
+     const u=g[field],v=h[field]
+     for(let j=0;j<u.length;j++){
+      worst=Math.max(worst,Math.abs(u[j]-v[j]));frequency++
+     }
+    }
+    s.fill(g,x,t,p,a);s.fill(h,x,t,q,b)
+    for(let j=0;j<p.length;j++)if(p[j]!==q[j]||a[j]!==b[j])bad++
+    total+=p.length/3
+   }
+  }
+  check('FP64 频域重建最大绝对差',worst,0)
+  check('FP32 位置与法线分量差异数',bad,0)
+  return {frequency,total,bad,worst}
+ })
  experiment(9,'同帧对照 · RGB 通道、图像方向与阈值',check=>{
   const a=new Uint8Array(4*5*3),b=new Uint8Array(a.length)
   a[8]=20;a[14]=8;b[21]=3;b[31]=255
@@ -51,6 +81,59 @@ export function testInstances(){
   check('对逐点 Float32 高程的差',rounding,2e-12,'m')
   check('单精度单位法向分量差',normal,4e-8)
   return {total,eta,height,rounding,normal}
+ })
+ experiment(9,'外场装配 · 同材质合批后的顶点、可见性、子件变换与回退',check=>{
+  const l=new Lab(getExperiment('usv'),entryParameters('usv'))
+  const root=new T.Group(),unit=new T.Group(),shell=new T.Group(),bank=new CadBank()
+  root.add(unit);unit.add(shell)
+  bank.coating=p=>new T.MeshStandardMaterial({color:p.color,transparent:p.finish==='glass'})
+  const cad=new CadView(shell,l.rig.assemblies!.ship,bank)
+  const meshes=cad.entries.map(e=>e.mesh)
+  const batch=new Instances(root,meshes,unit.position,15,true),tmp=new T.Matrix4()
+  const before=batch.families.length
+  let transformed=0,lost=0,peak=0,covered=0
+  batch.multi=true
+  for(const tick of [0,1,2,3]){
+   const f=l.frame(),b=f.bodies.ship
+   unit.position.set(...b.p);unit.quaternion.set(...b.q)
+   cad.update(0,new Set(tick===1?meshes.filter((_,i)=>!(i%3)).map(x=>x.name):[]),false,l.rig.motion!('ship',f.extra))
+   const shown=new Set(meshes.filter(m=>m.visible))
+   root.updateMatrixWorld(true)
+   const combined=new Set<T.Mesh>()
+   batch.present(()=>{
+    batch.root.updateMatrixWorld(true)
+    for(const {batch:b,members} of batch.active){
+     if(!(b instanceof T.BatchedMesh))continue
+     for(const [j,{object:o,shape}] of members.entries()){
+      if(b.getVisibleAt(j)!==shown.has(o))lost++
+      if(!shown.has(o))continue
+      if(o.visible||combined.has(o))lost++
+      combined.add(o)
+      b.getMatrixAt(j,tmp);tmp.premultiply(b.matrixWorld)
+      const id=b.getGeometryIdAt(j),range=b.getGeometryRangeAt(id)
+      const src=shape.getAttribute('position'),dst=b.geometry.getAttribute('position')
+      if(src.count!==range.vertexCount)lost++
+      for(const i of [0,src.count-1]){
+       const p=new T.Vector3().fromBufferAttribute(src,i).applyMatrix4(o.matrixWorld)
+       const q=new T.Vector3().fromBufferAttribute(dst,i+range.vertexStart).applyMatrix4(tmp)
+       peak=Math.max(peak,p.distanceTo(q));transformed++
+      }
+     }
+    }
+   })
+   if(meshes.some(m=>shown.has(m)!==m.visible))lost++
+   covered+=combined.size
+   batch.multi=false
+   batch.present(()=>{if(batch.families.some(t=>t.batch.visible))lost++})
+   batch.multi=true
+   l.step()
+  }
+  check('提前分配多重绘制几何',before,0)
+  check('丢失或重复绘制',lost,0)
+  check('跨件覆盖不足',+(covered<400),0)
+  check('合批顶点最大误差',peak,2e-7,'m')
+  batch.dispose()
+  return {transformed,covered,peak}
  })
  experiment(9,'实例绘制 · 七套实物尺度装配的关节位姿、面法向和拾取',check=>{
   let spatial=0,normal=0,lost=0,picks=0,positions=0,sorting=0,direct=0,instanced=0

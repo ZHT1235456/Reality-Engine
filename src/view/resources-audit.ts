@@ -46,6 +46,10 @@ export function sceneResources(scene:T.Scene){
    attribute(g.index)
    for(const a of Object.values(g.attributes))attribute(a)
    if(o instanceof T.InstancedMesh){attribute(o.instanceMatrix);attribute(o.instanceColor)}
+   if(o instanceof T.BatchedMesh){
+    const n=o.maxInstanceCount,side=Math.max(4,4*Math.ceil(Math.sqrt(4*n)/4))
+    textures+=16*side*side+4*Math.ceil(Math.sqrt(n))**2
+   }
    if(Array.isArray(o.material))o.material.forEach(material)
    else material(o.material)
   }

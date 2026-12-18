@@ -16,6 +16,7 @@ import {testSPH} from '../tests/sph.ts'
 import {testMixture} from '../tests/mixture.ts'
 import {testTank} from '../tests/tank.ts'
 import {testHydro} from '../tests/hydro.ts'
+import {testCoastal} from '../tests/coastal.ts'
 import {testMarine} from '../tests/marine.ts'
 import {testResistance} from '../tests/wave-drag.ts'
 import {testPotential} from '../tests/potential.ts'
@@ -42,6 +43,7 @@ import {testInstances} from '../tests/instances.ts'
 import {testProfile} from '../tests/profile.ts'
 import {testShutter} from '../tests/shutter.ts'
 import {testCameraCalibration} from '../tests/calibration.ts'
+import {testFieldAssets} from '../tests/field-assets.ts'
 import {testOffshore} from '../tests/offshore.ts'
 import {testRadiance} from '../tests/radiance.ts'
 import {testTracing} from '../tests/tracing.ts'
@@ -56,7 +58,7 @@ import {testSurface} from '../tests/surface.ts'
 import {testOutput} from '../tests/output.ts'
 import {testCapwave,testWaveMesh} from '../tests/capwave.ts'
 import {testMeniscus,testMeniscusMesh} from '../tests/meniscus.ts'
-const stages=[()=>{testRigid();testContact();testPolySweep();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testMixture();testMeniscus();testCapwave();testHydro();testResistance();testPotential();testMarine()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()},async()=>{testSurface();testFit();testSections();testMeniscusMesh();testWaveMesh();testImpacts();testSweep();testLens();testLight();testTracing();testRadiance();testOffshore();testCameraCalibration();testShutter();testProfile();testInstances();testKernels();testWorkcell();await testExchange();await testOutput()}]
+const stages=[()=>{testRigid();testContact();testPolySweep();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testMixture();testMeniscus();testCapwave();testHydro();testResistance();testPotential();testMarine();testCoastal()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()},async()=>{testSurface();testFit();testSections();testMeniscusMesh();testWaveMesh();testImpacts();testSweep();testLens();testLight();testTracing();testRadiance();testOffshore();testCameraCalibration();testShutter();testProfile();testInstances();testFieldAssets();testKernels();testWorkcell();await testExchange();await testOutput()}]
 const selected=Number(process.argv[2]??0)
 if(selected&& !stages[selected-1])throw Error('Unknown stage')
 for(const [i,s] of stages.entries())if(!selected||i===selected-1)await s()

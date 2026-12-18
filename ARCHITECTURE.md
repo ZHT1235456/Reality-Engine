@@ -162,3 +162,9 @@ src/hydro/maneuver.ts 和 math/least-squares.ts 为另一路面向外部实船�
 - `src/radiance/standards-worker.ts` 运行独立几何与同一套着色器。离线 Node 检查源码指纹、计数完整性并重新计算验收误差。实机 GPU 结果和归档重算分列。
 
 `src/radiance/exterior.ts` 负责水域外推、边界与点选求交。`src/radiance/pupil.ts` 计算相机起始介质和光圈净空。两者只消费水动力快照。在光线追踪中，外延用光学附加参数表示，解析水面、海床和有限网格同时竞争最近交点。
+
+## 外场、现地装配与回放
+
+`experiments/trials.ts` 定义入口参数，`environment/installations.ts` 记录固定接触几何，`view/sites` 建立按材质分批的近景。主场景使用场地日照，装配、剖切和工程视图保留可控棚灯。试验工装的可见性与固定碰撞体注册是两件独立的事。热替换时仅开发版尝试恢复初值和操作。素材不走外网。
+
+M-140 的辐射谱与诊断射流各自保存在 `Frame.wave`、`Frame.wash`。Worker 移交每帧的只读快照，不移交下一步需要的状态。独立的 Rust 模块 `kernels/swell` 在固定内存上重建双精度波面，镜像在 `src/native/swell-image.ts`。支持 SIMD 时启用，失败回退到同阶 TypeScript。多重绘制按需建立兼容的静态顶点布局和材质组，保留每一件的模型矩阵与包围球。透明件、切面、静帧和拾取保持原始对象路径。

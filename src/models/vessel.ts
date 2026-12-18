@@ -1,5 +1,7 @@
 import {Assembly,lathe,plate,filletRect,block,tube,circlePattern,axisZ,skin} from '../geometry/assembly.ts'
 import {add,X,Y,Z,zero,identity,mul,expQ,fromTo,type V} from '../math/linear.ts'
+import {coastalOutfit,bridgeFittings} from './coast-kit.ts'
+import {outward,label} from './finish.ts'
 import {fittings} from './hardware.ts'
 import {envelope} from '../geometry/envelope.ts'
 import {box} from '../geometry/shapes.ts'
@@ -77,7 +79,7 @@ function internals(a:Assembly,side:number){
  cable(group,'回路',[[-.11,.147,-.025],[-.18,.162,-.025],[-.27,.162,-.026],[-.333,.155,-.02]],.0036,0xd7483d,.02)
 }
 
-function bridge(a:Assembly,payload:number,shift:number){
+function bridge(a:Assembly,payload:number,shift:number,coast=false){
  const {c,part,cable,strut,bolt}=fittings(a)
  const beams='甲板桥架'
  a.group(beams)
@@ -112,16 +114,23 @@ function bridge(a:Assembly,payload:number,shift:number){
    return [[h,-.88*W],[h+.008,-W],[Y-.012,-W],[Y,-W*.83],[Y,W*.83],[Y-.012,W],[h+.008,W],[h,.88*W]].map(([y,z])=>[U,y,z])
   }))
  }
- part(g,'整流外壳 · 上盖',skin(shell(shape(0),shape(.0028))),zero(),0xd2d8dc,'pom','paint',undefined,identity(),'cover',false)
- part(g,'密封圈',plate(filletRect(.603,.235,.044),.009,[],.001),[0,.296,0],c.rubber,'epdm','rubber',.124,identity(),'cover')
+ const shellOuter=shape(0)
+ const hood=part(g,'整流外壳 · 上盖',skin(shell(shellOuter,shape(.0028))),zero(),coast?0xe9edee:0xd2d8dc,'pom','paint',undefined,identity(),'cover',coast&&envelope(shellOuter.vertices))
+ if(coast)hood.pbr={roughness:.32,metal:.12}
+ part(g,'密封圈',plate(filletRect(.603,.235,.044),.009,[],.001),[0,.296,0],c.rubber,'rubber','rubber',.124,identity(),'cover')
  part(g,'基底承载板',plate(filletRect(.618,.245,.053),.005,[],.001),[0,.291,0],c.carbon,'cfrp','carbon',undefined,identity(),'load',true)
  part(g,'主机',block(.155,.047,.094,.006),[.105,.332,0],c.gun,'electronics','brushed',.58,identity(),'inner')
  part(g,'惯导',block(.061,.028,.082,.006),[-.043,.328,0],c.bus,'electronics','matte',.158,identity(),'sensor')
  part(g,'相机',block(.053,.031,.062,.007),[.238,.337,0],c.rubber,'electronics','matte',.087,identity(),'sensor')
  for(const s of [-1,1]){
   const z=s*.132
+  if(coast){
+   label(part(g,'巡检舱铭牌 '+s,block(.235,.005,.039,.002),[-.065,.378,z],0x142334,'pom','matte',.051,outward(s),'cover'),
+    {design:'identity',width:.235,height:.039,base:0x142334,signal:0x30d8ca,title:'R E A L I T Y',subtitle:'A U T O N O M O U S    M A R I N E'})
+  }else{
   part(g,'舷窗 '+s,block(.235,.039,.005,.002),[-.065,.378,z],c.graphite,'pom','matte',.047,identity(),'cover')
   part(g,'锁紧箍 '+s,block(.174,.008,.006,.002),[-.074,.378,z+s*.002],0xabdb5a,'pom','paint',.004,identity(),'cover')
+  }
   for(let i=0;i<4;i++)part(g,'排气格 '+s+' / '+i,block(.006,.028,.006,.0015),[.073+.012*i,.359,z],c.gun,'pom','matte',.003,expQ(Z,-.22),'cover')
   const point:V=[.245,.354,s*.071]
   part(g,'前照灯 '+s,block(.021,.019,.051,.006),point,c.gun,'pom','matte',.03,expQ(Z,-.34),'cover')
@@ -142,7 +151,7 @@ function bridge(a:Assembly,payload:number,shift:number){
   part(m,'无线天线 '+s,tube(.004,.13),[-.017,.162,s*.077],c.graphite,'pom','rubber',.02,expQ(X,s*.145),'sensor',true)
   for(const j of [-1,1])bolt(m,'法兰螺母 '+s+' / '+j,[j*.0304,.007,s*.0304])
  }
- part(m,'线缆套',tube(.005,.147),[.021,.0735,.007],c.rubber,'epdm','rubber',.016)
+ part(m,'线缆套',tube(.005,.147),[.021,.0735,.007],c.rubber,'rubber','rubber',.016)
  if(payload>0){
   a.group('任务载荷',[shift,.216,0])
   part('任务载荷','试验配重',block(.154,.08,.203,.01),zero(),c.gun,'c1020','brushed',payload)
@@ -165,7 +174,7 @@ function bathymetry(a:Assembly){
  part(s,'套筒',tube(.019,.023,.014),[0,.291,0],c.silver)
  for(const h of [-1,1]){
   for(const j of [-1,1])bolt(s,'M3 / '+h+' / '+j,[.031*h,.047,.044*j],.003)
-  part(s,'密封胶条 '+h,block(.049,.002,.001),[0,.029,.0595*h],0xd2fb65,'epdm','rubber',.00011)
+  part(s,'密封胶条 '+h,block(.049,.002,.001),[0,.029,.0595*h],0xd2fb65,'rubber','rubber',.00011)
  }
  cable(s,'数据总线',[[0,.045,0],[0,.29,0],[.032,.32,.021],[.028,.359,.028],[0,.373,.028]],.003,c.rubber,.043)
  a.group(g,[.316,.348,0])
@@ -178,10 +187,11 @@ function bathymetry(a:Assembly){
   bolt(g,'安装螺栓 '+h,[.036,0,.018*h],.0028,q)
  }
 }
-export function catamaran(payload=0,shift=0,thickness=hullT,survey=false){
+export function catamaran(payload=0,shift=0,thickness=hullT,survey=false,coast=false){
  const a=new Assembly(),cells=hulls(a,thickness)
  for(const side of [0,1]){drive(a,side);internals(a,side)}
- bridge(a,payload,shift)
+ bridge(a,payload,shift,coast)
+ if(coast){coastalOutfit(a);bridgeFittings(a)}
  if(survey)bathymetry(a)
  const model=a.build()
  model.colliders.push(...mountProxies(cells,model.props.center))

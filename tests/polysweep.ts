@@ -69,6 +69,52 @@ export function testPolySweep(){
   check('预测改写实物状态',+(JSON.stringify(before)!==JSON.stringify(b.state())),0)
   return {cases,thickness,maxt,maxDepth,maxv,arm:{obs,exact}}
  })
+ experiment(1,'连续碰撞 · 偏心支撑函数对独立顶点与移动薄壁二分求根',check=>{
+  const h=.019
+  let seed=731
+  const rnd=()=>{seed=(1664525*seed+1013904223)>>>0;return (seed/2**31)-1}
+  const v3=(r:number):V=>[r*rnd(),r*rnd(),r*rnd()]
+  const hull=envelope(vertices(box(.091,.17,.052)))
+  let missed=0,late=0,early=0,contacts=0,ghost=0,total=0
+  for(let k=0;k<240;k++){
+   const sim=new World({gravity:zero()})
+   const u=sim.add({id:'moving',mass:1.5,p:[-.36,.11,.08],v:[20+12*rnd(),rnd(),rnd()],
+    w:v3(46),q:expQ(v3(2.6)),inertia:diag(.04,.048,.061),colliders:[collider(hull,v3(.088),'cantilever',expQ(v3(2)))]})
+   const c=sim.add({id:'wall',mass:8,p:[.0006,0,0],v:[2*rnd(),-.2,0],shape:box(.0012,3,3)})
+   u.torque=v3(22)
+   const a=v3(70),b=v3(23)
+   const [a0]=sim.broad.proxies([u]),[b0]=sim.broad.proxies([c])
+   const t=polytopeTOI(a0,b0,a,b,h,0)
+   // The infinite slab's leading plane spans every possible witness.
+   // This signed separation is independent of the query's supports and GJK.
+   const gap=(s:number)=>{
+    const p=predictDrift(a0,a,s),face=c.v[0]*s+.5*b[0]*s*s
+    return face-bounds(p).hi[0]
+   }
+   let hit=Infinity
+   for(let j=1;j<=96;j++)if(gap(h*j/96)<=0){
+    let l=h*(j-1)/96,r=h*j/96
+    for(let i=0;i<52;i++){
+     const m=.5*(l+r)
+     if(gap(m)>0)l=m
+     else r=m
+    }
+    hit=r;break
+   }
+   if(Number.isFinite(hit)){
+    contacts++
+    if(!Number.isFinite(t))missed++
+    else{late=Math.max(late,t-hit);early=Math.max(early,hit-t)}
+   }else if(Number.isFinite(t))ghost++
+   total++
+  }
+  check('测试覆盖薄壁撞击与分离',+(contacts<100||total-contacts<10),0)
+  check('漏检',missed,0)
+  check('空行程返回撞击',ghost,0)
+  check('晚于二分参考',late,1e-12,'s')
+  check('提前量',early,2e-8,'s')
+  return {total,contacts,missed,late,early,ghost}
+ })
  experiment(1,'连续碰撞 · 非球惯量、外力矩、局部安装角与自由漂移一致',check=>{
   let worst=0,escaped=0,paths=0
   const w=new World({gravity:zero()})

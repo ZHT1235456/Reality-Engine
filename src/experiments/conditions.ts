@@ -1,4 +1,5 @@
 import type {Values,Experiment} from './lab.ts'
+import {fieldTrials} from './trials.ts'
 import {parameters} from './lab.ts'
 
 type Condition=[string,Values]
@@ -52,6 +53,12 @@ export const conditions:Record<string,Condition[]>={
    ['连续上阶 · 40 mm',{target:.34,rise:40}],['连续下阶 · 40 mm',{target:.34,rise:-40}],
    ['失稳测试 · 60 mm',{target:.34,rise:60}],['跌落 · 减薄轴',{shaft:.54,drop:.21}]]
 }
+// Append for backwards compatibility with numbered laboratory conditions.
+for(const [id,trial] of Object.entries(fieldTrials))conditions[id].push(['外场 · '+trial.label,trial.values])
+conditions.usv.push(
+ ['外场 · 导标碰撞',{...fieldTrials.usv.values,yaw:-70,course:-70,initial:1.7,target:1.65}],
+ ['外场 · 岸壁斜碰',{...fieldTrials.usv.values,yaw:58,course:58,initial:1.95,target:1.9}]
+)
 export function conditionIndex(def:Experiment,p:Values){
  const list=def.project?undefined:conditions[def.id]
  if(!list)return -1

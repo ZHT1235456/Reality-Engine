@@ -27,6 +27,9 @@ export function brushedMaterial(part:Component,turn:boolean){
     axis=abs(normal.z)<.8?vec3(0.,0.,1.):vec3(1.,0.,0.);
     cap=axis.x;
    `}
+   #ifdef USE_BATCHING
+    axis=mat3(batchingMatrix)*axis;
+   #endif
    #ifdef USE_INSTANCING
     axis=mat3(instanceMatrix)*axis;
    #endif

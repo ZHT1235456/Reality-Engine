@@ -7,6 +7,7 @@ import {grain,brushedMaterial,smoothFacets} from './machining.ts'
 import {legalize} from '../geometry/planar.ts'
 import {sub,type V} from '../math/linear.ts'
 import {theme,spectral,themes} from '../ui/themes.ts'
+import {printFrame,signedSurface} from './signage.ts'
 import {mesh,texture,finish} from './resources.ts'
 import type {ExposurePoint} from '../experiments/shutter.ts'
 import type {Rig} from '../experiments/lab.ts'
@@ -152,9 +153,9 @@ export function surface(type:Finish,color:number){
  }
 }
 function paintGroup(p:AssemblyModel['parts'][number]){
- if(p.pbr)return ''
+ if(p.pbr||p.marking)return ''
  const name=p.name
- if(/石墨色中脊|锁紧箍|标识环|前部防护 · 铝合金护杠|侧壁筋|制动 · 通风盘|自锁螺帽|防擦胶条|调节螺母|雷达防尘盖|滑轨 /.test(name))return 'trim'
+ if(/石墨色中脊|锁紧箍|标识环|前部防护 · 铝合金护杠|侧壁筋|制动 · 通风盘|自锁螺帽|调节螺母|滑轨 /.test(name))return 'trim'
  if(/侧护板|上舱盖|整流外壳 · 上盖|端部导流罩/.test(name))return 'pearl'
  if(/雷达视窗|镜头 2|镜片 /.test(name))return 'lens'
  if(/大灯壳|电机座|雷达柱|转子 .*外转子/.test(name))return 'gun'
@@ -180,9 +181,11 @@ export class CadView{
   for(const part of model.parts){
    const process=grain(part)
    const geos:Map<string|Stock,T.BufferGeometry>=part.stock.kind==='skin'&&process==='turned'?cache.turned:cache.geos
-   const key=part.finish+part.color+paintGroup(part)+process+JSON.stringify(part.pbr??null)+(part.stock.kind==='blade'?'blade'+String(part.stock.sections.at(-1)![0]>.08):''),stock=part.stock.kind==='skin'?part.stock:JSON.stringify(part.stock)
+   const print=part.marking
+   const key=(print?JSON.stringify(print):'')+part.finish+part.color+paintGroup(part)+process+JSON.stringify(part.pbr??null)+(part.stock.kind==='blade'?'blade'+String(part.stock.sections.at(-1)![0]>.08):''),stock=part.stock.kind==='skin'?part.stock:JSON.stringify(part.stock)+(print?'@'+print.width+'/'+print.height:'')
    if(!mats.has(key)){
     if(cache.coating)mats.set(key,cache.coating(part))
+    else if(print&&typeof document!=='undefined')mats.set(key,signedSurface(print))
     else if(part.stock.kind==='blade'&&part.stock.sections.at(-1)![0]>.08){
      const map=texture(512,32,c=>{
       const g=c.createLinearGradient(0,0,0,32)
@@ -202,6 +205,7 @@ export class CadView{
    }
    if(!geos.has(stock)){
     const g=stockGeometry(part.stock)
+    if(print)printFrame(g,print)
     if(process==='turned'&&part.stock.kind==='skin')smoothFacets(part.stock.skin,g)
     geos.set(stock,g)
    }

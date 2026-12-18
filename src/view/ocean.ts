@@ -2,7 +2,12 @@ import * as T from 'three'
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js'
 import {type V,dot,sub,tangent,cross,norm2} from '../math/linear.ts'
 import {type Frame,type Ocean} from '../experiments/lab.ts'
+import type {Legend} from './fields.ts'
+import {jetView,speedLimit,washSlice} from '../hydro/wash.ts'
+import {CoastalWater,wakeScale} from './coastal-water.ts'
+import type {Daylight} from './sky-light.ts'
 import {WaveSurface} from '../hydro/wave-surface.ts'
+import {accelerateSea} from '../native/swell.ts'
 import {WaveGrid} from '../hydro/wavegrid.ts'
 import {waterNormal} from '../hydro/flood.ts'
 import {compressed} from '../hydro/crush.ts'
@@ -107,8 +112,7 @@ function ballast(){
  mesh.visible=false;mesh.frustumCulled=false;mesh.renderOrder=4
  return {mesh,p}
 }
-const half=92,count=2*half+1
-function gridMesh(){
+function gridMesh(count:number){
  const g=new T.BufferGeometry()
  const a=new T.BufferAttribute(new Float32Array(3*count*count),3).setUsage(T.DynamicDrawUsage)
  const normal=new T.BufferAttribute(new Float32Array(3*count*count),3).setUsage(T.DynamicDrawUsage)
@@ -118,18 +122,24 @@ function gridMesh(){
   idx.push(k,k+count,k+1,k+1,k+count,k+count+1)
  }
  g.setIndex(idx);g.setAttribute('position',a);g.setAttribute('normal',normal)
- const mesh=new Reflector(g,{textureWidth:864,textureHeight:540,clipBias:.002,multisample:0})
+ const extent=count>185
+ const mesh=new Reflector(g,{textureWidth:extent?1024:864,textureHeight:extent?640:540,clipBias:.002,multisample:0})
  mesh.rotation.x=-Math.PI/2;mesh.receiveShadow=true;mesh.frustumCulled=false
  const {mat,fresnel}=waterMaterial(mesh)
  mesh.renderOrder=-3
  return {mesh,a,normal,mat,fresnel}
 }
 export class OceanView{
- ocean:Ocean;grid:WaveGrid;surface=gridMesh();volumes:ReturnType<typeof ballast>[]
+ ocean:Ocean;grid:WaveGrid;surface:ReturnType<typeof gridMesh>;volumes:ReturnType<typeof ballast>[]
  last?:Frame
- samples=new WaveSurface(half)
- constructor(stage:T.Group,rig:Ocean){
-  this.grid=new WaveGrid(rig.spec,rig.wave)
+ samples:WaveSurface
+ open?:CoastalWater;legend?:Legend;deep=false
+ constructor(stage:T.Group,rig:Ocean,coastal=false){
+  this.samples=coastal?new WaveSurface(132,96,2.36):new WaveSurface()
+  this.grid=new WaveGrid(rig.spec,rig.wave,coastal?256:128)
+  accelerateSea(this.grid,this.samples.count)
+  this.surface=gridMesh(this.samples.count)
+  if(coastal)this.open=new CoastalWater(this.surface.mesh,rig.spec,this.grid.incident.train.ripples)
   this.ocean=rig
   stage.add(this.surface.mesh)
   this.volumes=rig.cells.map(()=>{
@@ -138,10 +148,26 @@ export class OceanView{
   })
 
  }
- dispose(){this.surface.mesh.getRenderTarget().dispose()}
+ display(day:Daylight|undefined){
+  if(!this.open)return
+  const {mesh,mat}=this.surface
+  mesh.material=day?this.open.mat:mat
+  if(day)this.open.expose(day,this.last?.time??0)
+ }
+ dispose(){
+  this.open?.dispose();this.surface.mat.dispose()
+  this.surface.mesh.getRenderTarget().dispose()
+ }
  update(f:Frame,mode:string,assembly:boolean,visible:boolean){
   const b=f.bodies.ship,u=f.extra,{a,mesh,normal,mat,fresnel}=this.surface
   const sub=b.p[1]<-.25
+  const wash=this.open&&jetView(mode),deep=mode==='jet'
+  this.legend=wash?{label:deep?'射流水平速度 · 水下 15 cm':'射流水平速度 · 表层',unit:'m/s',lo:0,hi:speedLimit(deep),colors:wakeScale}:undefined
+  if(f.wash&&this.open&&(this.last!==f||this.deep!==deep)){
+   this.open.update(f.wash,b.p,deep);this.deep=deep
+  }
+  mesh.position.y=deep?-washSlice:0
+  if(this.open)this.open.mat.uniforms.showWake.value=!!wash
   const analyze=mode!=='solid'||sub||assembly
   mat.opacity=analyze?.18:.72;fresnel.value=analyze?.15:1
   mesh.visible=mode!=='collision'&&!assembly
