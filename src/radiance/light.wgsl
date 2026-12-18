@@ -9,7 +9,9 @@ struct Picture {
  right:vec3f,tanX:f32,up:vec3f,tanY:f32,
  shift:vec2f, mode:u32, segments:u32,
  zenith:vec4f,horizon:vec4f,nadir:vec4f,
- panel:array<Panel,3>,series:array<vec4f,4>
+ panel:array<Panel,3>,series:array<vec4f,4>,
+ shore:vec4f,anchor:vec2f,bedSize:f32,bottom:f32,
+ still:f32,substrate:u32,ocean:u32,initial:u32,
 }
 struct Film {
  color:vec3f,rough:f32, emission:vec3f,metal:f32,
@@ -121,6 +123,20 @@ fn panelSample()->vec3f{
 }
 
 struct AtPoint { film:Film, baseColor:vec4f, localNormal:vec3f, localP:vec3f }
+fn tinted(m:Film,coord:vec2f)->vec4f{
+ let flags=u32(m.bits);
+ var base=vec4(m.color,m.opacity);
+ if(m.layer>=0.){
+  let z=vec3(coord,1.);
+  var uv=vec2(dot(z,m.tx),dot(z,m.ty));
+  if((flags&4u)!=0u){uv.y=1.-uv.y;}
+  let halfTexel=.5/f32(textureDimensions(labels).x);
+  uv=select(uv,clamp(uv,vec2f(halfTexel),vec2f(1.-halfTexel)),vec2((flags&8u)!=0u,(flags&16u)!=0u));
+  let tex=textureSampleLevel(labels,bilinear,uv,i32(m.layer),0.);
+  base*=vec4(tex.rgb,select(tex.a,1.,(flags&32u)!=0u));
+ }
+ return base;
+}
 fn pigment(h:Hit)->AtPoint{
  let idx=faces[h.face];
  let m=films[objects[h.instance].material];
@@ -129,16 +145,7 @@ fn pigment(h:Hit)->AtPoint{
  let c=vertices[idx.z];
  let q=h.bary;
  let flags=u32(m.bits);
- var base=vec4(m.color,m.opacity);
- if(m.layer>=0.){
-  let z=vec3(a.uv*q.x+b.uv*q.y+c.uv*q.z,1.);
-  var uv=vec2(dot(z,m.tx),dot(z,m.ty));
-  if((flags&4u)!=0u){uv.y=1.-uv.y;}
-  let halfTexel=.5/f32(textureDimensions(labels).x);
-  uv=select(uv,clamp(uv,vec2f(halfTexel),vec2f(1.-halfTexel)),vec2((flags&8u)!=0u,(flags&16u)!=0u));
-  let tex=textureSampleLevel(labels,bilinear,uv,i32(m.layer),0.);
-  base*=vec4(tex.rgb,select(tex.a,1.,(flags&32u)!=0u));
- }
+ var base=tinted(m,a.uv*q.x+b.uv*q.y+c.uv*q.z);
  if((flags&1u)!=0u){
   base*=unpack4x8unorm(a.color)*q.x+unpack4x8unorm(b.color)*q.y+unpack4x8unorm(c.color)*q.z;
  }

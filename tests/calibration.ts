@@ -21,7 +21,7 @@ export function verifyReadings(file:string,sha=fingerprint()){
 }
 
 export function testCameraCalibration(){
- experiment(9,'WebGPU 归档 · 14 组光照、封闭腔传输和吸收试验重算',check=>{
+ experiment(9,'WebGPU 归档 · 光照、水下相机、封闭腔传输和吸收试验重算',check=>{
   const files=['first','repeat'].map(id=>verifyReadings('data/imaging-'+id+'.json'))
   const [a,b]=files
   let worst=0,repeated=0

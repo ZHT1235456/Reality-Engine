@@ -3,11 +3,12 @@ import {RayIndex} from '../tracing/ray.ts'
 import {buildScene} from '../tracing/scene.ts'
 import {capacity,openStudio} from './device.ts'
 import {cameraRay,type Stage} from './stage.ts'
-import {counters,resolve,type Progress,type Configuration,type Warning,type Request,type Response} from './frame.ts'
+import {offshoreHit,type Offshore} from './exterior.ts'
+import {counterWords,counters,resolve,type Progress,type Configuration,type Warning,type Request,type Response} from './frame.ts'
 
 const send=(v:Response,transfer:Transferable[]=[])=>self.postMessage(v,{transfer})
 let engine:Awaited<ReturnType<typeof openStudio>>|undefined
-let index:RayIndex
+let index:RayIndex,offshore:Offshore|undefined
 let config:Configuration|undefined
 let running=false,stopped=false
 let previous=0,preview=0,tile=32768,lastRead=0
@@ -30,7 +31,7 @@ function failure(e:unknown){
 async function start(s:Stage){
  const t0=performance.now()
  const scene=buildScene(s.placements,s.span,s.anchor)
- index=new RayIndex(scene)
+ index=new RayIndex(scene);offshore=s.offshore
  const build=performance.now()-t0
  engine=await openStudio(s,scene)
  send({op:'ready',acceleration:scene.stats,build,adapter:engine.info,setup:engine.setup,clock:engine.timers,bytes:engine.bytes})
@@ -47,7 +48,7 @@ async function draw(){
    if(!live||generation!==live.generation){
     engine.reset(q)
     tile=32768
-    totals=new Array<number>(20).fill(0)
+    totals=new Array<number>(counterWords).fill(0)
     live={generation,k:0,n:0,bytes:engine.bytes,wallMs:0,gpuMs:0,timed:0,batches:0,maxTileMs:0,maxBatch:0,minBatch:capacity}
     lastRead=0;traced=0
    }
@@ -118,7 +119,9 @@ self.onmessage=({data:r}:MessageEvent<Request>)=>{
   const ray=cameraRay(lens,r.u,r.v)
   ray.origin=add(ray.origin,index.scene.origin)
   const hit=index.hit(ray)
-  const depth=hit?dot(sub(hit.point,ray.origin),lens.forward):0
-  send({op:'pick',generation:r.generation,depth,name:hit?index.scene.names[hit.instance]:''})
+  const plane=offshore&&offshoreHit(offshore,ray,index.scene.span*5e-8,hit?.t)
+  const target=plane??hit
+  const depth=target?dot(sub(target.point,ray.origin),lens.forward):0
+  send({op:'pick',generation:r.generation,depth,name:plane?.name??(hit?index.scene.names[hit.instance]:'')})
  }
 }

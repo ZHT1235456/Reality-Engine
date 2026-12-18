@@ -160,3 +160,5 @@ src/hydro/maneuver.ts 和 math/least-squares.ts 为另一路面向外部实船�
 - `src/geometry/tank-frame.ts` 以净口、玻璃厚度和槽底标高参数化外置角件、垫片和分层底座。实时和静帧共用。浸润区与透明窗在 `src/tracing/mesh.ts` 统一成闭壳边界。静帧通过 `src/radiance/bonds.ts` 用底窗顶点替代重叠胶面。独立光路工具仍测不含遮挡件的玻璃壳。
 - `src/radiance/studio-worker.ts` 在独立 Worker 构建两级 BVH，管理 GPU 生命周期、代次丢弃和暂停边界。每个像素只有一个写者。按像素标识和样本编号重算长路径，第一次仅写入队列。一次读回完成后发送 FP32 成像结果，WebGL 实时视口和仿真 Worker 不读取这份结果。
 - `src/radiance/standards-worker.ts` 运行独立几何与同一套着色器。离线 Node 检查源码指纹、计数完整性并重新计算验收误差。实机 GPU 结果和归档重算分列。
+
+`src/radiance/exterior.ts` 负责水域外推、边界与点选求交。`src/radiance/pupil.ts` 计算相机起始介质和光圈净空。两者只消费水动力快照。在光线追踪中，外延用光学附加参数表示，解析水面、海床和有限网格同时竞争最近交点。

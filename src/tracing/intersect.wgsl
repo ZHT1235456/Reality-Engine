@@ -71,7 +71,11 @@ fn query(ray:Ray,tmin:f32,tmax:f32,ignore:vec2u,state:u32,prior:Hit)->Hit{
  // hit its outgoing ray may enter the vertical pane with zero chord.
  let fromPad=state==AIR&&prior.face!=NO_HIT&&
   (prior.tag==BED||(prior.tag==SOLID&&objects[prior.instance].bonded!=0u));
- let near=select(tmin,-eps,state==PLATE||anchored||fromPad);
+ // The hull may end at the free surface. After a solid hit a rounded
+ // ray origin can be on either side of the contact line. Search the
+ // neighbourhood for a correctly oriented, possibly zero length chord.
+ let fromBody=prior.face!=NO_HIT&&prior.tag==SOLID&&(state==AIR||state==WATER);
+ let near=select(tmin,-eps,state==PLATE||anchored||fromPad||fromBody);
  var hit=Hit(tmax,NO_HIT,0u,0u,vec3f(0));
  let stop=treeEnd(scene.root);
  var i=scene.root;
@@ -140,7 +144,9 @@ fn query(ray:Ray,tmin:f32,tmax:f32,ignore:vec2u,state:u32,prior:Hit)->Hit{
      var t=dot(w,vec3(a[z],p[z],c[z]))/(det*d[z]);
      if(axis!=3u){t=a[axis]/d[axis];}
      let intoPane=fromPad&&!outward&&tri.w==GLASS;
-     if(!(t>select(select(tmin,0.,close),-eps,exitNow||intoPane)&&t<tmax)){continue;}
+     let atLine=fromBody&&tri.w==FREE&&abs(t)<=eps;
+     if(atLine&&((state==AIR&&outward)||(state==WATER&&!outward))){continue;}
+     if(!(t>select(select(tmin,0.,close),-eps,exitNow||intoPane||atLine)&&t<tmax)){continue;}
      t=max(0.,t);
      let wet=(hit.tag==GLASS&&tri.w==WET)||(hit.tag==WET&&tri.w==GLASS);
      // An exterior pad is optically bonded. An interior ray reaching

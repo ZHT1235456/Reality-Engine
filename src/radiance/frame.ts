@@ -4,8 +4,9 @@ import type {Layout} from '../tracing/scene.ts'
 
 export type Configuration={quality:Quality;goal:number;paused:boolean;generation:number}
 export type Ready={op:'ready';adapter:string;acceleration:Layout['stats'];build:number;setup:number;bytes:number;clock:boolean}
+export const counterWords=22
 export type Counters={escaped:number;roulette:number;rejected:number;limit:number;order:number;open:number;invalid:number;bounceLimit:number;
-  hits:number;shadows:number;scattered:number;interfaces:number;critical:number;deferred:number;longestChain:number;zeroChord:number;bonded:number}
+  hits:number;shadows:number;scattered:number;interfaces:number;critical:number;deferred:number;longestChain:number;zeroChord:number;bonded:number;outerWater:number;seabed:number}
 export type Diagnostics={
  rgb:V;max:number;rms:number;relative?:number
 }
@@ -31,7 +32,7 @@ export function checkQuality(q:Quality){
 export function counters(v:Uint32Array|number[]):Counters{
  const [escaped,roulette,rejected,limit,order,open,invalid,bounceLimit,hits,shadows,scattered,interfaces,critical]=v
  return {escaped,roulette,rejected,limit,order,open,invalid,bounceLimit,hits,shadows,scattered,interfaces,critical,
-  deferred:v[16],longestChain:v[17],zeroChord:v[18],bonded:v[19]}
+  deferred:v[16],longestChain:v[17],zeroChord:v[18],bonded:v[19],outerWater:v[20],seabed:v[21]}
 }
 
 /** Independent random shifts give two equal-size estimates at even N.

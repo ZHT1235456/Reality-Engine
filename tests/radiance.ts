@@ -36,7 +36,7 @@ export function testRadiance(){
   checkQuality(q)
   assert.throws(()=>checkQuality({...q,width:5000}))
   const p=packedShot(q,6,2048,64),words=new Uint32Array(p.buffer)
-  assert.equal(p.byteLength,416)
+  assert.equal(p.byteLength,464)
   assert.equal(words[27],512)
   assert.throws(()=>checkQuality({...q,segments:2049}))
   assert.deepEqual(Array.from(words.slice(0,8)),[1280,720,2048,64,6,4,baseSeed,3])

@@ -110,6 +110,32 @@ export function standards():Standard[]{
   room.q.depth=depth
   list.push(room)
  }
+ // Two one-way energy balances with an unbounded seabed. One camera
+ // is immersed, the other in air. The finite patch is deliberately
+ // 38 metres off-axis, so every primary must hit the analytic extension.
+ for(const below of [false,true]){
+  const optics=indices(),n=optics.index[1],R=((n-1)/(n+1))**2
+  optics.absorption=[2,.8,.35]
+  const h=.2,eyeY=below?-.05:1,emission:V=[.6,.85,.33]
+  const expected=emission.map((v,i)=>{
+   const k=optics.absorption[i]
+   if(below)return (1-R)*n*n*Math.exp(k*eyeY)+R*v*Math.exp(-k*(2*h+eyeY))
+   return R+(1-R)/(n*n)*v*Math.exp(-k*h)
+  }) as V
+  const bed={...lambert(black),ior:n,emission}
+  const s=template(below?'immersed':'offshore',below?'水下相机 · 出水折射':'远场水面 · 海床辐射',bed,64,expected,.004)
+  s.q.lens.eye=[40,eyeY,0]
+  s.q.lens.tanY=1e-4
+  if(below){
+   s.q.lens.forward=[0,1,0];s.q.lens.up=[0,0,1]
+   s.stage.pupil={medium:1,clearance:.05}
+  }
+  s.stage.placements[0].mesh.tag=surface.free
+  s.stage.optics=optics
+  s.stage.water='sea'
+  s.stage.offshore={size:8,material:0,level:0,bottom:-h,x0:-2,x1:2,z0:-2,z1:2}
+  list.push(s)
+ }
  const dark=template('dark','完全遮挡 · 零泄漏',lambert(albedo),4,black,0,'polar')
  dark.stage.placements[0].mesh=box(-1,2)
  list.push(dark)
@@ -133,6 +159,7 @@ export function compare(s:Standard,r:Reading):Comparison{
  const clean=c.invalid+c.open+c.order+c.limit===0
  const sealed=!(s.id.startsWith('room-')||s.id==='dark')||c.escaped===0
  const sampled=!['window','absorption'].includes(s.id)||c.interfaces>=samples
- const passed=error<=s.tolerance&&clean&&sealed&&sampled
+ const ocean=!s.stage.offshore||c.outerWater===samples&&c.interfaces===samples&&c.seabed===samples-c.escaped
+ const passed=error<=s.tolerance&&clean&&sealed&&sampled&&ocean
  return {name:s.name,target:s.target,tolerance:s.tolerance,error,passed,reading:r}
 }

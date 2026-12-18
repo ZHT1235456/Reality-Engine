@@ -54,6 +54,9 @@ export function bearing(parent:T.Group,lab:Lab){
   const n=road?52:1,g=new T.PlaneGeometry(size,size,n,n)
   g.rotateX(-Math.PI/2)
   const plane=mesh(group,g,new T.MeshBasicMaterial({map,transparent:true,toneMapped:false,side:T.DoubleSide,depthWrite:false}))
+  // A heading overlay is instrumentation. Coplanar transparent cards
+  // must not intercept light at an actual water or contact interface.
+  plane.userData.guide=true
   plane.renderOrder=order;plane.castShadow=plane.receiveShadow=false
   return plane
  }

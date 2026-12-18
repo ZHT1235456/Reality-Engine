@@ -153,6 +153,10 @@ export function openImage(host:HTMLElement,view:Viewport,recipe:Recipe){
  function reset(){
   const centered=select('view').value==='center'
   const lens={...reference,stop:Number(select('iris').value),focus}
+  if(stage.pupil&&opticsGeometry(lens).radius>=stage.pupil.clearance){
+   lens.stop=0;select('iris').value='0'
+   msg('光圈可能跨越水面或玻璃，已切换为针孔。')
+  }
   if(centered){lens.shiftX=lens.shiftY=0;lens.aspect=16/9}
   let width=Number(select('res').value),height=Math.max(1,Math.round(width/lens.aspect))
   if(width*height>2097152){width=Math.floor(Math.sqrt(lens.aspect*2097152));height=Math.floor(width/lens.aspect)}
@@ -174,9 +178,10 @@ export function openImage(host:HTMLElement,view:Viewport,recipe:Recipe){
   const unusual=c.order+c.open+c.invalid
   host.classList.toggle('pt-warn',!!unusual)
   text('terms','已完成 '+fmt(data.n*quality.width*quality.height)+' 条相机路径。出射 '+fmt(c.escaped)+'，概率终止 '+fmt(c.roulette)+
-   '，无效半球 '+fmt(c.rejected)+'，散射上限 '+fmt(c.bounceLimit)+'，'+quality.segments+' 段上限 '+fmt(c.limit)+'，错序 '+fmt(c.order)+
+   '，无散射或无效半球 '+fmt(c.rejected)+'，散射上限 '+fmt(c.bounceLimit)+'，'+quality.segments+' 段上限 '+fmt(c.limit)+'，错序 '+fmt(c.order)+
    '，非空气出界 '+fmt(c.open)+'。全反射 '+fmt(c.critical)+' 次，超过 64 段重算 '+fmt(c.deferred)+
-   ' 条，零长度交界 '+fmt(c.zeroChord)+' 次。')
+   ' 条，零长度交界 '+fmt(c.zeroChord)+' 次。'+
+   (stage.offshore?'远场水面 '+fmt(c.outerWater)+' 次，海床 '+fmt(c.seabed)+' 次。':''))
  }
  function problem(message:string){
   failed=true;paused=settled=true;waiting=undefined;controls()
@@ -207,7 +212,7 @@ export function openImage(host:HTMLElement,view:Viewport,recipe:Recipe){
   try{
    const suffix=settings.width+'x'+settings.height+'-'+data.n+'spp'
    const payload=format==='json'?JSON.stringify({recipe,quality,ev,goal,extractionMs:extract,warning:stage.info,info,trace,materials:stage.films,anchor:stage.anchor,
-    water:stage.water,optics:stage.optics,coordinates:'Y up, metres relative to anchor, image starts at top left'},null,2)
+    water:stage.water,offshore:stage.offshore,pupil:stage.pupil,optics:stage.optics,coordinates:'Y up, metres relative to anchor, image starts at top left'},null,2)
     :format==='png'?new Uint8Array(await (await new Promise<Blob>((yes,no)=>paper.toBlob(b=>b?yes(b):no(Error('图像编码失败'))))).arrayBuffer()):
     await (await import('../radiance/export.ts')).linearEXR(p,settings.width,settings.height)
    if(!disposed)await downloadFile(baseName+suffix+'.'+format,payload,msg)

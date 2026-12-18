@@ -1,7 +1,7 @@
 {
   "schema": "re.studio.1",
-  "elapsed": 2245.2000000178814,
-  "sha": "6bf25af373eb9af6a837c8b3553b10a608252d395558dd52db57fdd4918e3995",
+  "elapsed": 4752.700000017881,
+  "sha": "14a8c6983629ca70a839365dd989cb0bb6e233606bb53e4b748c3b455eca1d28",
   "results": [
     {
       "name": "均匀白光 · 漫反射板",
@@ -79,10 +79,12 @@
           "deferred": 0,
           "longestChain": 0,
           "zeroChord": 0,
-          "bonded": 0
+          "bonded": 0,
+          "outerWater": 0,
+          "seabed": 0
         },
-        "ms": 34.39999997615814,
-        "setup": 526.3000000119209,
+        "ms": 26.69999998807907,
+        "setup": 1713,
         "gpuMs": 0.32767999999999997,
         "adapter": "intel xe-2lpg"
       }
@@ -163,11 +165,13 @@
           "deferred": 0,
           "longestChain": 0,
           "zeroChord": 0,
-          "bonded": 0
+          "bonded": 0,
+          "outerWater": 0,
+          "seabed": 0
         },
         "ms": 24.69999998807907,
-        "setup": 13,
-        "gpuMs": 0.262144,
+        "setup": 19.900000005960464,
+        "gpuMs": 0.7864320000000001,
         "adapter": "intel xe-2lpg"
       }
     },
@@ -247,11 +251,12 @@
           "deferred": 0,
           "longestChain": 0,
           "zeroChord": 0,
-          "bonded": 0
+          "bonded": 0,
+          "outerWater": 0,
+          "seabed": 0
         },
-        "ms": 128.09999999403954,
-        "setup": 17.900000005960464,
-        "gpuMs": 2.9491199999999993,
+        "ms": 136.80000001192093,
+        "setup": 14.900000005960464,
         "adapter": "intel xe-2lpg"
       }
     },
@@ -331,11 +336,12 @@
           "deferred": 0,
           "longestChain": 0,
           "zeroChord": 0,
-          "bonded": 0
+          "bonded": 0,
+          "outerWater": 0,
+          "seabed": 0
         },
-        "ms": 119.90000000596046,
-        "setup": 13.5,
-        "gpuMs": 2.228224000000001,
+        "ms": 135.2999999821186,
+        "setup": 19.700000017881393,
         "adapter": "intel xe-2lpg"
       }
     },
@@ -415,11 +421,12 @@
           "deferred": 0,
           "longestChain": 0,
           "zeroChord": 0,
-          "bonded": 0
+          "bonded": 0,
+          "outerWater": 0,
+          "seabed": 0
         },
-        "ms": 131.69999998807907,
-        "setup": 13.400000005960464,
-        "gpuMs": 2.228224,
+        "ms": 146.09999999403954,
+        "setup": 20.400000005960464,
         "adapter": "intel xe-2lpg"
       }
     },
@@ -499,11 +506,13 @@
           "deferred": 0,
           "longestChain": 0,
           "zeroChord": 0,
-          "bonded": 0
+          "bonded": 0,
+          "outerWater": 0,
+          "seabed": 0
         },
-        "ms": 123.89999997615814,
-        "setup": 27,
-        "gpuMs": 2.29376,
+        "ms": 155.80000001192093,
+        "setup": 23,
+        "gpuMs": 2.4248320000000003,
         "adapter": "intel xe-2lpg"
       }
     },
@@ -583,11 +592,13 @@
           "deferred": 0,
           "longestChain": 0,
           "zeroChord": 0,
-          "bonded": 0
+          "bonded": 0,
+          "outerWater": 0,
+          "seabed": 0
         },
-        "ms": 119.90000000596046,
-        "setup": 19.299999982118607,
-        "gpuMs": 2.162688,
+        "ms": 156.5,
+        "setup": 21.799999982118607,
+        "gpuMs": 3.0801919999999994,
         "adapter": "intel xe-2lpg"
       }
     },
@@ -667,11 +678,13 @@
           "deferred": 0,
           "longestChain": 0,
           "zeroChord": 0,
-          "bonded": 0
+          "bonded": 0,
+          "outerWater": 0,
+          "seabed": 0
         },
-        "ms": 235,
-        "setup": 18.30000001192093,
-        "gpuMs": 7.864319999999991,
+        "ms": 321.5,
+        "setup": 29.19999998807907,
+        "gpuMs": 8.51967999999999,
         "adapter": "intel xe-2lpg"
       }
     },
@@ -751,11 +764,13 @@
           "deferred": 0,
           "longestChain": 0,
           "zeroChord": 0,
-          "bonded": 0
+          "bonded": 0,
+          "outerWater": 0,
+          "seabed": 0
         },
-        "ms": 234.59999999403954,
-        "setup": 17.900000005960464,
-        "gpuMs": 7.667711999999993,
+        "ms": 335.90000000596046,
+        "setup": 28.200000017881393,
+        "gpuMs": 8.45414399999999,
         "adapter": "intel xe-2lpg"
       }
     },
@@ -835,11 +850,13 @@
           "deferred": 0,
           "longestChain": 0,
           "zeroChord": 0,
-          "bonded": 0
+          "bonded": 0,
+          "outerWater": 0,
+          "seabed": 0
         },
-        "ms": 23.900000005960464,
-        "setup": 13.099999994039536,
-        "gpuMs": 0.45875199999999994,
+        "ms": 39.80000001192093,
+        "setup": 44.599999994039536,
+        "gpuMs": 0.458752,
         "adapter": "intel xe-2lpg"
       }
     },
@@ -919,11 +936,13 @@
           "deferred": 0,
           "longestChain": 0,
           "zeroChord": 0,
-          "bonded": 0
+          "bonded": 0,
+          "outerWater": 0,
+          "seabed": 0
         },
-        "ms": 26,
-        "setup": 18.30000001192093,
-        "gpuMs": 0.524288,
+        "ms": 35.400000005960464,
+        "setup": 46.5,
+        "gpuMs": 0.6553599999999999,
         "adapter": "intel xe-2lpg"
       }
     },
@@ -1003,11 +1022,13 @@
           "deferred": 0,
           "longestChain": 0,
           "zeroChord": 0,
-          "bonded": 0
+          "bonded": 0,
+          "outerWater": 0,
+          "seabed": 0
         },
-        "ms": 110.40000000596046,
-        "setup": 19.400000005960464,
-        "gpuMs": 5.242880000000001,
+        "ms": 159.69999998807907,
+        "setup": 37.60000002384186,
+        "gpuMs": 7.012352000000001,
         "adapter": "intel xe-2lpg"
       }
     },
@@ -1087,11 +1108,185 @@
           "deferred": 0,
           "longestChain": 0,
           "zeroChord": 0,
-          "bonded": 0
+          "bonded": 0,
+          "outerWater": 0,
+          "seabed": 0
         },
-        "ms": 99.59999999403954,
-        "setup": 18.19999998807907,
-        "gpuMs": 8.060928,
+        "ms": 150.69999998807907,
+        "setup": 34.70000001788139,
+        "gpuMs": 12.517376000000004,
+        "adapter": "intel xe-2lpg"
+      }
+    },
+    {
+      "name": "远场水面 · 海床辐射",
+      "target": [
+        0.24202079463368473,
+        0.4195172624308417,
+        0.1899493543718271
+      ],
+      "tolerance": 0.004,
+      "error": 0.0002830306266018434,
+      "passed": true,
+      "reading": {
+        "id": "offshore",
+        "n": 64,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              40,
+              1,
+              0
+            ],
+            "forward": [
+              0,
+              -1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              -1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.0001,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 4,
+          "segments": 64,
+          "seed": 431867,
+          "light": "white"
+        },
+        "stats": {
+          "rgb": [
+            0.24228563755847668,
+            0.41972012547194026,
+            0.19023238499842895
+          ],
+          "max": 0.4629771113395691,
+          "rms": 0.30093782358962073,
+          "relative": 0.05039254696039311
+        },
+        "counts": {
+          "escaped": 4080,
+          "roulette": 0,
+          "rejected": 192528,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 0,
+          "hits": 389136,
+          "shadows": 0,
+          "scattered": 192528,
+          "interfaces": 196608,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0,
+          "outerWater": 196608,
+          "seabed": 192528
+        },
+        "ms": 350.7000000178814,
+        "setup": 32.79999998211861,
+        "gpuMs": 9.240575999999992,
+        "adapter": "intel xe-2lpg"
+      }
+    },
+    {
+      "name": "水下相机 · 出水折射",
+      "target": [
+        1.581881908773871,
+        1.6863543763822677,
+        1.7172762701650388
+      ],
+      "tolerance": 0.004,
+      "error": 0.0009199566399140657,
+      "passed": true,
+      "reading": {
+        "id": "immersed",
+        "n": 64,
+        "quality": {
+          "width": 64,
+          "height": 48,
+          "lens": {
+            "eye": [
+              40,
+              -0.05,
+              0
+            ],
+            "forward": [
+              0,
+              1,
+              0
+            ],
+            "up": [
+              0,
+              0,
+              1
+            ],
+            "right": [
+              1,
+              0,
+              0
+            ],
+            "tanY": 0.0001,
+            "aspect": 1.3333333333333333,
+            "shiftX": 0,
+            "shiftY": 0,
+            "focus": 1,
+            "stop": 0
+          },
+          "depth": 4,
+          "segments": 64,
+          "seed": 431867,
+          "light": "white"
+        },
+        "stats": {
+          "rgb": [
+            1.582801865413785,
+            1.6870994858521347,
+            1.7169935325121817
+          ],
+          "max": 1.7469722032546997,
+          "rms": 1.663474771350887,
+          "relative": 0.015398243446263575
+        },
+        "counts": {
+          "escaped": 192528,
+          "roulette": 0,
+          "rejected": 4080,
+          "limit": 0,
+          "order": 0,
+          "open": 0,
+          "invalid": 0,
+          "bounceLimit": 0,
+          "hits": 200688,
+          "shadows": 0,
+          "scattered": 4080,
+          "interfaces": 196608,
+          "critical": 0,
+          "deferred": 0,
+          "longestChain": 0,
+          "zeroChord": 0,
+          "bonded": 0,
+          "outerWater": 196608,
+          "seabed": 4080
+        },
+        "ms": 312.30000001192093,
+        "setup": 47,
+        "gpuMs": 9.24057599999999,
         "adapter": "intel xe-2lpg"
       }
     },
@@ -1170,11 +1365,13 @@
           "deferred": 0,
           "longestChain": 0,
           "zeroChord": 0,
-          "bonded": 0
+          "bonded": 0,
+          "outerWater": 0,
+          "seabed": 0
         },
-        "ms": 29.599999994039536,
-        "setup": 24.599999994039536,
-        "gpuMs": 1.3107199999999999,
+        "ms": 46.79999998211861,
+        "setup": 36.70000001788139,
+        "gpuMs": 1.6384,
         "adapter": "intel xe-2lpg"
       }
     }

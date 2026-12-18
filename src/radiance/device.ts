@@ -1,8 +1,8 @@
 import {ComputeDevice,MeasureGPU} from '../gpu/device.ts'
 import {intersections,TraceBuffers} from '../tracing/gpu-scene.ts'
 import type {Layout} from '../tracing/scene.ts'
-import {packedShot,packMaterials,type Quality,type Stage} from './stage.ts'
-import {checkQuality} from './frame.ts'
+import {uniformWords,packedShot,packMaterials,type Quality,type Stage} from './stage.ts'
+import {counterWords,checkQuality} from './frame.ts'
 import light from './light.wgsl?raw'
 import bsdf from './bsdf.wgsl?raw'
 import path from './path.wgsl?raw'
@@ -23,13 +23,13 @@ export async function openStudio(s:Stage,scene:Layout){
   const geom=new TraceBuffers(gpu,scene,s.optics)
   const world=gpu.group(pipeline,0,geom.data)
   const materials=gpu.upload('materials',packMaterials(s.films))
-  const camera=gpu.buffer('lens',104*4,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST)
+  const camera=gpu.buffer('lens',uniformWords*4,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST)
   const usage=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST
-  const deferred=gpu.buffer('second-camera',104*4,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST)
+  const deferred=gpu.buffer('second-camera',uniformWords*4,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST)
   const indirect=gpu.buffer('dispatch',12,GPUBufferUsage.INDIRECT|GPUBufferUsage.COPY_DST)
   d.queue.writeBuffer(indirect,0,new Uint32Array([0,1,1]))
   const warnings=gpu.buffer('warnings',logSize+4*capacity,usage)
-  const counts=gpu.buffer('metrics',80,usage)
+  const counts=gpu.buffer('metrics',counterWords*4,usage)
   const timer=new MeasureGPU(gpu,'frame')
   const {size,maps}=s
   const texture=gpu.own(d.createTexture({size:[size,size,maps.length],format:'rgba8unorm-srgb',
@@ -48,13 +48,13 @@ export async function openStudio(s:Stage,scene:Layout){
     {binding:3,resource:labels},{binding:4,resource:{buffer:pixels}},{binding:5,resource:{buffer:counts}},{binding:6,resource:{buffer:warnings}}
    ]})
    settings=group(camera);retry=group(deferred)
-   d.queue.writeBuffer(counts,0,new Uint32Array(20))
+   d.queue.writeBuffer(counts,0,new Uint32Array(counterWords))
    gpu.check()
   }
   const next=async(p:Quality,n:number,first:number,count:number,debug=false)=>{
    gpu.check()
    if(count>capacity||count<1||first<0||first+count>p.width*p.height)throw Error('无效采样区间。')
-   const shot=packedShot(p,n,first,count),mode=new Uint32Array(shot.buffer)
+   const shot=packedShot(p,n,first,count,s),mode=new Uint32Array(shot.buffer)
    const split=p.segments>64&&!debug
    if(debug)mode[26]=2
    d.queue.writeBuffer(camera,0,shot)
@@ -87,7 +87,7 @@ export async function openStudio(s:Stage,scene:Layout){
   }
   const download=async()=>{
    const [raw,stats,failures]=await Promise.all([gpu.read(pixels),gpu.read(counts),gpu.read(warnings,logSize)])
-   d.queue.writeBuffer(counts,0,new Uint32Array(20))
+   d.queue.writeBuffer(counts,0,new Uint32Array(counterWords))
    return {raw:new Float32Array(raw),stats:new Uint32Array(stats),failures}
   }
   const reproduce=async(p:Quality,n:number,k:number)=>{

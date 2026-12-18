@@ -1,5 +1,7 @@
 import * as T from 'three'
-import {sub,det,type M,type V} from '../math/linear.ts'
+import {add as sum,sub,det,type M,type V} from '../math/linear.ts'
+import {horizon, type Offshore} from './exterior.ts'
+import {locatePupil} from './pupil.ts'
 import {bondedWindow,withoutSeatTop} from './bonds.ts'
 import {bedMesh,liquidMesh,type TraceMesh} from '../tracing/mesh.ts'
 import {surface,indices} from '../tracing/interface.ts'
@@ -135,6 +137,9 @@ export function snapshot(view:Viewport):Stage{
  const {focus,aperture}=view.film.exposure
  const lens=frameCamera(view.camera,anchor,focus||view.controls.getDistance(),aperture)
  let seat=-1
+ let bed:Pick<Offshore,'material'|'size'|'bottom'>|undefined
+ let ocean:ReturnType<typeof horizon>['bounds']|undefined
+ const interfaces:TraceMesh[]=[]
  const placements:Placement[]=[],films:Finish[]=[],textures:T.Texture[]=[],info:string[]=[]
  const materials=new Map<T.Material,number>(),geometry=new Map<string,TraceMesh>()
  const film=(mat:T.Material)=>{
@@ -147,6 +152,10 @@ export function snapshot(view:Viewport):Stage{
   if(!mat.visible||mat.opacity<=0)return
   let material=film(mat)
   if(tint)material=films.push({...films[material],base:rgb(new T.Color(...films[material].base).multiply(tint))})-1
+  if(sea&&o.userData.seabedWidth){
+   bed={size:o.userData.seabedWidth,material,bottom:m.elements[13]}
+   return
+  }
   if(tank&&o.userData.opticalBed){
    placements.push({name:'槽底',mesh:bedMesh(tank.net.spec),material})
    return
@@ -174,7 +183,11 @@ export function snapshot(view:Viewport):Stage{
    // Dielectric vertices are unscaled SI coordinates in world space.
    const position=part.position.slice(),v=new T.Vector3()
    for(let i=0;i<position.length;i+=3)v.fromArray(position,i).applyMatrix4(m).toArray(position,i)
-   placements.push({material,mesh:{position,index:part.index,tag:surface.free},name:'波面'})
+   const surfaceMesh={position,index:part.index,tag:surface.free}
+   const field=horizon(surfaceMesh,sea.samples.count,sea.last?.wave?.[0]??0,sea.ocean.spec.length)
+   ocean=field.bounds
+   interfaces.push(field.mesh)
+   placements.push({material,mesh:field.mesh,name:'波面'})
    return
   }
   placements.push({mesh:part,material,linear,translation,bonded:!!o.userData.bonded,name:o.name||o.parent?.name||''})
@@ -191,6 +204,7 @@ export function snapshot(view:Viewport):Stage{
    if(net.index.length)placements.push({mesh:net,material,name:'液面'})
    if(seat<0)throw Error('没有找到玻璃下方的密封垫。')
    const {glass,seal,exposed}=bondedWindow(tank.net.spec)
+   interfaces.push(net,glass)
    placements.push({mesh:glass,material,name:'内外玻璃'},
     {mesh:seal,material:seat,name:'垫片与玻璃接触面'},
     {mesh:exposed,material:seat,name:'垫片外缘'})
@@ -214,10 +228,14 @@ export function snapshot(view:Viewport):Stage{
  const {maps,size}=textureLayers(textures)
  if(view.section)info.push('保持切面开口')
  if(films.some(m=>m.thin))info.push('装配透明罩按薄片近似')
- if(sea)info.push('水域按有限波面与标称清水计算')
+ const offshore=ocean&&bed?{...ocean,...bed}:undefined
+ if(ocean&&!bed)throw Error('缺少海床几何。')
+ const pupil=interfaces.length?locatePupil(sum(anchor,lens.eye),interfaces,offshore?.bottom??tank!.net.spec.lo[1],offshore):undefined
+ if(offshore)info.push('标称清水，远处波面过渡到平均水位，海床水平延伸')
+ if(pupil?.medium)info.push('镜头位于'+(pupil.medium===1?'水':'玻璃')+'中')
  if(water&&view.mode!=='pure')info.push('水体使用示踪色')
  return {placements,films,maps,size,anchor,lens,span:view.span,info,
-  water:water?'tank':sea?'sea':'none',optics:indices(tank?.net.spec,water&&view.mode!=='pure')}
+  offshore,pupil,water:water?'tank':offshore?'sea':'none',optics:indices(tank?.net.spec,water&&view.mode!=='pure')}
 }
 
 /** Detach only snapshot-owned arrays. Repeated meshes are sent once. */

@@ -78,7 +78,8 @@ export class Viewport{
   if(this.lab.rig.ocean){
    const bed=new T.Group()
    bed.position.y=-this.lab.rig.ocean.spec.depth;this.stage.add(bed)
-   floorGrid(bed,this.span)
+   const {plane}=floorGrid(bed,this.span)
+   plane.userData.seabedWidth=this.span*32
    this.ocean=new OceanView(this.stage,this.lab.rig.ocean)
   }else if(this.lab.rig.terrain)this.terrain=buildTerrain(this.stage,this.lab.rig.terrain)
   else if(this.lab.def.id!=='incline')floorGrid(this.stage,this.span)

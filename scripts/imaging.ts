@@ -2,17 +2,18 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {strict as assert} from 'node:assert'
 import {fingerprint,verifyReadings} from '../tests/calibration.ts'
 import type {Quality} from '../src/radiance/stage.ts'
+import type {Offshore,Pupil} from '../src/radiance/exterior.ts'
 import type {Counters,Diagnostics,Frame,Ready} from '../src/radiance/frame.ts'
 import type {Recipe} from '../src/experiments/lab.ts'
 
-type Exposure={recipe:Recipe;quality:Quality;anchor:number[];ev:number;info:Ready;trace:Frame[];warning:string[];goal:number;extractionMs:number}
+type Exposure={offshore?:Offshore;pupil?:Pupil;recipe:Recipe;quality:Quality;anchor:number[];ev:number;info:Ready;trace:Frame[];warning:string[];goal:number;extractionMs:number}
 type Stats={n:number;stats:Diagnostics;counts:Counters;ms:number;gpu:number;timed:number;batches:number;bytes:number}
 type Log=Omit<Exposure,'trace'>&{version:string;trace:Stats[]}
 function extract(version:string,filename:string):Log{
- const {recipe,quality,anchor,ev,info,trace,warning,goal,extractionMs}:Exposure=JSON.parse(readFileSync(filename,'utf8'))
+ const {offshore,pupil,recipe,quality,anchor,ev,info,trace,warning,goal,extractionMs}:Exposure=JSON.parse(readFileSync(filename,'utf8'))
  if(!quality.segments)quality.segments=64
  const samples=trace.filter(f=>!(f.n&(f.n-1))||f===trace.at(-1))
- return {version,recipe,quality,anchor,ev,info,warning,goal,extractionMs,
+ return {version,offshore,pupil,recipe,quality,anchor,ev,info,warning,goal,extractionMs,
   trace:samples.map(f=>({n:f.n,stats:f.stats,counts:f.counts,ms:f.wallMs,gpu:f.gpuMs,
    timed:f.timed,batches:f.batches,bytes:f.bytes}))}
 }
@@ -98,6 +99,7 @@ ${rows.join('\n')}
 - 白光的余弦加权漫反射由反照率直接确定。sRGB 贴图有硬件解码和量化误差。
 - 棚灯参考将每个发光矩形划成 256² 个面元，用立体角雅可比积分。另加半球上 sqrt(cos θ) 的余弦加权平均 4/5。涂层白炉使用确定性 512 × 128 方向求积，和着色器共享理论散射式，采样方法独立。
 - 玻璃和水是封闭平板，上方为吸光体，透射侧为单位白光。视锥半角小于 0.01°，法向透射参考为 (1−R)² exp(−κh)/(1−R² exp(−2κh))。水层厚 0.2 m，三个合成吸收系数为 2、0.8、0.35 m⁻¹，用于校验计算过程。
+- 远场水面和水下相机均置于网格外，以等折射率的吸光海床作定标源，海床自发光 e 为 (0.6, 0.85, 0.33)，水深 h = 0.2 m。白天穹下近法向俯视参考为 R + (1−R)e exp(−κh)/n²。位于水下 d = 0.05 m 的相机向上看，参考为 (1−R)n² exp(−κd) + R e exp(−κ(2h−d))。逐条相机路径只通过一次水面。最初 GPU 除法舍入令等折射率进入了镜面采样分支。即便均值通过，因反射与出射计数不符也判失败。已先判断折射率相等再选择计算路径。
 - 封闭腔具有均匀朗伯反照率 ρ 和均匀自发光 e，深度 d 的目标为 e (1−ρ^(d+1))/(1−ρ)。三次散射以后采用存活概率校正。最后一组仅有外部光，腔内目标为零，要求没有射线逸出。
 - 这部分验证了给定模型的数值行为。没有相机、灯箱、折射率随波长和温度变化的实物标定，也没有对照绝对辐射单位。
 
@@ -122,6 +124,16 @@ ${edge.join('\n')}
 ${logs.map(profile).join('\n')}
 
 相机、求解配方、各次快照的终止计数、平均值和计时见 \`data/path-studies.json\`。各版均以 64 段为首轮，长路径按像素号和确定性序列单独重算。触顶的路径只保留已累积的光，故存在向下偏差。
+
+## 海床与波面
+
+- 初始 37.725 m 半宽的有限波面与 49.6 m 半宽的海床在远处不连续。首轮 2,073,600 条路径，89,284 条非空气出界。保留的 768 条样本中，717 条朝水面，51 条朝海床。\`data/offshore-misses.json\` 和 \`tests/offshore.ts\` 可复放全部保留射线。
+- 在原网格之外补 9.6 m、4 圈三角形，波高按三次平滑过渡到零阶模态。再远处向无限水平面求交。海床与原来的平面碰撞体一致。模型忽略远场波陡、地球曲率、体积散射与海水盐度对光学参数的影响。没有更改原始水动力场。
+- 横浪 120 mm、第 324 步。复查首次异常，发现航向辅助刻度覆盖实际水线。已保留 \`data/offshore-bearing.json\` 并将刻度移出光学几何。加大样本后又检出船体紧贴水面时的 7 例交线方向错误。重算保留了 3 次零弦长交点。
+
+| 取帧 | 样本数 | 远场水面 | 海床 | 非空气出界 | 介质错序 |
+|---|---:|---:|---:|---:|---:|
+${logs.filter(a=>a.offshore).map(a=>{const p=a.trace.at(-1)!,c=p.counts;return '| '+a.version+' | '+[p.n*a.quality.width*a.quality.height,c.outerWater,c.seabed,c.open,c.order].map(fmt).join(' | ')+' |'}).join('\n')}
 
 ## 同一帧的收敛轨迹
 

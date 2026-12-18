@@ -2,6 +2,7 @@ import {cross,unit,dot,plus,sub,norm,scale,had,add,type V} from '../math/linear.
 import type {Placement} from '../tracing/scene.ts'
 import type {Optics} from '../tracing/interface.ts'
 import type {Ray} from '../tracing/ray.ts'
+import type {Offshore,Pupil} from './exterior.ts'
 
 export type Camera={
  eye:V;forward:V;right:V;up:V
@@ -27,6 +28,8 @@ export type Stage={
  span:number
  water:'none'|'tank'|'sea'
  info:string[]
+ offshore?:Offshore
+ pupil?:Pupil
 }
 
 export function packMaterials(materials:Finish[]){
@@ -145,9 +148,10 @@ export function halton(index:number,b:number){
  while(index>0){value+=index%b*f;index=Math.floor(index/b);f/=b}
  return value
 }
+export const uniformWords=116
 /** One sequence per half. Separate random shifts are applied on device. */
-export function packedShot(p:Quality,sample:number,start:number,count:number){
- const a=new Float32Array(104),bits=new Uint32Array(a.buffer)
+export function packedShot(p:Quality,sample:number,start:number,count:number,scene?:Pick<Stage,'offshore'|'anchor'|'pupil'>){
+ const a=new Float32Array(uniformWords),bits=new Uint32Array(a.buffer)
  const {lens:c,width,height,seed,depth}=p
  const {radius}=opticsGeometry(c)
  const sky=studio(p.light)
@@ -157,5 +161,16 @@ export function packedShot(p:Quality,sample:number,start:number,count:number){
  bits[27]=p.segments
  sky.boxes.forEach((b,j)=>a.set([...b.direction,b.weight,...b.right,b.w,...b.up,b.h,...b.light,0],40+16*j))
  for(let i=0;i<16;i++)a[88+i]=halton(1+(sample>>1),primes[i])
+ const ocean=scene?.offshore
+ if(scene&&ocean){
+  const [x,y,z]=scene.anchor
+  a.set([ocean.x0-x,ocean.z0-z,ocean.x1-x,ocean.z1-z,x,z,ocean.size,ocean.bottom-y,ocean.level-y],104)
+  bits[113]=ocean.material
+  bits[114]=1
+ }
+ if(scene?.pupil){
+  if(radius>=scene.pupil.clearance)throw Error('光圈范围跨越介质，需缩小光圈或改用针孔。')
+  bits[115]=scene.pupil.medium
+ }
  return a
 }

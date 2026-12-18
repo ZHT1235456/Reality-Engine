@@ -8,13 +8,43 @@ fn absent(pt:AtPoint)->bool{
  return random()>=pt.baseColor.w;
 }
 
+// Analytic half-spaces are compared against, never substituted after,
+// the actual closest intersection. NO_HIT with a non-SOLID tag denotes
+// an analytic event. There is no fake sidewall at the grid boundary.
+fn extend(ray:Ray,h:Hit,near:f32)->Hit{
+ if(picture.ocean==0u||abs(ray.d.y)<1e-23){return h;}
+ var closest=h;
+ let water=(picture.still-ray.o.y)/ray.d.y;
+ if(water>near&&water<closest.t){
+  let p=ray.o.xz+water*ray.d.xz;
+  if(any(p<=picture.shore.xy)||any(p>=picture.shore.zw)){
+   closest=Hit(water,NO_HIT,0u,FREE,vec3f(0));
+  }
+ }
+ let bed=(picture.bottom-ray.o.y)/ray.d.y;
+ if(bed>near&&bed<closest.t){closest=Hit(bed,NO_HIT,0u,BED,vec3f(0));}
+ return closest;
+}
+fn surfacePoint(h:Hit,ray:Ray)->vec3f{
+ if(h.face!=NO_HIT){return dielectricPoint(h);}
+ var p=ray.o+h.t*ray.d;
+ p.y=select(picture.bottom,picture.still,h.tag==FREE);
+ return p;
+}
+fn ground(h:Hit,ray:Ray)->AtPoint{
+ if(h.face!=NO_HIT){return pigment(h);}
+ let m=films[picture.substrate];
+ let p=surfacePoint(h,ray);
+ let uv=vec2f(.5)+vec2f(1.,-1.)*(p.xz+picture.anchor)/picture.bedSize;
+ return AtPoint(m,tinted(m,uv),vec3f(0),vec3f(0));
+}
 fn visible(ray:Ray,prev:vec2u)->bool{
  var originRay=ray;
  var skip=prev;
  let eps=scene.span*3.e-7;
  for(var i=0u;i<12u;i++){
-  let h=traceExcept(originRay,eps,INF_T,skip);
-  if(h.face==NO_HIT){return true;}
+  let h=extend(originRay,traceExcept(originRay,eps,INF_T,skip),eps);
+  if(h.face==NO_HIT){return h.tag==SOLID;}
   if(h.tag!=SOLID){return false;}
   let m=films[objects[h.instance].material];
   if(m.cut==0.&&m.opacity>=1.&&(m.layer<0.||(u32(m.bits)&32u)!=0u)){return false;}
@@ -29,7 +59,9 @@ fn lightPath(primary:Ray)->vec4f{
  var L=vec3f(0.);
  var weight=vec3f(1.);
  var ray=primary;
- var medium=AIR;
+ var medium=picture.initial;
+ var outerWater=0u;
+ var seabed=0u;
  var skip=vec2u(NO_HIT);
  var previous=Hit(0.,NO_HIT,0u,0u,vec3f(0.));
  var pdf=0.;
@@ -46,9 +78,10 @@ fn lightPath(primary:Ray)->vec4f{
  let split=picture.segments>64u&&picture.mode==0u;
  let cap=select(picture.segments,64u,split);
  for(var step=0u;step<cap;step++){
-  let h=query(ray,scene.span*5.e-8,INF_T,skip,medium,previous);
+  let tmin=scene.span*5.e-8;
+  let h=extend(ray,query(ray,tmin,INF_T,skip,medium,previous),tmin);
   if(picture.mode==2u){recordRay(step,ray,h,skip,medium);}
-  if(h.face==NO_HIT){
+  if(h.face==NO_HIT&&h.tag==SOLID){
    if(medium!=AIR){failedRay(ray,h,skip,medium);cause=5u;break;}
    let boxesAt=boxes(ray.d);
    let w=select(1.,mis(pdf,boxesAt.w),pdf>0.);
@@ -58,17 +91,20 @@ fn lightPath(primary:Ray)->vec4f{
   }
   hits++;
   if(h.t==0.){zeroChord++;}
-  if(objects[h.instance].bonded!=0u){bonded++;}
+  if(h.face==NO_HIT){
+   if(h.tag==FREE){outerWater++;}else{seabed++;}
+  }else if(objects[h.instance].bonded!=0u){bonded++;}
   previous=h;
   let prior=skip;
   skip=vec2(h.face,h.instance);
   if(medium==WATER){weight*=exp(-h.t*scene.absorption);}
-  let ng=opposedTo(h,ray.d);
+  var ng=vec3(0.,-sign(ray.d.y),0.);
+  if(h.face!=NO_HIT){ng=opposedTo(h,ray.d);}
   if(h.tag!=SOLID&&h.tag!=BED){
    let next=adjacent(h.tag,medium);
    if(next==NO_HIT){failedRay(ray,h,prior,medium);cause=4u;break;}
    interfaces++;
-   ray.o=dielectricPoint(h);
+   ray.o=surfacePoint(h,ray);
    let ratio=ior(medium)/ior(next);
    let bend=refracted(ray.d,ng,ratio);
    if(bend.internal){internal++;}
@@ -82,10 +118,10 @@ fn lightPath(primary:Ray)->vec4f{
    pdf=0.;
    continue;
   }
-  let pt=pigment(h);
+  let pt=ground(h,ray);
   let m=pt.film;
   let color=clamp(pt.baseColor.rgb,vec3f(0.),vec3f(1.));
-  if(h.tag==BED){ray.o=dielectricPoint(h);}else{ray.o+=h.t*ray.d;}
+  if(h.tag==BED){ray.o=surfacePoint(h,ray);}else{ray.o+=h.t*ray.d;}
   if(absent(pt)){continue;}
   let epsilon=scene.span*5.e-7;
   if(m.thin>0.){
@@ -107,13 +143,21 @@ fn lightPath(primary:Ray)->vec4f{
   // Leave bonded pad origins on the actual surface. Its rounded edge
   // can be closer to the window than a normal offset. We already skip
   // the source face explicitly in the next intersection query.
-  if(h.tag!=BED&&objects[h.instance].bonded==0u){ray.o+=ng*epsilon;}
+  // Near the waterline, a normal shift of even a micron can put an
+  // emergent ray on the other side of the free surface. The source
+  // triangle is already excluded from the next query.
+  if(picture.ocean==0u&&h.tag!=BED&&objects[h.instance].bonded==0u){ray.o+=ng*epsilon;}
   let F=shadingFrame(h,pt,ng,-ray.d);
   let v=transpose(F)*(-ray.d);
   if(v.z<=0.){cause=2u;break;}
   var finish=m;
-  finish.index=m.index/ior(medium);
+  // bit-identical indices describe no interface. Division may be
+  // lowered to a reciprocal approximation on the GPU, so preserve
+  // the index-matched case before choosing any specular component.
+  let eta=ior(medium);
+  finish.index=select(m.index/eta,1.,m.index==eta);
   let material=prepare(finish,color,v);
+  if(all(material.prob==vec3f(0))){cause=2u;break;}
   if(medium==AIR&&picture.lights>0u){
    let light=panelSample();
    let local=transpose(F)*light;
@@ -163,6 +207,8 @@ fn lightPath(primary:Ray)->vec4f{
  if(hits>=64u){atomicMax(&metrics[17],hits);}
  if(zeroChord>0u){atomicAdd(&metrics[18],zeroChord);}
  if(bonded>0u){atomicAdd(&metrics[19],bonded);}
+ if(outerWater>0u){atomicAdd(&metrics[20],outerWater);}
+ if(seabed>0u){atomicAdd(&metrics[21],seabed);}
  return vec4(L,1.);
 }
 
