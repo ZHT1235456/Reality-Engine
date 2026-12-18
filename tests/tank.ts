@@ -2,6 +2,7 @@ import {Lab} from '../src/experiments/lab.ts'
 import {tank} from '../src/experiments/tank.ts'
 import {Liquid,freshwater} from '../src/fluid/liquid.ts'
 import {PairRemap} from '../src/fluid/remap.ts'
+import {WettedPatch,wetGeometry} from '../src/geometry/wetted.ts'
 import {LiquidSurface} from '../src/geometry/liquid-surface.ts'
 import {type V,norm,sub,zero} from '../src/math/linear.ts'
 import {validField,gridVtk} from '../src/experiments/fields.ts'
@@ -20,7 +21,65 @@ function volume(s:LiquidSurface){
  }
  return v
 }
+export function testWallMesh(){
+ experiment(7,'内壁接触 · 静水直角、六面面积、显示法线与真实气隙',check=>{
+  const rows=[]
+  let gap=0,area=0,bottom=0,normal=0,split=0,invalid=0,contour=0
+  const patch=new WettedPatch()
+  for(const method of [0,3])for(const n of [5,6,7,8]){
+   const l=new Lab(tank,{method,n,seed:1,kernel:0})
+   const surf=new LiquidSurface(l.rig.grid!.liquid!)
+   const x=l.frame().field!.x
+   const initial=x.slice()
+   surf.update(x)
+   const g=wetGeometry(surf)
+   gap=Math.max(gap,g.outside,...g.edge,...g.corner)
+   area=Math.max(area,Math.abs(g.wet-1.53))
+   bottom=Math.max(bottom,Math.abs(g.wall[2]-.45))
+   let sums=0
+   for(let face=1;face<=6;face++){
+    patch.update(surf,face);sums+=patch.area
+    if(face===3)contour=Math.max(contour,Math.abs(patch.ends-4*((surf.dims[0]-2*surf.pad)+(surf.dims[2]-2*surf.pad))))
+    if(face===4&&(patch.count||patch.ends||patch.area))invalid++
+    for(let k=0;k<patch.count;k++){
+     const a=3*patch.indices[k]
+     for(let d=0;d<3;d++){
+      const target=d===((face-1)>>1)?(face%2?-1:1):0
+      normal=Math.max(normal,Math.abs(surf.normals[a+d]-target))
+     }
+    }
+   }
+   patch.update(surf,0);area=Math.max(area,Math.abs(sums-patch.area))
+   for(let k=0;k<surf.length;k++){
+    const a=3*surf.indices[k],b=3*surf.drawIndices[k]
+    for(let j=0;j<3;j++)if(surf.xyz[a+j]!==surf.xyz[b+j])split++
+   }
+   if(x.some((v,i)=>v!==initial[i])||g.zero||surf.drawIndices.subarray(0,surf.length).some(i=>i>=surf.drawVertices))invalid++
+   rows.push({method,n,corner:Math.max(...g.corner),wet:g.wet,bottom:g.wall[2],volume:g.volume})
+  }
+  // The wall constraint must not extend a detached block or stale patch.
+  const box={lo:[-.2,.1,-.2] as V,size:[.4,.4,.4] as V,pitch:.02}
+  const net=new LiquidSurface(box),a=[]
+  for(let i=0;i<10;i++)for(let j=0;j<10;j++)for(let k=0;k<10;k++)a.push(-.09+i*.02,.11+j*.02,-.09+k*.02)
+  net.update(a);patch.update(net,0)
+  const near=patch.area
+  net.update(a.map((v,i)=>v+(i%3===1?.08:0)));patch.update(net,0)
+  const dry=patch.area+patch.count+patch.ends
+  const {xyz:p,vertices:count}=net
+  let clearance=Infinity
+  for(let i=0;i<count;i++)clearance=Math.min(clearance,p[3*i+1]-.1)
+  check('底边、角点或越界距离',gap,1e-7,'m')
+  check('贴底面积误差',bottom,2e-7,'m²')
+  check('全部贴壁面积误差',area,5e-5,'m²')
+  check('贴壁法线与开缝错误',normal+split+invalid,0)
+  check('底板轮廓内部边残留',contour,0)
+  check('离底 80 mm 后虚假接触',dry+Number(near<=.03),0)
+  check('气隙重建误差',Math.abs(clearance-.08),.0015,'m')
+  return {rows,near,clearance}
+ })
+}
 export function testTank(){
+ testWallMesh()
  experiment(7,'粒子对重采样 · 质心、动量、轨道角动量及动能差',check=>{
   const box={lo:zero(),cells:[5,4,3] as V,dx:.1},s=new Liquid(box,freshwater,()=>true)
   for(let i=0;i<s.x.length;i++){

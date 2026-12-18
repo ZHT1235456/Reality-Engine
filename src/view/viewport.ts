@@ -18,7 +18,7 @@ import type {Lab,Frame} from '../experiments/lab.ts'
 import type {V} from '../math/linear.ts'
 import {skinGeometry,CadBank,CadView,mechanismMotion,gearModel,linkModel} from './cad.ts'
 
-export type Mode=`sonar:${string}`|`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'particles'|`field:${string}`|`glyph:${string}`
+export type Mode=`sonar:${string}`|`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'particles'|'wet'|`field:${string}`|`glyph:${string}`
 export class Viewport{
  scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,.001,200)
  bounds={width:0,height:0,right:0}

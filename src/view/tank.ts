@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {LiquidSurface,type VolumeDisplay} from '../geometry/liquid-surface.ts'
+import {WettedPatch} from '../geometry/wetted.ts'
 import {mesh,texture,finish} from './resources.ts'
 import type {GridArray} from '../experiments/fields.ts'
 
@@ -74,6 +75,16 @@ export function waterBench(parent:T.Object3D,spec:VolumeDisplay){
 export class TankView{
  net:LiquidSurface;water:T.Mesh<T.BufferGeometry,T.MeshPhysicalMaterial>
  last?:GridArray
+ face=0
+ private previousFace=-1
+ readonly wet=new WettedPatch()
+ private readonly patch=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({
+  color:0x25ecda,transparent:true,opacity:.52,depthWrite:false,toneMapped:false,side:T.DoubleSide,
+  polygonOffset:true,polygonOffsetUnits:-2,polygonOffsetFactor:-1
+ }))
+ private readonly outline=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({
+  color:0xe0ff74,transparent:true,opacity:.97,depthWrite:false,toneMapped:false
+ }))
  constructor(parent:T.Object3D,spec:VolumeDisplay){
   waterBench(parent,spec)
   this.net=new LiquidSurface(spec)
@@ -82,27 +93,59 @@ export class TankView{
    ior:1.333,attenuationColor:0x29dae6,attenuationDistance:.31,envMapIntensity:1.3,clearcoat:.28,clearcoatRoughness:.07
   }))
   water.receiveShadow=true;water.castShadow=false
-  water.frustumCulled=false;parent.add(water)
+  water.frustumCulled=false;parent.add(water,this.patch,this.outline)
+  this.patch.renderOrder=3;this.outline.renderOrder=4
+  this.patch.frustumCulled=this.outline.frustumCulled=false
+  this.patch.visible=this.outline.visible=false
  }
  update(x:GridArray,mode:string){
   const {water:w,net:n}=this
   w.visible=mode==='solid'||mode==='wire'||mode==='xray'
-  if(!w.visible||x===this.last)return
-  this.last=x
-  n.update(x)
-  if(w.geometry.index?.array!==n.indices||w.geometry.getAttribute('position')?.array!==n.xyz){
+  w.material.wireframe=mode==='wire'
+  if(w.material.transparent!==(mode==='xray')){
+   w.material.transparent=mode==='xray'
+   w.material.opacity=w.material.transparent?.3:1
+   w.material.depthWrite=!w.material.transparent;w.material.needsUpdate=true
+  }
+  const inspect=mode==='wet'
+  this.patch.visible=this.outline.visible=inspect
+  if(!w.visible&&!inspect)return
+  if(x!==this.last){
+   this.last=x;this.previousFace=-1
+   n.update(x);this.sync()
+  }
+  if(!inspect||this.previousFace===this.face)return
+  this.previousFace=this.face
+  const wet=this.wet
+  wet.update(n,this.face)
+  const attach=(o:T.Mesh|T.LineSegments,ids:Uint32Array,len:number)=>{
+   if(o.geometry.index?.array!==ids||o.geometry.getAttribute('position')!==w.geometry.getAttribute('position')){
+    o.geometry.dispose()
+    o.geometry=new T.BufferGeometry()
+    o.geometry.setAttribute('position',w.geometry.getAttribute('position'))
+    o.geometry.setIndex(new T.BufferAttribute(ids,1).setUsage(T.DynamicDrawUsage))
+   }
+   const a=o.geometry.index!
+   a.clearUpdateRanges();if(len)a.addUpdateRange(0,len);a.needsUpdate=true
+   o.geometry.setDrawRange(0,len)
+  }
+  attach(this.patch,wet.indices,wet.count);attach(this.outline,wet.boundary,wet.ends)
+ }
+ private sync(){
+  const {water:w,net:n}=this
+  if(w.geometry.index?.array!==n.drawIndices||w.geometry.getAttribute('position')?.array!==n.xyz){
    w.geometry.dispose()
    const geometry=w.geometry=new T.BufferGeometry()
    geometry.setAttribute('position',new T.BufferAttribute(n.xyz,3).setUsage(T.DynamicDrawUsage))
    geometry.setAttribute('normal',new T.BufferAttribute(n.normals,3).setUsage(T.DynamicDrawUsage))
-   geometry.setIndex(new T.BufferAttribute(n.indices,1).setUsage(T.DynamicDrawUsage))
+   geometry.setIndex(new T.BufferAttribute(n.drawIndices,1).setUsage(T.DynamicDrawUsage))
    const s=n.spec
    geometry.boundingBox=new T.Box3(new T.Vector3(...s.lo),new T.Vector3(...s.lo).add(new T.Vector3(...s.size)))
    geometry.boundingSphere=geometry.boundingBox.getBoundingSphere(new T.Sphere())
   }
   const geom=w.geometry
   for(const attr of [geom.getAttribute('position'),geom.getAttribute('normal'),geom.index!] as T.BufferAttribute[]){
-   attr.clearUpdateRanges();attr.addUpdateRange(0,attr===geom.index?n.length:n.vertices*3);attr.needsUpdate=true
+   attr.clearUpdateRanges();attr.addUpdateRange(0,attr===geom.index?n.length:n.drawVertices*3);attr.needsUpdate=true
   }
   geom.setDrawRange(0,n.length)
  }

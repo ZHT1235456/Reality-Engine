@@ -108,7 +108,7 @@ export class FieldView{
   if(!this.group.visible)return
   if(this.tank){
    this.tank.update(f.x,mode)
-   if(this.tank.water.visible){this.cloud!.visible=false;this.symbols.visible=false;return}
+   if(this.tank.water.visible||mode==='wet'){this.cloud!.visible=false;this.symbols.visible=false;return}
   }
   this.xyz.set(f.x);this.xyz.needsUpdate=true
   const c=new T.Color(this.tank?0x53c8f0:0xebeef3),matrix=new T.Matrix4()

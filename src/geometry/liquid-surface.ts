@@ -7,21 +7,29 @@ export class LiquidSurface{
  spec:VolumeDisplay;spacing:number;dims:V;origin:V
  field:Float32Array;drop:Float32Array;id:Int32Array
  xyz:Float32Array;normals:Float32Array;indices:Uint32Array
- vertices=0;length=0
+ /** Geometric triangles stay welded. A second index stream splits the
+  * optical normal on intersections between glass and a free surface. */
+ drawIndices:Uint32Array
+ /** Signed one-based normal axis for each quad, zero on the free surface. */
+ planes:Int8Array
+ private copies:Int32Array
+ readonly pad:number
+ vertices=0;length=0;drawVertices=0
  constructor(spec:VolumeDisplay){
   this.spec=spec
   const {pitch,size,lo}=spec
   const h=this.spacing=size[2]/Math.ceil(size[2]/pitch*(pitch>.038?2.6:1.55))
-  const pad=Math.ceil(pitch*1.87/h)
+  const pad=this.pad=Math.ceil(pitch*1.87/h)
   this.dims=size.map(d=>Math.round(d/h)+2*pad) as V
   this.origin=lo.map((x,i)=>x+.5*(size[i]-(this.dims[i]-1)*h)) as V
   const [nx,ny,nz]=this.dims,n=nx*ny*nz
   this.field=new Float32Array(n);this.drop=new Float32Array(n);this.id=new Int32Array(n)
   const cap=4*(nx*ny+nx*nz+ny*nz)
-  this.xyz=new Float32Array(3*cap);this.normals=new Float32Array(3*cap);this.indices=new Uint32Array(6*cap)
+  this.xyz=new Float32Array(3*cap);this.normals=new Float32Array(3*cap);this.indices=new Uint32Array(6*cap);this.drawIndices=new Uint32Array(6*cap)
+  this.planes=new Int8Array(cap);this.copies=new Int32Array(3*cap)
  }
  splat(x:ArrayLike<number>){
-  const {spacing:h,spec:{pitch:P,lo,size},dims:[nx,ny,nz],origin:o,field,drop}=this
+  const {spacing:h,spec:{pitch:P},dims:[nx,ny,nz],origin:o,field,drop}=this
   field.fill(0);drop.fill(-.5)
   const radius=1.87*P/h,inv=1/(radius*radius),factor=315/(64*Math.PI*1.87**3),nxy=nx*ny
   for(let i=0;i<x.length;i+=3){
@@ -54,37 +62,38 @@ export class LiquidSurface{
     }
    }
   }
-  for(let k=0;k<nz;k++){
-   const z=o[2]+h*k-lo[2],dz=Math.min(z,size[2]-z)
-   for(let j=0;j<ny;j++){
-    const y=o[1]+h*j-lo[1],dyz=Math.min(y,size[1]-y,dz)
-    for(let i=0;i<nx;i++){
-     const x=o[0]+h*i-lo[0],key=i+j*nx+k*nxy
-     const wall=Math.min(x,size[0]-x,dyz)/P
-     field[key]=wall<0?wall:Math.min(wall,Math.max(drop[key],field[key]-.5))
-    }
-   }
+  // Keep density and the wall as independent implicit functions. Mixing
+  // them into a single sampled minimum would round the contact line and
+  // bias the position of the liquid-air interface at the first wet sample.
+  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++){
+   const base=k*nxy+j*nx
+   if(k<pad||k>=nz-pad||j<pad||j>=ny-pad){field.fill(-.5,base,base+nx);continue}
+   field.fill(-.5,base,base+pad);field.fill(-.5,base+nx-pad,base+nx)
+   for(let a=base+pad;a<base+nx-pad;a++)field[a]=Math.max(drop[a],field[a]-.5)
   }
  }
  update(x:ArrayLike<number>){
   this.splat(x)
-  const {field:f,id,dims:[nx,ny,nz],spacing:h,origin:o}=this
+  const {field:f,id,dims:[nx,ny,nz],spacing:h,origin:o,spec:{lo,size}}=this
   let p=this.xyz,t=this.indices,count=0,num=0
   const sy=nx,sz=nx*ny,s=[1,sy,sz],off=[0,1,sy,sy+1,sz,sz+1,sz+sy,sz+sy+1]
-  for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+  const low=this.pad-1,xmax=nx-this.pad-1,ymax=ny-this.pad-1,zmax=nz-this.pad-1
+  for(let k=low;k<=zmax;k++)for(let j=low;j<=ymax;j++)for(let i=low;i<=xmax;i++){
    const a=i+sy*j+sz*k,solid=f[a]>0
    if((f[a+1]>0)===solid&&(f[a+sy]>0)===solid&&(f[a+sy+1]>0)===solid&&
     (f[a+sz]>0)===solid&&(f[a+sz+1]>0)===solid&&(f[a+sz+sy]>0)===solid&&(f[a+sz+sy+1]>0)===solid)continue
-   if(3*num>=p.length){
-    this.xyz=new Float32Array(p.length*2);this.xyz.set(p);p=this.xyz
-    this.normals=new Float32Array(p.length)
-   }
+   if(3*num>=p.length)p=this.grow()
    id[a]=num
+   const mx=i===low||i===xmax,my=j===low||j===ymax,mz=k===low||k===zmax
+   const mask=Number(mx)+2*Number(my)+4*Number(mz)
+   // A dual cell becomes active only when at least one inner sample is
+   // wet. On a boundary cell solve its plane constraints exactly and use
+   // only genuine liquid-air crossings for the tangential coordinates.
    let x=0,y=0,z=0,n=0
    for(let u=0;u<7;u++){
     const left=f[a+off[u]]
     for(let d=0;d<3;d++){
-     if((1<<d)&u)continue
+     if((1<<d)&(u|mask))continue
      const right=f[a+off[u]+s[d]]
      if((left>0)===(right>0))continue
      const w=left/(left-right)
@@ -94,10 +103,17 @@ export class LiquidSurface{
      n++
     }
    }
-   p[3*num]=o[0]+(i+x/n)*h;p[3*num+1]=o[1]+(j+y/n)*h;p[3*num+2]=o[2]+(k+z/n)*h
+   p[3*num]=mx?lo[0]+(i===low?0:size[0]):o[0]+(i+(n?x/n:.5))*h
+   p[3*num+1]=my?lo[1]+(j===low?0:size[1]):o[1]+(j+(n?y/n:.5))*h
+   p[3*num+2]=mz?lo[2]+(k===low?0:size[2]):o[2]+(k+(n?z/n:.5))*h
    for(let d=0;d<3;d++){
     if((f[a+s[d]]>0)===solid)continue
-    if(count+6>t.length){this.indices=new Uint32Array(t.length*2);this.indices.set(t);t=this.indices}
+    if(count+6>t.length){
+     this.indices=new Uint32Array(t.length*2);this.indices.set(t);t=this.indices
+     this.drawIndices=new Uint32Array(t.length)
+     const next=new Int8Array(t.length/6);next.set(this.planes);this.planes=next
+    }
+    this.planes[count/6]=mask&(1<<d)?(solid?d+1:-d-1):0
     const u=s[(d+(solid?1:2))%3],v=s[(d+(solid?2:1))%3]
     t[count++]=num;t[count++]=id[a-u];t[count++]=id[a-u-v]
     t[count++]=num;t[count++]=id[a-u-v];t[count++]=id[a-v]
@@ -105,15 +121,46 @@ export class LiquidSurface{
    num++
   }
   this.vertices=num;this.length=count
-  const normal=this.normals
-  normal.fill(0,0,num*3)
-  for(let i=0;i<count;i+=3){
-   const a=3*t[i],b=3*t[i+1],c=3*t[i+2]
-   const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2]
-   const X=p[c]-p[a],Y=p[c+1]-p[a+1],Z=p[c+2]-p[a+2]
-   const u=y*Z-z*Y,v=z*X-x*Z,w=x*Y-y*X
-   for(let j=i;j<i+3;j++){const q=3*t[j];normal[q]+=u;normal[q+1]+=v;normal[q+2]+=w}
+  this.shade()
+ }
+ private grow(){
+  const p=new Float32Array(this.xyz.length*2);p.set(this.xyz);this.xyz=p
+  this.normals=new Float32Array(p.length);this.copies=new Int32Array(p.length)
+  return p
+ }
+ private shade(){
+  const {vertices:num,length:count,indices:t,drawIndices:draw,planes}=this
+  // At most three independent wall normals per geometric vertex.
+  while(this.xyz.length<12*num)this.grow()
+  const {xyz:p,normals:normal,copies}=this
+  normal.fill(0,0,num*3);copies.fill(-1,0,num*3)
+  let end=num
+  for(let i=0;i<count;i+=6){
+   const plane=planes[i/6]
+   if(plane){
+    const axis=Math.abs(plane)-1
+    for(let j=i;j<i+6;j++){
+     const a=3*t[j],key=a+axis
+     if(copies[key]<0){
+      copies[key]=end
+      const b=3*end++
+      p[b]=p[a];p[b+1]=p[a+1];p[b+2]=p[a+2]
+      normal[b]=normal[b+1]=normal[b+2]=0
+      normal[b+axis]=Math.sign(plane)
+     }
+     draw[j]=copies[key]
+    }
+    continue
+   }
+   for(let j=i;j<i+6;j+=3){
+    const a=3*t[j],b=3*t[j+1],c=3*t[j+2]
+    const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2]
+    const X=p[c]-p[a],Y=p[c+1]-p[a+1],Z=p[c+2]-p[a+2]
+    const u=y*Z-z*Y,v=z*X-x*Z,w=x*Y-y*X
+    for(let k=j;k<j+3;k++){draw[k]=t[k];const q=3*t[k];normal[q]+=u;normal[q+1]+=v;normal[q+2]+=w}
+   }
   }
+  this.drawVertices=end
   for(let i=0;i<3*num;i+=3){
    const r=1/(Math.sqrt(normal[i]**2+normal[i+1]**2+normal[i+2]**2)||1)
    normal[i]*=r;normal[i+1]*=r;normal[i+2]*=r

@@ -19,6 +19,7 @@ import './ui/impact.css'
 import {RunDesk} from './ui/run-desk.ts'
 import {LensDesk} from './ui/lens-desk.ts'
 import {ImpactDesk} from './ui/impact-desk.ts'
+import {WallTools} from './ui/walls.ts'
 import {VolumeTools} from './ui/volume.ts'
 import {SensorDesk} from './ui/sensing.ts'
 import {estimateRecording} from './sensors/rig.ts'
@@ -63,6 +64,7 @@ const workspace=createWorkspace(id=>openScene(id,{},undefined,undefined,null),()
  }
  view.resize();refresh()
 })
+const walls=new WallTools(view,refresh)
 const volume=new VolumeTools(view,refresh)
 const markers=new Markers(view)
 const impacts=new ImpactDesk({
@@ -234,6 +236,7 @@ function fieldModes(newScene:boolean){
   if(grid.owner&&!grid.overlay&&!lab.rig.visuals.some(v=>v.id!==grid.owner&&v.id!=='floor'&&lab.w.get(v.id).mass>0)){
    for(const o of [...menu.options])if(!['solid','wire','xray'].includes(o.value))o.remove()
   }
+  if(grid.liquid)menu.add(new Option('内壁接触','wet'))
   if(grid.liquid)menu.add(new Option('流体标记点','particles'))
   if(grid.type==='surface')menu.add(new Option(grid.overlay?'壳面网格':'有限元网格','mesh'))
   for(const c of grid.scalars)menu.add(new Option(c.label,'field:'+c.key))
@@ -245,6 +248,7 @@ function fieldModes(newScene:boolean){
  view.mode=menu.value as Mode
 }
 function drawLegend(){
+ if(walls.update())return
  const m=view.sonar?.legend??view.elevation?.legend??view.field?.legend,e=el('legend')
  const active=view.mode==='navigation'&&!!view.guidance
  const change=e.hidden===(!!m||active)
@@ -298,7 +302,10 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe,design?
  if(old!==id&&innerWidth<880){el('hideTuning').click()}
  if(old!==id){view.follow=!!def.follow;el('follow').classList.toggle('active',view.follow)}
  el('view-pad').hidden=id!=='aerial'
- fieldModes(old!==id);view.load(lab);volume.bind();markers.bind(lab);impacts.bind(lab);impulse.bind();toolTarget.bind()
+ const face=old===id?view.field?.tank?.face:undefined
+ fieldModes(old!==id);view.load(lab)
+ if(view.field?.tank&&face!==undefined)view.field.tank.face=face
+ volume.bind();markers.bind(lab);impacts.bind(lab);impulse.bind();toolTarget.bind()
  renderPanels();view.resize();transport();refresh()
  post({op:'init',epoch:++epoch,recipe})
  history.replaceState(null,'','#'+id)
