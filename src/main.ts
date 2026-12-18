@@ -34,6 +34,11 @@ import {mountAssembly,showComponent,assemblyCsv} from './ui/assembly.ts'
 import {drawSpectrum,spectra} from './ui/spectral-plot.ts'
 import {spectrumCSV,type Trace} from './sensors/trace.ts'
 import {drawPlot,format,sample} from './ui/plot.ts'
+import {loftLegend} from './view/sites/lofted.ts'
+import {particleVtk} from './vehicle/saltation-io.ts'
+import {rutScale} from './view/sites/dunes.ts'
+import {sandVtk} from './environment/sand-io.ts'
+import {restoreSand} from './environment/sand.ts'
 import {washBudget,jetView,washVtk,speedLimit} from './hydro/wash.ts'
 import {Viewport,type Mode} from './view/viewport.ts'
 import type {Project} from './exchange/model.ts'
@@ -348,6 +353,10 @@ const modes=sel('mode').innerHTML
 function fieldModes(newScene:boolean){
  const menu=sel('mode'),grid=lab.rig.grid,was=menu.value
  menu.innerHTML=modes
+ el('expGrains').hidden=!lab.rig.grains
+ if(lab.rig.grains)menu.add(new Option('悬空颗粒速率','grains'))
+ el('expRuts').hidden=!lab.rig.tracks
+ if(lab.rig.tracks)menu.add(new Option('车辙深度','ruts'))
  el('expWash').hidden=!lab.rig.wash
  if(lab.rig.wash){
   menu.add(new Option('桨后尾流 · 表层速度','wash'))
@@ -386,7 +395,7 @@ function fieldModes(newScene:boolean){
 function drawLegend(){
  rayTest.hidden=view.mode!=='path'
  if(walls.update())return
- const m=view.ocean?.legend??view.sonar?.legend??view.elevation?.legend??view.field?.legend,e=el('legend')
+ const m=view.mode==='grains'?loftLegend:view.mode==='ruts'?rutScale:view.ocean?.legend??view.sonar?.legend??view.elevation?.legend??view.field?.legend,e=el('legend')
  const active=view.mode==='navigation'&&!!view.guidance
  const change=e.hidden===(!!m||active)
  e.classList.toggle('navlegend',active)
@@ -406,7 +415,7 @@ function drawLegend(){
  if(!m)return
  const val=(v:number)=>v===0?'0':String(+v.toPrecision(4))
  e.querySelector('span')!.textContent=m.label+(m.unit?' · '+m.unit:'')
- e.title=jetView(view.mode)?'估算桨后速度增量，不含背景流。点击测量。观察窗 9.6 m，边缘淡出，超过 '+speedLimit(view.mode==='jet')+' m/s 饱和。':view.mode==='path'?'按入射时的折射方向计算各段液体的总长度，跳过气隙。超过上限的颜色饱和，点击水面查看完整数值。':view.mode.startsWith('sonar:')?'海床等深线间距 0.1 m。亮点为当前回波，淡点为此前 38 帧。水深以静水面为零。':view.field?.volume&&view.mode==='glyph:flow'?'颜色表示热流密度，箭长按当前全场幅值的四次方根缩放。':''
+ e.title=view.mode==='grains'?'每点为一组实心粒子的质量中心。点击读取粒径、速度与离地高度。6 m/s 以上颜色饱和。':view.mode==='ruts'?'与未压密砂面的高差。色标覆盖 0 至 '+rutScale.hi+' mm，点击地面读取插值深度。':jetView(view.mode)?'估算桨后速度增量，不含背景流。点击测量。观察窗 9.6 m，边缘淡出，超过 '+speedLimit(view.mode==='jet')+' m/s 饱和。':view.mode==='path'?'按入射时的折射方向计算各段液体的总长度，跳过气隙。超过上限的颜色饱和，点击水面查看完整数值。':view.mode.startsWith('sonar:')?'海床等深线间距 0.1 m。亮点为当前回波，淡点为此前 38 帧。水深以静水面为零。':view.field?.volume&&view.mode==='glyph:flow'?'颜色表示热流密度，箭长按当前全场幅值的四次方根缩放。':''
  const [lo,hi]=e.querySelectorAll('b')
  lo.textContent=val(m.lo);hi.textContent=val(m.hi)
  e.querySelector('i')!.style.background=m.lo!==m.hi?'linear-gradient(90deg,'+m.colors.join(',')+')':m.colors[0]
@@ -450,7 +459,7 @@ function openScene(id:string,params:Values=entryParameters(id),hz?:number,restor
   const gridLabel=field?'试验场景':'基准网格'
   el('grid').title=gridLabel;el('grid').setAttribute('aria-label',gridLabel)
  }
- if(old!==id){view.follow=!!def.follow;el('follow').classList.toggle('active',view.follow)}
+ if(old!==id||lab.rig.site!==view.lab?.rig.site){view.follow=!!def.follow&&(id!=='uav'||!!lab.rig.site);el('follow').classList.toggle('active',view.follow)}
  el('view-pad').hidden=id!=='aerial'
  const face=old===id?view.field?.tank?.face:undefined
  const fit=old===id?view.field?.tank?.particles?.fit:undefined
@@ -504,6 +513,13 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
   return
  }
  if(r.recipe)recipe=def.project?{...r.recipe,project:def.project}:r.recipe
+ if(lab.rig.tracks){
+  let held=r.init?undefined:frames.at(-1)?.tracks
+  for(const f of r.frames){
+   held=restoreSand(held,f.tracks??[])
+   f.tracks=held
+  }
+ }
  if(lab.rig.grid?.volume){
   let held=r.init?undefined:frames.at(-1)?.field
   for(const f of r.frames){
@@ -540,8 +556,33 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
 worker.onerror=e=>stopAtLast('求解进程异常 '+e.message)
 function renderParams(){
  tuning(def,lab.p,p=>openScene(def.id,p,recipe.hz),(f,v)=>{
-  if(f.live)return act(f.key,v)
-  openScene(def.id,{...lab.p,[f.key]:v},recipe.hz)
+  if(f.live){
+   const live=lab.p,previous=live[f.key],ok=act(f.key,v)
+   if(ok&&def.id==='ugv'&&(f.key==='auto'||f.key==='steer'&&!!v!==!!previous)){
+    // Run after the current range/switch handler. Preserve the user's
+    // place in the long tuning panel when the applicable controls change.
+    queueMicrotask(()=>{
+     if(lab.p!==live)return
+     const host=el('parameters').parentElement!,top=host.scrollTop
+     const focus=host.contains(document.activeElement)?document.activeElement?.id:undefined
+     renderParams();workspace.extend()
+     if(focus)document.getElementById(focus)?.focus({preventScroll:true})
+     host.scrollTop=top
+    })
+   }
+   return ok
+  }
+  const next={...lab.p,[f.key]:v}
+  if(f.key==='site'&&def.id==='uav'){
+   if(!v)next.crosswind=0
+   if(v&&next.altitude===.6)next.altitude=fieldTrials.uav.values.altitude
+  }
+  if(f.key==='site'&&def.id==='ugv'){
+   const preset=fieldTrials.ugv.values.soil
+   if(v&&!lab.p.site&&next.soil===0)next.soil=preset
+   if(!v&&lab.p.site&&next.soil===preset)next.soil=0
+  }
+  openScene(def.id,next,recipe.hz)
   return lab.p[f.key]===v
  },notify)
 }
@@ -561,14 +602,14 @@ function renderPanels(){
  if(site&&trial){
   el('category').textContent=trial.label
   el('title').textContent=trial.title
-  el('desc').textContent=trial.description
+  el('desc').textContent=site==='dunes'&&lab.p.tread&&lab.p.outfit?(lab.p.tread===2?'加密积分':'胎齿积分')+' · '+lab.rig.terrain!.sand!.dx*1000+' mm 砂床':trial.description
  }
  live=telemetry(def,key=>{
   const openSpectrum=def.id==='spin'&&key==='spectrum'
   setFrequency(openSpectrum)
   if(key)sel('signal').value=openSpectrum?'measured':key
   workspace.change('data')
- })
+ },site==='dunes'?['vx','distance','rut','normal']:site==='apron'?['gates','speed','y','tilt']:site==='plant'||site==='viaduct'?['comV','distance','edge','tilt']:undefined)
  instrumentSizes(()=>{renderData=true})
  el('nbody').textContent=String(lab.rig.visuals.length)
  el('objects').innerHTML=lab.rig.visuals.map(v=>`<div class="object" id="row-${v.id}">${btn('obj-'+v.id,v.style==='ground'?'Grid3x3':'Box',v.label,v.label)}${btn('eye-'+v.id,v.hidden?'EyeOff':'Eye','切换可见性')}</div>`).join('')
@@ -644,6 +685,7 @@ function refresh(){
   const title=lab.rig.visuals.find(v=>v.id===view.selected)?.label??''
   el('details').innerHTML='<h2>'+icon('Box')+title+'</h2><div class="bodydata">质量 '+format(b.mass)+' kg<br>'+([['位置 m',b.p],['速度 m/s',b.v],['角速率 rad/s',b.w],['姿态 xyzw',b.q]] as [string,number[]][]).map(([k,v])=>k+'<br><b>'+v.map(x=>format(x,3)).join(' · ')+'</b>').join('<br>')+'</div>'
  }
+ if(f.values.internalHz)el('rate').textContent=recipe.hz+' Hz · 内步 '+Math.round(f.values.internalHz)+' Hz'
  el('readout').textContent='STEP  '+String(f.tick).padStart(6,'0')
  if(s){const a=performance.now();s.infoMs=a-t;t=a}
  plot()
@@ -659,7 +701,7 @@ sel('signal').onchange=refresh
 sel('mode').onchange=()=>{
  if(findImpact)pause()
  view.setMode(sel('mode').value as Mode)
- if(jetView(view.mode)&&!view.grid)el('grid').click()
+ if((jetView(view.mode)||view.mode==='ruts')&&!view.grid)el('grid').click()
  if(view.mode==='contact'){
   if(el('workspace').dataset.space!=='sim')workspace.change('sim')
   if(el('workspace').classList.contains('folded'))el('rightPanel').click()
@@ -675,6 +717,8 @@ on('impulse',()=>{
  if(impulse.armed)notify('在运动刚体上拖动施加冲量 · Esc 取消')
 })
 toggle('ruler',v=>{lens.cancel();impulse.cancel();view.measuring=v;view.start=undefined;if(v)notify('请依次点击两个表面点');else view.measureLine?.removeFromParent()})
+view.onGrain=p=>notify('颗粒组 '+p.id+'　'+Math.round(p.diameter*1e6)+' μm　'+(p.mass*1e6).toFixed(2)+' mg　'+p.speed.toFixed(3)+' m/s　离地 '+(p.above*1000).toFixed(2)+' mm　已飞行 '+p.age.toFixed(4)+' s',7000)
+view.onRut=p=>notify('车辙深度 '+(p.depth*1000).toFixed(2)+' mm　砂面 Y '+p.height.toFixed(4)+' m　X '+p.x.toFixed(7)+'　Z '+p.z.toFixed(7),7000)
 view.onWake=p=>notify(p?'增量 '+p.speed.toFixed(4)+' m/s　X '+p.ux.toFixed(4)+'　Z '+p.uz.toFixed(4)+'　湍动能 '+p.energy.toFixed(5)+' J/kg':'超出尾流观测范围。',5600)
 view.onWaterPath=(d,approx)=>notify((approx?'粒子密度场估计':'液相切面积分')+'　穿水长度 '+(d*1000).toFixed(2)+' mm',5600)
 view.onMeasure=d=>notify('两点距离  '+d.toFixed(6)+' m',9000)
@@ -765,6 +809,15 @@ pop('export','exports',[
  ['expContacts','接触明细 · CSV',()=>download('-contacts.csv',contactRows(frames.slice(0,index+1)))],
  ['expJson','完整记录 · JSON',()=>download('.json',jsonParts(archive(),frames.slice(0,index+1),lab.rig.grid,lab.rig.sensors?.config))],
  ['expBom','装配清单 · CSV',()=>{if(view.cad.size)download('-BOM.csv','\ufeff'+assemblyCsv(lab));else notify('本实验没有零部件装配。')}],
+ ['expGrains','悬空颗粒 · VTK',()=>{
+   const f=current()
+   if(!f.grains?.length){notify('当前没有悬空颗粒。');return}
+   download('-grains.vtk',particleVtk(f.grains,f.time))
+ }],
+ ['expRuts','砂床与车辙 · VTK',()=>{
+  const f=current()
+  if(f.tracks)download('-ruts.vtk',sandVtk(lab.rig.terrain!,f.tracks,f.time))
+ }],
  ['expWash','双层尾流 · VTK',()=>{
   const f=current()
   if(f.wash)download('-wash.vtk',washVtk(f.wash,f.bodies.ship.p,lab.rig.ocean!.spec,f.time))

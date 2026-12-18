@@ -3,6 +3,14 @@ import {fixtureMaterial,ScanOverlay} from './range.ts'
 import {Bathymetry,surveyBed} from './bathymetry.ts'
 import {ElevationView} from './elevation.ts'
 import {Guidance} from './guidance.ts'
+import {apron} from './sites/apron.ts'
+import {worksite} from './sites/worksites.ts'
+import {desert} from './sites/desert.ts'
+import {Lofted} from './sites/lofted.ts'
+import {Dunes} from './sites/dunes.ts'
+import {TireDisplay} from './tread.ts'
+import {rasterScale,type DisplaySize} from './resolution.ts'
+import {SiteShade} from './sites/shade.ts'
 import {harbour} from './sites/harbour.ts'
 import {Daylight} from './sky-light.ts'
 import {jetView,type SurfaceWash} from '../hydro/wash.ts'
@@ -21,7 +29,7 @@ import type {Lab,Frame} from '../experiments/lab.ts'
 import type {V} from '../math/linear.ts'
 import {skinGeometry,CadBank,CadView,mechanismMotion,gearModel,linkModel} from './cad.ts'
 
-export type Mode=`sonar:${string}`|`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'pure'|'jet'|'wash'|'path'|'particles'|'wet'|`field:${string}`|`glyph:${string}`
+export type Mode=`sonar:${string}`|`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'pure'|'jet'|'wash'|'ruts'|'grains'|'path'|'particles'|'wet'|`field:${string}`|`glyph:${string}`
 export class Viewport{
  scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,.001,200)
  bounds={width:0,height:0,right:0}
@@ -30,7 +38,9 @@ export class Viewport{
  lights:ReturnType<typeof illuminate>;world=new T.Group()
  objects=new Map<string,T.Group>()
  instances?:Instances
+ tires?:TireDisplay
  useInstances=true
+ displaySize:DisplaySize='balanced'
  cad=new Map<string,CadView>();motion?: (f:ExposurePoint)=>void
  explode=0;cut=false;section=false;sectionPlane=new T.Plane();hiddenParts=new Set<string>()
  shells=new Map<string,T.Group>();colliders=new Map<string,T.Group>()
@@ -42,7 +52,9 @@ export class Viewport{
  terrain?:(depth?:Float32Array,film?:number)=>void
  field?:FieldView;ocean?:OceanView
  stage=new T.Group()
- exterior?:T.Group
+ surveyGrid?:T.Group;exterior?:T.Group;dunes?:Dunes;siteShade?:SiteShade
+ loft?:Lofted;onGrain?:(sample:NonNullable<ReturnType<Lofted['probe']>>)=>void
+ onRut?:(probe:ReturnType<Dunes['probe']>)=>void
  mode:Mode='solid';follow=false;traces=true;grid=true;followOffset=new T.Vector3()
  onWake?:(probe:ReturnType<SurfaceWash['probe']>)=>void
  jetFocus?:{target:T.Vector3;eye:T.Vector3;body:T.Vector3}
@@ -57,13 +69,13 @@ export class Viewport{
  constructor(host:HTMLElement,axes:HTMLCanvasElement){
   this.host=host;this.axesCanvas=axes
   this.renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'})
-  this.renderer.setPixelRatio(Math.min(1.75,devicePixelRatio));this.renderer.shadowMap.enabled=true
+  this.renderer.shadowMap.enabled=true
   this.renderer.shadowMap.type=T.PCFShadowMap;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.04
   this.renderer.outputColorSpace=T.SRGBColorSpace
   this.renderer.domElement.className='viewport'
   host.prepend(this.renderer.domElement)
   this.film=new Film(this.renderer)
-  this.renderer.domElement.addEventListener('webglcontextrestored',()=>{this.film.release();this.dirty=true})
+  this.renderer.domElement.addEventListener('webglcontextrestored',()=>{this.film.release();this.siteShade?.invalidate();this.dirty=true})
   this.controls=new OrbitControls(this.camera,this.renderer.domElement)
   this.controls.enableDamping=true;this.controls.dampingFactor=.15;this.controls.maxPolarAngle=Math.PI*.498
   this.controls.addEventListener('change',()=>{this.dirty=true})
@@ -84,12 +96,28 @@ export class Viewport{
  relight(){
   this.lights(this.look,this.span,this.daylight,this.site)
   this.ocean?.dispose();this.ocean=undefined
+  this.dunes?.dispose();this.dunes=undefined
+  this.siteShade?.dispose();this.siteShade=undefined
   dispose(this.stage);this.stage=new T.Group();this.world.add(this.stage)
-  this.terrain=undefined;this.exterior=undefined
+  this.terrain=undefined;this.surveyGrid=undefined;this.exterior=undefined;this.loft=undefined
   if(this.lab.rig.site){
    const root=this.exterior=new T.Group()
    const redraw=()=>{this.dirty=true}
    this.stage.add(root)
+   if(this.lab.rig.site==='apron'){
+    root.userData.body='gates'
+    apron(root,redraw)
+   }
+   if(this.lab.rig.site==='viaduct'||this.lab.rig.site==='plant')
+    worksite(root,this.stage,this.lab.rig.terrain!,redraw,this.lab.rig.site==='viaduct')
+   if(this.lab.rig.site==='dunes'){
+    root.userData.body='survey'
+    desert(root,this.lab.rig.terrain!,redraw)
+    this.dunes=new Dunes(this.stage,this.lab.rig.terrain!,redraw)
+    this.siteShade=new SiteShade({x:29,z:-2,length:84,width:32,height:46,pixels:4096})
+    this.dunes.receive(this.siteShade)
+    if(this.lab.rig.grains)this.loft=new Lofted(this.stage)
+   }
    if(this.lab.rig.site==='harbour'){
     root.userData.body='moorings'
     harbour(root,redraw,this.lab.p.depth)
@@ -106,7 +134,13 @@ export class Viewport{
     m.color.setHex(0x817d62);m.envMapIntensity=.76
    }
    this.ocean=new OceanView(this.stage,this.lab.rig.ocean,!!this.lab.rig.site)
-  }else if(this.lab.rig.terrain)this.terrain=buildTerrain(this.stage,this.lab.rig.terrain)
+  }else if(this.lab.rig.terrain){
+   if(!this.dunes&&!this.lab.rig.terrain.deck)this.terrain=buildTerrain(this.stage,this.lab.rig.terrain)
+  }
+  else if(this.lab.rig.site==='apron'){
+   const axes=this.surveyGrid=new T.Group()
+   this.stage.add(axes);floorGrid(axes,Math.max(this.span,3))
+  }
   else if(this.lab.def.id!=='incline')floorGrid(this.stage,this.span)
   if(this.lab.def.id==='drop')dropBench(this.stage,this.lab.p.h,this.lab.p.r,this.span)
   this.stage.visible=this.grid
@@ -120,6 +154,8 @@ export class Viewport{
  resize(){
   const w=this.host.clientWidth,h=this.host.clientHeight
   if(!w||!h)return
+  const ratio=rasterScale(this.displaySize,w,h,devicePixelRatio,this.renderer.capabilities.maxTextureSize)
+  if(ratio!==this.renderer.getPixelRatio())this.renderer.setPixelRatio(ratio)
   if(this.renderer.domElement.clientWidth!==w||this.renderer.domElement.clientHeight!==h||this.renderer.domElement.width!==Math.floor(w*this.renderer.getPixelRatio())||this.renderer.domElement.height!==Math.floor(h*this.renderer.getPixelRatio()))this.renderer.setSize(w,h,false)
   const root=this.host.parentElement!,space=root.dataset.space
   const full=root.classList.contains('full'),panel=!full&&!root.classList.contains('folded')&&w>640
@@ -127,7 +163,7 @@ export class Viewport{
   this.bounds={width:w,height:h,right}
   const left=full||w<680?0:space==='sim'?Math.min(w*.18,284):Math.min(w*.09,150)
   const legend=document.getElementById('legend')
-  const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)+((jetView(this.mode)||this.mode.startsWith('sonar:')||this.mode.startsWith('map:')||this.mode==='navigation'||this.mode==='wet'||this.mode==='path'||this.mode.startsWith('glyph:')||this.mode.startsWith('field:'))&&legend&&w>=880?62:0)
+  const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)+((jetView(this.mode)||this.mode==='ruts'||this.mode==='grains'||this.mode.startsWith('sonar:')||this.mode.startsWith('map:')||this.mode==='navigation'||this.mode==='wet'||this.mode==='path'||this.mode.startsWith('glyph:')||this.mode.startsWith('field:'))&&legend&&w>=880?62:0)
   const bottom=full?h:document.querySelector('.viewbar')!.getBoundingClientRect().top
   const width=right-left,room=bottom-top
   const cx=(left+right)/2,cy=(top+bottom)/2
@@ -140,6 +176,7 @@ export class Viewport{
   this.volumeFocus=undefined;this.jetFocus=undefined
   this.focusing=false;this.film.exposure.focus=0
   this.film.exposurePose=undefined;this.film.preparing=false;this.film.exposure.shutter=0
+  this.tires?.dispose();this.tires=undefined
   this.instances?.dispose();this.instances=undefined
   this.field?.dispose();dispose(this.world);this.world=new T.Group();this.scene.add(this.world)
   this.contactArrows=[];this.helpers.clear();this.objects.clear();this.shells.clear();this.colliders.clear();this.paths.clear();this.vectors.clear()
@@ -149,10 +186,11 @@ export class Viewport{
   const {eye,look,span,followOffset}=lab.def.camera(lab.p)
   this.followOffset.set(...(followOffset??[0,0,0]))
   this.eye=eye;this.look=look;this.span=span;this.lights(look,span)
-  this.camera.near=Math.max(1e-5,span*.0004);this.camera.far=span*60;this.camera.updateProjectionMatrix()
+  this.camera.near=Math.max(1e-5,span*.0004);this.camera.far=lab.rig.site?Math.max(175,span*60):span*60;this.camera.updateProjectionMatrix()
   this.controls.minDistance=span*.025;this.controls.maxDistance=span*(lab.def.id==='aerial'?20:8)
   this.relight()
   const bank=new CadBank()
+  bank.fixedFinishes=!!lab.p.outfit&&lab.def.id==='ugv'
   for(const v of lab.rig.visuals){
    if(v.style==='ground')continue
    const b=lab.w.get(v.id),g=new T.Group(),shell=new T.Group(),coll=new T.Group()
@@ -162,6 +200,7 @@ export class Viewport{
    const custom=assembly||v.style==='installation'||['gear','pinion','link'].includes(v.style??'')
    if(assembly){
     const cad=new CadView(shell,assembly,bank)
+    cad.cacheRest=!!lab.rig.site&&!lab.rig.grid?.skin&&!lab.rig.grid?.panels
     this.cad.set(v.id,cad)
     for(const entry of cad.entries){
      const m=entry.mesh.material as T.Material
@@ -196,6 +235,9 @@ export class Viewport{
    this.instances=new Instances(this.world,members,anchor,Math.min(25,4*this.span),!!lab.rig.site&&this.renderer.extensions.has('WEBGL_multi_draw'))
    if(this.ocean)this.instances.reflectionY=0
   }
+  if(lab.def.id==='ugv'&&lab.p.outfit&&lab.rig.terrain?.sand){
+   this.tires=new TireDisplay(lab.rig.terrain,lab.p.tread,this.cad)
+  }
   const grid=lab.rig.grid
   this.field=grid?new FieldView(grid,grid.owner?this.shells.get(grid.owner)!:this.world,this.span):undefined
   if(this.field?.grid.skin||this.field?.grid.panels)for(const m of [this.field.paint,this.field.plain,this.field.wire])m.clippingPlanes=[this.sectionPlane]
@@ -212,9 +254,9 @@ export class Viewport{
   const showPack=!!this.field?.grid.overlay&&!!this.field.volume&&(mode.startsWith('field:')||mode.startsWith('glyph:'))
   if(!showPack&&this.volumeFocus)this.inspectVolume(false)
   this.mode=mode
-  if(this.lastFrame&&this.lab.rig.wash&&jetView(mode)!==!!this.jetFocus){
+  if(this.lastFrame&&(this.lab.rig.wash||this.dunes)&&(jetView(mode)||mode==='ruts')!==!!this.jetFocus){
    const body=new T.Vector3(...this.lastFrame.bodies[this.primary].p)
-   if(jetView(mode)){
+   if(jetView(mode)||mode==='ruts'){
     this.jetFocus={target:this.controls.target.clone(),eye:this.camera.position.clone(),body}
     this.orient('top')
    }else if(this.jetFocus){
@@ -263,7 +305,7 @@ export class Viewport{
   if(!this.jetFocus)return p.add(this.followOffset)
   const d=new T.Vector3(-1,0,0).applyQuaternion(new T.Quaternion(...b.q))
   d.y=0;p.y=0
-  return p.addScaledVector(d.normalize(),1.81)
+  return p.addScaledVector(d.normalize(),this.dunes?.94:1.81)
  }
  orient(view:string){
   const target=new T.Vector3(...this.look),eye=new T.Vector3(...this.eye)
@@ -276,7 +318,7 @@ export class Viewport{
    target.copy(this.volumeCenter(this.lastFrame));dist=2.05*Math.max(...this.field.volume.spec.size)
    eye.set(-.26,.9,1).normalize().multiplyScalar(dist).add(target)
   }
-  if(this.jetFocus){dist=9.3;if(view==='home')view='top'}
+  if(this.jetFocus){dist=this.dunes?4:9.3;if(view==='home')view='top'}
   if(view==='pad'&&this.guidance){target.set(0,.86,0);eye.set(5.4,11.68,9.65)}
   if(view==='top')eye.copy(target).add(new T.Vector3(0,dist,.00001))
   if(view==='front')eye.copy(target).add(new T.Vector3(0,.0001,dist))
@@ -319,6 +361,15 @@ export class Viewport{
    for(let t:T.Object3D|null=h.object;t;t=t.parent)if(!t.visible)return false
    return h.object!==this.field?.arrows
   })
+  if(!this.measuring&&this.mode==='grains'&&this.stage.visible&&this.loft){
+   const p=this.loft.probe(this.pointer,this.camera,hit?.distance??Infinity)
+   if(p){this.onGrain?.(p);return}
+  }
+  if(!this.measuring&&this.mode==='ruts'&&!hit&&this.stage.visible&&this.dunes){
+   const h=this.ray.intersectObject(this.dunes.ground,true)[0]
+   if(h)this.onRut?.(this.dunes.probe(h.point))
+   return
+  }
   if(!this.measuring&&jetView(this.mode)&&!hit&&this.stage.visible&&this.ocean?.open){
    const h=this.ray.intersectObject(this.ocean.surface.mesh,false)[0]
    this.onWake?.(h?this.ocean.open.sheet.probe(h.point.x,h.point.z):undefined)
@@ -368,6 +419,7 @@ export class Viewport{
    this.sectionPlane.setFromNormalAndCoplanarPoint(new T.Vector3(0,0,-1).applyQuaternion(new T.Quaternion(...base.q)),new T.Vector3(...base.p))
   }
   for(const [id,s] of this.cad)s.update(this.explode,this.hiddenParts,this.cut,this.lab.rig.motion?.(id,f.extra))
+  this.tires?.update(f,!!this.explode)
   if(this.field?.grid.panels){
    this.field.group.visible=!this.explode
    let visible=0
@@ -500,9 +552,24 @@ export class Viewport{
    const focus=dist>this.span*3?this.controls.target.toArray() as V:this.lastFrame.bodies[this.primary].p
    this.lights(focus,Math.max(this.span,dist*.4),this.daylight,site)
   }
+  if(this.surveyGrid)this.surveyGrid.visible=!site
   if(this.exterior){
    const owner=this.exterior.userData.body
    this.exterior.visible=!!site&&(!owner||this.objects.get(owner)?.visible!==false)
+   this.siteShade?.update(this.renderer,this.exterior,this.daylight.sun,!!site)
+  }
+  if(this.dunes&&this.lastFrame?.tracks&&this.grid){
+   const f=this.lastFrame
+   this.dunes.sky.set(f,id=>{
+    const g=this.objects.get(id),b=f.bodies[id],model=this.cad.get(id)?.model
+    if(!b||!model||!g?.visible||this.explode||this.mode==='collision')return
+    return new T.Vector3(...b.p).sub(new T.Vector3(...model.props.center).applyQuaternion(new T.Quaternion(...b.q)))
+   })
+   this.dunes.update(f.tracks!,this.controls.target.toArray() as V,this.mode==='ruts')
+  }
+  if(this.loft){
+   const inspect=this.mode==='grains',c=this.renderer.domElement
+   this.loft.present(inspect||site?this.lastFrame?.grains:undefined,inspect,this.daylight,c.clientWidth,c.clientHeight)
   }
   this.ocean?.display(site&&(this.camera.position.y>.025||jetView(this.mode))?this.daylight:undefined)
   // Studio haze adapts to the camera's scale, independently of simulated

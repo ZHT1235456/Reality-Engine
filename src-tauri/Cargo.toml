@@ -7,10 +7,10 @@ publish = false
 default-run = "reality-engine"
 
 [build-dependencies]
-tauri-build = { version = "2" }
+tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2" }
+tauri = { version = "2", features = [] }
 rfd = "0.17"
 tempfile = "3"
 

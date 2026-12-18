@@ -30,6 +30,9 @@ export class CrushRail implements Constraint{
   const d=dot(n,r)
   return {n,d,gap:plus(r,n,-d),point:plus(x,n,d)}
  }
+ impactProjection(){
+  return new PairBlock(this.a,this.b,this.b.p,this.b.p).impact(rotate(this.a.q,[-1,0,0]))
+ }
  prepare(h:number,nominalH=h){
   const {d,gap,point,n}=this.position()
   this.d=d;this.n=n;this.h=h

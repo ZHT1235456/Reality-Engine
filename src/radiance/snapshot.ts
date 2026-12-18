@@ -226,6 +226,7 @@ export function snapshot(view:Viewport):Stage{
  })
  if(!placements.length)throw Error('场景没有可见的三角面。')
  const {maps,size}=textureLayers(textures)
+ if(view.loft?.mesh.visible)info.push('离线光路不含扬砂体散射')
  if(view.section)info.push('保持切面开口')
  if(films.some(m=>m.thin))info.push('装配透明罩按薄片近似')
  const offshore=ocean&&bed?{...ocean,...bed}:undefined

@@ -45,6 +45,7 @@ export function primitive(s:Shape,detailed=true):T.BufferGeometry{
 export function dispose(root:T.Object3D){
  const geometries=new Set<T.BufferGeometry>(),mats=new Set<T.Material>(),maps=new Set<T.Texture>()
  root.traverse(o=>{
+  if(o instanceof T.InstancedMesh)o.dispose()
   if(o instanceof T.Mesh||o instanceof T.Line||o instanceof T.Points||o instanceof T.Sprite){
    if(o.geometry&&!(o instanceof T.Sprite))geometries.add(o.geometry)
    const m=Array.isArray(o.material)?o.material:[o.material]

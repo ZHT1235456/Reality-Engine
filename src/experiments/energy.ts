@@ -85,7 +85,7 @@ export const endurance:Experiment={
  id:'endurance',category:thermal.category,stage:8,name:'限功率飞行',description:'Q-470  /  电热耦合 · 电调限流 · 升力反馈',
  hz:240,minHz:240,duration:24,follow:true,commands:flight.commands,camera:p=>({...flight.camera(p),followOffset:[0,-.012,0]}),
  inputs:[packInputs[0],packInputs[3],flightInputs[0],...packInputs.filter(f=>!['initialSOC','bms'].includes(f.key)),...flightInputs.slice(1),param('compensate','地效前馈','',1,0,1,1)],
- channels:[...flight.channels.filter(c=>!packChannels.some(s=>s.key===c.key)),channel('driveGain','电调电流比例','%',2),...packChannels],
+ channels:[...flight.channels.filter(c=>!['gates','passed','margin','targetZ'].includes(c.key)&&!packChannels.some(s=>s.key===c.key)),channel('driveGain','电调电流比例','%',2),...packChannels],
  setup(p){
   const plane=new FlightSystem(p),stack=new ThermalPack(packOptions(p))
   plane.supply=stack

@@ -2,6 +2,18 @@
 
 在 Windows 本地运行的研究型仿真项目。浏览器与 Node 共用 TypeScript 双精度求解器，水槽还提供嵌入式 Rust/WASM SIMD 双精度内核。没有引入现成物理引擎。中文三维实验室、批量 CLI 和复算脚本均在本仓库。
 
+## 桌面版与五个外场
+
+Windows x64 成品位于 [release/Reality Engine.exe](release/Reality%20Engine.exe)。双击全屏启动，右上角「退出」。本机需有 Microsoft Edge WebView2 运行时。演示和计算均可离线。源码仓库忽略 EXE，重建命令为 `npm.cmd run desktop:exe`，需要 Rust MSVC 工具链及 Windows C++ 构建工具。
+
+启动后按空格运行四旋翼穿越，按 Ctrl+K 打开实验库。顶部场景封面来自程序自身的三维视口，切换工况会重置本次记录。
+
+| [低空穿越](http://127.0.0.1:5173/#uav) | [近岸巡航](http://127.0.0.1:5173/#usv) | [沙丘越野](http://127.0.0.1:5173/#ugv) | [管廊巡检](http://127.0.0.1:5173/#quadruped) | [高架作业](http://127.0.0.1:5173/#humanoid) |
+|---|---|---|---|---|
+| ![Q-470](public/field/uav.jpg) | ![M-140](public/field/usv.jpg) | ![R-620](public/field/ugv.jpg) | ![K-12](public/field/quadruped.jpg) | ![H-24](public/field/humanoid.jpg) |
+
+链接供本地开发服务使用。参数、物理边界和操作见[外场手册](FIELD_TRIALS.md)。`npm.cmd test -- field` 只跑外场专项，输出[回归报告](reports/field-trials.md)。[干砂对照](reports/sand/README.md)列出模型误差和未收敛项。五个机型均为自主设计的研究原型，不能用作实际产品的适航、安全或承载认证。
+
 ## 启动
 
 需要 Node.js 24。首次获取代码后在 PowerShell 执行 `npm.cmd ci`，再执行 `npm.cmd run dev`，打开终端打印的本地地址。已装依赖的工作区可双击 [启动实验室.cmd](启动实验室.cmd)。无需网络素材。浏览器需要 WebGL 2。服务器默认只监听本机。

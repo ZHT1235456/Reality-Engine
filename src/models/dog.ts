@@ -1,3 +1,4 @@
+import {patrolPack} from './field-kit.ts'
 import {Assembly,block,plate,tube,axisZ,filletRect} from '../geometry/assembly.ts'
 import {X,Z,Y,expQ,zero,identity,fromTo,type V} from '../math/linear.ts'
 import {addTerrainHead} from './terrain-head.ts'
@@ -6,7 +7,7 @@ import {fittings} from './hardware.ts'
 import {servo,lensPair,footPad,signAxis} from './servo.ts'
 const radii={ankle:.027,hip:.041,knee:.035}
 const names=['左前','右前','左后','右后']
-function core(payload:number,scout:boolean){
+function core(payload:number,scout:boolean,field:boolean){
  const a=new Assembly(),{part,c,bolt,strut,cable}=fittings(a)
  const spine='主承力框架',energy='能源单元',skin='机身包覆',sight='双目测距',compute='控制与通讯'
  for(const g of [spine,energy,skin,sight,compute])a.group(g)
@@ -37,6 +38,7 @@ function core(payload:number,scout:boolean){
  part(skin,'尾罩',block(.053,.102,.146,.021),[-.183,.004,0],c.graphite,'pom','matte',.119,identity(),'cover')
  part(skin,'鼻罩',block(.071,.119,.149,.027),[.178,.008,0],c.frost,'pom','paint',.143,identity(),'cover')
  for(const side of [-1,1])strut(spine,'底部缓冲 '+side,[-.169,-.061,.055*side],[.169,-.061,.055*side],.007,0,c.rubber,'rubber')
+ if(field)patrolPack(a,!!payload)
  if(scout)addTerrainHead(a,false)
  else lensPair(a,sight,.218,.008,.123)
  if(payload>0){
@@ -78,12 +80,13 @@ function shank(label:string,side:number,length:number){
  footPad(a,label,[0,-length,0],radii.ankle)
  return a.build()
 }
-export function buildDog(payload=0,shaftScale=1,scout=false){
+export function buildDog(payload=0,shaftScale=1,scout=false,field=false){
  const b=new RobotBuilder(),height=.384,r=radii.ankle
- const root=b.link('躯干',-1,zero(),zero(),core(payload,scout))
+ const root=b.link('躯干',-1,zero(),zero(),core(payload,scout,field))
  for(const x of [-.158,0,.158])b.pad(root,[x,0,0],.067,0)
  b.pad(root,[.209,.003,0],.034,0)
  if(scout){b.pad(root,[.229,.011,0],.035,0);b.pad(root,[.214,.095,0],.031,0)}
+ if(field&&!payload)b.pad(root,[.06,.084,0],.034,0)
  if(payload)b.pad(root,[.035,.093,0],.053,0)
  for(let i=0;i<4;i++){
   const name=names[i],side=i%2?1:-1,front=i<2?1:-1,chain=i+1

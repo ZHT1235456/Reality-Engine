@@ -50,4 +50,22 @@ export class PairBlock{
   const {j,m}=this.impulse(zero(),n)
   return {j,m,effective:dot(n,m)}
  }
+ /** Project a change of twist while preserving a free sliding mode
+  * and, optionally, a free spin. The Schur complement removes exactly
+  * those two impulse components. Initial rates, including a commanded
+  * steering velocity, survive a zero-duration impact. */
+ impact(slide:V,spin?:V){
+  const {a,b,xa,xb}=this
+  const v0=sub(b.velocityAt(xb),a.velocityAt(xa)),w0=sub(b.w,a.w)
+  const u=this.impulse(slide,zero()),t=spin?this.impulse(zero(),spin):undefined
+  const A=dot(slide,u.j),B=t?dot(slide,t.j):0,C=t?dot(spin!,t.m):1
+  const det=A*C-B*B
+  if(!(det>0))throw Error('冲量投影退化')
+  return {solve:()=>{
+   const d=this.needed(v0,w0),x=-dot(slide,d.j),y=spin?-dot(spin,d.m):0
+   const r=(C*x-B*y)/det,s=(A*y-B*x)/det
+   const j=plus(d.j,u.j,r),m=plus(d.m,u.m,r)
+   this.apply(t?plus(j,t.j,s):j,t?plus(m,t.m,s):m)
+  }}
+ }
 }

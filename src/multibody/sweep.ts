@@ -56,3 +56,35 @@ export function pairSweep(groups:Equation[],contacts:Equation[],iterations:numbe
  }
  return true
 }
+
+/** Interleave eligible blocks with custom mechanisms. This is opt-in:
+ * custom solvers must not keep borrowed references to the three velocity
+ * vectors across iterations or swap in shared arrays during solve(). */
+export function mixedSweep(groups:Equation[],contacts:Equation[],iterations:number){
+ const touched=new Set<Body>(),blocks:(Row[]|Equation)[]=[]
+ let batch:Row[]|undefined
+ for(const group of groups){
+  if(group instanceof Joint&&group.solve===Joint.prototype.solve&&group.rows.every(r=>r.J.length===2)){
+   if(!batch)blocks.push(batch=[])
+   for(const row of group.rows){
+    batch.push(row)
+    touched.add(row.J[0].body);touched.add(row.J[1].body)
+   }
+  }else{
+   blocks.push(group);batch=undefined
+  }
+ }
+ if(!touched.size)return false
+ for(const b of touched)if(b.invMass){
+  b.v=copy(b.v);b.L=copy(b.L);b.w=copy(b.w)
+ }
+ for(let k=0;k<iterations;k++){
+  for(let i=0;i<blocks.length;i++){
+   const block=blocks[i]
+   if(Array.isArray(block))relax(block)
+   else block.solve()
+  }
+  for(let i=0;i<contacts.length;i++)contacts[i].solve()
+ }
+ return true
+}

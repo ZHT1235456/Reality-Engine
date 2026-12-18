@@ -44,3 +44,7 @@
 ## 光路用材料
 
 多界面光路假定 [SCHOTT BOROFLOAT 33](https://www.schott.com/en-us/products/borofloat/technical-details) 光学板，589.3 nm 下 n = 1.47133。普通和钢化浮法玻璃的力学表独立保留，不混用强度数据。水的折射率按 [IAPWS R9-97](https://iapws.org/technical-guidance/release/Rindex) 计算，米槽取名义 20 °C、998.2 kg/m³，毛细槽采用该帧计算条件。纯水吸收取 [Lohrenz 等，表 3](https://seabass.gsfc.nasa.gov/archive/USM/lohrenz/documents/Cruise_report_Pelican_AprMay2006.pdf#page=10) 的 650、550、450 nm 三点，依次为 0.340、0.0565、0.00922 m⁻¹。板厚、表面光洁度和空气折射率 1 为设计近似。尚未测量具体槽体。
+
+## 干砂与离床示踪
+
+干砂压密、抗剪和轮宽换算见[单轮协议](data/sand/README.md)。外场床层参数为文献先验。颗粒相采用矿物密度 2,650 kg/m³ 的常用量级，参考 [Verruijt，第 3 章](https://www-mdp.eng.cam.ac.uk/web/library/enginfo/textbooks_dvd_only/soilmechs/SoilMechBook.pdf#page=21)。孔隙率 0.40、粒径 90 / 190 / 410 μm、质量份额 12 / 53 / 35% 和首次释放效率都是敏感性输入。缺少现场取样、筛分、含水量与车轮扬砂实测。

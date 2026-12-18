@@ -24,7 +24,8 @@ export function barrier(size:V,at:V,tag:string,q:Q=identity()){
 }
 export function install(world:World,visuals:Visual[],id:string,label:string,parts:Collider[],friction=.42){
  if(!parts.length)return
- world.add({id,mass:0,colliders:parts,surface:{friction,staticFriction:1.15*friction,restitution:.06}})
+ const fixture=world.add({id,mass:0,colliders:parts,surface:{friction,staticFriction:1.15*friction,restitution:.06}})
+ world.broad.registerFixture(fixture)
  visuals.push({id,label,color:0x738595,style:'installation'})
 }
 export function harbourObstacles(depth:number){

@@ -152,7 +152,7 @@ export class Trail{
 function fieldTest(human:boolean):Experiment{
  const base=human?humanoid:quadruped
  const initial:Values={target:human?.34:.46,rise:human?30:0,bump:human?0:38,noise:.35,delay:2,firstStep:.61}
- const inputs=base.inputs.filter(f=>f.key!=='wind').map(f=>({...f,initial:initial[f.key]??f.initial}))
+ const inputs=base.inputs.filter(f=>!['wind','site','deck'].includes(f.key)).map(f=>({...f,initial:initial[f.key]??f.initial}))
  const primary=human?'rise':'bump'
  const p=(key:string)=>inputs.find(f=>f.key===key)!
  return {...base,id:human?'stair':'trail',name:human?'台阶感知':'落足感知',stage:8,

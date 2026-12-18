@@ -1,3 +1,4 @@
+import {SandChanges} from '../environment/sand.ts'
 import {getExperiment} from './catalog.ts'
 import {Lab,type Recipe,type Frame,type AppliedImpulse} from './lab.ts'
 
@@ -10,6 +11,7 @@ export type Response={epoch:number;frames:Frame[];ms:number;error?:string;recipe
 export class SimulationStream{
  private lab?:Lab
  private epoch=0
+ private sand=new SandChanges()
  private fieldTime?:number
  execute(r:Request){
   const result:Response={epoch:r.epoch,frames:[],ms:0,init:r.op==='init'}
@@ -18,7 +20,7 @@ export class SimulationStream{
   if(r.op!=='init'&&r.epoch!==this.epoch)return
   try{
    if(r.op==='init'){
-    this.epoch=r.epoch;this.fieldTime=undefined
+    this.epoch=r.epoch;this.fieldTime=undefined;this.sand.clear()
     this.lab=undefined
     this.lab=Lab.restore(getExperiment(r.recipe.scene,r.recipe.project),r.recipe,f=>result.frames.push(f))
    }else{
@@ -52,8 +54,11 @@ export class SimulationStream{
    transfer.push(...[a.x,...Object.values(a.scalars),...Object.values(a.vectors??{})].map(x=>x.buffer as ArrayBuffer))
   }
   for(const frame of result.frames){
+   if(frame.grains)transfer.push(frame.grains.buffer as ArrayBuffer)
    if(frame.wave)transfer.push(frame.wave.buffer as ArrayBuffer)
    if(frame.wash)transfer.push(frame.wash.buffer as ArrayBuffer)
+   // Tile arrays are shared by future snapshots, never detach their buffers.
+   if(frame.tracks)frame.tracks=this.sand.delta(frame.tracks)
    if(frame.depth)transfer.push(frame.depth.buffer as ArrayBuffer)
   }
   return {result,transfer}

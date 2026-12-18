@@ -7,6 +7,8 @@ import {join} from 'node:path'
 import {catalog,getExperiment} from '../src/experiments/catalog.ts'
 import {fieldTrials,entryParameters} from '../src/experiments/trials.ts'
 import {Lab,type Action,type Values,type Frame,type Recipe} from '../src/experiments/lab.ts'
+import {particleVtk} from '../src/vehicle/saltation-io.ts'
+import {sandVtk} from '../src/environment/sand-io.ts'
 import {washVtk} from '../src/hydro/wash.ts'
 import {type ContactFrame,contactRows,csv,bodyRows,jsonParts,vtk} from '../src/experiments/io.ts'
 
@@ -92,6 +94,8 @@ for(let i=0;i<jobs.length;i++)for(let j=0;j<n;j++){
   save('-calibration.json',JSON.stringify(sensors.config,null,2)+'\n')
  }
  const end=frames.at(-1)!
+ if(end.grains?.length)saveParts(base+'-grains.vtk',particleVtk(end.grains,end.time))
+ if(end.tracks)saveParts(base+'-ruts.vtk',sandVtk(l.rig.terrain!,end.tracks,end.time))
  if(end.wash)saveParts(base+'-wash.vtk',washVtk(end.wash,end.bodies.ship.p,l.rig.ocean!.spec,end.time))
  saveParts(base+'.csv',csv(frames));saveParts(base+'-bodies.csv',bodyRows(frames));saveParts(base+'.vtk',vtk(frames.at(-1)!,l.rig.grid))
  if(contacts.length)saveParts(base+'-contacts.csv',contactRows(contacts))

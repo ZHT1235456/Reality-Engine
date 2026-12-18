@@ -8,7 +8,7 @@ export type RunConfig={
  device:ReturnType<typeof gpuIdentity>;durationMs:number;start:number;scope:string
  desktop:boolean;bundle:string;theme?:string;tracking:boolean;grid:boolean;trace:boolean
  annotations:boolean;eye:number[];look:number[];params:Recipe['values'];actions:Recipe['actions']
- imported:boolean;instances?:boolean;compute?:string;multiDraw?:boolean;waveGrid?:string
+ imported:boolean;instances?:boolean;compute?:string;multiDraw?:boolean;waveGrid?:string;displaySize?:string
 }
 export type RunRecord={
  version:1

@@ -55,6 +55,26 @@ export const conditions:Record<string,Condition[]>={
 }
 // Append for backwards compatibility with numbered laboratory conditions.
 for(const [id,trial] of Object.entries(fieldTrials))conditions[id].push(['外场 · '+trial.label,trial.values])
+conditions.uav.push(
+ ['外场 · 侧风横移',{...fieldTrials.uav.values,crosswind:4,cruise:2.1}],
+ ['外场 · 航门碰撞',{...fieldTrials.uav.values,trim:.94}],
+ ['外场 · 定点悬停',{...fieldTrials.uav.values,cruise:0}]
+)
+conditions.quadruped.push(
+ ['外场 · 越过电缆坡',{...fieldTrials.quadruped.values,stones:0,bump:32,width:.3,at:1.55}],
+ ['外场 · 低附着巡检',{...fieldTrials.quadruped.values,grip:.16,mu:.46,target:.36}]
+)
+conditions.humanoid.push(
+ ['外场 · 狭窄检修道',{...fieldTrials.humanoid.values,deck:.48,wind:6}],
+ ['外场 · 负载作业',{...fieldTrials.humanoid.values,payload:2,target:.21}]
+)
+conditions.ugv.push(
+ ['外场 · 无扬砂对照',{...fieldTrials.ugv.values,dust:0}],
+ ['外场 · 砂坡爬升',{...fieldTrials.ugv.values,grade:14,target:3.7,initial:2.1}],
+ ['外场 · 侧风扬砂 · 试验',{...fieldTrials.ugv.values,dust:5,wind:-2.6}],
+ ['外场 · 标杆碰撞',{...fieldTrials.ugv.values,target:2.3,steer:18,course:0}],
+ ['外场 · 胎齿压痕 · 精细',{...fieldTrials.ugv.values,target:1.5,initial:1.5,dust:0,tread:1,rutGrid:2,rate:1920,roughness:0}]
+)
 conditions.usv.push(
  ['外场 · 导标碰撞',{...fieldTrials.usv.values,yaw:-70,course:-70,initial:1.7,target:1.65}],
  ['外场 · 岸壁斜碰',{...fieldTrials.usv.values,yaw:58,course:58,initial:1.95,target:1.9}]

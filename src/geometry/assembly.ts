@@ -17,7 +17,7 @@ export type Stock=
  |{kind:'blade';sections:[number,number,number][];hand:number;thickness:number}
 export type Finish='matte'|'metal'|'brushed'|'carbon'|'rubber'|'glass'|'led'|'paint'
 export type Marking={
- design:'identity'|'plate'|'hazard'|'scale'|'grid'|'solar'|'brand'|'warning'|'traction'|'checker'
+ design:'identity'|'plate'|'hazard'|'scale'|'grid'|'solar'|'brand'|'warning'|'traction'|'checker'|'sidewall'
  width:number;height:number
  title?:string;subtitle?:string;signal?:number;ink?:number;base?:number
 }

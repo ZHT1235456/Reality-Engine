@@ -1,3 +1,7 @@
+import {groundTrial} from './trials.ts'
+import {ApronGuidance} from '../control/apron.ts'
+import {apronColliders} from '../environment/apron.ts'
+import {install,pillar} from '../environment/installations.ts'
 import {World} from '../dynamics/world.ts'
 import type {Body} from '../dynamics/body.ts'
 import {Battery,Rotor,type PropulsionBus} from '../dynamics/power.ts'
@@ -16,6 +20,7 @@ export class FlightSystem{
  supply?:PropulsionBus
  battery=new Battery();rotors:Rotor[];nav?:Navigation;params:Values
  navigation?:()=>Navigation|undefined
+ apron?:ApronGuidance
  windVelocity?:V
  mount?:(i:number)=>{body:Body;point:V;axis:V}
  running:boolean;cutoff=false;nextControl=0;controlTime=0
@@ -27,10 +32,17 @@ export class FlightSystem{
   this.params=p
   this.world=new World({gravity:[0,-p.g,0],iterations:24,slop:2e-5})
   floor(this.world,.6)
-  this.design=buildQuad(p.radius??.235,(p.shift??0)*.001,p.payload??0,!!p.mapping)
+  this.design=buildQuad(p.radius??.235,(p.shift??0)*.001,p.payload??0,!!p.mapping,!!p.site)
   const {model,rotors}=this.design
+  if(p.site){
+   this.apron=new ApronGuidance()
+   for(const [i,rotor] of rotors.entries()){
+    const [x,y,z]=sub(rotor.pivot,model.props.center)
+    model.colliders.push(pillar(x,z,y-.008,y+.008,.127/Math.cos(Math.PI/20),'旋翼扫掠包络 '+(i+1),20))
+   }
+  }
   const q=expQ([0,0,1],(p.tilt??0)*Math.PI/180)
-  const y=mode==='takeoff'?-footY:mode==='drop'?(p.height??1)-Math.min(...this.design.feet.map(f=>rotate(q,f.p)[1]-.009)):(p.initial??.6)-model.props.center[1]
+  const y=mode==='takeoff'?-footY:mode==='drop'?(p.height??1)-Math.min(...this.design.feet.map(f=>rotate(q,f.p)[1]-.009)):(p.initial??(p.site?1.13:.6))-model.props.center[1]
   const b=this.primary=this.world.add({...bodyFromAssembly(model,'quad',[0,y,0],q),surface:{restitution:.07,staticFriction:.78,friction:.59}})
   this.baseGoal=[b.p[0],p.altitude??.6,b.p[2]]
   this.avionics=new Avionics(271828,p.noise??0)
@@ -58,7 +70,7 @@ export class FlightSystem{
  step(h:number){
   const b=this.primary,w=this.world,p=this.params,t=w.time
   this.nav=this.navigation?this.navigation():this.avionics.sense(t,b,w.options.gravity)
-  this.flight.setpoint=[this.baseGoal[0]+(p.goalX??0),p.altitude??this.baseGoal[1],this.baseGoal[2]]
+  this.flight.setpoint=this.apron&&this.nav?this.apron.target(this.nav,t,p.cruise,p.altitude,p.trim,p.goalX):[this.baseGoal[0]+(p.goalX??0),p.altitude??this.baseGoal[1],this.baseGoal[2]]
   if(t+1e-10>=this.nextControl){
    if(this.running&&!this.cutoff)this.flight.update(t,t-this.controlTime,this.nav,p.g,p.rho)
    this.controlTime=t;this.nextControl=t+1/120
@@ -103,6 +115,7 @@ export class FlightSystem{
  after(){
   this.impulse=this.world.events.reduce((s,e)=>s+(e.impact?e.jn:0),0)
   if(this.impulse>0)this.lastImpulse=this.impulse
+  this.apron?.observe(this.primary,this.design,this.impulse>0)
  }
  values():Values{
   const b=this.primary,up=rotate(b.q,Y),battery=this.supply??this.battery
@@ -110,6 +123,11 @@ export class FlightSystem{
    error:norm(sub(b.p,this.flight.setpoint)),wind:this.wind,altError:b.p[1]-this.flight.setpoint[1],
    navError:this.nav?norm(sub(this.nav.p,b.p)):0,measuredHeight:this.nav?.p[1]??0,
    support:Math.min(...this.design.feet.map(f=>b.world(sub(f.p,this.design.model.props.center))[1]-.009))}
+  if(!this.apron)Object.assign(data,{gates:0,passed:0,margin:0,targetZ:this.flight.setpoint[2]})
+  if(this.apron){
+   const a=this.apron
+   Object.assign(data,{gates:a.cleared,passed:a.crossed,margin:Number.isFinite(a.min)?a.min:0,measuringGap:Number.isFinite(a.min)?1:0,targetZ:this.flight.setpoint[2],trimError:a.offset})
+  }
   if(this.nav){
    for(const [name,val] of Object.entries(this.nav)){
     if(Array.isArray(val))val.forEach((v,i)=>data['nav_'+name+i]=v)
@@ -142,10 +160,15 @@ export class FlightSystem{
   return out
  }
  rig():Rig{
-  return {world:this.world,primary:this.primary,shafts:this.design.rotors.map((r,i)=>({hand:r.hand,rpm:'rpm'+i,angle:'angle'+i})),assemblies:{quad:this.design.model},visuals:[
+  const rig:Rig={world:this.world,primary:this.primary,shafts:this.design.rotors.map((r,i)=>({hand:r.hand,rpm:'rpm'+i,angle:'angle'+i})),assemblies:{quad:this.design.model},visuals:[
    {id:'floor',label:'基准地面',color:0,style:'ground'},
    {id:'quad',label:'Q-470 四旋翼',color:0x565656,style:'quad'}],
    before:h=>this.step(h),after:()=>this.after(),read:()=>this.values(),extra:()=>this.extra(),motion:this.motion,command:(id,arg)=>this.command(id,arg)}
+  if(this.apron){
+   rig.site='apron'
+   install(this.world,rig.visuals,'gates','航门与机库',apronColliders())
+  }
+  return rig
  }
 }
 export const air=param('rho','空气密度','kg/m³',1.225,.8,1.5,.005,true)
@@ -161,13 +184,17 @@ for(let i=0;i<4;i++)flightChannels.push(channel('rpm'+i,'电机 '+(i+1),'rpm',0)
 const category='四旋翼飞行'
 export const flight:Experiment={
  id:'uav',name:'四旋翼悬停',stage:3,category,description:'Q-470  /  4S · 10 × 4.7 SF · 姿态闭环',duration:14,hz:480,
- inputs:flightInputs,channels:flightChannels,
- camera:()=>({eye:[.82,1.22,.267],look:[0,.588,0],span:1.04}),
+ follow:true,
+ inputs:[groundTrial('低空航门'),...[
+   param('cruise','巡航速度 · 0 保持','m/s',2.3,0,4,.05,true),
+   param('trim','侧向偏置','m',0,-1.5,1.5,.01,true),param('crosswind','横风 Z','m/s',0,-10,10,.1,true)
+  ].map(f=>({...f,active:(p:Values)=>!!p.site})),...flightInputs],channels:[...flightChannels,channel('gates','无碰通过','道',0),channel('passed','已越过','道',0),channel('margin','最小桨盘净距','m',3),channel('targetZ','横向目标','m',2)],
+ camera:p=>p.site?{eye:[-1.135,1.294,-.104],look:[.078,1.194,0],span:1.26,followOffset:[.078,.064,0]}:({eye:[.82,1.22,.267],look:[0,.588,0],span:1.04}),
  commands:[{id:'gust',name:'阵风 6 m/s',arg:6},{id:'impulse',name:'横向冲量',arg:.24},{id:'fail',name:'1 号电机断电',arg:0},{id:'restore',name:'恢复供电',arg:1}],
  setup:p=>new FlightSystem(p).rig()
 }
 export const takeoff:Experiment={
- ...flight,id:'takeoff',name:'起飞与着陆',description:'地面静止起动 · 调整目标高度 · 接触自动收油',
+ ...flight,follow:false,channels:flightChannels,id:'takeoff',name:'起飞与着陆',description:'地面静止起动 · 调整目标高度 · 接触自动收油',
  camera:()=>({eye:[1.34,1.06,.55],look:[0,.36,0],span:1.5}),
  inputs:flightInputs.filter(f=>f.key!=='tilt'),
  commands:[{id:'land',name:'降落',arg:1},{id:'takeoff',name:'再起飞',arg:1},{id:'stop',name:'切断动力',arg:1}],

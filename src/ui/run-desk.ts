@@ -3,6 +3,7 @@ import {FrameRun,frameCSV,type Sections} from '../diagnostics/frames.ts'
 import {checkImages} from '../view/image-audit.ts'
 import {gpuIdentity,resourceAudit} from '../view/resources-audit.ts'
 import type {Viewport} from '../view/viewport.ts'
+import {displaySizes,type DisplaySize} from '../view/resolution.ts'
 import type {Recipe} from '../experiments/lab.ts'
 import {btn,icon,el} from './layout.ts'
 import {mountReport,type RunConfig,type RunRecord} from './run-report.ts'
@@ -50,6 +51,7 @@ export class RunDesk{
   </div>
   <div class="fr-settings">
    <span id="frScene"></span>
+   <label title="画布按比例适配所选范围。只改变实时画面，物理步长与传感器保持不变。"><select id="frCanvas" aria-label="渲染分辨率">${Object.entries(displaySizes).map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('')}</select>${icon('ChevronDown',14)}</label>
    <label><select id="frLength" aria-label="测量时长">${[1,2,4,8,15].map(i=>'<option value="'+i+'">'+i+' 秒</option>').join('')}</select>${icon('ChevronDown',14)}</label>
    ${btn('frStart','Play','开始性能测量','开始测量','accent')}
   </div>
@@ -79,6 +81,12 @@ export class RunDesk{
    if(v.ocean)v.ocean.grid.native=(e.target as HTMLInputElement).checked
   }
   el<HTMLSelectElement>('frLength').onchange=e=>this.seconds=Number((e.target as HTMLSelectElement).value)
+  el<HTMLSelectElement>('frCanvas').onchange=e=>{
+   v.displaySize=(e.target as HTMLSelectElement).value as DisplaySize
+   v.resize()
+   this.canvasInfo()
+   el('frCheckInfo').hidden=true
+  }
   el('frMenu').onclick=el('runDialog').onclick=()=>{
    if(this.job){this.h.pause();return}
    if(this.h.running())this.h.pause()
@@ -89,11 +97,16 @@ export class RunDesk{
   window.addEventListener('resize',()=>{if(this.job)this.cancel('窗口尺寸改变')})
   v.renderer.domElement.addEventListener('webglcontextlost',()=>this.cancel('图形上下文中断'))
  }
+ private canvasInfo(){
+  const v=this.v,c=v.renderer.domElement
+  el('frScene').textContent=v.lab.def.name+' · '+c.width+' × '+c.height
+  el<HTMLSelectElement>('frCanvas').value=v.displaySize
+ }
  private show(){
-  const ui=this.panel,s=this.h.archive(),result=this.report
+  const ui=this.panel,result=this.report
   const note=el('frNote')
   el<HTMLSelectElement>('frLength').value=String(this.seconds)
-  el('frScene').textContent=this.v.lab.def.name+' · '+s.hz+' Hz'
+  this.canvasInfo()
   const enabled=this.v.instances?.active.length&&this.v.canExpose&&!this.v.explode&&!this.v.cut&&!this.v.section
   el('frGroupRow').hidden=el('frCheck').hidden=!enabled
   el('frCheckInfo').hidden=true
@@ -122,7 +135,7 @@ export class RunDesk{
   const config:RunConfig={
    name:v.lab.def.name,scene:r.scene,hz:r.hz,start:r.tick,view:v.mode,time:new Date().toISOString(),
    speed:h.speed(),params:r.values,actions:r.actions,device:gpuIdentity(v),durationMs:this.seconds*1000,
-   scope:el('workspace').dataset.space??'',tracking:v.follow,trace:v.traces,grid:v.grid,
+   scope:el('workspace').dataset.space??'',tracking:v.follow,trace:v.traces,grid:v.grid,displaySize:v.displaySize,
    theme:document.documentElement.dataset.theme,desktop,bundle:import.meta.env.PROD?'release':'development',
    multiDraw:!!v.instances?.multi&&v.useInstances,waveGrid:v.ocean?.grid.swell&&v.ocean.grid.native?'SIMD':v.ocean?'TS':undefined,
    compute:v.lab.rig.compute??'CPU',instances:!el('frGroupRow').hidden&&v.useInstances,annotations:v.annotations,eye:v.camera.position.toArray(),look:v.controls.target.toArray(),imported:!!r.project

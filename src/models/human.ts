@@ -1,3 +1,4 @@
+import {rescueHarness,rescueHelmet} from './field-kit.ts'
 import {Assembly,block,tube,plate,lathe,ball,filletRect,axisZ} from '../geometry/assembly.ts'
 import {X,Y,Z,zero,identity,add,fromTo,expQ,type V} from '../math/linear.ts'
 import {addTerrainHead} from './terrain-head.ts'
@@ -19,7 +20,7 @@ function drive(label:string,axis:V,r:number,L:number,mass:number,offset=zero()){
  servo(a,label,axis,r,L,mass,offset)
  return a.build()
 }
-function torso(){
+function torso(field:boolean){
  const label='主脊架',shell='胸甲',pack='供电与控制'
  const a=new Assembly().group(label).group(shell).group(pack),{part,c,bolt,cable,strut}=fittings(a)
  servo(a,label,Z,.055,.09,1.19)
@@ -38,17 +39,19 @@ function torso(){
    bolt(label,'锁定销 '+side+' '+j,[(j%2-.5)*.042,j<2?.087:.229,side*.136],.005,axisZ)
   }
  }
+ if(field)rescueHarness(a)
  part(shell,'石墨色中脊',block(.005,.061,.013,.002),[.096,.203,0],c.dark,'pom','paint',.003,identity(),'cover')
  part(shell,'灯带 1 心跳',block(.006,.017,.017,.003),[.097,.257,0],0xa1ffef,'glass','led',.004,identity(),'sensor')
  return a.build()
 }
-function head(scout:boolean){
+function head(scout:boolean,field:boolean){
  const label='云台',shell='头盔',vision='立体视觉'
  const a=new Assembly().group(label).group(shell).group(vision),{part,c}=fittings(a)
  servo(a,label,Z,.038,.08,.356)
  const profile:[number,number][]=[[.067,-.016],[.075,-.016],[.091,.012],[.091,.066],[.084,.092],[.063,.114],[.031,.123],[0,.125],[0,.119],[.032,.118],[.06,.109],[.079,.089],[.085,.064],[.085,.013]]
  part(shell,'头部整流罩',lathe(profile),[-.004,.046,0],c.frost,'pom','paint',.314,identity(),'cover')
  part(shell,'雷达视窗',block(.063,.087,.163,.031),[.058,.078,0],c.dark,'pom','matte',.106,identity(),'cover')
+ if(field)rescueHelmet(a)
  if(scout)addTerrainHead(a,true)
  else lensPair(a,vision,.077,.077,.119)
  for(const s of [-1,1]){
@@ -102,7 +105,7 @@ function shoe(label:string){
  }
  return a.build()
 }
-export function buildHuman(payload=0,shaftScale=1,scout=false){
+export function buildHuman(payload=0,shaftScale=1,scout=false,field=false){
  const b=new RobotBuilder(),height=.748,a=.347,d=.355
  const root=b.link('骨盆',-1,zero(),zero(),pelvis())
  for(const side of [-1,1])b.pad(root,[0,.046,side*.072],.071,0,undefined,92000,380)
@@ -123,7 +126,7 @@ export function buildHuman(payload=0,shaftScale=1,scout=false){
   b.legs.push({name:name+'足',side,hip,width:0,a,b:d,bend:-1,yaw,roll,pitch,knee,ankle,ankleRoll:end,end,sole:[0,-.09,0],stance:[0,-height,hip[2]],pads})
  }
  const waist=b.link('腰回旋',root,Y,[0,.114,0],drive('腰回旋',Y,.063,.039,1.1),-.8,.8,true)
- const chest=b.torso=b.link('腰俯仰',waist,Z,[0,.056,0],torso(),-.71,.58,true)
+ const chest=b.torso=b.link('腰俯仰',waist,Z,[0,.056,0],torso(field),-.71,.58,true)
  b.joints[waist-1].group=b.joints[chest-1].group='waist'
  for(const y of [.106,.232])for(const s of [-1,1])b.pad(chest,[0,y,s*.058],.091,0,undefined,110000,430)
  for(let i=0;i<2;i++){
@@ -138,8 +141,9 @@ export function buildHuman(payload=0,shaftScale=1,scout=false){
   b.pad(wrist,[0,-.052,0],.041,chain);b.pad(wrist,[.018,-.1,.015],payload?.063:.029,chain)
  }
  const neck=b.link('颈回旋',chest,Y,[0,.344,0],drive('颈回旋',Y,.043,.07,.398),-1.45,1.45)
- const skull=b.link('头俯仰',neck,Z,[0,.043,0],head(scout),-.63,.55)
+ const skull=b.link('头俯仰',neck,Z,[0,.043,0],head(scout,field),-.63,.55)
  b.joints[neck-1].group=b.joints[skull-1].group='distal'
+ if(field)b.pad(chest,[-.1,.172,0],.055,0)
  if(scout){b.pad(skull,[.108,.064,0],.039,0);b.pad(skull,[.078,.147,0],.037,0)}
  b.pad(skull,[0,.082,0],.094,0)
  return b.build('human',height,.088,.206)

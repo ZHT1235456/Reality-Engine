@@ -1,3 +1,4 @@
+import {fieldTrials} from '../experiments/trials.ts'
 import {btn,el,icon,sceneIcons,type Icon} from './layout.ts'
 import {catalog} from '../experiments/catalog.ts'
 import type {Experiment} from '../experiments/lab.ts'
@@ -49,11 +50,25 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
  el('expandParams').onclick=()=>{expanded=!expanded;extend()}
  const renderLibrary=()=>{
   const query=find.value.trim().toLowerCase().split(/\s+/)
-  const hits=catalog.filter(d=>query.every(k=>(d.name+' '+d.id+' '+d.description+' '+d.category).toLowerCase().includes(k)))
+  const hits=catalog.filter(d=>{
+   const t=fieldTrials[d.id],extra=t?'外场 '+t.label+' '+t.title+' '+t.description+(d.id==='quadruped'?' 机器狗':''):''
+   return query.every(k=>(d.name+' '+d.id+' '+d.description+' '+d.category+' '+extra).toLowerCase().includes(k))
+  })
+  const featured=['uav','usv','ugv','quadruped','humanoid'].filter(id=>hits.some(d=>d.id===id))
+  const board=featured.length?'<div class="fieldTitle">外场实验</div><div class="fieldStrip">'+featured.map(id=>{
+   const t=fieldTrials[id]
+   return '<button type="button" id="field-'+id+'" aria-label="进入'+t.label+' · '+t.title+'"><img src="/field/'+id+'.jpg" alt=""><span>'+t.label+'</span><small>'+t.title+'</small></button>'
+  }).join('')+'</div>':''
   const groups=[...new Set(hits.map(d=>d.category))]
   el('nexp').textContent=String(hits.length)
-  el('library').innerHTML=groups.map(name=>'<div class="category">'+name+'</div><div class="sceneList">'+hits.filter(d=>d.category===name).map(d=>
+  el('library').innerHTML=board+groups.map(name=>'<div class="category">'+name+'</div><div class="sceneList">'+hits.filter(d=>d.category===name).map(d=>
    btn('scene-'+d.id,sceneIcons[d.id]??'Box',d.name,d.name+'<small>'+d.hz+' Hz</small>',d===active?'chosen':'')).join('')+'</div>').join('')||'<p>没有匹配的实验</p>'
+  el('library').scrollTop=0
+  for(const id of featured)el('field-'+id).onclick=()=>{
+   library.close()
+   if(space!=='sim')change('sim')
+   switchTo(id)
+  }
   for(const d of hits)el('scene-'+d.id).onclick=()=>{
    library.close()
    if(active!==d)switchTo(d.id)
@@ -62,7 +77,7 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
  const showLibrary=()=>{
   if(library.open){library.close();return}
   find.value='';renderLibrary();library.showModal();find.focus()
-  el('scene-'+active.id)?.scrollIntoView({block:'nearest'})
+  el('library').scrollTop=0
  }
  find.oninput=renderLibrary
  library.onkeydown=e=>{

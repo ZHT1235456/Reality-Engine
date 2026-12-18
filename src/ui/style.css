@@ -279,7 +279,17 @@ dialog::backdrop{background:#07070777;backdrop-filter:blur(10px)}
 #content p+p{margin-top:10px}
 #content dt{color:var(--ink)}#content dd{margin:0}
 .modalButtons{gap:9px;margin-top:16px}.modalButtons button{background:var(--tile)}
-#browser{width:min(810px,91vw);max-height:78dvh}
+#browser{width:min(930px,94vw);max-height:84dvh}
+.fieldTitle{color:var(--ink);font-size:12px;letter-spacing:1.4px;margin:10px 0 9px 4px;font-weight:700}
+.fieldStrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:2px}
+.fieldStrip button{min-width:0;border-radius:15px;display:flex;flex-direction:column;align-items:flex-start;color:var(--ink);gap:2px;padding:0 0 10px;overflow:hidden;background:var(--tile);border:1px solid var(--rim);transition:background .2s,border-color .2s}
+.fieldStrip img{width:100%;aspect-ratio:1.36;object-fit:cover;object-position:50% 53%;margin-bottom:7px;transition:filter .22s}
+.fieldStrip button:hover,.fieldStrip button:focus-visible{background:color-mix(in srgb,var(--button) 14%,var(--tile));border-color:var(--button)}
+.fieldStrip button:hover img{filter:brightness(1.12)}
+.fieldStrip span,.fieldStrip small{display:block;margin:0 11px;text-align:left;line-height:1.6}
+.fieldStrip span{font-size:14px;font-weight:700;letter-spacing:.5px}
+.fieldStrip small{font-size:11px;color:var(--muted)}
+@media(max-width:730px){.fieldStrip{grid-template-columns:repeat(5,136px);overflow-x:auto;scrollbar-width:thin}.fieldStrip img{aspect-ratio:1.68}}
 .find{border:1px solid var(--rim);border-radius:14px;margin:2px 24px 9px;gap:11px;padding:0 14px;background:var(--tile);color:var(--muted)}
 .find input{flex:1;outline:none;background:none;border:0;height:45px;min-width:0;color:var(--ink);user-select:text}
 .find input::placeholder{color:var(--muted);font-size:13px}

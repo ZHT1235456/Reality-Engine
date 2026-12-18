@@ -1,5 +1,6 @@
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {results,passed} from '../tests/harness.ts'
+import {testSalt,testDecks,testApron,testFieldEntries} from '../tests/field-trials.ts'
 import {testRigid} from '../tests/rigid.ts'
 import {testTennis} from '../tests/tennis.ts'
 import {testContact} from '../tests/contact.ts'
@@ -10,6 +11,8 @@ import {testDamage} from '../tests/damage.ts'
 import {testSoft} from '../tests/soft.ts'
 import {testPoints} from '../tests/material-points.ts'
 import {testLegged} from '../tests/legged.ts'
+import {testSand} from '../tests/sand.ts'
+import {testDunes} from '../tests/dunes.ts'
 import {testVehicle} from '../tests/vehicle.ts'
 import {testLiquid} from '../tests/liquid.ts'
 import {testSPH} from '../tests/sph.ts'
@@ -58,13 +61,15 @@ import {testSurface} from '../tests/surface.ts'
 import {testOutput} from '../tests/output.ts'
 import {testCapwave,testWaveMesh} from '../tests/capwave.ts'
 import {testMeniscus,testMeniscusMesh} from '../tests/meniscus.ts'
-const stages=[()=>{testRigid();testContact();testPolySweep();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testMixture();testMeniscus();testCapwave();testHydro();testResistance();testPotential();testMarine();testCoastal()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()},async()=>{testSurface();testFit();testSections();testMeniscusMesh();testWaveMesh();testImpacts();testSweep();testLens();testLight();testTracing();testRadiance();testOffshore();testCameraCalibration();testShutter();testProfile();testInstances();testFieldAssets();testKernels();testWorkcell();await testExchange();await testOutput()}]
-const selected=Number(process.argv[2]??0)
+const stages=[()=>{testRigid();testContact();testPolySweep();testTennis()},testMultibody,()=>{testFlight();testApron()},()=>{testStructures();testDamage();testSoft();testPoints()},()=>{testVehicle();testSand();testSalt()},()=>{testLegged();testDecks()},()=>{testLiquid();testSPH();testTank();testMixture();testMeniscus();testCapwave();testHydro();testResistance();testPotential();testMarine();testCoastal()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()},async()=>{testSurface();testFit();testSections();testMeniscusMesh();testWaveMesh();testImpacts();testSweep();testLens();testLight();testTracing();testRadiance();testOffshore();testCameraCalibration();testShutter();testProfile();testInstances();testFieldAssets();testFieldEntries();testDunes();testKernels();testWorkcell();await testExchange();await testOutput()}]
+const fields=process.argv[2]==='field'
+const selected=fields?0:Number(process.argv[2]??0)
 if(selected&& !stages[selected-1])throw Error('Unknown stage')
-for(const [i,s] of stages.entries())if(!selected||i===selected-1)await s()
+if(fields){testApron();testDecks();testSalt();testFieldEntries()}
+else for(const [i,s] of stages.entries())if(!selected||i===selected-1)await s()
 const done=results.filter(passed).length
 mkdirSync('reports',{recursive:true})
-const out='reports/'+(selected?'stage-'+selected:'validation')
+const out='reports/'+(fields?'field-trials':selected?'stage-'+selected:'validation')
 writeFileSync(out+'.json',JSON.stringify({timestamp:new Date().toISOString(),node:process.version,passed:done,count:results.length,results},null,2)+'\n')
 const fmt=(v:number)=>Number(v.toPrecision(7)).toString()
 const lines=['# Reality Engine 数值验收','',''+done+' / '+results.length+' 组通过。'+process.version+' · '+process.platform+' '+process.arch+' · '+new Date().toISOString(),'','每项比较均按上限判定。未带单位的误差为比值或无量纲量。解析对照通过不代表实物已标定。']

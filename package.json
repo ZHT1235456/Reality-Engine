@@ -13,6 +13,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node scripts/verify.ts",
     "bench": "node scripts/bench.ts",
+    "sand": "node scripts/sand.ts",
     "kernels": "node scripts/kernels.ts",
     "kernels:check": "node scripts/kernels.ts --check",
     "materials": "node scripts/materials.ts",

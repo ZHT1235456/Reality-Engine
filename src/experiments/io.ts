@@ -1,3 +1,5 @@
+import {parcelFields} from '../vehicle/saltation.ts'
+import {SandChanges,tileSide} from '../environment/sand.ts'
 import {binaryFrame} from '../sensors/export.ts'
 import type {SensorConfig} from '../sensors/rig.ts'
 import {gridVtk,type Grid} from './fields.ts'
@@ -37,14 +39,16 @@ export function vtk(frame:Frame,grid?:Grid){
  return lines.join('\n')+'\n'
 }
 export function* jsonParts(recipe:Recipe,frames:Frame[],grid?:Grid,sensorConfig?:SensorConfig,intermediate:Pick<Frame,'sensors'|'tick'|'time'>[]=[],contacts:ContactFrame[]=[]){
+ const tiles=new SandChanges()
  const expand=(key:string,x:unknown)=>key==='sensors'&&x?binaryFrame(x):x instanceof Float64Array||x instanceof Float32Array?Array.from(x):x
- yield JSON.stringify({schema:'reality-engine/1',units:'SI',recipe,grid,sensorConfig}).slice(0,-1)+',"frames":['
+ const tracks=frames[0]?.tracks?{dx_m:frames[0].values.rutDx,tileSide,layout:'x-major, z-fastest',interpolation:'quadratic B-spline',updates:'replace tiles by id',vertical:'depth_m, positive down'}:undefined
+ yield JSON.stringify({schema:'reality-engine/1',units:'SI',recipe,grid,sensorConfig,tracks,grains:frames[0]?.grains?{fields:parcelFields,layout:'particle-major',units:'SI',model:'dilute single flight'}:undefined}).slice(0,-1)+',"frames":['
  let previous=-1
  for(let i=0;i<frames.length;i++){
   const f=frames[i],repeat=previous>=0&&f.field?.time!==undefined&&f.field.time===frames[previous].field?.time
   const record=repeat?{...f,field:undefined,fieldTick:frames[previous].tick}:f
   if(!repeat)previous=i
-  yield (i?',':'')+JSON.stringify(record,expand)
+  yield (i?',':'')+JSON.stringify(f.tracks?{...record,trackUpdates:tiles.delta(f.tracks),tracks:undefined}:record,expand)
  }
  if(contacts.length){
   yield '],"contactSteps":['

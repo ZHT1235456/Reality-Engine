@@ -51,11 +51,17 @@ export class WheelGuide implements Constraint{
   this.chassis=chassis;this.wheel=wheel;this.bodies=[chassis,wheel];this.anchor=anchor;this.design=design
   this.side=Math.sign(anchor[2])
  }
+ hubLocal?:V
+ get hub(){return this.hubLocal?this.wheel.world(this.hubLocal):this.wheel.p}
  get spin(){return -dot(sub(this.wheel.w,this.chassis.w),rotate(this.wheel.q,Z))}
  get toe(){return -this.side*Math.atan(this.offset/this.design.toeArm)}
  get camber(){return this.side*Math.atan(this.offset/this.design.camberArm)}
+ impactProjection(){
+  const point=this.hub
+  return new PairBlock(this.chassis,this.wheel,point,point).impact(rotate(this.chassis.q,Y),rotate(this.wheel.q,Z))
+ }
  position(){
-  const a=this.chassis,p=a.world(this.anchor),up=rotate(a.q,Y),diff=sub(this.wheel.p,p),d=dot(diff,up)
+  const a=this.chassis,p=a.world(this.anchor),up=rotate(a.q,Y),diff=sub(this.hub,p),d=dot(diff,up)
   return {up,d,gap:plus(diff,up,-d),point:plus(p,up,d)}
  }
  prepare(h:number,nominalH=h){
@@ -69,7 +75,7 @@ export class WheelGuide implements Constraint{
   this.v=scale(gap,-.22/nominalH)
   const command=plus(scale(cross(axle,target),.22/nominalH),up,this.steerRate)
   this.w=plus(command,this.axis,-dot(command,this.axis))
-  this.block=new PairBlock(A,B,point,B.p)
+  this.block=new PairBlock(A,B,point,this.hub)
   this.along=this.block.impulse(up,zero())
   this.twist=this.block.impulse(zero(),this.axis)
   this.impulses={j:zero(),m:zero()}
@@ -82,7 +88,8 @@ export class WheelGuide implements Constraint{
   const f=dot(add(this.impulses.j,r.j),this.up)
   const g=dot(add(this.impulses.m,r.m),this.axis)
   const brake=h*(this.brake+this.rolling)
-  let u=dot(sub(this.wheel.v,this.chassis.velocityAt(this.block.xa)),this.up),spin=0
+  const velocity=this.hubLocal?this.wheel.velocityAt(this.block.xb):this.wheel.v
+  let u=dot(sub(velocity,this.chassis.velocityAt(this.block.xa)),this.up),spin=0
   for(let it=0;it<6;it++){
    const state=stroke(this.d+h*u,this.offset,p)
    const A=this.a+h*p.damping+h*h*state.tangent

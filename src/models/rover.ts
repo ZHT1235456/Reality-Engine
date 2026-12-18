@@ -1,12 +1,15 @@
 import {Assembly,block,plate,tube,lathe,filletRect,circlePattern,type Point2} from '../geometry/assembly.ts'
 import {box,sphere} from '../geometry/shapes.ts'
 import {zero,X,Y,Z,expQ,mul,rotate,fromTo,identity,add,type V} from '../math/linear.ts'
+import {expeditionKit,suspensionPack} from './dune-kit.ts'
+import {expeditionWheel,steeringUpright} from './dune-wheel.ts'
 import {fittings} from './hardware.ts'
+import {treadRadius} from '../vehicle/tread.ts'
 
 export const wheelbase=.62,track=.54,hubHeight=-.079
 export const corners=['左前','右前','左后','右后']
 export const corner=(i:number):V=>[i<2?wheelbase/2:-wheelbase/2,hubHeight,(i%2?1:-1)*track/2]
-export const radius=.134
+export const radius=treadRadius
 const zTurn=fromTo(Y,Z),xTurn=fromTo(Y,X)
 export function buildWheel(i:number){
  const a=new Assembly(),{part,bolt,c}=fittings(a)
@@ -36,8 +39,8 @@ export function buildWheel(i:number){
  }
  return a.build()
 }
-export type MemberLink={part:string;index:number;a:V;b:V}
-export function buildRover(payload=0,shift=0){
+export type MemberLink={part:string;index:number;a:V;b:V;fixedLength?:boolean}
+export function buildRover(payload=0,shift=0,expedition=false){
  const a=new Assembly(),{part,bolt,strut,coil,cable,c}=fittings(a),links:MemberLink[]=[]
  const keel='承载车架',battery='电源与逆变',body='车身护板',deck='载荷平台',sense='感知桅杆',nose='后部防护',front='前部防护',drive='驱动与差速'
  for(const name of [keel,battery,body,deck,sense,nose,front,drive])a.group(name)
@@ -111,16 +114,24 @@ export function buildRover(payload=0,shift=0){
   }
   const top:V=[x,.059,s*.18],bottom:V=[x,-.093,s*.205]
   link('减振芯杆',top,bottom,.005,.054,c.chrome)
-  strut(group,'油缸',top,add(top,[0,-.072,s*.012]),.011,.005,c.gun,'al6061',.086)
-  links.push({part:coil(group,'螺旋弹簧',top,bottom,.029,.0023,9).name,index:i,a:top,b:bottom})
+  const oil=strut(group,'油缸',top,add(top,[0,-.072,s*.012]),.011,.005,c.gun,'al6061',.086)
+  const spring=coil(group,'螺旋弹簧',top,bottom,.029,.0023,9)
+  if(expedition){
+   links.push({part:oil.name,index:i,a:top,b:bottom,fixedLength:true})
+   spring.color=0xe0c359
+   suspensionPack(a,group,hub,i,links)
+  }
+  links.push({part:spring.name,index:i,a:top,b:bottom})
   link('半轴',[x,-.043,s*.075],hub,.008,.122,c.gun)
   link('横拉杆',[x-.045,-.055,s*.118],add(mid,[-.036,.001,0]),.0045,.059,c.silver)
   part(group,'支架',block(.043,.023,.03,.004),top,c.graphite,'al6061','metal',.055)
   bolt(group,'调节螺母',add(top,[0,.013,0]),.008)
  }
+ if(expedition)expeditionKit(a,links,payload)
  const model=a.build(c=>c.group!==front),guard=a.build(c=>c.group===front)
  // Enclose the battery bay from the lower rails to the top skin.
  const bay=model.colliders.find(c=>c.tag.endsWith('上舱盖'))!
  bay.offset[1]=.043-model.props.center[1]
- return {model,guard,wheels:corners.map((_,i)=>buildWheel(i)),links}
+ const uprights=expedition?corners.map((name,i)=>steeringUpright(name,Math.sign(corner(i)[2]))):[]
+ return {model,guard,uprights,wheels:corners.map((name,i)=>expedition?expeditionWheel(name,Math.sign(corner(i)[2])):buildWheel(i)),links}
 }

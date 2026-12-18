@@ -162,10 +162,12 @@ function paintGroup(p:AssemblyModel['parts'][number]){
  if(/灯带 1 /.test(name))return 'glow'
  return ''
 }
-export type CadEntry={mesh:T.Mesh;home:T.Vector3;orientation:T.Quaternion;part:AssemblyModel['parts'][number]}
+export type CadEntry={mesh:T.Mesh;home:T.Vector3;orientation:T.Quaternion;part:AssemblyModel['parts'][number];fixed?:boolean}
 /** Per-scene cache. Textures, materials and stocks never escape a scene
  * lifetime. Imported skin identity also carries its smoothing policy. */
 export class CadBank{
+ /** Keep the specified component finishes independent of the workspace theme. */
+ fixedFinishes=false
  /** Optional material override for geometry-only clients. */
  coating?:(part:CadEntry['part'])=>T.Material
  mats=new Map<string,T.Material>()
@@ -173,10 +175,13 @@ export class CadBank{
  turned=new Map<Stock,T.BufferGeometry>()
 }
 export class CadView{
+ // Only opt in for assemblies whose local poses belong to this class.
+ // Field skins and external instrumentation can modify other meshes.
+ cacheRest=false
  entries:CadEntry[]=[];groups=new Map<string,T.Mesh[]>()
- model:AssemblyModel
+ model:AssemblyModel;fixedFinishes:boolean
  constructor(root:T.Group,model:AssemblyModel,cache=new CadBank()){
-  this.model=model
+  this.model=model;this.fixedFinishes=cache.fixedFinishes
   const mats=cache.mats
   for(const part of model.parts){
    const process=grain(part)
@@ -221,6 +226,7 @@ export class CadView{
   if(!cache.coating)this.recolor()
  }
  recolor(){
+  if(this.fixedFinishes)return
   const seen=new Set<T.Material>()
   for(const {part,mesh} of this.entries){
    const mat=mesh.material as T.MeshStandardMaterial
@@ -243,10 +249,14 @@ export class CadView{
  update(explode:number,hidden:Set<string>,cut:boolean,motion:ReturnType<NonNullable<Rig['motion']>>={}){
   for(const e of this.entries){
    e.mesh.visible=!hidden.has(e.part.group)&&!hidden.has(e.part.name)&&!(cut&&e.part.role==='cover')
+   const change=Object.hasOwn(motion,e.part.name)?motion[e.part.name]:Object.hasOwn(motion,e.part.group)?motion[e.part.group]:undefined
+   const fixed=this.cacheRest&&!change&&!explode
+   if(fixed&&e.fixed)continue
+   e.fixed=fixed
    e.mesh.position.copy(e.home);e.mesh.quaternion.copy(e.orientation)
    e.mesh.scale.set(1,1,1)
    e.mesh.matrixAutoUpdate=true
-   const change=Object.hasOwn(motion,e.part.name)?motion[e.part.name]:Object.hasOwn(motion,e.part.group)?motion[e.part.group]:undefined
+   if(fixed){e.mesh.updateMatrix();e.mesh.matrixAutoUpdate=false;continue}
    if(change){
     const origin=new T.Vector3(...sub(change.pivot,this.model.props.center))
     const q=new T.Quaternion(...change.q)

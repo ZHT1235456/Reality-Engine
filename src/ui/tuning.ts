@@ -31,6 +31,11 @@ export function tuning(def:Experiment,p:Values,preset:(v:Values)=>void,update:Up
  if(select){sync();select.onchange=()=>preset(opts[Number(select.value)][1])}
  const host=el('parameters')
  const active=def.inputs.filter(f=>!f.active||f.active(p))
+ if(def.id==='ugv'){
+  const keys=p.auto?['target','steer','course','brake']:['throttle','steer','brake']
+  const rank=(k:string)=>keys.includes(k)?keys.indexOf(k):keys.length
+  active.sort((a,b)=>rank(a.key)-rank(b.key))
+ }
  host.innerHTML=active.map(f=>controls(f,p[f.key])).join('')
  for(const f of active){
   const key=f.key,field=el<HTMLInputElement>('p-'+key)

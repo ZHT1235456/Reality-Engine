@@ -12,7 +12,7 @@ export function sites(links:FloatingTree,k:SystemPose,pads:Pad[],ground:Terrain,
  const gaps:number[]=[]
  for(let i=0;i<pads.length;i++){
   const a=pads[i],q=pos[i],y=ground.height(q[0],q[2])
-  const nearest=ground.spec.stairs||ground.spec.stones&&q[1]-y<a.r+.02?ground.near(q,a.r):undefined
+  const nearest=ground.spec.deck||ground.spec.stairs||ground.spec.stones&&q[1]-y<a.r+.02?ground.near(q,a.r):undefined
   const n=nearest?.n??ground.normal(q[0],q[2]),gap=(nearest?.dist??(q[1]-y)*n[1])-a.r
   gaps.push(gap)
   if(gap<.001||gap+h*dot(pointVelocity(k[a.link],q),n)<.0005){

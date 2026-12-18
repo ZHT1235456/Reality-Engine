@@ -28,7 +28,7 @@ export class DriveAxle{
  }
 }
 
-export type DriverInput={target:number;throttle:number;brake:number;steer:number;auto:boolean}
+export type DriverInput={target:number;throttle:number;brake:number;steer:number;auto:boolean;spinTarget?:number}
 export class Driver{
  axles=[new DriveAxle(),new DriveAxle()]
  pack=new Battery(drivePack,.9)
@@ -54,7 +54,9 @@ export class Driver{
    const axle=this.axles[i]
    // Encoder-based motor overspeed limiter. Actual shaft speed sets back EMF.
    const speed=encoders.length===4?(encoders[2*i]+encoders[2*i+1])*.5:0
-   axle.update(this.demand*clamp((104-speed)/9,0,1),spin[2*i],spin[2*i+1],voltage,h)
+   const cut=cmd.spinTarget!==undefined&&encoders.length===4?
+    clamp(1-(Math.max(encoders[2*i],encoders[2*i+1])-cmd.spinTarget)/8,0,1):1
+   axle.update(this.demand*clamp((104-speed)/9,0,1)*cut,spin[2*i],spin[2*i+1],voltage,h)
    this.power+=axle.power
   }
   const R=this.pack.spec.resistance,V=this.pack.openCircuit()

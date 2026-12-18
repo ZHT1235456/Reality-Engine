@@ -1,0 +1,435 @@
+{
+  "timestamp": "2026-12-18T12:28:26.443Z",
+  "node": "v24.22.3",
+  "passed": 7,
+  "count": 7,
+  "results": [
+    {
+      "stage": 3,
+      "title": "Q-470 · 导航闭环穿门、横向偏置接触与留空",
+      "checks": [
+        {
+          "name": "未通过的航门",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "通过时碰撞冲量",
+          "value": 0,
+          "limit": 0,
+          "unit": "N s",
+          "pass": true
+        },
+        {
+          "name": "扫掠投影余量低于 0.15 m",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "终点位置偏差",
+          "value": 0.023696722177306943,
+          "limit": 0.13,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "偏置试验未撞门或误记通过",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "保持时平动位移",
+          "value": 0.0056220192098668164,
+          "limit": 0.08,
+          "unit": "m",
+          "pass": true
+        }
+      ],
+      "data": {
+        "x": 25.818198058564143,
+        "y": 1.1311408971718488,
+        "z": 0.01513484919276696,
+        "mass": 1.4407998758731309,
+        "parts": 288,
+        "passed": 4,
+        "margin": 0.693678638217793,
+        "offsetImpact": 2.7601626339888994
+      },
+      "ms": 3442.6522000000004
+    },
+    {
+      "stage": 6,
+      "title": "工业作业面 · 上缘、立面、底面与下一层支承",
+      "checks": [
+        {
+          "name": "边缘距离",
+          "value": 1.3877787807814457e-17,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "边缘法向",
+          "value": 4.710277376051326e-16,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "临空后虚假支承",
+          "value": 0,
+          "limit": 0,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "侧面距离",
+          "value": 3.469446951953614e-17,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "下层碰撞",
+          "value": 1.4155343563970746e-15,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "底面法线",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {},
+      "ms": 0.7998999999999796
+    },
+    {
+      "stage": 6,
+      "title": "四足巡检机器人 · 负载、连续步态和临边余量",
+      "checks": [
+        {
+          "name": "跌倒或断轴",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "前进距离过短",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "质心越界",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "最大倾角",
+          "value": 5.062693742518083,
+          "limit": 17,
+          "unit": "deg",
+          "pass": true
+        }
+      ],
+      "data": {
+        "parts": 362,
+        "mass": 15.678534955480886,
+        "distance": 4.298058155222025,
+        "edge": 0.8551906406060558,
+        "maxTilt": 5.062693742518083,
+        "fall": -1
+      },
+      "ms": 3135.232899999999
+    },
+    {
+      "stage": 6,
+      "title": "人形机器人 · 负载、连续步态和临边余量",
+      "checks": [
+        {
+          "name": "跌倒或断轴",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "前进距离过短",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "质心越界",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "最大倾角",
+          "value": 3.9609694551246837,
+          "limit": 17,
+          "unit": "deg",
+          "pass": true
+        }
+      ],
+      "data": {
+        "parts": 548,
+        "mass": 37.94861488138135,
+        "distance": 2.1168391405233056,
+        "edge": 0.577191352768105,
+        "maxTilt": 3.9609694551246837,
+        "fall": -1
+      },
+      "ms": 6641.8367
+    },
+    {
+      "stage": 5,
+      "title": "扬砂 · 终端沉降、真空抛体与中点功",
+      "checks": [
+        {
+          "name": "0.00009 沉速稳态",
+          "value": 1.2212453270876722e-15,
+          "limit": 1e-11,
+          "unit": "m/s",
+          "pass": true
+        },
+        {
+          "name": "0.00009 比功残差",
+          "value": 3.552713678800501e-15,
+          "limit": 1e-10,
+          "unit": "J/kg",
+          "pass": true
+        },
+        {
+          "name": "0.00009 真空轨迹",
+          "value": 6.546139416680338e-17,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "0.00019 沉速稳态",
+          "value": 8.881784197001252e-16,
+          "limit": 1e-11,
+          "unit": "m/s",
+          "pass": true
+        },
+        {
+          "name": "0.00019 比功残差",
+          "value": 3.9968028886505635e-15,
+          "limit": 1e-10,
+          "unit": "J/kg",
+          "pass": true
+        },
+        {
+          "name": "0.00019 真空轨迹",
+          "value": 6.546139416680338e-17,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "0.00041 沉速稳态",
+          "value": 0,
+          "limit": 1e-11,
+          "unit": "m/s",
+          "pass": true
+        },
+        {
+          "name": "0.00041 比功残差",
+          "value": 3.4416913763379853e-15,
+          "limit": 1e-10,
+          "unit": "J/kg",
+          "pass": true
+        },
+        {
+          "name": "0.00041 真空轨迹",
+          "value": 6.546139416680338e-17,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        }
+      ],
+      "data": {
+        "settling_m_s": [
+          0.494254567969482,
+          1.3897892795259694,
+          3.1715772348537143
+        ]
+      },
+      "ms": 0.45529999999780557
+    },
+    {
+      "stage": 5,
+      "title": "R-620 · 车辙释放、首次颗粒飞行守恒与独立导出",
+      "checks": [
+        {
+          "name": "释放无效",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "越过质量或能量上限",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "质量残差",
+          "value": 4.163336342344337e-17,
+          "limit": 1e-10,
+          "unit": "kg",
+          "pass": true
+        },
+        {
+          "name": "动量残差",
+          "value": 8.71130805149006e-15,
+          "limit": 1e-9,
+          "unit": "kg m/s",
+          "pass": true
+        },
+        {
+          "name": "能量残差",
+          "value": 1.9984014443252818e-15,
+          "limit": 1e-9,
+          "unit": "J",
+          "pass": true
+        },
+        {
+          "name": "质量单精度传输",
+          "value": 1.3312599023151961e-8,
+          "limit": 0.00001,
+          "unit": "g",
+          "pass": true
+        },
+        {
+          "name": "VTK 点计数",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "time": 0.9999999999999977,
+        "packets": 287,
+        "air_g": 12.148636603921984,
+        "deposited_g": 50.397798233226695,
+        "energy_J": 0.06885183776612908,
+        "cap_J": 0.4903117528465639
+      },
+      "ms": 1143.8515999999981
+    },
+    {
+      "stage": 9,
+      "title": "五个外场 · 工况参数解析与入口一致性",
+      "checks": [
+        {
+          "name": "uav 场地不匹配",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "uav 输出无效",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "quadruped 场地不匹配",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "quadruped 输出无效",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "humanoid 场地不匹配",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "humanoid 输出无效",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "ugv 场地不匹配",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "ugv 输出无效",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "usv 场地不匹配",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "usv 输出无效",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "平台缺失",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "uav": 10,
+        "quadruped": 10,
+        "humanoid": 11,
+        "ugv": 13,
+        "usv": 16
+      },
+      "ms": 397.8739999999998
+    }
+  ]
+}

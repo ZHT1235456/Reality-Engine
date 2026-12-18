@@ -1,3 +1,4 @@
+import {soilShear,type SandPatch} from './sand-contact.ts'
 import {clamp} from '../math/linear.ts'
 
 export type Magic={B:number;C:number;D:number;E:number}
@@ -42,14 +43,21 @@ export function tireForces(law:TireLaw,load:number,friction:number,vx:number,sli
 export type TangentMass={xx:number;yy:number;xy:number}
 /** Secant step for the implicit tire law, with compliance of the wheel at its contact.
  * Re-evaluated inside the multibody constraint iterations. */
-export function tangentImpulse(law:TireLaw,h:number,jn:number,mu:number,vx:number,x:number,y:number,A:TangentMass,jx:number,jy:number){
+export function tangentImpulse(law:TireLaw,h:number,jn:number,mu:number,vx:number,x:number,y:number,A:TangentMass,jx:number,jy:number,sand?:SandPatch){
  if(!(jn>0&&mu>0))return {x:0,y:0}
  const freeX=x-A.xx*jx-A.xy*jy,freeY=y-A.xy*jx-A.yy*jy
- const {cx,cy}=tireForces(law,jn/h,mu,vx,x,y)
+ let {cx,cy}=tireForces(law,jn/h,mu,vx,x,y)
+ let limit=Infinity
+ if(sand){
+  const soil=soilShear(sand,jn/h,mu,vx,x,y,law.minSpeed)
+  if(soil.limit<=0)return {x:0,y:0}
+  cx=Math.min(cx,soil.cx);cy=Math.min(cy,soil.cx)
+  limit=h*soil.limit
+ }
  const a=1+h*cx*A.xx,b=h*cx*A.xy,c=h*cy*A.xy,d=1+h*cy*A.yy
  const u=-h*cx*freeX,v=-h*cy*freeY,den=a*d-b*c
  const rx=(d*u-b*v)/den,ry=(a*v-c*u)/den
- const limiter=Math.max(1,Math.hypot(rx/law.long.D,ry/law.side.D)/(jn*mu))
+ const limiter=Math.max(1,Math.hypot(rx/law.long.D,ry/law.side.D)/(jn*mu),sand?Math.hypot(rx,ry)/limit:0)
  return {x:rx/limiter,y:ry/limiter}
 }
 export function ackermann(centerAngle:number,wheelbase:number,sideZ:number){

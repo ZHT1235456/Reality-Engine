@@ -1,10 +1,10 @@
-import {add,cross,dot,mv,plus,scale,sub,tangent,norm,norm2,zero,clamp,expQ,qnorm,mul,type V} from '../math/linear.ts'
+import {add,cross,dot,mv,plus,scale,sub,tangent,norm,norm2,zero,clamp,expQ,qnorm,mul,fromTo,Y,type V} from '../math/linear.ts'
 import {type Pose,type Shape,worldShape} from '../geometry/shapes.ts'
 import type {Body} from '../dynamics/body.ts'
 import {narrow,type Hit} from '../collision/narrow.ts'
 import type {Proxy} from '../collision/bvh.ts'
 
-export type Point=Hit & {speculative?:boolean;a:Body;b:Body;tagA:string;tagB:string;indexA:number;indexB:number;key:string;pre:number}
+export type Point=Hit & {tangentPlane?:boolean;speculative?:boolean;a:Body;b:Body;tagA:string;tagB:string;indexA:number;indexB:number;key:string;pre:number}
 export type CachePoint={localA:V;localB:V;n:V;normal:number;tangent:V}
 export type Cache=Map<string,CachePoint[]>
 export interface Constraint{impactProjection?():{solve():void}|undefined;beginMidpoint?():void;prepare(h:number,nominalH?:number):void;solve():void; complete?(h:number,t:number):void; bodies:Body[]}
@@ -102,7 +102,11 @@ export class ContactRow{
   const {a,b,x,n,indexA,indexB}=this.p
   this.post=relative(a,b,x)
   if(trace&&this.impact&&this.normal>1e-12){
-   this.sample={a:impactShape(a,indexA),b:impactShape(b,indexB),before:this.initialV,after:this.post}
+   const ground=impactShape(a,indexA)
+   if(this.p.tangentPlane){
+    ground.p=plus(x,n,.5*this.p.depth);ground.q=fromTo(Y,n)
+   }
+   this.sample={a:ground,b:impactShape(b,indexB),before:this.initialV,after:this.post}
   }
   this.work=.5*(dot(plus(this.friction,n,this.normal),add(this.initialV,this.post))+
    dot(plus(this.roll,n,this.spin),add(this.initialW,sub(b.w,a.w))))

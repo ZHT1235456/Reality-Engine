@@ -1,3 +1,4 @@
+import {apronKit} from './field-kit.ts'
 import {Assembly,block,tube,plate,wire,filletRect,circlePattern,type Stock,type Finish,type PartDef} from '../geometry/assembly.ts'
 import {type V,type Q,zero,add,sub,scale,norm,rotate,X,Y,expQ,identity,fromTo} from '../math/linear.ts'
 import {box,sphere} from '../geometry/shapes.ts'
@@ -12,7 +13,7 @@ export const mappingMount={
  tag:[.032,.106,0] as V,camera:[.1235,-.024,0] as V,baseline:.072,
  power:11.2
 }
-export function buildQuad(R=mountRadius,batteryShift=0,payload=0,mapping=false){
+export function buildQuad(R=mountRadius,batteryShift=0,payload=0,mapping=false,field=false){
  const a=new Assembly(),C=quadColors
  const rotors:{pivot:V;root:V;axis:V;hand:number;inertia:number;end:V}[]=[]
  const feet:{p:V;anchor:V;group:string;tag:string}[]=[]
@@ -140,5 +141,6 @@ export function buildQuad(R=mountRadius,batteryShift=0,payload=0,mapping=false){
   const pad=addPart(group,'缓冲脚垫',tube(.011,.018),p,C.rubber,'rubber','rubber',undefined,identity(),'load',sphere(.009))
   feet.push({p,anchor:top,tag:pad.name,group})
  }
+ if(field)apronKit(a,R)
  return {model:a.build(),assembly:a,rotors,feet,R}
 }

@@ -1,3 +1,5 @@
+import {groundTrial} from './trials.ts'
+import {platform,inset} from '../environment/catwalk.ts'
 import {buildDog} from '../models/dog.ts'
 import {buildHuman} from '../models/human.ts'
 import {zero,unit,scale,add,sub,plus,norm,expQ,rotate,mv,clamp,logQ,Y,Z,type V} from '../math/linear.ts'
@@ -32,11 +34,12 @@ export class RobotSystem{
  controlTime=0;controlHz:number;rate=0;peakRate=0;airTime=0;longest=0;currentAir=0;minY=Infinity;maxY=-Infinity
  peakTilt=0;peakLoad=0;groundDistance=0;lastCom:V;interrupted=false;emergency=false;tripped=false;fallTime=-1;gaitCrossings=0
  constructor(human:boolean,p:Values,dt:number,scout=false){
-  const m=this.model=human?buildHuman(p.payload,p.shaft,scout):buildDog(p.payload,p.shaft,scout)
+  const field=!!p.site
+  const m=this.model=(human?buildHuman:buildDog)(p.payload,p.shaft,scout||field,field)
   this.dt=dt;this.p=p
   const road={...flatRoad(),grip:p.grip,grade:p.grade/100,height:p.bump*.001,location:p.at,halfWidth:p.width/2}
   const stairs=p.rise?{first:p.firstStep,rise:p.rise/1000,pitch:p.tread,count:p.stairs}:undefined
-  this.env=new Terrain({road,stairs,stones:p.stones/1000,extent:30,style:'road'})
+  this.env=new Terrain({road,stairs,deck:field?platform(human,p.deck):undefined,stones:p.stones/1000,extent:30,style:'road'})
   const n=unit([-road.grade,1,0])
   m.initial.p[1]=m.height-(m.height-m.initial.p[1])*p.g/9.81*n[1]
   const plant=this.plant=new Articulated(m,{gravity:[0,-p.g,0],terrain:this.env,iterations:p.iter,self:!!p.self})
@@ -138,7 +141,8 @@ export class RobotSystem{
  read(){
   const {plant:d,model:m,sense,brain}=this,stats=d.diagnostics(),s=d.s,est=sense.estimate
   const motor=d.motors
-  const status:Values={x:s.p[0],y:s.p[1],z:s.p[2],vx:s.u[0],vy:s.u[1],vz:s.u[2],speed:norm(read3(s.u)),
+  const deck=this.env.spec.deck
+  const status:Values={...(deck?{edge:inset(deck,stats.com[0],stats.com[2])}:{edge:0}),x:s.p[0],y:s.p[1],z:s.p[2],vx:s.u[0],vy:s.u[1],vz:s.u[2],speed:norm(read3(s.u)),
    mass:m.tree.mass,comX:stats.com[0],comY:stats.com[1],comZ:stats.com[2],comV:stats.velocity[0],
    distance:stats.com[0]-this.initialX,path:this.groundDistance,height:s.p[1]-this.env.height(s.p[0],s.p[2]),peakY:this.maxY,minY:this.minY,
    tilt:Math.acos(clamp(rotate(s.q,Y)[1],-1,1))/DEG,peakTilt:this.peakTilt,fall:this.fallTime,heading:logQ(s.q)[1]/DEG,
@@ -200,7 +204,7 @@ export class RobotSystem{
    world.add({id,mass:0,colliders:model.colliders,p:d.k[i].p,q:d.k[i].q})
    visuals.push({id,label:m.tree.links[i].name,color:0x93a5b6})
   })
-  return {world,primary:world.get('base'),visuals,assemblies,terrain:this.env.spec,before:dt=>this.step(dt),
+  return {world,site:this.env.spec.deck?(human?'viaduct':'plant'):undefined,primary:world.get('base'),visuals,assemblies,terrain:this.env.spec,before:dt=>this.step(dt),
    bodyFrames:()=>this.frame(),read:()=>this.read(),field:()=>this.field(),command:(k)=>this.command(k==='kick'?'push':k),
    impulse:{apply:hit=>this.apply(hit),inverseMass:(f,b,p,n)=>this.inverseMass(f,b,p,n)},
    grid:{type:'probes',count:m.joints.length+this.brain.contacts.length,radius:human?.021:.013,scalars:[
@@ -217,6 +221,8 @@ function legged(human:boolean):Experiment{
   description:human?'H-24 · 浮动基座 · 足底测力 · 零力矩点预瞄':'K-12 · 惯性补偿 · 弹性传动 · 支撑力 MPC',
   duration:8,hz:240,follow:true,
   inputs:[
+   groundTrial(human?'高架检修道':'管廊巡检'),
+   {...param('deck','作业面净宽','m',human?1.18:1.72,human?.36:.46,3,.02),active:p=>!!p.site},
    param('target','目标速度','m/s',human?.26:.52,0,human?1.6:2,.01,true),
    {...param('gait','步态','',human?1:2,1,2,1),choices:human?['行走','跑步']:['慢走','小跑']},
    param('grip','地面摩擦系数','',.86,.03,1.6,.01,true),param('mu','控制器摩擦估计','',.65,.03,1.3,.01,true),
@@ -247,11 +253,12 @@ function legged(human:boolean):Experiment{
    channel('heat','绕组累计铜损','J'),channel('total','机械能','J',2),channel('mechanical','电磁转矩功','J'),channel('slipWork','滑移耗散','J'),
    channel('damping','接触阻尼损失','J'),channel('contactResidual','法向迭代最大残差','N'),channel('stationarity','优化投影梯度',''),
    channel('residual','原始能量差','J'),channel('numerical','离散耗散估计','J'),channel('unexplained','计入离散项的差额','J'),
-   channel('internalHz','内部频率','Hz',0),channel('mass','总质量','kg')],
+   channel('internalHz','内部频率','Hz',0),channel('mass','总质量','kg'),channel('edge','质心投影距临边','m')],
   commands:[{id:'kick',name:'横向冲量',arg:1},...(!human?[{id:'jump',name:'跳跃',arg:1}]:[]),
    {id:'stop',name:'停步',arg:1},{id:'resume',name:'恢复运动',arg:1},
    {id:'fail',name:human?'左膝断电':'左前膝断电',arg:1},{id:'restore',name:'膝部复电',arg:1},{id:'off',name:'全机关机',arg:1}],
-  camera:p=>human?{eye:[2.42,1.52+p.drop,2.71],look:[0,.777+p.drop,0],span:2.44,followOffset:[0,-.043,0]}:
+  camera:p=>p.site?(human?{eye:[2.51,1.91+p.drop,2.414],look:[0,.823+p.drop,0],span:2.45,followOffset:[0,.012,0]}:
+   {eye:[.949,.545+p.drop,1.235],look:[.02,.242+p.drop,0],span:1.21,followOffset:[.02,-.14,0]}):human?{eye:[2.42,1.52+p.drop,2.71],look:[0,.777+p.drop,0],span:2.44,followOffset:[0,-.043,0]}:
    {eye:[.942,.639+p.drop,1.22],look:[0,.219+p.drop,0],span:1.18,followOffset:[0,-.164,0]},
   setup:(p,h)=>new RobotSystem(human,p,h).rig()
  }

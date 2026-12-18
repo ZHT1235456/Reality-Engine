@@ -1,5 +1,5 @@
-import {bounds,worldShape,type Bounds,type Geometry} from '../geometry/shapes.ts'
-import {sub,type V,rotate,Y} from '../math/linear.ts'
+import {bounds,radius,worldShape,type Bounds,type Geometry} from '../geometry/shapes.ts'
+import {sub,norm,norm2,zero,type V,type Q,rotate,Y} from '../math/linear.ts'
 import type {Body} from '../dynamics/body.ts'
 
 export type Proxy=Geometry & {body:Body;index:number;order:number;bounds:Bounds}
@@ -30,8 +30,96 @@ function refit(n?:Node){
   n=n.parent
  }
 }
+function seal(b:Body){
+ for(const c of b.colliders){
+  if(c.shape.kind==='hull')for(const a of [c.shape.vertices,c.shape.faces]){
+   for(const v of a)Object.freeze(v)
+   Object.freeze(a)
+  }
+  if(c.shape.kind==='box')Object.freeze(c.shape.half)
+  Object.freeze(c.shape);Object.freeze(c.offset);Object.freeze(c.q);Object.freeze(c)
+ }
+ Object.freeze(b.colliders)
+}
+
+/** An optional first level for a small mechanism with many colliders in
+ * a mostly empty outdoor course. The sphere about each COM encloses the
+ * whole body at every orientation. The swept COM interval includes both
+ * the tangent and constant-acceleration predictions. Any uncertainty or
+ * candidate delegates to the usual per-shape tree and TOI solver. */
+function mechanism(bodies:Body[],disabled:Set<string>){
+ if(bodies.some(b=>b.colliders.some(c=>c.refinement||c.shape.kind==='plane'&&b.invMass)))
+  throw Error('机组包围盒不适用动态无限平面或细分表面')
+ const members=bodies.map(b=>{
+  seal(b)
+  let r=0,arm=0
+  for(const c of b.colliders){
+   r=Math.max(r,norm(c.offset)+radius(c.shape))
+   // The analytic sphere-sphere predictor extrapolates the tangent.
+   if(c.shape.kind==='sphere')arm=Math.max(arm,norm(c.offset))
+  }
+  return {b,r,arm,dynamic:!!b.invMass,id:b.id,shapes:b.colliders,mask:b.mask,layer:b.layer,
+   p:[...b.p],q:[...b.q],sweep:{lo:zero(),hi:zero()}}
+ })
+ const moving=members.filter(m=>m.dynamic),fixed=members.filter(m=>!m.dynamic)
+ const exclusions:string[]=[],checks:[Bounds,Bounds][]=[],fixtures:Bounds[]=[]
+ const live=(a:Body,b:Body)=>{
+  if(!eligible(a,b))return false
+  for(const key of [a.id+'|'+b.id,b.id+'|'+a.id]){
+   if(disabled.has(key)){exclusions.push(key);return false}
+  }
+  return true
+ }
+ for(const [i,a] of moving.entries())for(let j=0;j<i;j++){
+  const b=moving[j]
+  if(live(a.b,b.b))checks.push([a.sweep,b.sweep])
+ }
+ for(const {b} of fixed)if(moving.some(a=>live(a.b,b)))
+  for(const c of b.colliders)fixtures.push(bounds(worldShape(b,c)))
+ const fleet:Bounds={lo:zero(),hi:zero()}
+ return (all:Body[],skip:Set<string>,acc:Map<Body,V>,h:number,skin:number,fixedOnly=false)=>{
+  if(all.length!==members.length)return false
+  for(let i=0;i<members.length;i++){
+   const m=members[i],b=all[i]
+   if(m.b!==b||m.shapes!==b.colliders||m.dynamic!==!!b.invMass||m.id!==b.id||m.layer!==b.layer||m.mask!==b.mask)return false
+   if(m.dynamic)continue
+   if(norm2(b.v)||norm2(b.w))return false
+   for(let d=0;d<3;d++)if(b.p[d]!==m.p[d])return false
+   for(let d=0;d<4;d++)if(b.q[d]!==m.q[d])return false
+  }
+  for(let i=0;i<exclusions.length;i++)if(!skip.has(exclusions[i]))return false
+  fleet.lo.fill(Infinity);fleet.hi.fill(-Infinity)
+  for(const m of moving){
+   const b=m.b,a=acc.get(b),{lo,hi}=m.sweep
+   if(!a)return false
+   const r=m.r+skin+1e-7+(m.arm?m.arm*norm(b.w)*h:0)
+   for(let i=0;i<3;i++){
+    const t=b.v[i]*h,margin=r+Math.abs(a[i])*h*h+1e-13*(Math.abs(b.p[i])+Math.abs(t))
+    lo[i]=b.p[i]+Math.min(0,t)-margin
+    hi[i]=b.p[i]+Math.max(0,t)+margin
+    fleet.lo[i]=Math.min(fleet.lo[i],lo[i]);fleet.hi[i]=Math.max(fleet.hi[i],hi[i])
+   }
+  }
+  if(!fixedOnly)for(let i=0;i<checks.length;i++)if(overlap(checks[i][0],checks[i][1]))return false
+  for(let i=0;i<fixtures.length;i++)if(overlap(fleet,fixtures[i]))return false
+  return true
+ }
+}
+
 /** Dynamic AABB tree with fat leaves and a deterministic median rebuild for degenerate trees. */
 export class BroadPhase{
+ private fixed=new WeakMap<Body,{first:number;all:Proxy[];p:V;q:Q;shapes:Body['colliders']}>()
+ /** Immutable fixtures opt in. Ordinary static objects stay editable.
+  * Moving a fixed transform, replacing the set or reordering the bodies
+  * invalidates the aggregate at the next query. */
+ registerFixture(b:Body){
+  if(b.invMass||b.colliders.some(s=>s.refinement))throw Error('仅可缓存固定基本碰撞体')
+  seal(b)
+  this.fixed.set(b,{first:-1,all:[],p:[...b.p],q:[...b.q],shapes:b.colliders})
+ }
+ clearSweep?:ReturnType<typeof mechanism>
+ /** Opt-in only. Changing geometry requires replacing the collider array. */
+ registerMechanism(bodies:Body[],disabled:Set<string>){this.clearSweep=mechanism(bodies,disabled)}
  root?:Node
  leaves=new Map<object,Node>()
  clear(){this.root=undefined;this.leaves.clear()}
@@ -68,9 +156,22 @@ export class BroadPhase{
  }
  proxies(bodies:Body[]){
   const all:Proxy[]=[]
-  for(const body of bodies)for(let index=0;index<body.colliders.length;index++){
+  for(const body of bodies){
+   const record=body.invMass?undefined:this.fixed.get(body)
+   const prev=record?.shapes===body.colliders?record:undefined
+   const first=all.length
+   if(prev&&prev.first===first&&prev.p.every((x,i)=>x===body.p[i])&&prev.q.every((x,i)=>x===body.q[i])){
+    for(const p of prev.all)all.push(p)
+    continue
+   }
+   for(let index=0;index<body.colliders.length;index++){
     const g=worldShape(body,body.colliders[index])
     all.push({...g,body,index,order:all.length,bounds:bounds(g)})
+   }
+   if(prev){
+    prev.first=first;prev.p=[...body.p];prev.q=[...body.q]
+    prev.all=all.slice(first)
+   }
   }
   return all
  }
@@ -94,7 +195,7 @@ export class BroadPhase{
    out.push(a.order<b.order?[a,b]:[b,a])
   }
   for(const a of all){
-   if(a.shape.kind==='plane')continue
+   if(!a.body.invMass||a.shape.kind==='plane')continue
    for(const {p,n} of planes){
     const {lo,hi}=a.bounds
     // A plane is infinite, but distant objects cannot be in its current
@@ -107,7 +208,7 @@ export class BroadPhase{
    while(stack.length){
     const n=stack.pop()!
     if(!overlap(a.bounds,n.box,margin))continue
-    if(n.leaf){if(a.order<n.leaf.order)tryPair(a,n.leaf)}
+    if(n.leaf){if(!n.leaf.body.invMass||a.order<n.leaf.order)tryPair(a,n.leaf)}
     else stack.push(n.left!,n.right!)
    }
   }

@@ -198,3 +198,20 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 ## 外场
 
 `new Lab(def,entryParameters(def.id))` 以登记工况进入，传空参数仍是实验室基线。CLI 的 `field=1` 应用于指定机型，`node scripts/sim.ts field stride=120` 批量执行。水上外场的 `Frame.wash` 和 `washVtk()` 见[外场数据约定](FIELD_TRIALS.md)。`SurfaceWash.probe(x,z)` 输入世界坐标米，返回 ux、uz、speed、energy、air，越出窗口则返回 undefined。
+
+## 外场
+
+```ts
+import {getExperiment} from './src/experiments/catalog.ts'
+import {entryParameters} from './src/experiments/trials.ts'
+import {Lab} from './src/experiments/lab.ts'
+
+const l = new Lab(getExperiment('uav'), {...entryParameters('uav'), cruise: 2.3})
+for (let i = 0; i < 14 / l.dt; ++i) l.step()
+console.log(l.read().gates, l.read().margin)
+```
+
+- `entryParameters(id)` 返回新对象。uav、ugv、usv、quadruped、humanoid 分别使用 apron、dunes、harbour、plant、viaduct。site = 1 只选择场地。需要整套初值时使用该函数或命令行 field=1。
+- 飞行输入 cruise、trim、crosswind 单位为 m/s、m、m/s。输出 gates、passed、margin、measuringGap、targetZ。机器人 deck 和 edge 单位为 m。
+- ugv 的 dust 以千分数输入。rutGrid 为 0 至 3，格距 0.025/2^rutGrid m。tread 为 0、1、2。grains 是可选 Float32Array，每组按 x、y、z、vx、vy、vz、质量、直径、年龄、扩散宽度、轮号、组号、净高度排列，使用 SI。遥测 sandAir、sandEjected、sandFall 以 g 显示，sandMassError 以 kg 表示。列名及版本以 [parcelFields](src/vehicle/saltation.ts) 和导出头为准。
+- `npm.cmd test -- field` 单独写 reports/field-trials.md 和 JSON，不覆盖全量报告。

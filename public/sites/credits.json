@@ -2,7 +2,7 @@
   "library": "Poly Haven",
   "license": "CC0-1.0",
   "terms": "https://polyhaven.com/en/license",
-  "total": 36000143,
+  "total": 41848879,
   "assets": [
     {
       "asset": "concrete_floor_damaged_01",
@@ -102,6 +102,15 @@
       "source": "https://polyhaven.com/a/metal_plate_02",
       "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_nor_gl_1k.jpg",
       "sha256": "58736fbb8aa4fc6690cf8152b174db65caf22a766375b625fb0087e1bc955bc7"
+    },
+    {
+      "asset": "qwantani_afternoon",
+      "file": "qwantani_afternoon_2k.hdr",
+      "bytes": 5848736,
+      "type": "radiance",
+      "source": "https://polyhaven.com/a/qwantani_afternoon",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/qwantani_afternoon_2k.hdr",
+      "sha256": "e3847d34e430043130248d802b975632eea5fcaaa765d7fe44b66e5ca43c144d"
     },
     {
       "asset": "rough_concrete",

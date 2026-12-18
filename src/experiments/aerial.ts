@@ -106,7 +106,7 @@ export const aerial:Experiment={
  commands:[{id:'gnss',name:'屏蔽定位',arg:0},{id:'gnss',name:'恢复定位',arg:1},
   {id:'beacons',name:'关闭基站',arg:0},{id:'beacons',name:'开启基站',arg:1},
   {id:'outlier',name:'异常定位',arg:1},{id:'pulse',name:'阵风 5 m/s',arg:5}],
- channels:[...flight.channels.filter(c=>c.key!=='navError'),
+ channels:[...flight.channels.filter(c=>!['gates','passed','margin','targetZ','navError'].includes(c.key)),
   channel('estError','定位误差','m',4),channel('velError','速度估计差','m/s'),channel('attError','姿态估计差','°'),
   channel('activeLinks','有效基站数','个',0),channel('rmsCG','质心位置标准差合成','m',4),channel('rmsP','IMU 位置标准差合成','m'),channel('rmsAtt','姿态标准差合成','°'),
   channel('estX','估计位置 X','m'),channel('estY','估计位置 Y','m'),channel('estZ','估计位置 Z','m'),

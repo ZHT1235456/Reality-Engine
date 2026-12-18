@@ -1,3 +1,5 @@
+import {type Deck,deckEdge,inset} from './catwalk.ts'
+import {SandBed,sandRelief,type SandSpec} from './sand.ts'
 import {dot,sub,unit,clamp,norm,scale,type V} from '../math/linear.ts'
 
 export type RoadSpec={
@@ -5,7 +7,7 @@ export type RoadSpec={
 }
 export type SoilSpec={x0:number;z0:number;nx:number;nz:number;dx:number;modulus:number;exponent:number;tau:number;limit:number}
 export type Stairs={first:number;pitch:number;rise:number;count:number}
-export type TerrainSpec={road:RoadSpec;stairs?:Stairs;stones?:number;soil?:SoilSpec;extent:number;style?:'road'|'lab'|'gravel'|'range'}
+export type TerrainSpec={road:RoadSpec;deck?:Deck;sand?:SandSpec;stairs?:Stairs;stones?:number;soil?:SoilSpec;extent:number;style?:'road'|'lab'|'gravel'|'range'}
 export const flatRoad=():RoadSpec=>({grade:0,bank:0,height:0,halfWidth:.28,location:1.7,single:false,grip:1})
 export const looseLayer=():SoilSpec=>({x0:-.9,z0:-.93,nx:151,nz:32,dx:.06,modulus:850000,exponent:1.05,tau:.035,limit:.045})
 export type Footprint={id:number;w:number}[]
@@ -60,6 +62,7 @@ export function terrainHeight(t:TerrainSpec,x:number,z:number,depth?:ArrayLike<n
  const r=t.road,c=(x-r.location)/r.halfWidth
  if(t.stairs)return stepHeight(t.stairs,x)
  let h=r.grade*x+r.bank*z
+ if(t.sand)h+=sandRelief(x,z,t.sand.relief)
  if(t.stones)h+=t.stones*gravel(x,z)
  if(r.height&&Math.abs(c)<1){
   const a=clamp((.08-z)/.16,0,1),q=r.single?a*a*(3-2*a):1
@@ -68,32 +71,49 @@ export function terrainHeight(t:TerrainSpec,x:number,z:number,depth?:ArrayLike<n
  return h-(t.soil&&depth?soilSample(t.soil,x,z,depth):0)
 }
 export class Terrain{
- spec:TerrainSpec;depth?:Float64Array;maxDepth=0;maxSurface=0;work=0
+ spec:TerrainSpec;sand?:SandBed;depth?:Float64Array;maxDepth=0;maxSurface=0;work=0
  constructor(spec:TerrainSpec){
   this.spec=spec
   if(!(spec.road.halfWidth>0&&spec.extent>0&&spec.road.grip>=0))throw Error('Invalid road')
   const steps=spec.stairs
   if(steps&&(!(steps.pitch>0&&steps.count>0&&steps.rise&&Number.isInteger(steps.count))||spec.road.grade||spec.road.bank||spec.soil||spec.stones||spec.road.height))throw Error('独立阶梯段不能叠加坡度、起伏或其他路面。')
+  if(spec.sand){
+   if(spec.soil||spec.stairs)throw Error('沙床不能与试验室土槽或阶梯共用')
+   this.sand=new SandBed(spec.sand)
+  }
   const s=spec.soil
   if(s){
    if(!(s.modulus>0&&s.exponent>0&&s.limit>0&&s.tau>0&&s.dx>0))throw Error('Invalid bed')
    this.depth=new Float64Array(s.nx*s.nz)
   }
  }
- height(x:number,z:number){return terrainHeight(this.spec,x,z,this.depth)}
+ height(x:number,z:number){
+  const d=this.spec.deck
+  if(d&&inset(d,x,z)<0)return d.pit
+  return terrainHeight(this.spec,x,z,this.depth)-(this.sand?.depth(x,z)??0)}
  normal(x:number,z:number):V{
-  const r=this.spec.road
-  if(!this.spec.soil&&!this.spec.stones&&(!r.height||Math.abs(x-r.location)>=r.halfWidth))return unit([-r.grade,1,-r.bank])
+  const r=this.spec.road,dck=this.spec.deck
+  if(dck&&inset(dck,x,z)<0)return [0,1,0]
+  if(!this.sand&&!this.spec.soil&&!this.spec.stones&&(!r.height||Math.abs(x-r.location)>=r.halfWidth))return unit([-r.grade,1,-r.bank])
   const d=.0002
   return unit([this.height(x-d,z)-this.height(x+d,z),2*d,this.height(x,z-d)-this.height(x,z+d)])
  }
  /** Iteration of the closest point of the local tangent plane with bounded updates.
   * For sharper features, also compare samples on either side of the initial projection. */
  near(p:V,radius:number){
-  const spec=this.spec.road
+  const spec=this.spec.road,d=this.spec.deck
+  if(d){
+   const edge=inset(d,p[0],p[2]),top=terrainHeight(this.spec,p[0],p[2])
+   if(edge<0||p[1]<top-d.thickness*.5||edge<=radius+.002&&p[1]<=top)
+    return deckEdge(d,p,(x,z)=>terrainHeight(this.spec,x,z))
+   if(!this.spec.stairs&&p[1]>top+radius+.02){
+    const point:V=[p[0],top,p[2]],n=this.normal(p[0],p[2])
+    return {point,n,dist:dot(n,sub(p,point))}
+   }
+  }
   if(this.spec.stairs)return stairSurface(this.spec.stairs,p)
   let x=p[0],z=p[2]
-  if(!this.spec.soil&&!this.spec.stones&&(!spec.height||Math.abs(x-spec.location)>spec.halfWidth+2*radius)){
+  if(!this.sand&&!this.spec.soil&&!this.spec.stones&&(!spec.height||Math.abs(x-spec.location)>spec.halfWidth+2*radius)){
    const n=this.normal(x,z),q:V=[x,this.height(x,z),z]
    return {n,point:q,dist:dot(n,sub(p,q))}
   }

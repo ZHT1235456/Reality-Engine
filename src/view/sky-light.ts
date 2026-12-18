@@ -3,8 +3,9 @@ import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import type {Venue} from '../experiments/trials.ts'
 import type {V} from '../math/linear.ts'
 
-type SkyName='high'|'low'|'coastal'
+type SkyName='high'|'low'|'coastal'|'arid'
 export const radianceFiles={
+ arid:'qwantani_afternoon_2k.hdr',
  coastal:'small_harbour_morning_2k.hdr',
  high:'kloppenheim_03_puresky_2k.hdr',
  low:'hilly_terrain_01_puresky_2k.hdr'
@@ -18,10 +19,10 @@ type Setup={
 }
 export const outdoors:Record<Venue,Setup>={
  harbour:{sky:'coastal',bearing:53,haze:.007,fog:0x92a6bc,gain:.62},
- dunes:{sky:'low',bearing:147,haze:.022,fog:0xe9cfad,gain:.92},
- apron:{sky:'high',bearing:140,haze:.022,fog:0xb9d3df,gain:.96},
+ dunes:{sky:'arid',bearing:114,haze:.013,fog:0xc4b1a8,gain:.55},
+ apron:{sky:'high',bearing:140,haze:.014,fog:0xb9d3df,gain:.96},
  plant:{sky:'high',bearing:131,haze:.031,fog:0x8ba4a9,gain:.71},
- viaduct:{sky:'low',bearing:-124,haze:.034,fog:0xceac8d,gain:.78}
+ viaduct:{sky:'low',bearing:-124,haze:.022,fog:0xceac8d,gain:.78}
 }
 export type Sunlight={
  direction:V
@@ -63,6 +64,7 @@ export function integrateSky(data:Float32Array,w:number,h:number,threshold=12):S
 }
 
 export type Illumination={
+ mean?:number
  dome:T.DataTexture
  light:T.Color
  azimuth:number
@@ -82,7 +84,7 @@ async function loadSky(name:SkyName){
  dome.mapping=T.EquirectangularReflectionMapping
  dome.needsUpdate=true
  const [x,y,z]=a.direction
- return {dome,azimuth:Math.atan2(z,x),elevation:Math.asin(y),light:new T.Color(...a.radiance)}
+ return {dome,mean:a.mean,azimuth:Math.atan2(z,x),elevation:Math.asin(y),light:new T.Color(...a.radiance)}
 }
 
 // Decoded environment maps are shared by all presets and resets.

@@ -34,6 +34,26 @@ export function signedSurface(m:Marking){
   rect(0,0,ratio,1,bg)
   const title=m.title??'',sub=m.subtitle??''
   switch(m.design){
+  case 'sidewall':{
+   c.save();c.translate(.5,.5)
+   for(let j=0;j<144;j++){
+    const i=j%72
+    if(i<17||i>55)rect(-.0017,-.49,.0034,i%6?.017:.032,i%6?ink:tint)
+    c.rotate(Math.PI/72)
+   }
+   const arc=(line:string,phase:number,size:number,color:string)=>{
+    c.save();c.rotate(phase-(line.length-1)*.5*size*1.54)
+    for(const char of line){
+     text(char,-size*.34,-.451,size,size*.74,color,'900','Arial')
+     c.rotate(size*1.54)
+    }
+    c.restore()
+   }
+   arc(title,Math.PI*.5,.051,ink)
+   arc(sub,-Math.PI*.5,.04,ink)
+   c.restore()
+   break
+  }
   case 'brand':
    logo(.5*ratio-.47,.125,.75)
    break
@@ -92,9 +112,9 @@ export function signedSurface(m:Marking){
  map.name=m.design+' '+(m.title??'')
  map.wrapS=map.wrapT=T.ClampToEdgeWrapping
  const material=new T.MeshStandardMaterial({map,metalness:m.design==='solar'?.36:.07,roughness:m.design==='solar'?.17:.56})
- if(m.design==='traction'||m.design==='grid'){
+ if(m.design==='traction'||m.design==='grid'||m.design==='sidewall'){
   material.bumpMap=map
-  material.bumpScale=m.design==='traction'?.001:.0025
+  material.bumpScale=m.design==='traction'?.001:m.design==='sidewall'?.00042:.0025
   material.roughness=.79
  }
  return material

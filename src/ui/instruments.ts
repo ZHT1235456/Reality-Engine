@@ -38,8 +38,8 @@ function context(el:HTMLCanvasElement){
  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h)
  return {c,w,h}
 }
-export function telemetry(d:Experiment,pick:(key:string)=>void){
- const list=(preferred[d.id]??[]).map(k=>d.channels.find(c=>c.key===k)).filter((x):x is Channel=>!!x)
+export function telemetry(d:Experiment,pick:(key:string)=>void,keys=preferred[d.id]??[]){
+ const list=keys.map(k=>d.channels.find(c=>c.key===k)).filter((x):x is Channel=>!!x)
  const channels=[...new Set([...list,...d.channels])].slice(0,4)
  const loads=el('supportLoads')
  const energy=d.id==='thermal'||d.id==='endurance'

@@ -168,3 +168,12 @@ src/hydro/maneuver.ts 和 math/least-squares.ts 为另一路面向外部实船�
 `experiments/trials.ts` 定义入口参数，`environment/installations.ts` 记录固定接触几何，`view/sites` 建立按材质分批的近景。主场景使用场地日照，装配、剖切和工程视图保留可控棚灯。试验工装的可见性与固定碰撞体注册是两件独立的事。热替换时仅开发版尝试恢复初值和操作。素材不走外网。
 
 M-140 的辐射谱与诊断射流各自保存在 `Frame.wave`、`Frame.wash`。Worker 移交每帧的只读快照，不移交下一步需要的状态。独立的 Rust 模块 `kernels/swell` 在固定内存上重建双精度波面，镜像在 `src/native/swell-image.ts`。支持 SIMD 时启用，失败回退到同阶 TypeScript。多重绘制按需建立兼容的静态顶点布局和材质组，保留每一件的模型矩阵与包围球。透明件、切面、静帧和拾取保持原始对象路径。
+
+## 五个外场入口
+
+- [trials.ts](src/experiments/trials.ts) 统一提供场地、图形标签与初值。GUI、命令行、Worker 和存档共享原有实验 ID。浏览器入口读取预设，命令行未指定 field 时保持实验室基线。
+- 航门几何在 [apron.ts](src/environment/apron.ts) 中定义。跟踪控制只接收导航观测。判门使用真值，独立统计已通过门数和最小投影净距。
+- 砂床接触与胎齿求积在 src/vehicle。src/environment/sand.ts 管理稀疏场，16 × 16 分块更改通过修订号和增量发布。颗粒快照为单独可转移数组，渲染器按状态和质量绘制。场地切换释放 GPU 缓存。
+- [catwalk.ts](src/environment/catwalk.ts) 定义有厚度的有限平台。足端求解与平台表面图形读取 TerrainSpec.deck，同一宽度和高差控制临边与地坪。外场附件在装配求质量属性和生成浮动树前加入。
+- 场地由 src/view/sites 构建，按材质合并静态几何。大气照明本地读取 HDR。装配检查时隐藏外场布景，仍保留求解器状态。[封面](public/field)为 WebGL 导出的静帧，仅用于实验库导航。
+- 桌面入口打包本地 dist，窗口配置位于 src-tauri/tauri.conf.json。npm.cmd run desktop:exe 运行 Tauri 2 的 no-bundle 构建，复制 EXE 并生成 SHA-256。
