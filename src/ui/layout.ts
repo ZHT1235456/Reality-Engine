@@ -55,7 +55,7 @@ export function layout(){
     <section id="impactDesk" class="sideview" aria-label="冲击事件检查"></section>
     <section id="tuning" class="sideview">
      <h2>实验参数 ${btn('defaults','RefreshCcw','恢复场景默认参数')}${btn('hideTuning','ChevronRight','收起实验参数')}</h2>
-     <div class="scroll controls"><button id="engineeringSummary" hidden></button><div id="conditions" hidden></div><div id="parameters"></div>
+     <div class="scroll controls"><button id="engineeringSummary" hidden></button><div id="conditions" hidden></div><section id="waterTools" hidden aria-label="水槽界面与测量"></section><div id="parameters"></div>
       <div class="solver"><span>求解频率</span><label class="select"><select id="hz" aria-label="求解频率"></select>${icon('ChevronDown',12)}</label></div>
      </div>
      <div id="supportLoads" hidden></div>

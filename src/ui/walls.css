@@ -22,3 +22,13 @@
 .rayPlot span:nth-child(3n+2){text-align:right}
 .rayPlot i{display:block;height:100%;border-radius:6px;background:var(--compare)}
 .rayPlot span:nth-last-child(2) i{background:var(--warn,#f98390)}
+
+#waterTools{margin:0 21px 4px;border-bottom:1px solid var(--rim)}
+#waterTools .param{padding:0;min-height:36px}
+#waterTools .param button{font-size:12px;padding:5px 10px;min-height:25px}
+#waterTools .fitReadout{display:flex;align-items:baseline;gap:5px;font-size:11px;color:var(--muted);padding:8px 1px 12px}
+#waterTools output{font:11px var(--mono);margin-right:auto;color:var(--secondary);white-space:nowrap}
+#waterTools output:last-child{margin:0 0 0 auto}
+#waterTools .caution output{color:var(--warn,#ff957c)}
+:root[data-theme=cobalt] #waterTools .caution output{color:#993946}
+@media(max-width:1300px){#waterTools{margin:0 17px 4px}#waterTools .param button{padding:4px 7px}}

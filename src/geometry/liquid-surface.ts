@@ -1,9 +1,17 @@
+import type {ParticleSupport} from './particle-support.ts'
 import type {V} from '../math/linear.ts'
 export type VolumeDisplay={lo:V;size:V;pitch:number;plic?:V;gate?:{x:number;tip:number}}
 export interface WaterSurface{
  spec:VolumeDisplay;xyz:Float32Array;normals:Float32Array;indices:Uint32Array;drawIndices:Uint32Array
  vertices:number;drawVertices:number;length:number
  wall(index:number):number
+}
+/** Optional derivatives for a bounded isosurface fit. All geometric
+ * wall constraints are imposed before differentiating the free axes. */
+export interface EdgeSensitivity{
+ begin:(vertex:number)=>void
+ edge:(vertex:number,d:number,i:number,j:number,k:number,scale:number,w:number,at:number,inc:number)=>void
+ end:(vertex:number,count:number)=>void
 }
 /** Convolve particle volumes, average surface crossings in each dual cell
  * and connect them around lattice edges. This optional visualization mesh
@@ -34,7 +42,7 @@ export class LiquidSurface{
   this.xyz=new Float32Array(3*cap);this.normals=new Float32Array(3*cap);this.indices=new Uint32Array(6*cap);this.drawIndices=new Uint32Array(6*cap)
   this.planes=new Int8Array(cap);this.copies=new Int32Array(3*cap)
  }
- splat(x:ArrayLike<number>){
+ splat(x:ArrayLike<number>,keepMass=false,components?:ParticleSupport){
   const {spacing:h,spec:{pitch:P},dims:[nx,ny,nz],origin:o,field,drop}=this
   field.fill(0);drop.fill(-.5)
   const radius=1.87*P/h,inv=1/(radius*radius),factor=315/(64*Math.PI*1.87**3),nxy=nx*ny
@@ -50,6 +58,7 @@ export class LiquidSurface{
      const r2=yz+inv*(u-a)**2,t=1-r2
      if(t<=0)continue
      const key=base+u
+     if(components)components.add(key,i,r2)
      field[key]+=factor*t*t*t
      drop[key]=Math.max(drop[key],.22-2.96*r2)
     }
@@ -68,6 +77,7 @@ export class LiquidSurface{
     }
    }
   }
+  if(keepMass)return
   // Keep density and the wall as independent implicit functions. Mixing
   // them into a single sampled minimum would round the contact line and
   // bias the position of the liquid-air interface at the first wet sample.
@@ -80,6 +90,9 @@ export class LiquidSurface{
  }
  update(x:ArrayLike<number>){
   this.splat(x)
+  this.extract();this.shade()
+ }
+ protected extract(fit?:EdgeSensitivity){
   const {field:f,id,dims:[nx,ny,nz],spacing:h,origin:o,spec:{lo,size}}=this
   let p=this.xyz,t=this.indices,count=0,num=0
   const sy=nx,sz=nx*ny,s=[1,sy,sz],off=[0,1,sy,sy+1,sz,sz+1,sz+sy,sz+sy+1]
@@ -90,6 +103,7 @@ export class LiquidSurface{
     (f[a+sz]>0)===solid&&(f[a+sz+1]>0)===solid&&(f[a+sz+sy]>0)===solid&&(f[a+sz+sy+1]>0)===solid)continue
    if(3*num>=p.length)p=this.grow()
    id[a]=num
+   fit?.begin(num)
    const mx=i===low||i===xmax,my=j===low||j===ymax,mz=k===low||k===zmax
    const mask=Number(mx)+2*Number(my)+4*Number(mz)
    // A dual cell becomes active only when at least one inner sample is
@@ -103,12 +117,14 @@ export class LiquidSurface{
      const right=f[a+off[u]+s[d]]
      if((left>0)===(right>0))continue
      const w=left/(left-right)
+     if(fit)fit.edge(num,d,i+(u&1),j+((u>>1)&1),k+((u>>2)&1),h/(left-right),w,a+off[u],s[d])
      x+=(u&1)+(d===0?w:0)
      y+=((u>>1)&1)+(d===1?w:0)
      z+=((u>>2)&1)+(d===2?w:0)
      n++
     }
    }
+   fit?.end(num,n)
    p[3*num]=mx?lo[0]+(i===low?0:size[0]):o[0]+(i+(n?x/n:.5))*h
    p[3*num+1]=my?lo[1]+(j===low?0:size[1]):o[1]+(j+(n?y/n:.5))*h
    p[3*num+2]=mz?lo[2]+(k===low?0:size[2]):o[2]+(k+(n?z/n:.5))*h
@@ -127,14 +143,27 @@ export class LiquidSurface{
    num++
   }
   this.vertices=num;this.length=count
-  this.shade()
+ }
+ protected accept(mesh:Pick<LiquidSurface,'vertices'|'length'|'xyz'|'indices'|'planes'|'field'>){
+  while(this.xyz.length<mesh.vertices*3)this.grow()
+  if(this.indices.length<mesh.length){
+   this.indices=new Uint32Array(mesh.length)
+   this.drawIndices=new Uint32Array(mesh.length)
+   this.planes=new Int8Array(mesh.length/6)
+  }
+  this.vertices=mesh.vertices
+  this.length=mesh.length
+  this.field.set(mesh.field)
+  this.xyz.set(mesh.xyz.subarray(0,mesh.vertices*3))
+  this.indices.set(mesh.indices.subarray(0,mesh.length))
+  this.planes.set(mesh.planes.subarray(0,mesh.length/6))
  }
  private grow(){
   const p=new Float32Array(this.xyz.length*2);p.set(this.xyz);this.xyz=p
   this.normals=new Float32Array(p.length);this.copies=new Int32Array(p.length)
   return p
  }
- private shade(){
+ protected shade(){
   const {vertices:num,length:count,indices:t,drawIndices:draw,planes}=this
   // At most three independent wall normals per geometric vertex.
   while(this.xyz.length<12*num)this.grow()

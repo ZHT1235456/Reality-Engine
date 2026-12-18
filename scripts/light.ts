@@ -4,11 +4,11 @@ import {deflateRawSync,inflateRawSync} from 'node:zlib'
 import {Lab,type Recipe} from '../src/experiments/lab.ts'
 import {getExperiment} from '../src/experiments/catalog.ts'
 import {waterError} from '../src/diagnostics/water.ts'
-import {LiquidSurface} from '../src/geometry/liquid-surface.ts'
+import {VolumeSurface} from '../src/geometry/water-fit.ts'
 import {PolyLiquid} from '../src/geometry/poly-liquid.ts'
 import {OpticalCells,particleGrid} from '../src/geometry/water-path.ts'
 
-type RecordRow={name:string;recipe:Recipe;sha256:string;gpuDeflate:string}
+type RecordRow={name:string;reconstruction?:string;recipe:Recipe;sha256:string;gpuDeflate:string}
 const dst='data/water-audit.json',src=process.argv[2]
 const data:RecordRow[]=src?[]:JSON.parse(readFileSync(dst,'utf8'))
 if(src){
@@ -16,7 +16,7 @@ if(src){
   const report=JSON.parse(readFileSync(src+'/'+file,'utf8'))
   const gpu=Buffer.alloc(4*report.rows.length)
   for(const v of report.rows)gpu.writeFloatLE(v.gpu,4*v.i)
-  data.push({name:file.slice(0,-5),recipe:report.recipe,sha256:createHash('sha256').update(gpu).digest('hex'),gpuDeflate:deflateRawSync(gpu).toString('base64')})
+  data.push({name:file.slice(0,-5),recipe:report.recipe,reconstruction:report.reconstruction,sha256:createHash('sha256').update(gpu).digest('hex'),gpuDeflate:deflateRawSync(gpu).toString('base64')})
  }
 }
 const curves:string[]=[]
@@ -26,10 +26,10 @@ for(const r of data){
  if(r.sha256!==createHash('sha256').update(bytes).digest('hex'))throw Error(r.name+' corrupted')
  const l=Lab.restore(getExperiment(r.recipe.scene),r.recipe)
  const spec=l.rig.grid!.liquid!,f=l.frame().field!
- const net=spec.plic?new PolyLiquid(spec):new LiquidSurface(spec)
+ const net=spec.plic?new PolyLiquid(spec):new VolumeSurface(spec)
  const cells=new OpticalCells(spec,net instanceof PolyLiquid?net.dims:particleGrid(net))
  if(net instanceof PolyLiquid)cells.fromVolume(f.scalars.fraction,f.vectors!.normal)
- else{net.update(f.x);cells.fromParticles(net)}
+ else{net.fit=r.reconstruction==='fit';net.update(f.x);cells.fromParticles(net)}
  const {wet,dimensions,rms,max,p95,aboveTolerance:over}=waterError(cells,bytes)
  const s=[r.name,r.recipe.scene,(r.recipe.tick/r.recipe.hz).toFixed(3),dimensions.join('×'),wet,fmt(rms),fmt(p95),fmt(max),over].join(' | ')
  console.log(s)
@@ -44,6 +44,8 @@ writeFileSync('reports/optics.md',`# 水层透射的数值检查
 | 记录 | 场景 | 时间 s | 网格 | 非零 CPU 光线 | RMS | P95 | 最大差 | 超限条数 |
 |---|---|---:|---|---:|---:|---:|---:|---:|
 ${curves.join('\n')}
+
+fit 与 fluid 都是第 54 步，前者采用体积与质心重建，后者使用原始核，static 使用 PLIC。缺少 reconstruction 的旧记录按原始核或原始 PLIC 解释。
 
 v1 是故意保留的失败基线。混合浮点大哨兵和下一次越界距离时可能消去第一段长度。修正后仅在不可能越界的轴上加哨兵，其余分量保留原值。static 与 v1 共用 135 L 静水状态和射线序列。表中当前版本均要求零条超限，失败基线必须能检出该问题。
 

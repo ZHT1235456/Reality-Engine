@@ -11,6 +11,11 @@ export class WallTools{
  private coverage=document.createElement('output')
  private track=document.createElement('meter')
  private parent=el('legend')
+ private tools=el('waterTools')
+ private relative=document.createElement('output')
+ private offset=document.createElement('output')
+ private variants:HTMLButtonElement[]=[]
+ private readout=document.createElement('div')
  private label=document.createElement('label')
  private view:Viewport
  constructor(view:Viewport,refresh:()=>void){
@@ -31,9 +36,38 @@ export class WallTools{
   label.innerHTML=icon('ChevronDown',13)
   label.append(select,units,this.area,track,this.coverage)
   this.parent.append(label)
+  const row=document.createElement('div'),items=document.createElement('div')
+  row.className='param choices'
+  row.innerHTML='<label>液面重建</label>'
+  row.title='可以在同一帧切换。约束法用粒子体积与质心校正液面，原始核只按局部密度提取。'
+  items.setAttribute('role','group')
+  items.setAttribute('aria-label','液面重建')
+  for(const [i,name] of ['体积与质心','原始核'].entries()){
+   const button=document.createElement('button')
+   button.type='button';button.textContent=name
+   button.onclick=()=>{view.field?.tank?.fit(i===0);refresh()}
+   this.variants.push(button);items.append(button)
+  }
+  row.append(items)
+  this.relative.setAttribute('aria-label','液面网格体积偏差')
+  this.offset.setAttribute('aria-label','液面网格质心偏差')
+  const out=this.readout
+  out.className='fitReadout'
+  out.append('ΔV',this.relative,'Δ质心',this.offset)
+  this.tools.append(row,out)
  }
  update(){
   const v=this.view,tank=v.field?.tank,e=this.parent,shown=v.mode==='wet'&&!!tank
+  const n=tank?.particles
+  this.tools.hidden=!n||!tank||!(tank.water.visible||shown)
+  if(n&&!this.tools.hidden&&n.stats){
+   const a=n.stats,excess=Math.abs(a.relative)>.001||a.centroidError>n.spec.pitch*.02
+   this.variants.forEach((b,i)=>b.setAttribute('aria-pressed',String(n.fit===(i===0))))
+   this.relative.value=(a.relative*100).toFixed(4).replace(/^-0\.0000$/,'0.0000')+'%'
+   this.offset.value=(a.centroidError*1000).toFixed(3)+' mm'
+   this.readout.title='显示网格相对粒子体积的有符号偏差与质心距离。'+(n.fit?'校正 '+a.iterations+' 次，'+n.support.count+' 个粒子连通组。'+(n.usingWasm?'Rust / WASM。':'TypeScript。'+(n.fallback??'')):'局部密度场。')+(excess?'体积差超过 0.1% 或质心相距超过粒距的 2%。':'')
+   this.readout.classList.toggle('caution',excess)
+  }
   e.classList.toggle('wetlegend',shown)
   if(!shown||!tank)return false
   const {area,total,volume}=tank.wet

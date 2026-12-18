@@ -133,3 +133,7 @@ src/hydro/maneuver.ts 和 math/least-squares.ts 为另一路面向外部实船�
 `fluid/plic.ts` 是无状态立方体几何积分。`fluid/transport.ts` 重建法线，用分向扫掠通量同时更新体积分数和交错速度。`fluid/mixture-pressure.ts` 使用 Neumann IC(0)-PCG。`fluid/mixture.ts` 组合黏性、体力、压力和子步。`fluid/gate.ts` 将可通过面的索引表与压力及输运两侧共享，以每个面心开启时刻分裂积分。边界只允许从闭合向开放演化。没有运动边界的场景不分配挡板标记。
 
 `phase-readout.ts` 把双精度相量与面场变成独立可转移帧，侧壁求交、质心和水量均在求解线程读出。显示侧 `geometry/poly-liquid.ts` 裁切单元并扣除相邻单元在共面处的液体多边形，保留分片线性界面间的台阶。`wetted.ts` 逐三角面核算接触面积、轮廓线和有向体积。绘图不回写求解场。二维闸门按真实宽度 150 mm 拉伸，VTK 同样按一个展向单元导出。时间序列逐场估算字节数，交互回放预算 256 MiB。
+
+### 水槽重建的双实现
+
+`VolumeSurface` 拥有显示网格，`ParticleSupport` 通过空间哈希及并查集找连通组。TS 管理非线性迭代和法线拆分。可选 Rust 路径在 `kernels/surface` 完成密度、镜像、过滤、三角化、形状微分和积分。准备阶段检查整个允许阈值范围内有机会发生符号变化的双网格单元，依原顺序保留，反复求值时只访问相邻样本。最后完整重算一次标量场，供光学路径及导出使用。内存视图从不跨线程转移。超过固定容量或 WASM 不可用时由同方程的 TS 接管，界面在偏差读数提示内显示。离线执行 `npm.cmd run kernels` 生成两个独立模块，`npm.cmd run kernels:check` 核查嵌入镜像与当前 Rust 源文件。

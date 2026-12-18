@@ -3,7 +3,7 @@ import {auditWater} from '../view/water-audit.ts'
 import {el,icon} from './layout.ts'
 import './studies.css'
 
-export function showWaterAudit(node:HTMLElement,view:Viewport,time:number,save:(s:ReturnType<typeof auditWater>)=>void){
+export function showWaterAudit(node:HTMLElement,view:Viewport,time:number,save:(s:ReturnType<typeof auditWater>&{reconstruction:string})=>void){
  const tank=view.field?.tank
  if(!tank)throw Error('当前场景未加载水体。')
  const report=auditWater(view.renderer,tank.optics)
@@ -22,5 +22,5 @@ export function showWaterAudit(node:HTMLElement,view:Viewport,time:number,save:(
   '<div class="rayPlot" role="figure" aria-label="穿水长度绝对误差分布"><b>绝对误差　μm</b><b>射线数量</b>'+counts.map((c,j)=>'<span>'+names[j]+'</span><span><i style="width:'+100*c/high+'%"></i></span><span>'+c+'</span>').join('')+'</div>'+
   '<div class="bx-note">从六面内壁依次取样，一半法向穿入，一半斜穿。比较当前 WebGL 着色器与 CPU 双精度求交。两者共用同一组单精度切面，这项检查只衡量求交计算差异。物理水量与贴壁误差见水槽对照实验。</div>'+
   '<div class="bx-source"><small>WebGL 2　/　RGBA32F　/　读回 FP32 位模式</small><button type="button" id="rayExport">'+icon('Download',16)+'导出逐条记录</button></div>'
- el('rayExport').onclick=()=>save(report)
+ el('rayExport').onclick=()=>save({...report,reconstruction:tank.reconstruction})
 }

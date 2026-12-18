@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {VolumeSurface} from '../geometry/water-fit.ts'
 import {PolyLiquid} from '../geometry/poly-liquid.ts'
-import {LiquidSurface,type VolumeDisplay} from '../geometry/liquid-surface.ts'
+import type {VolumeDisplay} from '../geometry/liquid-surface.ts'
 import {WaterLight} from './water-optics.ts'
 import {WettedPatch} from '../geometry/wetted.ts'
 import {mesh,texture,finish} from './resources.ts'
@@ -142,7 +143,7 @@ export function waterBench(parent:T.Object3D,spec:VolumeDisplay){
 
 export class TankView{
  readonly optics:WaterLight
- net:LiquidSurface|PolyLiquid;water:T.Mesh<T.BufferGeometry,T.MeshPhysicalMaterial>
+ net:VolumeSurface|PolyLiquid;water:T.Mesh<T.BufferGeometry,T.MeshPhysicalMaterial>
  last?:GridArray
  face=0
  private previousFace=-1
@@ -171,7 +172,7 @@ export class TankView{
     mesh(b,new RoundedBoxGeometry(.01,.02,.02,2,.002),silver,[0,tip+.005,k*D*.4])
    }
   }
-  this.net=spec.plic?new PolyLiquid(spec):new LiquidSurface(spec)
+  this.net=spec.plic?new PolyLiquid(spec):new VolumeSurface(spec,undefined,true)
   this.optics=new WaterLight(this.net)
   const water=this.water=new T.Mesh(new T.BufferGeometry(),this.optics.material)
   water.receiveShadow=true;water.castShadow=false
@@ -179,6 +180,13 @@ export class TankView{
   this.patch.renderOrder=3;this.outline.renderOrder=4
   this.patch.frustumCulled=this.outline.frustumCulled=false
   this.patch.visible=this.outline.visible=false
+ }
+ get particles(){return this.net instanceof VolumeSurface?this.net:undefined}
+ get reconstruction(){return !this.particles?'plic':this.particles.fit?'fit':'kernel'}
+ fit(enabled:boolean){
+  const n=this.particles
+  if(!n||enabled===n.fit)return
+  n.fit=enabled;this.last=undefined
  }
  update(frame:FieldFrame,mode:string){
   const x=frame.x

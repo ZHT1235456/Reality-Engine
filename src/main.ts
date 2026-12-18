@@ -335,7 +335,9 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe,design?
  if(old!==id){view.follow=!!def.follow;el('follow').classList.toggle('active',view.follow)}
  el('view-pad').hidden=id!=='aerial'
  const face=old===id?view.field?.tank?.face:undefined
+ const fit=old===id?view.field?.tank?.particles?.fit:undefined
  fieldModes(old!==id);view.load(lab)
+ if(fit!==undefined)view.field?.tank?.fit(fit)
  if(view.field?.tank&&face!==undefined)view.field.tank.face=face
  volume.bind();markers.bind(lab);impacts.bind(lab);impulse.bind();toolTarget.bind()
  renderPanels();view.resize();transport();refresh()
