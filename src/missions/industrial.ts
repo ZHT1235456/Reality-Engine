@@ -154,7 +154,7 @@ export function industrial(d:Director,p:Values,h:number,port?:InstrumentPort):Wo
     d.complete()
    }
   }
-  if(permitted&&d.active&&d.atWork&&d.t-d.started-interlockWait>Math.abs(d.stepX-(d.index?d.events['arrivalX'+(d.index-1)]:0))/Math.min(.21,p.pace)+14)d.fail(8)
+  if(permitted&&d.active&&d.atWork&&d.t-d.started-interlockWait>Math.abs(d.stepX-(d.index?d.events['arrivalX'+(d.index-1)]:0))/Math.min(.21,p.pace)+14+d.windowSeconds)d.fail(8)
  }
  return {rig,guide,lastSample:()=>meter.last?.time??-1,audit:()=>({
   p:s.plant.s.p,watts:s.stepDrawJ/h+(human?0:1.2),

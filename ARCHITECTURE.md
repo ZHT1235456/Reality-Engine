@@ -1,5 +1,8 @@
 # Reality Engine 架构
 
+> 外场通过 solo(id) 创建独立任务参数，单个 Lab 只负责一个平台。旧协作工作台退出前端路由。
+
+
 采用原生 TypeScript ES 模块和 SI 制。Node 24 直接运行 .ts 脚本，浏览器由 Vite 打包。核心无 DOM、无渲染依赖、无第三方动力学库。只在界面层依赖 Three.js。Python 参考程序放在 reference/ 下，隔离计算路径。
 
 ## 状态契约

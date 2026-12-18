@@ -51,7 +51,7 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
  const renderLibrary=()=>{
   const query=find.value.trim().toLowerCase().split(/\s+/)
   const hits=catalog.filter(d=>{
-   const t=fieldTrials[d.id],extra=t?'外场 '+t.label+' '+t.title+' '+t.description+(d.id==='quadruped'?' 机器狗':''):''
+   const t=fieldTrials[d.id],extra=d.platform?' 单机 长程任务 '+fieldTrials[d.platform].title+' '+fieldTrials[d.platform].label+(d.platform==='quadruped'?' 机器狗':''):t?'外场 '+t.label+' '+t.title+' '+t.description+(d.id==='quadruped'?' 机器狗':''):''
    return query.every(k=>(d.name+' '+d.id+' '+d.description+' '+d.category+' '+extra).toLowerCase().includes(k))
   })
   const featured=['uav','usv','ugv','quadruped','humanoid'].filter(id=>hits.some(d=>d.id===id))
@@ -59,20 +59,31 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
    const t=fieldTrials[id]
    return '<button type="button" id="field-'+id+'" aria-label="进入'+t.label+' · '+t.title+'"><img src="/field/'+id+'.jpg" alt=""><span>'+t.label+'</span><small>'+t.title+'</small></button>'
   }).join('')+'</div>':''
-  const showStation=query.every(k=>'长程任务 抢险 南湾泵站抢排 暴雨 排涝 协同恢复 五平台 无人机 无人艇 无人车 机器狗 四足 人形机器人 洪水 recovery'.includes(k))
-  const station=showStation?'<button id="openRecovery" type="button">'+icon('Waves',20)+'<strong>南湾泵站抢排</strong><span>长程任务 · 五平台协作</span>'+icon('ArrowUpRight',16)+'</button>':''
-  const groups=[...new Set(hits.map(d=>d.category))].sort((a,b)=>Number(b==='单项作业')-Number(a==='单项作业'))
-  el('nexp').textContent=String(hits.length+Number(showStation))
-  el('library').innerHTML=station+board+groups.map(name=>'<div class="category">'+name+'</div><div class="sceneList">'+hits.filter(d=>d.category===name).map(d=>
-   btn('scene-'+d.id,sceneIcons[d.platform??d.id]??'Box',d.name,d.name+'<small>'+(d.platform?'任务':d.hz+' Hz')+'</small>',d===active?'chosen':'')).join('')+'</div>').join('')||'<p>没有匹配的实验</p>'
+  const families=[
+   ['运动与碰撞',['drop','projectile','elastic','stack','wall','incline','rotor','hertz']],
+   ['振动与传动',['pendulum','double','spring','gears','spin','absorber']],
+   ['飞行基础',['takeoff','prop','landing']],
+   ['水槽与界面',['fluid','vof','gate','wetting','capwave']]
+  ] as const
+  const compact=!find.value.trim()
+  const grouped=new Set<string>(families.flatMap(([,ids])=>[...ids]))
+  const list=hits.filter(d=>!featured.includes(d.id)&&(!compact||!grouped.has(d.id)))
+  const cards=(items:Experiment[])=>'<div class="sceneList">'+items.map(d=>
+   btn('scene-'+d.id,sceneIcons[d.platform??d.id]??'Box',d.name,d.name+'<small>'+(d.platform?'单机':d.hz+' Hz')+'</small>',d===active?'chosen':'')).join('')+'</div>'
+  const groups=[...new Set(list.map(d=>d.category))].sort((a,b)=>Number(b==='单机长程任务')-Number(a==='单机长程任务'))
+  const bundles=compact?'<div class="category">基础实验</div>'+families.map(([title,ids])=>{
+   const items=hits.filter(d=>(ids as readonly string[]).includes(d.id))
+   return '<details class="family" '+(items.includes(active)?'open':'')+'><summary>'+title+'<small>'+items.length+' 项</small></summary>'+cards(items)+'</details>'
+  }).join(''):''
+  el('nexp').textContent=String(hits.length)
+  el('library').innerHTML=board+groups.map(name=>'<div class="category">'+name+'</div>'+cards(list.filter(d=>d.category===name))).join('')+bundles||'<p>没有匹配的实验</p>'
   el('library').scrollTop=0
-  if(station)el('openRecovery').onclick=()=>{library.close();el('recoveryEntry').click()}
   for(const id of featured)el('field-'+id).onclick=()=>{
    library.close()
    if(space!=='sim')change('sim')
    switchTo(id)
   }
-  for(const d of hits)el('scene-'+d.id).onclick=()=>{
+  for(const d of hits)if(!featured.includes(d.id))el('scene-'+d.id).onclick=()=>{
    library.close()
    if(d.platform&&space!=='sim')change('sim')
    if(active!==d)switchTo(d.id)

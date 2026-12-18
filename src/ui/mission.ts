@@ -29,7 +29,7 @@ export function setupOperation(lab:Lab,a:Actions){
  const plan=lab.rig.mission?.plan,link=forPlatform(lab.def.id)
  const entry=el('operationEntry'),box=el('missionDeck')
  entry.hidden=!plan&&!link
- entry.innerHTML=icon(plan?'ArrowUpFromLine':'Waypoints',14)+(plan?'外场实验':'单项作业')+icon('ArrowUpRight',12)
+ entry.innerHTML=icon(plan?'ArrowUpFromLine':'Waypoints',14)+(plan?'外场实验':'长程任务')+icon('ArrowUpRight',12)
  entry.onclick=()=>{const id=plan?.platform??link?.id;if(id)a.open(id)}
  box.hidden=!plan
  el('workspace').classList.toggle('inMission',!!plan)
@@ -61,7 +61,8 @@ export function setupOperation(lab:Lab,a:Actions){
   const last=v.opDone-1
   const justAccepted=last>=0&&v.opElapsed-v['done'+last]<lab.dt+1e-7&&v.opState<2
   stamp('opTitle',v.opState===3?'任务完成':justAccepted?plan.steps[last].name+' · 已验收':plan.steps[step].name)
-  stamp('opDetail',justAccepted?'下一节点　'+plan.steps[step].name:describe(plan,v))
+  const measuring=v.opWindow>0&&v.opSamples>0&&v.opState===1&&!v.opFault
+  stamp('opDetail',measuring?'有效采样 '+v.opValid.toFixed(1)+' / '+v.opWindow.toFixed(1)+' s　·　'+v.opSamples+' 帧':justAccepted?'下一节点　'+plan.steps[step].name:describe(plan,v))
   stamp('opDistance',v.opError.toFixed(2));stamp('opPath',v.opDistance.toFixed(2))
   stamp('opPower',v.opEnergy.toFixed(3))
   if(!linkSensor)stamp('opLabel',(v.opTotal&&!v.opSamples?'上次读数':plan.measure)+' · '+plan.unit)

@@ -1,5 +1,8 @@
 # 性能基准
 
+> 单机报告中 seconds 是仿真时间，不代表墙钟时间或渲染帧率。未重新测量 GPU 性能。
+
+
 [无界面实测](reports/bench.md) 和 [机器记录](reports/bench.json) 由 `npm.cmd run bench` 生成。逐场景短跑可用 `npm.cmd run bench -- stack drop`，单独保存。计时保持实验默认精度。
 
 开发机为 Intel Core Ultra 7 258V、8 逻辑处理器、约 31.5 GiB 物理内存。系统报告 Intel Arc 140V，驱动 32.0.101.8991。操作系统显存字段对集成显卡不可靠，未据此估算可用预算。

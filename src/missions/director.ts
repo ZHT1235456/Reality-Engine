@@ -12,7 +12,7 @@ export class Director{
  roundStart=0;roundEnergy=0;period:number
  since=-1;workSince=-1;events:Values={}
  constructor(plan:Plan,p:Values){
-  this.period=plan.steps.length;this.plan=itinerary(plan,p.rounds??1);this.params=p
+  this.periodWork=plan.steps.filter(g=>g.work).length;this.period=plan.steps.length;this.plan=itinerary(plan,p.rounds??1);this.params=p
   this.stepX=this.goal.x;this.stepZ=this.goal.z
   for(const [i] of this.plan.steps.entries())Object.assign(this.events,{['done'+i]:-1,['mean'+i]:0,['std'+i]:0,['samples'+i]:0,['arrivalX'+i]:0,['arrivalZ'+i]:0,['path'+i]:0,['used'+i]:0})
  }
@@ -32,6 +32,9 @@ export class Director{
  get round(){return Math.floor(this.index/this.period)}
  get local(){return this.index%this.period}
  get origin(){return this.round*this.period}
+ get windowSeconds(){return (this.params.observation??0)/Math.max(1,this.periodWork)}
+ validTime=0
+ periodWork=1
  get limit(){return this.params.deadline*(this.plan.rounds??1)}
  get goal(){return this.plan.steps[this.index]}
  get dx(){return this.stepX-this.x}
@@ -66,18 +69,19 @@ export class Director{
   const v=packet.value[0]
   if(!Number.isFinite(v)){this.resetWindow();return false}
   if(!this.count)this.startSample=packet.time
+  if(this.count)this.validTime+=packet.time-this.fresh
   this.fresh=packet.time;this.count++;this.total++;this.latest=v
   const dv=v-this.mean
   this.mean+=dv/this.count;this.m2+=dv*(v-this.mean)
-  return this.count>=minimum&&this.fresh-this.startSample>=span-1e-9
+  return this.count>=minimum&&this.fresh-this.startSample>=span-1e-9&&this.validTime>=this.windowSeconds-1e-9
  }
  complete(){
   if(!this.active)return
   const i=this.index
   Object.assign(this.events,{['done'+i]:this.t,['mean'+i]:this.mean,['std'+i]:this.count>1?Math.sqrt(this.m2/(this.count-1)):0,
-   ['samples'+i]:this.count,['arrivalX'+i]:this.x,['arrivalZ'+i]:this.z,['path'+i]:this.path,['used'+i]:this.energy})
+   ...(this.params.observation?{['valid'+i]:this.validTime}:{}),['samples'+i]:this.count,['arrivalX'+i]:this.x,['arrivalZ'+i]:this.z,['path'+i]:this.path,['used'+i]:this.energy})
   if(i+1===this.plan.steps.length){this.finished=this.t;this.atWork=false;return}
-  this.index++;this.started=this.t;this.stepX=this.goal.x;this.stepZ=this.goal.z
+  this.validTime=0;this.index++;this.started=this.t;this.stepX=this.goal.x;this.stepZ=this.goal.z
   this.workSince=-1;this.mode=0;this.atWork=this.latched=false;this.resetWindow()
   if(this.local===0){
    const spent=this.energy-this.roundEnergy
@@ -96,7 +100,7 @@ export class Director{
    opPercent:100*this.reached/this.plan.steps.length,opStageTime:Math.max(0,this.t-this.started),opMode:this.mode,
    opX:this.x,opZ:this.z,opSpeed:this.speed,opTargetX:this.stepX,opTargetZ:this.stepZ,opError:Math.hypot(this.dx,this.dz),
    opWorkAge:this.workSince<0?0:this.t-this.workSince,opAge:this.lastFix<0?-1:this.t-this.lastFix,opDistance:this.path,opEnergy:this.energy,opBudget:this.params.allowance-this.energy,
-   opSamples:this.count,opTotal:this.total,opValue:this.latest,opMean:this.mean,opElapsed:this.t}
+   ...(this.params.observation?{opWindow:this.windowSeconds,opValid:this.validTime}:{}),opSamples:this.count,opTotal:this.total,opValue:this.latest,opMean:this.mean,opElapsed:this.t}
  }
  mount(work:Work,outer:number,inner:number):Rig{
   const {rig}=work,periods=Math.round(outer/inner)

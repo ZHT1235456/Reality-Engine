@@ -1,7 +1,3 @@
-// Independent workspaces share the installed application, not a rendering loop.
-const recovery=location.hash==='#recovery'
-window.addEventListener('hashchange',()=>{
- if(recovery!==(location.hash==='#recovery'))location.reload()
-})
-if(recovery)void import('./recovery/desk.ts')
-else void import('./main.ts')
+// Retired cooperative bookmarks fall back to the first independent field.
+if(location.hash==='#recovery')history.replaceState(null,'','#uav')
+void import('./main.ts')

@@ -133,7 +133,7 @@ export function transect(d:Director,p:Values,h:number,returnStart=Infinity,allow
   d.atWork=near
   const ready=near&&Math.abs(d.dz)<.34&&d.speed<.076&&sample?.value[1]===1
   if(d.goal.work?d.sample(sample,ready,16,.85):d.dwell(ready,.6))d.complete()
-  else if(near&&t-d.started>32)d.fail(8)
+  else if(near&&t-d.started>32+d.windowSeconds)d.fail(8)
  }
  return {rig,lastSample:()=>gauge.last?.time??-1,guide,audit:()=>({p:s.chassis.p,watts:s.driver.power,
   fault:s.tip>58||s.wallImpulse>.1?5:s.off||s.driver.pack.soc<=0?7:0}),

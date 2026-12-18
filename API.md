@@ -1,5 +1,8 @@
 # 程序接口
 
+> npm run solo 可复算五个独立任务。observation 为每趟有效秒数，opValid 为当前站累计秒数，validN 为第 N 站验收值。样本数、均值和标准差仅对应末段连续窗口。
+
+
 全部核心模块均为相对路径 ES 模块，Node 24 可直接载入 .ts。公开类型即源码中的 export 声明。
 
 ```ts

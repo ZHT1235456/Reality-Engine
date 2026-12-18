@@ -1,3 +1,4 @@
+import {solo} from './solo.ts'
 import type {Values,Experiment} from './lab.ts'
 import {fieldTrials} from './trials.ts'
 import {parameters} from './lab.ts'
@@ -89,6 +90,9 @@ conditions.tideLine=[['坡面复测',{}],['短浪观测',{shortSea:28}],...taskF
 conditions.sandLine=[['五站停车',{}],['记忆停车点',{rounds:2,retrace:1}],['低速勘测',{pace:1.9}],...taskFaults]
 conditions.relayRun=[['双站联锁',{}],['全程测距丢失',{rangeDrop:100}],...taskFaults]
 conditions.valveRun=[['中段发热',{}],['近端发热',{hotValve:1}],['远端发热',{hotValve:3}],['无附加热源',{hotValve:0}],['全程测距丢失',{rangeDrop:100}],...taskFaults]
+for(const id of ['airPatrol','sandLine','tideLine','relayRun','valveRun']){
+ conditions[id].unshift(['单机长程 · 60 s 作业',solo(id)!])
+}
 export function conditionIndex(def:Experiment,p:Values){
  const list=def.project?undefined:conditions[def.id]
  if(!list)return -1
