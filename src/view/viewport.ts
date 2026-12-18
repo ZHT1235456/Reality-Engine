@@ -20,6 +20,7 @@ import {skinGeometry,CadView,mechanismMotion,gearModel,linkModel} from './cad.ts
 export type Mode=`sonar:${string}`|`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'particles'|`field:${string}`|`glyph:${string}`
 export class Viewport{
  scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,.001,200)
+ bounds={width:0,height:0,right:0}
  film:Film;renderer:T.WebGLRenderer;controls:OrbitControls;host:HTMLElement
  lights:(target:V,span:number)=>void;world=new T.Group()
  objects=new Map<string,T.Group>()
@@ -94,6 +95,7 @@ export class Viewport{
   const root=this.host.parentElement!,space=root.dataset.space
   const full=root.classList.contains('full'),panel=!full&&!root.classList.contains('folded')&&w>640
   const right=panel?document.getElementById('right')!.getBoundingClientRect().left:w
+  this.bounds={width:w,height:h,right}
   const left=full||w<680?0:space==='sim'?Math.min(w*.18,284):Math.min(w*.09,150)
   const legend=document.getElementById('legend')
   const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)+((this.mode.startsWith('sonar:')||this.mode.startsWith('map:')||this.mode==='navigation'||this.mode.startsWith('glyph:')||this.mode.startsWith('field:'))&&legend&&w>=880?62:0)
@@ -431,7 +433,7 @@ export class Viewport{
   // Studio haze adapts to the camera's scale, independently of simulated
   // visibility in the optical transport model.
   if(this.scene.fog instanceof T.FogExp2)this.scene.fog.density=(spectral()?.175:.145)/Math.max(this.span,dist*.82)
-  this.guidance?.scaleLabels(this.camera,this.annotations&&dist>2.5,this.host.clientHeight)
+  this.guidance?.scaleLabels(this.camera,this.annotations&&dist>2.5,this.bounds.height)
   const g=this.selectedObject()
   this.boxHelper.visible=!!g&&g.visible&&!!this.objects.get(this.selected)?.visible&&this.mode!=='collision'
   if(g&&this.boxHelper.visible)this.boxHelper.box.setFromObject(g).expandByScalar((this.part?.0015:.006)*this.span)

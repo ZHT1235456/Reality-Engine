@@ -14,8 +14,21 @@ const preferred:Record<string,string[]>={
  landing:['y','peak','armSet','fractures'],prop:['rpm','force','power','amps']
 }
 export const printSignal=(c:Channel,v:number)=>c.key==='incidence'&&v===-181?'—':(c.key==='first'||c.key==='toi'||['lossTime','bottom','quayGap','ttl','limit','laserGap','stopTime','stopGap','trueGap','laserAge','imageAge','gpsAge','gpsError','ageAtDetection','mapAge','gnssAge','uwbAge','imuAge'].includes(c.key)&&v===-1)&&v<0?'—':format(v,c.digits)
+// Reading layout after each signal write forced several full document
+// style/layout passes per frame. Keep CSS-pixel sizes from the last
+// ResizeObserver delivery. Rebind when telemetry replaces its canvases.
+const sizes=new WeakMap<Element,{w:number;h:number}>()
+let observer:ResizeObserver|undefined
+export function instrumentSizes(invalidate:()=>void){
+ observer?.disconnect()
+ observer=new ResizeObserver(entries=>{
+  for(const {target,contentRect:r} of entries)sizes.set(target,{w:Math.round(r.width),h:Math.round(r.height)})
+  invalidate()
+ })
+ for(const canvas of document.querySelectorAll('#telemetry canvas, #rulerTrack'))observer.observe(canvas)
+}
 function context(el:HTMLCanvasElement){
- const w=el.clientWidth,h=el.clientHeight
+ const {w,h}=sizes.get(el)??{w:0,h:0}
  if(!w||!h)return
  const dpr=devicePixelRatio
  if(el.width!==Math.round(w*dpr)||el.height!==Math.round(h*dpr)){
@@ -85,7 +98,8 @@ export function telemetry(d:Experiment,pick:(key:string)=>void){
   }
   for(const {signal,value,trace} of entries){
    const v=(k:number)=>sample(signal,frames[k])
-   value.textContent=printSignal(signal,v(i))
+   const reading=printSignal(signal,v(i))
+   if(value.textContent!==reading)value.textContent=reading
    const p=context(trace)
    if(!p||i<1)continue
    const {w,h,c}=p

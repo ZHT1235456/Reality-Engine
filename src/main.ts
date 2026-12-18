@@ -3,7 +3,7 @@ import '@fontsource-variable/unbounded'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import {createWorkspace,renderCommands} from './ui/workspace.ts'
 import {tuning} from './ui/tuning.ts'
-import {telemetry,printSignal,timeline} from './ui/instruments.ts'
+import {instrumentSizes,telemetry,printSignal,timeline} from './ui/instruments.ts'
 import {ImpulseTool} from './ui/impulse.ts'
 import './ui/pouch.css'
 import './ui/engineering.css'
@@ -15,6 +15,7 @@ import './ui/spectral.css'
 import './ui/sensing.css'
 import './ui/volume.css'
 import './ui/impact.css'
+import {RunDesk} from './ui/run-desk.ts'
 import {LensDesk} from './ui/lens-desk.ts'
 import {ImpactDesk} from './ui/impact-desk.ts'
 import {VolumeTools} from './ui/volume.ts'
@@ -101,7 +102,14 @@ const lens=new LensDesk(view,{recipe:archive,pause,closeMenus,status:notify,canc
  impulse.cancel()
  if(view.measuring)el('ruler').click()
 }})
+const runDesk=new RunDesk(view,{
+ archive,speed:()=>speed(),pause,play:togglePlay,notify,running:()=>playing,
+ ready:()=>desiredTick>=0||waiting?'正在接收求解记录，请稍后开始':
+  index<frames.length-1?'当前在回放，请回到最新记录或重置实验':
+  index>=duration()?'实验已结束，请重置后重新测量':''
+})
 const durations:number[]=[]
+let lastDraw=0
 const current=()=>frames[index]
 const speed=()=>parseFloat(sel('speed').value)
 const duration=()=>Math.ceil(def.duration/lab.dt)
@@ -200,7 +208,8 @@ function transport(){
  const button=el('play')
  if(button.dataset.glyph!==glyph){button.innerHTML=icon(glyph,21);button.dataset.glyph=glyph}
  el('play').title=(seeking?'停止求解':playing?'暂停':replay?'回放':end?'重新运行':'运行')+' · 空格'
- el('state').textContent=seeking?'求解中':playing?(replay?'回放中':'运行中'):(replay?'历史帧':end?'已完成':index?'已暂停':'就绪')
+ const state=seeking?'求解中':playing?(replay?'回放中':'运行中'):(replay?'历史帧':end?'已完成':index?'已暂停':'就绪')
+ if(el('state').textContent!==state)el('state').textContent=state
  el('state').classList.toggle('running',playing||seeking)
 }
 function pause(){findImpact=false;desiredTick=-1;playing=false;debt=0;transport()}
@@ -250,8 +259,7 @@ function drawLegend(){
   return
  }
  for(const b of e.querySelectorAll('b'))b.style.color=''
- e.hidden=!m
- if(change)view.resize()
+ if(change){e.hidden=!m;view.resize()}
  if(!m)return
  const val=(v:number)=>v===0?'0':String(+v.toPrecision(4))
  e.querySelector('span')!.textContent=m.label+(m.unit?' · '+m.unit:'')
@@ -280,6 +288,7 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe,design?
   renderParams();sel('hz').value=String(recipe.hz)
   return
  }
+ runDesk.cancel('当前实验已重置')
  timeWindow=undefined
  def=next;playing=false;findImpact=false;desiredTick=-1;estimatedStep=.15;debt=0;waiting=0;index=0
  if(old!==id){setFrequency(false);pinned=[];el('pin').classList.remove('active');sel('speed').value=def.duration<.1?'0.01×':(def.speed??1)+'×'}
@@ -297,7 +306,8 @@ function reset(){openScene(def.id,lab.p,Math.round(1/lab.dt))}
 function togglePlay(){
  if(playing||desiredTick>=0){pause();return}
  if(index>=duration())reset()
- playing=true;last=performance.now();transport()
+ playing=true;lastStats=last=performance.now();transport()
+ lastDraw=solveMs=simTime=drawn=ticks=0;durations.length=0
 }
 function advance(n:number){
  if(index+1<frames.length){
@@ -341,9 +351,9 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
   const atEnd=index===frames.length-1
   if(r.replace)frames[frames.length-1]=r.frames[0];else frames.push(...r.frames)
   if(atEnd)index=frames.length-1
-  if(!r.replace){estimatedStep=.7*estimatedStep+.3*r.ms/r.frames.length;solveMs+=r.ms;ticks+=r.frames.length;simTime+=r.frames.length*lab.dt}
+  if(!r.replace){runDesk.work(r.frames.length,r.ms);estimatedStep=.7*estimatedStep+.3*r.ms/r.frames.length;solveMs+=r.ms;ticks+=r.frames.length;simTime+=r.frames.length*lab.dt}
  }
- el('engine').textContent='CPU  ·  FP64  ·  Worker'
+ if(el('engine').textContent!=='CPU  ·  FP64  ·  Worker')el('engine').textContent='CPU  ·  FP64  ·  Worker'
  if(findImpact){
   impacts.record.update(frames)
   const first=impacts.record.items[0]
@@ -377,6 +387,7 @@ function renderPanels(){
   if(key)sel('signal').value=openSpectrum?'measured':key
   workspace.change('data')
  })
+ instrumentSizes(()=>{renderData=true})
  el('nbody').textContent=String(lab.rig.visuals.length)
  el('objects').innerHTML=lab.rig.visuals.map(v=>`<div class="object" id="row-${v.id}">${btn('obj-'+v.id,v.style==='ground'?'Grid3x3':'Box',v.label,v.label)}${btn('eye-'+v.id,v.hidden?'EyeOff':'Eye','切换可见性')}</div>`).join('')
  for(const v of lab.rig.visuals){
@@ -415,6 +426,7 @@ function setFrequency(active:boolean){
  chart.title=active?'':'滚轮以指针为中心缩放时间轴，双击恢复全程';el('tooltip').hidden=true;plotBounds=undefined
 }
 function plot(){
+ if(el('workspace').dataset.space!=='data')return
  const c=def.channels.find(c=>c.key===sel('signal').value)??def.channels[0]
  if(el('frequency').classList.contains('active')){
   el('peakView').title='放大主峰附近的频带';el('peakView').setAttribute('aria-label',el('peakView').title)
@@ -426,16 +438,21 @@ function plot(){
  el('signalVal').textContent=printSignal(c,sample(c,current()))+' '+c.unit
 }
 function refresh(){
- renderData=false;const f=current()
+ renderData=false;const f=current(),s=runDesk.sections
+ let t=s?performance.now():0
  const hit=impacts.update(frames,index,view.mode==='contact',findImpact,frames.length>duration())
  view.update(f,frames,index,hit?.row);volume.update(f);sensors.update(frames,index);drawLegend()
+ if(s){const a=performance.now();s.poseMs=a-t;t=a}
  transport()
  live(frames,index)
- seek.max=String(duration());seek.value=String(index);fill(seek)
+ if(s){const a=performance.now();s.gaugesMs=a-t;t=a}
+ if(seek.max!==String(duration()))seek.max=String(duration())
+ seek.value=String(index);fill(seek)
  timeline(index,frames.length-1,duration(),lab.dt,recipe.actions,impacts.record.items)
+ if(s){const a=performance.now();s.timelineMs=a-t;t=a}
  el('clock').textContent=f.time.toFixed(4)+' s'
- el('end').textContent=def.duration+' s'
- for(const c of def.channels){
+ if(el('end').textContent!==def.duration+' s')el('end').textContent=def.duration+' s'
+ if(el('workspace').dataset.space==='data')for(const c of def.channels){
   const m=el('metric-'+c.key),v=sample(c,f)
   m.querySelector('strong')!.textContent=printSignal(c,v)
   m.classList.toggle('selected',sel('signal').value===c.key)
@@ -446,7 +463,9 @@ function refresh(){
   el('details').innerHTML='<h2>'+icon('Box')+title+'</h2><div class="bodydata">质量 '+format(b.mass)+' kg<br>'+([['位置 m',b.p],['速度 m/s',b.v],['角速率 rad/s',b.w],['姿态 xyzw',b.q]] as [string,number[]][]).map(([k,v])=>k+'<br><b>'+v.map(x=>format(x,3)).join(' · ')+'</b>').join('<br>')+'</div>'
  }
  el('readout').textContent='STEP  '+String(f.tick).padStart(6,'0')
+ if(s){const a=performance.now();s.infoMs=a-t;t=a}
  plot()
+ if(s)s.plotMs=performance.now()-t
 }
 function toggle(id:string,fn:(flag:boolean)=>void){
  on(id,()=>{fn(el(id).classList.toggle('active'));renderData=true})
@@ -595,6 +614,7 @@ window.addEventListener('keydown',e=>{
  if(keys[e.code]){e.preventDefault();keys[e.code]()}
 })
 function loop(now:number){
+ const start=performance.now(),due=runDesk.measure(start)
  const elapsed=Math.max(0,(now-last)/1000);last=now
  const batch=Math.max(1,Math.min(96,Math.floor(25/Math.max(.02,estimatedStep))))
  if(desiredTick>=0&&!waiting){
@@ -605,16 +625,25 @@ function loop(now:number){
  if(playing){
   debt=Math.min(Math.max(.25,2*lab.dt,.1*speed()), debt+Math.min(.1,elapsed)*speed())
   const n=Math.min(batch,Math.floor(debt/lab.dt))
-  if(!waiting&&n>0){advance(n);debt-=n*lab.dt}
-  durations.push(elapsed*1000)
+  if(!waiting&&n>0&&!(due&&(renderData||view.dirty))){advance(n);debt-=n*lab.dt}
  }
  if(renderData)refresh()
- if(view.draw(playing||desiredTick>=0)){markers.draw();toolTarget.draw();drawn++}
+ const drawStart=performance.now()
+ const drew=view.draw(playing||desiredTick>=0)
+ if(drew){
+  const labels=runDesk.sections?performance.now():0
+  markers.draw();toolTarget.draw();drawn++
+  if(runDesk.sections)runDesk.sections.labelsMs=performance.now()-labels
+  if(playing&&lastDraw&&start>lastDraw)durations.push(start-lastDraw)
+  lastDraw=start
+ }
+ runDesk.frame(start,drawStart,performance.now(),drew,index>=duration(),!!waiting)
+ runDesk.sections=undefined
  lens.update(playing||desiredTick>=0||!!waiting)
  if(now-lastStats>=750){
   const sec=(now-lastStats)/1000
-  const p95=durations.sort((a,b)=>a-b)[Math.floor(.95*durations.length)]
-  el('perf').textContent=playing?'求解 '+(solveMs/(ticks||1)).toFixed(2)+' ms/步   ·   RTF '+(simTime/sec).toFixed(2)+'   ·   '+Math.round(drawn/sec)+' FPS   ·   P95 '+(p95??0).toFixed(1)+' ms':'WebGL 2   ·   '+view.film.triangles.toLocaleString()+' 三角形'
+  const p95=durations.sort((a,b)=>a-b)[Math.ceil(.95*durations.length)-1]
+  el('perf').textContent=playing?'求解 '+(solveMs/(ticks||1)).toFixed(2)+' ms/步   ·   RTF '+(simTime/sec).toFixed(2)+'   ·   '+Math.round(drawn/sec)+' FPS   ·   P95 '+(p95===undefined?'—':p95.toFixed(1))+' ms':'WebGL 2   ·   '+view.film.triangles.toLocaleString()+' 三角形'
   lastStats=now;solveMs=simTime=drawn=ticks=0;durations.length=0
  }
  requestAnimationFrame(loop)

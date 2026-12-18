@@ -21,7 +21,7 @@ export function layout(){
    ${btn('engineering','FolderInput','工程模型 · 导入与编辑','','editorLink')}
    <div class="dropdown">${btn('palette','Palette','界面配色')}<div class="popup" id="themes" hidden></div></div>
    <div class="dropdown">${btn('more','Ellipsis','文件与帮助')}<div class="popup" id="files" hidden>
-   ${btn('editProject','FileBox','导入与编辑模型','工程模型')}${btn('load','FolderOpen','读取存档','读取存档')}${btn('save','Save','保存进度到本机','保存进度')}${btn('thermalReport','ChartSpline','电芯实测对照','电芯实测对照')}${btn('benchReport','Activity','振动与推力对照','振动与推力对照')}${btn('sailingReport','Ship','实航与测深对照','实航与测深对照')}${btn('walkingReport','Waypoints','步态与定位对照','步态与定位对照')}${btn('help','CircleHelp','快捷键与说明','快捷键与说明')}
+   ${btn('editProject','FileBox','导入与编辑模型','工程模型')}${btn('load','FolderOpen','读取存档','读取存档')}${btn('save','Save','保存进度到本机','保存进度')}${btn('frMenu','Activity','性能测量与导出','性能测量')}${btn('thermalReport','ChartSpline','电芯实测对照','电芯实测对照')}${btn('benchReport','Activity','振动与推力对照','振动与推力对照')}${btn('sailingReport','Ship','实航与测深对照','实航与测深对照')}${btn('walkingReport','Waypoints','步态与定位对照','步态与定位对照')}${btn('help','CircleHelp','快捷键与说明','快捷键与说明')}
    </div></div>
    <div class="dropdown">${btn('export','ArrowUpRight','导出实验数据','导出','outline')}<div id="exports" class="popup" hidden></div></div>
   </div>
@@ -99,7 +99,8 @@ export function layout(){
  </main>
  <footer>
   <div class="solverStatus"><span class="led"></span><span id="engine">初始化</span><i></i><span id="rate"></span></div>
-  <div id="readout"></div><div id="perf"></div>
+  <div id="readout"></div>
+  <button id="runDialog" aria-label="性能测量" title="性能测量" aria-haspopup="dialog"><span id="perf"></span><span id="frTag" hidden></span>${icon('Activity',15)}</button>
  </footer>
  <dialog id="browser" aria-labelledby="libraryTitle">
   <div class="dialogHeader"><h2 id="libraryTitle">实验库 <b id="nexp"></b></h2>${btn('closeLibrary','X','关闭实验库')}</div>

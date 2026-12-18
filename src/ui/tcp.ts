@@ -99,7 +99,7 @@ export class ToolTarget{
   if(!a?.targeting||root.dataset.space!=='sim'||v.explode||v.measuring||v.selected||v.mode==='collision'){
    this.layer.hidden=true;return
   }
-  const w=v.host.clientWidth,h=v.host.clientHeight
+  const {width:w,height:h}=v.bounds
   const goal=this.drag?.target??point(a),actual=new T.Vector3(a.tcpX,a.tcpY,a.tcpZ)
   const project=(p:T.Vector3)=>{
    const u=p.clone().project(v.camera)

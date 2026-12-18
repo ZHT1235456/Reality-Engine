@@ -140,3 +140,7 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 ### 曝光积分
 
 `src/experiments/shutter.ts` 的 `canSample(scene)` 查询支持范围。调用 `expose(def,{op:'expose',recipe,count,seconds,target})` 返回 Interval。target 必须来自该 recipe 的同一 Frame，含 time、bodies、extra。count 为 1 到 1024 的整数，seconds ∈ (0, 0.25]。samples 按物理时间排列，order 是成像顺序。World.onDrift 是同步诊断钩子，参数依次为对象 ID、段首时间、段长、段首位置与姿态、漂移用速度和角速度、可选自由加速度。不得改写数组。
+
+### 逐帧性能记录
+
+`src/diagnostics/frames.ts` 导出 FrameRun、summarize、frameCSV。FrameRun(hz, startMs, generation, durationMs, warmupMs) 接收 work(steps, workerMs)、draw(point) 与 gpu(sample)。逐帧 at 为相对首个绘制时刻的毫秒数，dt 为间隔，tick 为已完成的物理步。GPU 缺测为 null，导出 CSV 留空。经验分位数 p 取从一开始计数的第 ceil(np) 个样本。以 `node scripts/profiles.ts initial` 从本机交互记录重建报告。

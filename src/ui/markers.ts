@@ -68,32 +68,32 @@ export class Markers{
  draw(){
   const v=this.view,f=v.lastFrame,host=el('workspace')
   if(!f)return
-  const w=v.host.clientWidth,h=v.host.clientHeight
+  const {width:w,height:h}=v.bounds
   const visible=this.enabled&&host.dataset.space==='sim'&&!host.classList.contains('full')&&w>=1000&&h>=590&&['solid','xray','wire'].includes(v.mode)&&!v.selected
   const point=new T.Vector3(),placed:{x:number;y:number}[]=[]
-  const edge=host.classList.contains('folded')?w-46:el('right').getBoundingClientRect().left-10
+  const edge=host.classList.contains('folded')?w-46:v.bounds.right-10
   for(const e of this.entries){
    const value=f.values[e.signal]
-   e.node.hidden=true
-   if(!visible||!Number.isFinite(value)||!e.object.visible||!v.objects.get(e.id)?.visible)continue
+   if(!visible||!Number.isFinite(value)||!e.object.visible||!v.objects.get(e.id)?.visible){if(!e.node.hidden)e.node.hidden=true;continue}
    const assembly=v.lab.rig.assemblies?.[e.id]
    if(assembly&&!e.part&&e.id.startsWith('link'))e.object.localToWorld(point.set(...assembly.props.center).negate())
    else e.object.getWorldPosition(point)
    if(e.id.startsWith('wheel'))point.add(new T.Vector3(0,0,.043).applyQuaternion(e.object.quaternion))
    point.project(v.camera)
-   if(Math.abs(point.z)>1)continue
+   if(Math.abs(point.z)>1){e.node.hidden=true;continue}
    const x=Math.round((point.x+1)*.5*w),y=Math.round((1-point.y)*.5*h)
    const sides=x>=w*.49?[true,false]:[false,true],rows=y>h*.51?[true,false]:[false,true]
    const position=sides.flatMap(right=>rows.map(down=>({right,down,a:right?x+49:x-152,b:down?y+18:y-42})))
      .find(({a,b})=>a>=Math.min(w*.16,197)&&a+110<=edge&&b>=82&&b<h-195&&!placed.some(p=>Math.abs(a-p.x)<125&&Math.abs(b-p.y)<34))
-   if(!position)continue
+   if(!position){e.node.hidden=true;continue}
    const {a,b,right,down}=position
    placed.push({x:a,y:b})
    e.node.classList.toggle('down',down)
    e.node.classList.toggle('left',!right)
    e.node.style.transform='translate3d('+a+'px,'+b+'px,0)'
-   e.value.textContent=format(value,e.digits??0)
-   e.node.hidden=false
+   const label=format(value,e.digits??0)
+   if(e.value.textContent!==label)e.value.textContent=label
+   if(e.node.hidden)e.node.hidden=false
   }
  }
 }
