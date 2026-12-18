@@ -1,3 +1,4 @@
+import {Playback} from './experiments/playback.ts'
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/unbounded'
 import '@fontsource/ibm-plex-mono/latin-400.css'
@@ -50,10 +51,11 @@ function createView(){
 const view=createView()
 const worker=new Worker(new URL('./experiments/worker.ts',import.meta.url),{type:'module'})
 let epoch=0,waiting=0,playing=false,index=0,frames:Frame[]=[],pinned:Trace[]=[],recipe:Recipe,lab:Lab,def:Experiment
-let last=performance.now(),debt=0,lastStats=last,drawn=0,simTime=0,solveMs=0,ticks=0,msgTimer=0
+const playback=new Playback()
+let lastStats=performance.now(),drawn=0,simTime=0,solveMs=0,ticks=0,msgTimer=0
 let timeWindow:[number,number]|undefined
 let hover=-1,plotBounds:ReturnType<typeof drawPlot>,renderData=false
-let desiredTick=-1,estimatedStep=.15,findImpact=false
+let desiredTick=-1,findImpact=false
 let live:ReturnType<typeof telemetry>
 const workspace=createWorkspace(id=>openScene(id,{},undefined,undefined,null),()=>{
  if(lab.rig.grid?.volume&&el('workspace').dataset.space==='cad'&&view.field?.group.visible){
@@ -212,7 +214,7 @@ function transport(){
  if(el('state').textContent!==state)el('state').textContent=state
  el('state').classList.toggle('running',playing||seeking)
 }
-function pause(){findImpact=false;desiredTick=-1;playing=false;debt=0;transport()}
+function pause(){findImpact=false;desiredTick=-1;playing=false;transport()}
 function post(r:Request){waiting++;worker.postMessage(r)}
 const modes=sel('mode').innerHTML
 function fieldModes(newScene:boolean){
@@ -290,7 +292,7 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe,design?
  }
  runDesk.cancel('当前实验已重置')
  timeWindow=undefined
- def=next;playing=false;findImpact=false;desiredTick=-1;estimatedStep=.15;debt=0;waiting=0;index=0
+ def=next;playing=false;findImpact=false;desiredTick=-1;playback.reset();waiting=0;index=0
  if(old!==id){setFrequency(false);pinned=[];el('pin').classList.remove('active');sel('speed').value=def.duration<.1?'0.01×':(def.speed??1)+'×'}
  lab=prepared;frames=[initialFrame];recipe=restore?{...restore,project:next.project}:lab.recipe()
  if(old!==id&&innerWidth<880){el('hideTuning').click()}
@@ -306,7 +308,7 @@ function reset(){openScene(def.id,lab.p,Math.round(1/lab.dt))}
 function togglePlay(){
  if(playing||desiredTick>=0){pause();return}
  if(index>=duration())reset()
- playing=true;lastStats=last=performance.now();transport()
+ playing=true;lastStats=performance.now();playback.start(lastStats);transport()
  lastDraw=solveMs=simTime=drawn=ticks=0;durations.length=0
 }
 function advance(n:number){
@@ -351,7 +353,7 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
   const atEnd=index===frames.length-1
   if(r.replace)frames[frames.length-1]=r.frames[0];else frames.push(...r.frames)
   if(atEnd)index=frames.length-1
-  if(!r.replace){runDesk.work(r.frames.length,r.ms);estimatedStep=.7*estimatedStep+.3*r.ms/r.frames.length;solveMs+=r.ms;ticks+=r.frames.length;simTime+=r.frames.length*lab.dt}
+  if(!r.replace){runDesk.work(r.frames.length,r.ms);playback.observe(r.frames.length,r.ms);solveMs+=r.ms;ticks+=r.frames.length;simTime+=r.frames.length*lab.dt}
  }
  const label=(lab.rig.compute??'CPU')+'  ·  FP64  ·  Worker'
  if(el('engine').textContent!==label){el('engine').textContent=label;el('engine').dataset.short=lab.rig.compute?'WASM':'CPU'}
@@ -363,6 +365,10 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
  if(desiredTick>=0&&frames.length>desiredTick){index=desiredTick;pause()}
  if(index>=duration())pause()
  renderData=true
+ if(playing&&!waiting&&!r.replace&&!r.init&&index===frames.length-1){
+  const now=performance.now()
+  if(!runDesk.due(now))pump(now,false,false)
+ }
 }
 worker.onerror=e=>{waiting=0;pause();notify('求解进程异常 '+e.message,12000)}
 function renderParams(){
@@ -614,19 +620,22 @@ window.addEventListener('keydown',e=>{
  const keys:Record<string,()=>void>={KeyI:()=>{if(!el('impulse').hidden)el('impulse').click()},Space:togglePlay,KeyR:reset,ArrowRight:()=>{pause();advance(1)},ArrowLeft:()=>go(index-1),KeyF:()=>view.orient('focus'),Digit1:()=>view.orient('home'),Digit2:()=>view.orient('front'),Digit3:()=>view.orient('top'),Digit4:()=>view.orient('side'),Escape:()=>{lens.cancel();impulse.cancel();closeMenus();selectBody('');if(el('workspace').classList.contains('full'))el('full').click();if(desiredTick>=0)pause()}}
  if(keys[e.code]){e.preventDefault();keys[e.code]()}
 })
+function pump(now:number,frame:boolean,stop:boolean){
+ const history=frames.length-1-index
+ const available=waiting||stop?0:history||duration()-index
+ const n=playback.poll(now,frame,lab.dt,speed(),available)
+ if(n>0)advance(n)
+}
 function loop(now:number){
  const start=performance.now(),due=runDesk.measure(start)
- const elapsed=Math.max(0,(now-last)/1000);last=now
- const batch=Math.max(1,Math.min(96,Math.floor(25/Math.max(.02,estimatedStep))))
  if(desiredTick>=0&&!waiting){
   index=frames.length-1
   if(desiredTick<=index)go(desiredTick)
-  else advance(Math.min(desiredTick-index,batch))
+  else advance(Math.min(desiredTick-index,playback.batch))
  }
  if(playing){
-  debt=Math.min(Math.max(.25,2*lab.dt,.1*speed()), debt+Math.min(.1,elapsed)*speed())
-  const n=Math.min(batch,Math.floor(debt/lab.dt))
-  if(!waiting&&n>0&&!(due&&(renderData||view.dirty))){advance(n);debt-=n*lab.dt}
+  if(index>=duration())pause()
+  else pump(start,true,due&&(renderData||view.dirty))
  }
  if(renderData)refresh()
  const drawStart=performance.now()

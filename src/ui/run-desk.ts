@@ -145,6 +145,7 @@ export class RunDesk{
   this.show()
  }
  sections?:Sections
+ due(start:number){return this.job&&!this.job.reason?this.job.run.due(start):false}
  measure(start:number){
   this.sections=this.job&&!this.job.reason?{poseMs:0,gaugesMs:0,timelineMs:0,infoMs:0,plotMs:0,labelsMs:0}:undefined
   return this.sections?this.job!.run.due(start):false

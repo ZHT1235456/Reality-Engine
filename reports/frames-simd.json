@@ -1,0 +1,1608 @@
+{
+  "series": "simd",
+  "sha256": "a58042b9123d5861afbc6d38696ccf0d7139febe1bba0bd07045f1491291ff07",
+  "count": 254,
+  "ngpu": 254,
+  "results": [
+    {
+      "name": "simd1",
+      "summary": {
+        "seconds": 1.0295999999940395,
+        "fps": 31.080031080211008,
+        "rtf": 0.5180005180035168,
+        "steps": 32,
+        "batches": 32,
+        "workerMs": 635.0000000298023,
+        "msPerStep": 19.843750000931323,
+        "startTick": 21,
+        "endTick": 53,
+        "frame": {
+          "count": 32,
+          "mean": 32.174999999813735,
+          "min": 20.399999976158142,
+          "median": 31,
+          "p95": 49.5,
+          "p99": 57.5,
+          "max": 57.5
+        },
+        "gpu": {
+          "count": 32,
+          "mean": 14.413462781249999,
+          "min": 10.929686,
+          "median": 14.846822,
+          "p95": 17.217083,
+          "p99": 17.718593,
+          "max": 17.718593
+        },
+        "main": {
+          "count": 32,
+          "mean": 18.234375001862645,
+          "min": 16,
+          "median": 18,
+          "p95": 22.200000017881393,
+          "p99": 22.30000001192093,
+          "max": 22.30000001192093
+        },
+        "render": {
+          "count": 32,
+          "mean": 4.246875001117587,
+          "min": 3,
+          "median": 4,
+          "p95": 6.5,
+          "p99": 6.9000000059604645,
+          "max": 6.9000000059604645
+        },
+        "calls": {
+          "count": 32,
+          "mean": 158,
+          "min": 158,
+          "median": 158,
+          "p95": 158,
+          "p99": 158,
+          "max": 158
+        },
+        "triangles": {
+          "count": 32,
+          "mean": 44662.625,
+          "min": 39820,
+          "median": 45000,
+          "p95": 48100,
+          "p99": 48108,
+          "max": 48108
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 32,
+          "mean": 13.168749995529652,
+          "min": 11.099999994039536,
+          "median": 13.199999988079071,
+          "p95": 14.900000005960464,
+          "p99": 14.900000005960464,
+          "max": 14.900000005960464
+        },
+        "gaugesMs": {
+          "count": 32,
+          "mean": 0.46562500204890966,
+          "min": 0.29999998211860657,
+          "median": 0.5,
+          "p95": 0.7000000178813934,
+          "p99": 0.800000011920929,
+          "max": 0.800000011920929
+        },
+        "timelineMs": {
+          "count": 32,
+          "mean": 0.203125,
+          "min": 0.09999999403953552,
+          "median": 0.19999998807907104,
+          "p95": 0.4000000059604645,
+          "p99": 0.4000000059604645,
+          "max": 0.4000000059604645
+        },
+        "infoMs": {
+          "count": 32,
+          "mean": 0.034374999813735485,
+          "min": 0,
+          "median": 0,
+          "p95": 0.10000002384185791,
+          "p99": 0.10000002384185791,
+          "max": 0.10000002384185791
+        },
+        "plotMs": {
+          "count": 32,
+          "mean": 0.009375001303851604,
+          "min": 0,
+          "median": 0,
+          "p95": 0.10000002384185791,
+          "p99": 0.10000002384185791,
+          "max": 0.10000002384185791
+        },
+        "labelsMs": {
+          "count": 32,
+          "mean": 0.018750001676380634,
+          "min": 0,
+          "median": 0,
+          "p95": 0.10000002384185791,
+          "p99": 0.10000002384185791,
+          "max": 0.10000002384185791
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 3330040,
+          "textures": 9262408,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 46146880
+        },
+        "film": 58060800,
+        "estimatedBytes": 104207680,
+        "geometryCount": 47,
+        "textureCount": 13,
+        "programCount": 21,
+        "jsHeapBytes": 32763734
+      },
+      "config": {
+        "name": "自由液面水槽",
+        "scene": "fluid",
+        "hz": 60,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T02:58:59.076Z",
+        "speed": 1,
+        "params": {
+          "method": 0,
+          "kernel": 1,
+          "seed": 0,
+          "shake": 0,
+          "frequency": 0.8,
+          "n": 6,
+          "spacing": 84,
+          "rho": 998.2,
+          "nu": 1.004,
+          "sigma": 0,
+          "sound": 32,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 1000,
+        "scope": "sim",
+        "tracking": false,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "compute": "WASM SIMD",
+        "instances": false,
+        "annotations": true,
+        "eye": [
+          1.23,
+          1.14,
+          2.31
+        ],
+        "look": [
+          0,
+          0.426,
+          0
+        ],
+        "imported": false
+      },
+      "warmup": 530.0999999940395
+    },
+    {
+      "name": "plain1",
+      "summary": {
+        "seconds": 1.017300000011921,
+        "fps": 24.574855008067477,
+        "rtf": 0.40958091680112463,
+        "steps": 25,
+        "batches": 25,
+        "workerMs": 771.4999999701977,
+        "msPerStep": 30.859999998807908,
+        "startTick": 16,
+        "endTick": 41,
+        "frame": {
+          "count": 25,
+          "mean": 40.69200000047684,
+          "min": 21.5,
+          "median": 39.89999997615814,
+          "p95": 55.599999994039536,
+          "p99": 62.099999994039536,
+          "max": 62.099999994039536
+        },
+        "gpu": {
+          "count": 25,
+          "mean": 14.433263519999995,
+          "min": 9.552863,
+          "median": 14.542759,
+          "p95": 20.665729,
+          "p99": 22.628072,
+          "max": 22.628072
+        },
+        "main": {
+          "count": 25,
+          "mean": 15.948000003099441,
+          "min": 13,
+          "median": 15.899999976158142,
+          "p95": 19.30000001192093,
+          "p99": 20.099999994039536,
+          "max": 20.099999994039536
+        },
+        "render": {
+          "count": 25,
+          "mean": 5.1000000035762785,
+          "min": 3.2000000178813934,
+          "median": 5.0999999940395355,
+          "p95": 6.600000023841858,
+          "p99": 8.099999994039536,
+          "max": 8.099999994039536
+        },
+        "calls": {
+          "count": 25,
+          "mean": 158,
+          "min": 158,
+          "median": 158,
+          "p95": 158,
+          "p99": 158,
+          "max": 158
+        },
+        "triangles": {
+          "count": 25,
+          "mean": 42343.04,
+          "min": 38128,
+          "median": 42244,
+          "p95": 45796,
+          "p99": 46132,
+          "max": 46132
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 25,
+          "mean": 10.003999999761582,
+          "min": 8.699999988079071,
+          "median": 10,
+          "p95": 11.099999994039536,
+          "p99": 11.399999976158142,
+          "max": 11.399999976158142
+        },
+        "gaugesMs": {
+          "count": 25,
+          "mean": 0.5239999985694885,
+          "min": 0.29999998211860657,
+          "median": 0.4000000059604645,
+          "p95": 1.0999999940395355,
+          "p99": 2.0999999940395355,
+          "max": 2.0999999940395355
+        },
+        "timelineMs": {
+          "count": 25,
+          "mean": 0.17599999904632568,
+          "min": 0.09999999403953552,
+          "median": 0.19999998807907104,
+          "p95": 0.30000001192092896,
+          "p99": 0.30000001192092896,
+          "max": 0.30000001192092896
+        },
+        "infoMs": {
+          "count": 25,
+          "mean": 0.07199999928474426,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.19999998807907104,
+          "p99": 0.19999998807907104,
+          "max": 0.19999998807907104
+        },
+        "plotMs": {
+          "count": 25,
+          "mean": 0,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "labelsMs": {
+          "count": 25,
+          "mean": 0.04799999713897705,
+          "min": 0,
+          "median": 0,
+          "p95": 0.09999999403953552,
+          "p99": 0.09999999403953552,
+          "max": 0.09999999403953552
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 3330040,
+          "textures": 9262408,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 46146880
+        },
+        "film": 58060800,
+        "estimatedBytes": 104207680,
+        "geometryCount": 47,
+        "textureCount": 13,
+        "programCount": 21,
+        "jsHeapBytes": 43437023
+      },
+      "config": {
+        "name": "自由液面水槽",
+        "scene": "fluid",
+        "hz": 60,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T02:59:09.496Z",
+        "speed": 1,
+        "params": {
+          "method": 0,
+          "kernel": 0,
+          "seed": 0,
+          "shake": 0,
+          "frequency": 0.8,
+          "n": 6,
+          "spacing": 84,
+          "rho": 998.2,
+          "nu": 1.004,
+          "sigma": 0,
+          "sound": 32,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 1000,
+        "scope": "sim",
+        "tracking": false,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "compute": "CPU",
+        "instances": false,
+        "annotations": true,
+        "eye": [
+          1.23,
+          1.14,
+          2.31
+        ],
+        "look": [
+          0,
+          0.426,
+          0
+        ],
+        "imported": false
+      },
+      "warmup": 521.5
+    },
+    {
+      "name": "plain2",
+      "summary": {
+        "seconds": 1.000699999988079,
+        "fps": 26.981113221066895,
+        "rtf": 0.4496852203511149,
+        "steps": 27,
+        "batches": 27,
+        "workerMs": 747.6000001132488,
+        "msPerStep": 27.68888889308329,
+        "startTick": 20,
+        "endTick": 47,
+        "frame": {
+          "count": 27,
+          "mean": 37.062962962521446,
+          "min": 16.69999998807907,
+          "median": 33.5,
+          "p95": 50.79999998211861,
+          "p99": 50.900000005960464,
+          "max": 50.900000005960464
+        },
+        "gpu": {
+          "count": 27,
+          "mean": 14.364277814814816,
+          "min": 9.843437,
+          "median": 14.40927,
+          "p95": 17.605,
+          "p99": 17.861041,
+          "max": 17.861041
+        },
+        "main": {
+          "count": 27,
+          "mean": 13.937037037478554,
+          "min": 11.900000005960464,
+          "median": 13.900000005960464,
+          "p95": 15.400000005960464,
+          "p99": 16.400000005960464,
+          "max": 16.400000005960464
+        },
+        "render": {
+          "count": 27,
+          "mean": 3.777777776673988,
+          "min": 3,
+          "median": 3.5,
+          "p95": 4.799999982118607,
+          "p99": 5.5999999940395355,
+          "max": 5.5999999940395355
+        },
+        "calls": {
+          "count": 27,
+          "mean": 158,
+          "min": 158,
+          "median": 158,
+          "p95": 158,
+          "p99": 158,
+          "max": 158
+        },
+        "triangles": {
+          "count": 27,
+          "mean": 43832.74074074074,
+          "min": 39340,
+          "median": 44084,
+          "p95": 46848,
+          "p99": 47224,
+          "max": 47224
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 27,
+          "mean": 9.488888890654952,
+          "min": 8.099999994039536,
+          "median": 9.599999994039536,
+          "p95": 10.5,
+          "p99": 10.699999988079071,
+          "max": 10.699999988079071
+        },
+        "gaugesMs": {
+          "count": 27,
+          "mean": 0.4074074085111971,
+          "min": 0.29999998211860657,
+          "median": 0.3999999761581421,
+          "p95": 0.699999988079071,
+          "p99": 0.7999999821186066,
+          "max": 0.7999999821186066
+        },
+        "timelineMs": {
+          "count": 27,
+          "mean": 0.12962962631826047,
+          "min": 0.09999999403953552,
+          "median": 0.09999999403953552,
+          "p95": 0.20000001788139343,
+          "p99": 0.20000001788139343,
+          "max": 0.20000001788139343
+        },
+        "infoMs": {
+          "count": 27,
+          "mean": 0.048148149693453754,
+          "min": 0,
+          "median": 0,
+          "p95": 0.10000002384185791,
+          "p99": 0.20000001788139343,
+          "max": 0.20000001788139343
+        },
+        "plotMs": {
+          "count": 27,
+          "mean": 0.0037037034829457602,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0.09999999403953552,
+          "max": 0.09999999403953552
+        },
+        "labelsMs": {
+          "count": 27,
+          "mean": 0.029629627863566082,
+          "min": 0,
+          "median": 0,
+          "p95": 0.09999999403953552,
+          "p99": 0.19999998807907104,
+          "max": 0.19999998807907104
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 3330040,
+          "textures": 9262408,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 46146880
+        },
+        "film": 58060800,
+        "estimatedBytes": 104207680,
+        "geometryCount": 47,
+        "textureCount": 13,
+        "programCount": 21,
+        "jsHeapBytes": 35115269
+      },
+      "config": {
+        "name": "自由液面水槽",
+        "scene": "fluid",
+        "hz": 60,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T02:59:19.622Z",
+        "speed": 1,
+        "params": {
+          "method": 0,
+          "kernel": 0,
+          "seed": 0,
+          "shake": 0,
+          "frequency": 0.8,
+          "n": 6,
+          "spacing": 84,
+          "rho": 998.2,
+          "nu": 1.004,
+          "sigma": 0,
+          "sound": 32,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 1000,
+        "scope": "sim",
+        "tracking": false,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "compute": "CPU",
+        "instances": false,
+        "annotations": true,
+        "eye": [
+          1.23,
+          1.14,
+          2.31
+        ],
+        "look": [
+          0,
+          0.426,
+          0
+        ],
+        "imported": false
+      },
+      "warmup": 528
+    },
+    {
+      "name": "simd2",
+      "summary": {
+        "seconds": 1.0085,
+        "fps": 30.738720872583045,
+        "rtf": 0.5123120145430509,
+        "steps": 31,
+        "batches": 31,
+        "workerMs": 679.3000000119209,
+        "msPerStep": 21.912903226191,
+        "startTick": 22,
+        "endTick": 53,
+        "frame": {
+          "count": 31,
+          "mean": 32.53225806451613,
+          "min": 17.600000023841858,
+          "median": 33.20000001788139,
+          "p95": 49.900000005960464,
+          "p99": 68.2999999821186,
+          "max": 68.2999999821186
+        },
+        "gpu": {
+          "count": 31,
+          "mean": 14.780064709677415,
+          "min": 10.874843,
+          "median": 14.420155999999999,
+          "p95": 20.845781,
+          "p99": 21.13479,
+          "max": 21.13479
+        },
+        "main": {
+          "count": 31,
+          "mean": 16.109677420508476,
+          "min": 14.100000023841858,
+          "median": 15.599999994039536,
+          "p95": 20,
+          "p99": 20.200000017881393,
+          "max": 20.200000017881393
+        },
+        "render": {
+          "count": 31,
+          "mean": 4.829032258641336,
+          "min": 3.2000000178813934,
+          "median": 4.800000011920929,
+          "p95": 7,
+          "p99": 8.800000011920929,
+          "max": 8.800000011920929
+        },
+        "calls": {
+          "count": 31,
+          "mean": 158,
+          "min": 158,
+          "median": 158,
+          "p95": 158,
+          "p99": 158,
+          "max": 158
+        },
+        "triangles": {
+          "count": 31,
+          "mean": 44818.83870967742,
+          "min": 40320,
+          "median": 45224,
+          "p95": 48100,
+          "p99": 48108,
+          "max": 48108
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 31,
+          "mean": 10.50967741877802,
+          "min": 8.799999982118607,
+          "median": 10.400000005960464,
+          "p95": 12.5,
+          "p99": 13.699999988079071,
+          "max": 13.699999988079071
+        },
+        "gaugesMs": {
+          "count": 31,
+          "mean": 0.43870968107254277,
+          "min": 0.19999998807907104,
+          "median": 0.4000000059604645,
+          "p95": 0.6000000238418579,
+          "p99": 0.6000000238418579,
+          "max": 0.6000000238418579
+        },
+        "timelineMs": {
+          "count": 31,
+          "mean": 0.16451612403315882,
+          "min": 0,
+          "median": 0.19999998807907104,
+          "p95": 0.29999998211860657,
+          "p99": 0.30000001192092896,
+          "max": 0.30000001192092896
+        },
+        "infoMs": {
+          "count": 31,
+          "mean": 0.045161290514853694,
+          "min": 0,
+          "median": 0,
+          "p95": 0.19999998807907104,
+          "p99": 0.20000001788139343,
+          "max": 0.20000001788139343
+        },
+        "plotMs": {
+          "count": 31,
+          "mean": 0.009677419739384805,
+          "min": 0,
+          "median": 0,
+          "p95": 0.09999999403953552,
+          "p99": 0.10000002384185791,
+          "max": 0.10000002384185791
+        },
+        "labelsMs": {
+          "count": 31,
+          "mean": 0.03870967607344351,
+          "min": 0,
+          "median": 0,
+          "p95": 0.09999999403953552,
+          "p99": 0.30000001192092896,
+          "max": 0.30000001192092896
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 3330040,
+          "textures": 9262408,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 46146880
+        },
+        "film": 58060800,
+        "estimatedBytes": 104207680,
+        "geometryCount": 47,
+        "textureCount": 13,
+        "programCount": 21,
+        "jsHeapBytes": 51293811
+      },
+      "config": {
+        "name": "自由液面水槽",
+        "scene": "fluid",
+        "hz": 60,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T02:59:23.443Z",
+        "speed": 1,
+        "params": {
+          "method": 0,
+          "kernel": 1,
+          "seed": 0,
+          "shake": 0,
+          "frequency": 0.8,
+          "n": 6,
+          "spacing": 84,
+          "rho": 998.2,
+          "nu": 1.004,
+          "sigma": 0,
+          "sound": 32,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 1000,
+        "scope": "sim",
+        "tracking": false,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "compute": "WASM SIMD",
+        "instances": false,
+        "annotations": true,
+        "eye": [
+          1.23,
+          1.14,
+          2.31
+        ],
+        "look": [
+          0,
+          0.426,
+          0
+        ],
+        "imported": false
+      },
+      "warmup": 506.90000000596046
+    },
+    {
+      "name": "queue-simd1",
+      "summary": {
+        "seconds": 1.0384000000059606,
+        "fps": 32.74268104757785,
+        "rtf": 0.6099126861803716,
+        "steps": 38,
+        "batches": 38,
+        "workerMs": 739.1999998986721,
+        "msPerStep": 19.452631576280844,
+        "startTick": 26,
+        "endTick": 64,
+        "frame": {
+          "count": 34,
+          "mean": 30.541176470763542,
+          "min": 20,
+          "median": 27.799999982118607,
+          "p95": 54.599999994039536,
+          "p99": 61.19999998807907,
+          "max": 61.19999998807907
+        },
+        "gpu": {
+          "count": 34,
+          "mean": 14.330503147058822,
+          "min": 10.185884,
+          "median": 14.037707999999999,
+          "p95": 17.799739,
+          "p99": 18.370728,
+          "max": 18.370728
+        },
+        "main": {
+          "count": 34,
+          "mean": 15.258823529762381,
+          "min": 12.299999982118607,
+          "median": 14.899999976158142,
+          "p95": 18.600000023841858,
+          "p99": 20.200000017881393,
+          "max": 20.200000017881393
+        },
+        "render": {
+          "count": 34,
+          "mean": 4.176470589988372,
+          "min": 3.199999988079071,
+          "median": 3.7000000178813934,
+          "p95": 7.100000023841858,
+          "p99": 8.100000023841858,
+          "max": 8.100000023841858
+        },
+        "calls": {
+          "count": 34,
+          "mean": 158,
+          "min": 158,
+          "median": 158,
+          "p95": 158,
+          "p99": 158,
+          "max": 158
+        },
+        "triangles": {
+          "count": 34,
+          "mean": 46098.94117647059,
+          "min": 41708,
+          "median": 46456,
+          "p95": 48656,
+          "p99": 48756,
+          "max": 48756
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 34,
+          "mean": 10.308823528535227,
+          "min": 8.599999994039536,
+          "median": 10.299999982118607,
+          "p95": 11.699999988079071,
+          "p99": 12.199999988079071,
+          "max": 12.199999988079071
+        },
+        "gaugesMs": {
+          "count": 34,
+          "mean": 0.42941176453057456,
+          "min": 0.29999998211860657,
+          "median": 0.4000000059604645,
+          "p95": 0.699999988079071,
+          "p99": 0.8999999761581421,
+          "max": 0.8999999761581421
+        },
+        "timelineMs": {
+          "count": 34,
+          "mean": 0.2235294142190148,
+          "min": 0.09999999403953552,
+          "median": 0.19999998807907104,
+          "p95": 0.5999999940395355,
+          "p99": 1.4000000059604645,
+          "max": 1.4000000059604645
+        },
+        "infoMs": {
+          "count": 34,
+          "mean": 0.07352941001162809,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.30000001192092896,
+          "p99": 0.4000000059604645,
+          "max": 0.4000000059604645
+        },
+        "plotMs": {
+          "count": 34,
+          "mean": 0,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "labelsMs": {
+          "count": 34,
+          "mean": 0.032352942754240596,
+          "min": 0,
+          "median": 0,
+          "p95": 0.10000002384185791,
+          "p99": 0.19999998807907104,
+          "max": 0.19999998807907104
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 3330040,
+          "textures": 9262408,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 46146880
+        },
+        "film": 58060800,
+        "estimatedBytes": 104207680,
+        "geometryCount": 47,
+        "textureCount": 13,
+        "programCount": 21,
+        "jsHeapBytes": 40972563
+      },
+      "config": {
+        "name": "自由液面水槽",
+        "scene": "fluid",
+        "hz": 60,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T03:00:50.136Z",
+        "speed": 1,
+        "params": {
+          "method": 0,
+          "kernel": 1,
+          "seed": 0,
+          "shake": 0,
+          "frequency": 0.8,
+          "n": 6,
+          "spacing": 84,
+          "rho": 998.2,
+          "nu": 1.004,
+          "sigma": 0,
+          "sound": 32,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 1000,
+        "scope": "sim",
+        "tracking": false,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "compute": "WASM SIMD",
+        "instances": false,
+        "annotations": true,
+        "eye": [
+          1.23,
+          1.14,
+          2.31
+        ],
+        "look": [
+          0,
+          0.426,
+          0
+        ],
+        "imported": false
+      },
+      "warmup": 527.4000000059605
+    },
+    {
+      "name": "queue-plain1",
+      "summary": {
+        "seconds": 1.026300000011921,
+        "fps": 38.00058462393744,
+        "rtf": 0.6495826431442298,
+        "steps": 40,
+        "batches": 40,
+        "workerMs": 909.0999999642372,
+        "msPerStep": 22.72749999910593,
+        "startTick": 24,
+        "endTick": 64,
+        "frame": {
+          "count": 39,
+          "mean": 26.31538461569028,
+          "min": 14.300000011920929,
+          "median": 22.69999998807907,
+          "p95": 45.5,
+          "p99": 58.80000001192093,
+          "max": 58.80000001192093
+        },
+        "gpu": {
+          "count": 39,
+          "mean": 9.829797717948717,
+          "min": 8.535416,
+          "median": 9.317967999999999,
+          "p95": 10.834895,
+          "p99": 14.854218,
+          "max": 14.854218
+        },
+        "main": {
+          "count": 39,
+          "mean": 13.138461535557722,
+          "min": 10.699999988079071,
+          "median": 13.200000017881393,
+          "p95": 15.300000011920929,
+          "p99": 15.5,
+          "max": 15.5
+        },
+        "render": {
+          "count": 39,
+          "mean": 3.8512820517405486,
+          "min": 2.5999999940395355,
+          "median": 3.9000000059604645,
+          "p95": 4.899999976158142,
+          "p99": 5.100000023841858,
+          "max": 5.100000023841858
+        },
+        "calls": {
+          "count": 39,
+          "mean": 158,
+          "min": 158,
+          "median": 158,
+          "p95": 158,
+          "p99": 158,
+          "max": 158
+        },
+        "triangles": {
+          "count": 39,
+          "mean": 45955.07692307692,
+          "min": 40932,
+          "median": 46456,
+          "p95": 48656,
+          "p99": 48756,
+          "max": 48756
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 39,
+          "mean": 8.787179484581335,
+          "min": 7.4000000059604645,
+          "median": 8.799999982118607,
+          "p95": 10.400000005960464,
+          "p99": 10.799999982118607,
+          "max": 10.799999982118607
+        },
+        "gaugesMs": {
+          "count": 39,
+          "mean": 0.3205128189844963,
+          "min": 0.09999999403953552,
+          "median": 0.30000001192092896,
+          "p95": 0.5,
+          "p99": 0.5999999940395355,
+          "max": 0.5999999940395355
+        },
+        "timelineMs": {
+          "count": 39,
+          "mean": 0.1051282049753727,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.20000001788139343,
+          "p99": 0.20000001788139343,
+          "max": 0.20000001788139343
+        },
+        "infoMs": {
+          "count": 39,
+          "mean": 0.028205128052295782,
+          "min": 0,
+          "median": 0,
+          "p95": 0.10000002384185791,
+          "p99": 0.10000002384185791,
+          "max": 0.10000002384185791
+        },
+        "plotMs": {
+          "count": 39,
+          "mean": 0.0025641024112701416,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0.09999999403953552,
+          "max": 0.09999999403953552
+        },
+        "labelsMs": {
+          "count": 39,
+          "mean": 0.020512820818485357,
+          "min": 0,
+          "median": 0,
+          "p95": 0.10000002384185791,
+          "p99": 0.10000002384185791,
+          "max": 0.10000002384185791
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 3330040,
+          "textures": 9262408,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 46146880
+        },
+        "film": 58060800,
+        "estimatedBytes": 104207680,
+        "geometryCount": 47,
+        "textureCount": 13,
+        "programCount": 21,
+        "jsHeapBytes": 40602672
+      },
+      "config": {
+        "name": "自由液面水槽",
+        "scene": "fluid",
+        "hz": 60,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T03:01:07.476Z",
+        "speed": 1,
+        "params": {
+          "method": 0,
+          "kernel": 0,
+          "seed": 0,
+          "shake": 0,
+          "frequency": 0.8,
+          "n": 6,
+          "spacing": 84,
+          "rho": 998.2,
+          "nu": 1.004,
+          "sigma": 0,
+          "sound": 32,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 1000,
+        "scope": "sim",
+        "tracking": false,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "compute": "CPU",
+        "instances": false,
+        "annotations": true,
+        "eye": [
+          1.23,
+          1.14,
+          2.31
+        ],
+        "look": [
+          0,
+          0.426,
+          0
+        ],
+        "imported": false
+      },
+      "warmup": 503.19999998807907
+    },
+    {
+      "name": "queue-plain2",
+      "summary": {
+        "seconds": 1.0040999999940394,
+        "fps": 30.873418982356363,
+        "rtf": 0.5145569830392728,
+        "steps": 31,
+        "batches": 31,
+        "workerMs": 932.0000000596046,
+        "msPerStep": 30.06451613095499,
+        "startTick": 20,
+        "endTick": 51,
+        "frame": {
+          "count": 31,
+          "mean": 32.39032258045289,
+          "min": 17.19999998807907,
+          "median": 32.60000002384186,
+          "p95": 50.89999997615814,
+          "p99": 62.19999998807907,
+          "max": 62.19999998807907
+        },
+        "gpu": {
+          "count": 31,
+          "mean": 10.432480709677417,
+          "min": 9.151665999999999,
+          "median": 9.847499,
+          "p95": 15.249946999999999,
+          "p99": 15.502343,
+          "max": 15.502343
+        },
+        "main": {
+          "count": 31,
+          "mean": 13.593548387289047,
+          "min": 11.099999994039536,
+          "median": 13.5,
+          "p95": 15.599999994039536,
+          "p99": 17.599999994039536,
+          "max": 17.599999994039536
+        },
+        "render": {
+          "count": 31,
+          "mean": 4.570967742512303,
+          "min": 2.800000011920929,
+          "median": 4.5999999940395355,
+          "p95": 6.0999999940395355,
+          "p99": 7.0999999940395355,
+          "max": 7.0999999940395355
+        },
+        "calls": {
+          "count": 31,
+          "mean": 158,
+          "min": 158,
+          "median": 158,
+          "p95": 158,
+          "p99": 158,
+          "max": 158
+        },
+        "triangles": {
+          "count": 31,
+          "mean": 44268.903225806454,
+          "min": 39340,
+          "median": 44576,
+          "p95": 47272,
+          "p99": 47332,
+          "max": 47332
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 31,
+          "mean": 8.454838710446511,
+          "min": 7.700000017881393,
+          "median": 8.399999976158142,
+          "p95": 9.5,
+          "p99": 9.800000011920929,
+          "max": 9.800000011920929
+        },
+        "gaugesMs": {
+          "count": 31,
+          "mean": 0.32903225383450907,
+          "min": 0.19999998807907104,
+          "median": 0.30000001192092896,
+          "p95": 0.5,
+          "p99": 0.5,
+          "max": 0.5
+        },
+        "timelineMs": {
+          "count": 31,
+          "mean": 0.14516129224531113,
+          "min": 0,
+          "median": 0.10000002384185791,
+          "p95": 0.29999998211860657,
+          "p99": 0.30000001192092896,
+          "max": 0.30000001192092896
+        },
+        "infoMs": {
+          "count": 31,
+          "mean": 0.041935484255513834,
+          "min": 0,
+          "median": 0,
+          "p95": 0.10000002384185791,
+          "p99": 0.20000001788139343,
+          "max": 0.20000001788139343
+        },
+        "plotMs": {
+          "count": 31,
+          "mean": 0.006451612518679711,
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "p99": 0.19999998807907104,
+          "max": 0.19999998807907104
+        },
+        "labelsMs": {
+          "count": 31,
+          "mean": 0.05483870929287326,
+          "min": 0,
+          "median": 0,
+          "p95": 0.19999998807907104,
+          "p99": 0.20000001788139343,
+          "max": 0.20000001788139343
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 3330040,
+          "textures": 9262408,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 46146880
+        },
+        "film": 58060800,
+        "estimatedBytes": 104207680,
+        "geometryCount": 47,
+        "textureCount": 13,
+        "programCount": 21,
+        "jsHeapBytes": 36681308
+      },
+      "config": {
+        "name": "自由液面水槽",
+        "scene": "fluid",
+        "hz": 60,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T03:01:11.520Z",
+        "speed": 1,
+        "params": {
+          "method": 0,
+          "kernel": 0,
+          "seed": 0,
+          "shake": 0,
+          "frequency": 0.8,
+          "n": 6,
+          "spacing": 84,
+          "rho": 998.2,
+          "nu": 1.004,
+          "sigma": 0,
+          "sound": 32,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 1000,
+        "scope": "sim",
+        "tracking": false,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "compute": "CPU",
+        "instances": false,
+        "annotations": true,
+        "eye": [
+          1.23,
+          1.14,
+          2.31
+        ],
+        "look": [
+          0,
+          0.426,
+          0
+        ],
+        "imported": false
+      },
+      "warmup": 531.0999999940395
+    },
+    {
+      "name": "queue-simd2",
+      "summary": {
+        "seconds": 1.0229000000059605,
+        "fps": 34.21644344490767,
+        "rtf": 0.5702740574151278,
+        "steps": 35,
+        "batches": 35,
+        "workerMs": 878.6000000238419,
+        "msPerStep": 25.10285714353834,
+        "startTick": 19,
+        "endTick": 54,
+        "frame": {
+          "count": 35,
+          "mean": 29.225714285884585,
+          "min": 17,
+          "median": 29,
+          "p95": 50.39999997615814,
+          "p99": 66.09999999403954,
+          "max": 66.09999999403954
+        },
+        "gpu": {
+          "count": 35,
+          "mean": 10.213905485714285,
+          "min": 8.068384,
+          "median": 10.339425,
+          "p95": 11.676613,
+          "p99": 15.244634999999999,
+          "max": 15.244634999999999
+        },
+        "main": {
+          "count": 35,
+          "mean": 17.268571430444716,
+          "min": 14.400000005960464,
+          "median": 16.900000005960464,
+          "p95": 19.5,
+          "p99": 19.799999982118607,
+          "max": 19.799999982118607
+        },
+        "render": {
+          "count": 35,
+          "mean": 5.16285714336804,
+          "min": 3.5999999940395355,
+          "median": 5.0999999940395355,
+          "p95": 6.799999982118607,
+          "p99": 8.400000005960464,
+          "max": 8.400000005960464
+        },
+        "calls": {
+          "count": 35,
+          "mean": 158,
+          "min": 158,
+          "median": 158,
+          "p95": 158,
+          "p99": 158,
+          "max": 158
+        },
+        "triangles": {
+          "count": 35,
+          "mean": 44462.514285714286,
+          "min": 39304,
+          "median": 45000,
+          "p95": 48108,
+          "p99": 48340,
+          "max": 48340
+        }
+      },
+      "sections": {
+        "poseMs": {
+          "count": 35,
+          "mean": 11.405714291334153,
+          "min": 10.100000023841858,
+          "median": 11.099999994039536,
+          "p95": 13.400000005960464,
+          "p99": 14.700000017881393,
+          "max": 14.700000017881393
+        },
+        "gaugesMs": {
+          "count": 35,
+          "mean": 0.428571423462459,
+          "min": 0.19999998807907104,
+          "median": 0.4000000059604645,
+          "p95": 0.7000000178813934,
+          "p99": 0.9000000059604645,
+          "max": 0.9000000059604645
+        },
+        "timelineMs": {
+          "count": 35,
+          "mean": 0.17714285935674395,
+          "min": 0.09999999403953552,
+          "median": 0.19999998807907104,
+          "p95": 0.30000001192092896,
+          "p99": 0.30000001192092896,
+          "max": 0.30000001192092896
+        },
+        "infoMs": {
+          "count": 35,
+          "mean": 0.048571428230830604,
+          "min": 0,
+          "median": 0,
+          "p95": 0.10000002384185791,
+          "p99": 0.10000002384185791,
+          "max": 0.10000002384185791
+        },
+        "plotMs": {
+          "count": 35,
+          "mean": 0.005714285373687744,
+          "min": 0,
+          "median": 0,
+          "p95": 0.09999999403953552,
+          "p99": 0.09999999403953552,
+          "max": 0.09999999403953552
+        },
+        "labelsMs": {
+          "count": 35,
+          "mean": 0.07714286020823888,
+          "min": 0,
+          "median": 0.09999999403953552,
+          "p95": 0.20000001788139343,
+          "p99": 0.30000001192092896,
+          "max": 0.30000001192092896
+        }
+      },
+      "memory": {
+        "assets": {
+          "geometry": 3330040,
+          "textures": 9262408,
+          "shadows": 33554432,
+          "omitted": 1,
+          "estimatedBytes": 46146880
+        },
+        "film": 58060800,
+        "estimatedBytes": 104207680,
+        "geometryCount": 47,
+        "textureCount": 13,
+        "programCount": 21,
+        "jsHeapBytes": 37730837
+      },
+      "config": {
+        "name": "自由液面水槽",
+        "scene": "fluid",
+        "hz": 60,
+        "start": 0,
+        "view": "solid",
+        "time": "2026-12-18T03:01:16.072Z",
+        "speed": 1,
+        "params": {
+          "method": 0,
+          "kernel": 1,
+          "seed": 0,
+          "shake": 0,
+          "frequency": 0.8,
+          "n": 6,
+          "spacing": 84,
+          "rho": 998.2,
+          "nu": 1.004,
+          "sigma": 0,
+          "sound": 32,
+          "g": 9.81
+        },
+        "actions": [],
+        "device": {
+          "gpu": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "hardwareConcurrency": 8,
+          "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "gpuTimer": true,
+          "shadow": true,
+          "samples": 4,
+          "width": 1920,
+          "height": 1080,
+          "pixelRatio": 1,
+          "cssWidth": 1920,
+          "cssHeight": 1080,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+        },
+        "durationMs": 1000,
+        "scope": "sim",
+        "tracking": false,
+        "trace": true,
+        "grid": true,
+        "theme": "flux",
+        "desktop": false,
+        "bundle": "release",
+        "compute": "WASM SIMD",
+        "instances": false,
+        "annotations": true,
+        "eye": [
+          1.23,
+          1.14,
+          2.31
+        ],
+        "look": [
+          0,
+          0.426,
+          0
+        ],
+        "imported": false
+      },
+      "warmup": 525.1999999880791
+    }
+  ]
+}

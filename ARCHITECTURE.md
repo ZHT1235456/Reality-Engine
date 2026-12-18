@@ -123,3 +123,7 @@ src/hydro/maneuver.ts 和 math/least-squares.ts 为另一路面向外部实船�
 `kernels/particles` 是无外部依赖的 Rust 库，按 [wasm32-unknown-unknown](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html) 加 [simd128](https://doc.rust-lang.org/core/arch/wasm32/index.html) 编译。每个 JS 执行环境只编译一次模块，每个 Liquid 各有实例、容量限制、交错面网格和重采样链表。初始化先分配全部 Rust 存储，再以 [WebAssembly.Memory](https://developer.mozilla.org/en-US/docs/WebAssembly/Reference/JavaScript_interface/Memory) 上的视图连接网格、旧场、权重、标记点和仿射梯度。热路径不增长内存。主线程和 Worker 的实验各自独立。Worker 只转移新复制的显示帧，保留求解缓冲。
 
 速度散布与回采、压力采样、中点平流、重采样使用可替换的四个入口。液相标记、黏性、压力投影、界面条件、速度延拓、时间步长、边界冲量和能量账本仍由 TS 双精度实现。内核逐对处理沿网格 X 相邻的面，保持每个粒子的标量归约顺序，使用标准 [f64x2 操作](https://doc.rust-lang.org/core/arch/wasm32/fn.f64x2_add.html)。不启用 relaxed SIMD、FMA 合并或近似倒数。后续如改 Rust 源码需执行 `npm.cmd run kernels` 重建并提交内置镜像。
+
+### 播放与求解线程
+
+`Playback` 用单调墙钟维护待算仿真时间，界面刷新与 Worker 完成均可发起求解，同一时刻只有一批未完成的推进请求。第一批计算一步，之后按已测开销估算 25 ms 的步数，单批上限 96 步。等待中保留额度，回放至已有历史尾部时只扣实际回放的步数。无画面刷新超过 100 ms 时停止完成回调续发。挂起时截断积压的墙钟时间，模拟进度因此减慢，固定物理步与全部已算快照仍保留。
