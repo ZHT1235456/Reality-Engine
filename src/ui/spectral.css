@@ -8,12 +8,12 @@
 }
 :is([data-theme=flux],[data-theme=ion]){
  #stage:after{
-  background:radial-gradient(ellipse 67% 76% at 48% 46%,transparent 22%,#0409142b 54%,#030910ad 94%),
+  background:radial-gradient(ellipse 72% 76% at 48% 46%,transparent 36%,#04091416 56%,#030910ad 94%),
    linear-gradient(90deg,#050b14ce,transparent 32%,transparent 71%,#08132285),
-   linear-gradient(180deg,#030913ef,transparent 31%,transparent 66%,#030911f0)
+   linear-gradient(180deg,#030913ef,transparent 16%,transparent 78%,#030911f0)
  }
  #stage:before{position:absolute;inset:0;content:"";z-index:1;pointer-events:none;
-  background:radial-gradient(ellipse 45% 37% at 52% 22%,color-mix(in srgb,var(--backlight) 14%,transparent),transparent),
+  background:radial-gradient(ellipse 45% 37% at 52% 22%,color-mix(in srgb,var(--backlight) 8%,transparent),transparent),
     radial-gradient(ellipse 50% 80% at 96% 45%,color-mix(in srgb,var(--pool) 34%,transparent),transparent);
   mix-blend-mode:screen}
  .caption,#telemetry,.sideview,#timeline,#analysis,#axes,#commands,#legend,#rightPanel,#details{z-index:3}

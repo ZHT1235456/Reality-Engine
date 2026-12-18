@@ -1,0 +1,63 @@
+.planePick canvas.viewport{cursor:crosshair!important}
+#lens[aria-expanded=true],#lens.active{background:var(--tile);color:var(--accent)}
+.toolgroup .dropdown:has(#optics){position:static}
+#optics{
+ --lens-pad:17px;
+ width:min(317px,calc(100vw - 2*var(--gutter)));
+ background:linear-gradient(114deg,var(--tile),transparent 64%),color-mix(in srgb,var(--panel) 97%,transparent);
+ top:auto;bottom:calc(100% + 11px);right:auto;left:var(--lens-left,-125px);gap:12px;padding:var(--lens-pad);
+ max-height:calc(100dvh - var(--base) - var(--dock) - var(--head) - 95px);overflow:auto;
+ border-radius:18px;font-size:12px;font-weight:500;box-shadow:0 16px 46px #0005;
+}
+#optics>*{flex-shrink:0}
+#optics h2{height:25px;padding:0;gap:8px;border:none;font-size:14px;color:var(--ink)}
+#optics h2:before{display:none}
+#optics h2>svg{color:var(--accent)}
+#optics h2 button{height:27px;min-height:27px;padding:5px}
+#lensReset{margin-left:auto}
+#optics .method,#optics .pictures,#optics .dof{display:flex;gap:4px;align-items:center}
+#optics .method{padding:3px;background:var(--inset);border-radius:12px}
+#optics button{height:31px;min-height:31px;padding:5px 8px;gap:6px;font-size:12px;justify-content:center;flex:1}
+#optics button svg{width:15px;height:15px}
+#optics h2 button,#optics .dof button{flex:none}
+#optics button.chosen{color:var(--accent);background:var(--tile);box-shadow:inset 0 0 0 1px var(--rim)}
+#optics label{display:grid;grid-template-columns:1fr auto;gap:1px;align-items:center;color:var(--secondary)}
+#optics input{grid-column:1/-1;width:100%;height:19px}
+#optics label+label,#iris{margin-top:7px}
+#optics output,#optics strong,#shotStats,#lensSamples{font:12px var(--mono);color:var(--ink)}
+#optics .dof{border-block:1px solid var(--rim);margin:5px 0 9px;padding:10px 0}
+#optics .dof span,#optics strong{display:block}
+#optics .dof div{flex:1;color:var(--secondary)}
+#optics strong{margin-top:1px;font-size:13px}
+#lensSamples{background-color:var(--inset);border-radius:7px;height:26px;padding:0 7px}
+#optics .lens-state{display:grid;grid-template-columns:1fr auto;row-gap:8px;align-items:center}
+#shotStats{font-size:11px;color:var(--muted)}
+#optics .lens-state>div{height:2px;background:var(--rim);grid-column:1/-1}
+#filmProgress{display:block;height:100%;background:var(--accent);transition:width .11s;border:none}
+#optics p{font-size:12px;line-height:1.6;color:var(--muted)}
+#optics .pictures{gap:9px}
+#optics .pictures button{background-color:var(--tile);color:var(--ink);border:1px solid var(--rim)}
+#optics .pictures button:hover{border-color:var(--secondary)}
+#optics .pictures #snapPNG{background:var(--button);color:var(--on-button);font-weight:650;border-color:transparent}
+#optics button:disabled{opacity:.43;cursor:default}
+#workspace[data-space=data]:not(.full) #optics{max-height:calc(100dvh - var(--base) - var(--dock) - var(--head) - 100px - clamp(170px,26vh,350px))}
+#workspace.full #optics{max-height:calc(100dvh - var(--base) - var(--head) - 65px)}
+@media(max-width:520px){
+ #optics{max-width:calc(100vw - 2*var(--gutter))}
+ #workspace .toolgroup{gap:0}
+ #workspace .toolgroup button:not(#optics button){padding-inline:4px}
+}
+@media(max-width:395px){
+ #workspace .toolgroup button:not(#optics button){padding-inline:3px}
+ #workspace .mode{max-width:90px;padding-inline:6px}
+}
+@media(max-height:800px){
+ #optics{gap:7px;--lens-pad:13px;scrollbar-width:thin;scrollbar-color:var(--edge-lit) transparent}
+ #optics label+label,#iris{margin-top:4px}
+ #optics .dof{margin:2px 0 6px;padding:6px 0}
+ #optics .dof span,#optics strong{display:inline}
+ #optics strong{margin-left:5px}
+ #optics .lens-state{row-gap:5px}
+ #optics p{font-size:11px;color:var(--secondary);line-height:1.42}
+ #optics input{height:16px}
+}

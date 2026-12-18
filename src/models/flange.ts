@@ -38,10 +38,11 @@ export function flangeAssembly(index:number,convex:boolean){
  const table='试件',housing='夹具',mounting='紧固件'
  for(const k of [table,housing,mounting])base.group(k)
  const put=(group:string,name:string,stock:Stock,p:V,color:number,material='al6061')=>{
-  const item=base.add({name,stock,p,color,group,material,finish:material==='ss304'?'metal':color===trim?'paint':'brushed'})
-  item.pbr={metal:color===trim?.18:.74,roughness:color===trim?.32:.31,twoSided:false}
+  const item=base.add({name,stock,p,color,group,material,finish:material==='ss304'?'metal':material==='rubber'?'rubber':color===trim?'paint':'brushed',
+   grain:stock.kind==='skin'?'turned':undefined})
+  if(material!=='rubber')item.pbr={metal:color===trim?.18:group===table?.94:.77,roughness:color===trim?.32:group===table?.285:.29,twoSided:false}
  }
- put(table,'F-116 · 带键槽法兰',skin(plate),zero(),0xbfcbd6)
+ put(table,'F-116 · 带键槽法兰',skin(plate),zero(),0xa2aeb9)
  put(housing,'环形支座',skin(seat),zero(),iron)
  put(housing,'对准标识圈',tube(.06112,.00048,.061,128),[0,-.0017,0],trim,'pom')
  for(let i=0;i<4;i++){

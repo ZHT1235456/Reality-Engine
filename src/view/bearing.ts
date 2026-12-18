@@ -45,7 +45,7 @@ export function bearing(parent:T.Group,lab:Lab){
   c.beginPath();c.arc(0,0,radius-29,-.165,.165);c.stroke()
   c.beginPath();c.moveTo(radius-34,0);c.lineTo(radius-58,13);c.lineTo(radius-53,0);c.lineTo(radius-58,-13);c.closePath();c.fill()
   const glow=c.createRadialGradient(radius-32,0,1,radius-32,0,100)
-  glow.addColorStop(0,tone+'40');glow.addColorStop(1,tone+'00');c.fillStyle=glow
+  glow.addColorStop(0,tone+'19');glow.addColorStop(1,tone+'00');c.fillStyle=glow
   c.fillRect(radius-140,-105,223,210)
   c.fillStyle=tone;c.globalAlpha=.65;c.fillRect(-radius+31,-2,22,4)
  })

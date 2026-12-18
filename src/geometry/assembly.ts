@@ -17,7 +17,7 @@ export type Stock=
  |{kind:'blade';sections:[number,number,number][];hand:number;thickness:number}
 export type Finish='matte'|'metal'|'brushed'|'carbon'|'rubber'|'glass'|'led'|'paint'
 export type PartDef={
- name:string;group:string;stock:Stock;material:string;p:V;q:Q;color:number;finish:Finish
+ name:string;group:string;stock:Stock;material:string;p:V;q:Q;color:number;finish:Finish;grain?:'linear'|'turned'
  pbr?:{roughness:number;metal:number;twoSided?:boolean};mass?:number;collision?:boolean|Convex;role?:'cover'|'inner'|'fastener'|'actuator'|'sensor'|'load'
 }
 export type Component=PartDef & {props:MassPart;volume:number;basis:'density'|'design'|'visual'|'aggregate'|'unknown'|'envelope'}

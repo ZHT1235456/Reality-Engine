@@ -30,7 +30,8 @@ pub fn extension(name: &str) -> Status<&str> {
         Some((
             _,
             ext @ ("csv" | "json" | "vtk" | "ply" | "ppm" | "pgm" | "obj" | "stl" | "gltf" | "glb"
-            | "urdf" | "xml" | "zip" | "reality" | "png" | "webp" | "vtu" | "vtp" | "pvd"),
+            | "urdf" | "xml" | "zip" | "reality" | "png" | "exr" | "webp" | "vtu" | "vtp"
+            | "pvd"),
         )) => Ok(ext),
         _ => Err("不支持的导出格式".into()),
     }
@@ -139,6 +140,7 @@ mod tests {
             assert!(extension(bad).is_err());
         }
         assert_eq!(extension("Reality-769.glb").unwrap(), "glb");
+        assert_eq!(extension("Reality-37.exr").unwrap(), "exr");
     }
     #[test]
     fn stream_and_commit() {

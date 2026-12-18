@@ -132,3 +132,7 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 - 场景 `clearance` 的 first 以 ms 记，未发生为 −1。incidence 为法兰外向接触法线与水平面的仰角，单位 °，缺测 −181。depth 以 μm 记，loss 以 mJ 记，用户施加外冲量时需一并检查 appliedWork。
 
 - `new World({fastJoints:false})` 显式使用逐行关节迭代。默认快速路径在每轮仍按约束原序计算。自定义约束无需实现新接口。普通速度快照始终在每次解算之前保存。
+
+### 观察相机
+
+`aimSample(source,out,k,w,h,s,N)` 生成子样本相机，s 用米，N 为 0 表示针孔。`Film.present(scene,camera,state)` 在变更后立即显示，静止 85 ms 后才逐次细化。`capture(view,'png'|'exr')` 导出 Uint8Array，仅当采样已完成才允许读回 EXR。运行时波形与装配层等 HTML 不进入照片。

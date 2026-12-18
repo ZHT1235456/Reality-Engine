@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
-import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
+import {studioProbe} from './reflections.ts'
 import type {Compiled} from '../exchange/physical.ts'
 import type {Selection} from '../exchange/history.ts'
 import {stockGeometry,skinGeometry} from './cad.ts'
@@ -24,9 +24,8 @@ export class Preview{
   const {scene,render:r,controls}=this
   r.setPixelRatio(Math.min(devicePixelRatio,1.65));r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.13
   host.append(r.domElement)
-  const env=new RoomEnvironment(),pm=new T.PMREMGenerator(r)
-  this.env=pm.fromScene(env,.04);env.dispose();pm.dispose()
-  scene.environment=this.env.texture;scene.environmentIntensity=.7
+  this.env=studioProbe(r)
+  scene.environment=this.env.texture;scene.environmentIntensity=.96
   const key=new T.DirectionalLight(0xf4fcff,2.45),rim=new T.DirectionalLight(0xb4d6ff,2.7),fill=new T.DirectionalLight(0xd8f8ff,1)
   key.position.set(3,5,2);rim.position.set(-4,4,-6);fill.position.set(-4,2,3)
   this.bounds.visible=false

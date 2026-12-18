@@ -6,6 +6,7 @@ import {Guidance} from './guidance.ts'
 import {OceanView} from './ocean.ts'
 import {bearing} from './bearing.ts'
 import {buildTerrain} from './terrain.ts'
+import {Film} from './film.ts'
 import {FieldView} from './fields.ts'
 import {theme,monochrome,spectral} from '../ui/themes.ts'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
@@ -18,7 +19,7 @@ import {skinGeometry,CadView,mechanismMotion,gearModel,linkModel} from './cad.ts
 export type Mode=`sonar:${string}`|`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'particles'|`field:${string}`|`glyph:${string}`
 export class Viewport{
  scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,.001,200)
- renderer:T.WebGLRenderer;controls:OrbitControls;host:HTMLElement
+ film:Film;renderer:T.WebGLRenderer;controls:OrbitControls;host:HTMLElement
  lights:(target:V,span:number)=>void;world=new T.Group()
  objects=new Map<string,T.Group>()
  cad=new Map<string,CadView>();motion?: (f:Frame)=>void
@@ -37,6 +38,7 @@ export class Viewport{
  lab!:Lab;primary='';span=1;eye:V=[1,1,1];look:V=[0,0,0]
  selected='';part='';onPick?:(id:string,part?:string)=>void;onMeasure?:(length:number)=>void;onCell?:(index:number)=>void
  boxHelper=new T.Box3Helper(new T.Box3(),0x6feed7)
+ focusing=false;onFocusPlane?:(depth:number)=>void
  measuring=false;startActual?:T.Vector3;start?:T.Vector3;measureLine?:T.Line
  ray=new T.Raycaster();pointer=new T.Vector2();dirty=true;lastFrame?:Frame
  axesCanvas:HTMLCanvasElement;contactArrows:T.ArrowHelper[]=[]
@@ -48,6 +50,8 @@ export class Viewport{
   this.renderer.outputColorSpace=T.SRGBColorSpace
   this.renderer.domElement.className='viewport'
   host.prepend(this.renderer.domElement)
+  this.film=new Film(this.renderer)
+  this.renderer.domElement.addEventListener('webglcontextrestored',()=>{this.film.release();this.dirty=true})
   this.controls=new OrbitControls(this.camera,this.renderer.domElement)
   this.controls.enableDamping=true;this.controls.dampingFactor=.15;this.controls.maxPolarAngle=Math.PI*.498
   this.controls.addEventListener('change',()=>{this.dirty=true})
@@ -102,6 +106,7 @@ export class Viewport{
  }
  load(lab:Lab){
   this.volumeFocus=undefined
+  this.focusing=false;this.film.exposure.focus=0
   this.field?.dispose();dispose(this.world);this.world=new T.Group();this.scene.add(this.world)
   this.contactArrows=[];this.helpers.clear();this.objects.clear();this.shells.clear();this.colliders.clear();this.paths.clear();this.vectors.clear()
   this.lab=lab;this.primary=lab.rig.primary.id;this.selected='';this.part='';this.section=false;this.renderer.localClippingEnabled=false;this.lastFrame=undefined
@@ -251,6 +256,15 @@ export class Viewport{
    for(let t:T.Object3D|null=h.object;t;t=t.parent)if(!t.visible)return false
    return h.object!==this.field?.arrows
   })
+  if(this.focusing||(e.altKey&&this.canExpose&&!this.measuring)){
+   this.focusing=false
+   if(hit&&this.canExpose){
+    const depth=-hit.point.clone().applyMatrix4(this.camera.matrixWorldInverse).z
+    this.film.exposure.focus=depth;this.film.exposure.quality='camera'
+    this.onFocusPlane?.(depth);this.dirty=true
+   }else this.onFocusPlane?.(0)
+   return
+  }
   if(this.measuring&&hit){
    const physical=volume?.physical(hit)??hit.point
    if(!this.start){this.start=hit.point;this.startActual=physical;if(this.measureLine)dispose(this.measureLine)}
@@ -385,23 +399,29 @@ export class Viewport{
   }
   this.lastFrame=f;this.dirty=true
  }
- draw(){
+ get canExpose(){return this.mode==='solid'&&!this.field?.legend}
+ draw(playing=false){
   this.controls.update()
-  if(!this.dirty)return false
+  const dist=this.controls.getDistance(),solid=this.canExpose
+  if(!this.dirty){
+   this.film.present(this.scene,this.camera,{playing,solid,span:this.span,distance:dist,changed:false})
+   return false
+  }
   this.dirty=false
-  const dist=this.controls.getDistance()
+  const near=Math.max(1e-6,Math.min(this.span*.017,dist*.011))
+  if(near!==this.camera.near){this.camera.near=near;this.camera.updateProjectionMatrix()}
   if(this.lastFrame&&(this.lab.rig.terrain||this.ocean||this.guidance)){
    const focus=dist>this.span*3?this.controls.target.toArray() as V:this.lastFrame.bodies[this.primary].p
    this.lights(focus,Math.max(this.span,dist*.4))
   }
   // Studio haze adapts to the camera's scale, independently of simulated
   // visibility in the optical transport model.
-  if(this.scene.fog instanceof T.FogExp2)this.scene.fog.density=(spectral()?.255:.185)/Math.max(this.span,dist*.82)
+  if(this.scene.fog instanceof T.FogExp2)this.scene.fog.density=(spectral()?.175:.145)/Math.max(this.span,dist*.82)
   this.guidance?.scaleLabels(this.camera,this.annotations&&dist>2.5,this.host.clientHeight)
   const g=this.selectedObject()
   this.boxHelper.visible=!!g&&g.visible&&!!this.objects.get(this.selected)?.visible&&this.mode!=='collision'
   if(g&&this.boxHelper.visible)this.boxHelper.box.setFromObject(g).expandByScalar((this.part?.0015:.006)*this.span)
-  this.renderer.render(this.scene,this.camera);this.drawAxes()
+  this.film.present(this.scene,this.camera,{playing,solid,span:this.span,distance:dist,changed:true});this.drawAxes()
   return true
  }
  drawAxes(){

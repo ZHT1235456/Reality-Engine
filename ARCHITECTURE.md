@@ -107,3 +107,7 @@ src/hydro/maneuver.ts 和 math/least-squares.ts 为另一路面向外部实船�
 `WorldOptions.fastJoints` 默认启用。只有各关节采用内置的两体约束行且未重载 solve 时，才统一展开到 `multibody/sweep.ts`，以相同顺序计算。先为参与者复制速度、角速度和角动量，防止外部持有的状态、起始加速度记录与隐式中点快照被修改。每行仍按更新的角动量重算角速度。混合约束、定制连接和损伤关节保持原路径。可关掉该选项逐行核对。
 
 离散检测与同一构型的连续检测重用代理，冲量解算投影后重新生成。36 个及以上的几何代理使用 `collision/swept-pairs.ts`，每个轴计算常加速度平移的端点以及区间内的极值，另加以刚体质心为基准的转动弧长界。按分布跨度与总投影宽度之比选轴，排序淘汰没有重叠的区间，地面单独处理，恢复原对序再求时间根。候选多于 262144 时回到常数额外存储的全对检查。排序扫描的基本原理参见 [GPU Gems 3 第 32 章](https://developer.nvidia.com/gpugems/gpugems3/part-v-physics-simulation/chapter-32-broad-phase-collision-detection-cuda)。此处仍在 CPU 运行。
+
+## 线性成像
+
+`src/view/reflections.ts` 与 `machining.ts` 为观察专用材质。`film.ts` 管理一个带深度的 RGBA16F 场景缓冲及双缓冲历史。实时绘制和静态增量采样分别计时。屏幕辅助和投影拾取只使用原始中心相机。曝光、对焦及导出在 `ui/lens-desk.ts`，EXR 导出器按需加载。物理求解器不访问三维材质。

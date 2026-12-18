@@ -15,6 +15,7 @@ import './ui/spectral.css'
 import './ui/sensing.css'
 import './ui/volume.css'
 import './ui/impact.css'
+import {LensDesk} from './ui/lens-desk.ts'
 import {ImpactDesk} from './ui/impact-desk.ts'
 import {VolumeTools} from './ui/volume.ts'
 import {SensorDesk} from './ui/sensing.ts'
@@ -96,6 +97,10 @@ const toolTarget=new ToolTarget(view,{
   if(resume&&index<duration())togglePlay()
  }
 })
+const lens=new LensDesk(view,{pause,closeMenus,status:notify,cancelTools(){
+ impulse.cancel()
+ if(view.measuring)el('ruler').click()
+}})
 const durations:number[]=[]
 const current=()=>frames[index]
 const speed=()=>parseFloat(sel('speed').value)
@@ -462,11 +467,12 @@ sel('mode').onchange=()=>{
 toggle('traces',v=>view.traces=v);toggle('grid',v=>{view.visible('floor',v);if(el('eye-floor'))el('eye-floor').innerHTML=icon(v?'Eye':'EyeOff')})
 toggle('follow',v=>view.follow=v)
 on('impulse',()=>{
+ lens.cancel()
  if(view.measuring)el('ruler').click()
  impulse.arm(!impulse.armed)
  if(impulse.armed)notify('在运动刚体上拖动施加冲量 · Esc 取消')
 })
-toggle('ruler',v=>{impulse.cancel();view.measuring=v;view.start=undefined;if(v)notify('请依次点击两个表面点');else view.measureLine?.removeFromParent()})
+toggle('ruler',v=>{lens.cancel();impulse.cancel();view.measuring=v;view.start=undefined;if(v)notify('请依次点击两个表面点');else view.measureLine?.removeFromParent()})
 view.onMeasure=d=>notify('两点距离  '+d.toFixed(6)+' m',9000)
 toggle('labels',v=>view.annotations=markers.enabled=v)
 toggle('full',v=>{el('workspace').classList.toggle('full',v);el('full').innerHTML=icon(v?'Minimize2':'Maximize2')})
@@ -585,7 +591,7 @@ window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||workspace.library.open||['INPUT','SELECT','TEXTAREA'].includes((e.target as HTMLElement).tagName))return
  if(toolTarget.drag){if(e.code==='Escape')toolTarget.cancel();return}
  if(impulse.drag){if(e.code==='Escape')impulse.cancel();return}
- const keys:Record<string,()=>void>={KeyI:()=>{if(!el('impulse').hidden)el('impulse').click()},Space:togglePlay,KeyR:reset,ArrowRight:()=>{pause();advance(1)},ArrowLeft:()=>go(index-1),KeyF:()=>view.orient('focus'),Digit1:()=>view.orient('home'),Digit2:()=>view.orient('front'),Digit3:()=>view.orient('top'),Digit4:()=>view.orient('side'),Escape:()=>{impulse.cancel();closeMenus();selectBody('');if(el('workspace').classList.contains('full'))el('full').click();if(desiredTick>=0)pause()}}
+ const keys:Record<string,()=>void>={KeyI:()=>{if(!el('impulse').hidden)el('impulse').click()},Space:togglePlay,KeyR:reset,ArrowRight:()=>{pause();advance(1)},ArrowLeft:()=>go(index-1),KeyF:()=>view.orient('focus'),Digit1:()=>view.orient('home'),Digit2:()=>view.orient('front'),Digit3:()=>view.orient('top'),Digit4:()=>view.orient('side'),Escape:()=>{lens.cancel();impulse.cancel();closeMenus();selectBody('');if(el('workspace').classList.contains('full'))el('full').click();if(desiredTick>=0)pause()}}
  if(keys[e.code]){e.preventDefault();keys[e.code]()}
 })
 function loop(now:number){
@@ -603,11 +609,12 @@ function loop(now:number){
   durations.push(elapsed*1000)
  }
  if(renderData)refresh()
- if(view.draw()){markers.draw();toolTarget.draw();drawn++}
+ if(view.draw(playing||desiredTick>=0)){markers.draw();toolTarget.draw();drawn++}
+ lens.update(playing||desiredTick>=0||!!waiting)
  if(now-lastStats>=750){
   const sec=(now-lastStats)/1000
   const p95=durations.sort((a,b)=>a-b)[Math.floor(.95*durations.length)]
-  el('perf').textContent=playing?'求解 '+(solveMs/(ticks||1)).toFixed(2)+' ms/步   ·   RTF '+(simTime/sec).toFixed(2)+'   ·   '+Math.round(drawn/sec)+' FPS   ·   P95 '+(p95??0).toFixed(1)+' ms':'WebGL 2   ·   '+view.renderer.info.render.triangles.toLocaleString()+' 三角形'
+  el('perf').textContent=playing?'求解 '+(solveMs/(ticks||1)).toFixed(2)+' ms/步   ·   RTF '+(simTime/sec).toFixed(2)+'   ·   '+Math.round(drawn/sec)+' FPS   ·   P95 '+(p95??0).toFixed(1)+' ms':'WebGL 2   ·   '+view.film.triangles.toLocaleString()+' 三角形'
   lastStats=now;solveMs=simTime=drawn=ticks=0;durations.length=0
  }
  requestAnimationFrame(loop)

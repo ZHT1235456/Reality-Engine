@@ -1,15 +1,13 @@
 import * as T from 'three'
 import {theme,monochrome,themes,spectral} from '../ui/themes.ts'
-import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
+import {studioProbe} from './reflections.ts'
 import {line,mesh,texture,label3D} from './resources.ts'
 import type {V} from '../math/linear.ts'
 
 export function illuminate(scene:T.Scene,renderer:T.WebGLRenderer){
  scene.background=new T.Color(theme().fog)
- const pm=new T.PMREMGenerator(renderer),room=new RoomEnvironment()
- const env=pm.fromScene(room,.04)
- scene.environment=env.texture;scene.environmentIntensity=.63
- room.dispose();pm.dispose()
+ const env=studioProbe(renderer)
+ scene.environment=env.texture;scene.environmentIntensity=.84
  const sun=new T.DirectionalLight(0xfff6e6,3.05)
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
  sun.shadow.bias=-.0002;sun.shadow.normalBias=.002;sun.shadow.radius=3
@@ -25,20 +23,20 @@ export function illuminate(scene:T.Scene,renderer:T.WebGLRenderer){
   fill.color.setHex(monochrome()?0xf7f7f7:0xf3f6ff)
   fill.groundColor.setHex(monochrome()?0x4e4e4e:0x514c4c)
   const ion=theme()===themes.ion
-  sun.intensity=3.05;rim.intensity=2.55;strip.intensity=0;scene.environmentIntensity=.63
+  sun.intensity=3.05;rim.intensity=2.55;strip.intensity=0;fill.intensity=.52;scene.environmentIntensity=.84
   if(spectral()){
-   sun.color.setHex(0xe8f4ff);sun.intensity=2.41
+   sun.color.setHex(0xe8f4ff);sun.intensity=2.75;fill.intensity=.43
    fill.color.setHex(0xe1eeff);fill.groundColor.setHex(0x3a4566)
-   rim.color.setHex(ion?0xb085ff:0x6cc7ff);rim.intensity=4.8
-   strip.color.setHex(ion?0x53dafe:0x89baff);strip.intensity=1.23
-   scene.environmentIntensity=.53
+   rim.color.setHex(ion?0xb085ff:0x6cc7ff);rim.intensity=3.05
+   strip.color.setHex(ion?0x53dafe:0x89baff);strip.intensity=1.04
+   scene.environmentIntensity=.72
   }
   sun.target.position.set(...target);sun.position.set(...target).addScaledVector(new T.Vector3(1.3,2,1),span)
   const c=sun.shadow.camera
   c.left=c.bottom=-span;c.right=c.top=span;c.near=span*.1;c.far=span*6;c.updateProjectionMatrix()
   sun.shadow.normalBias=span*.0005
   if(!scene.fog)scene.fog=new T.FogExp2(theme().fog,.185/span)
-  scene.fog.color.setHex(theme().fog);(scene.fog as T.FogExp2).density=(spectral()?.255:.185)/span
+  scene.fog.color.setHex(theme().fog);(scene.fog as T.FogExp2).density=(spectral()?.175:.145)/span
  }
 }
 function gridTexture(){
@@ -65,8 +63,8 @@ export function floorGrid(parent:T.Group,span:number){
  plane.rotation.x=-Math.PI/2;plane.castShadow=false
  const axes=new T.Group();parent.add(axes)
  const k=span*.00022
- line(axes,[[-span*2,k,0],[span*2,k,0]],monochrome()?0xdddddd:0xe49087,monochrome()?.17:.32)
- line(axes,[[0,k,-span*2],[0,k,span*2]],monochrome()?0xb0b0b0:0x6f9fd7,monochrome()?.2:.44)
+ line(axes,[[-span*2,k,0],[span*2,k,0]],monochrome()?0xdddddd:0xe49087,monochrome()?.17:.14)
+ line(axes,[[0,k,-span*2],[0,k,span*2]],monochrome()?0xb0b0b0:0x6f9fd7,monochrome()?.2:.21)
  return {plane,axes,unit}
 }
 export function dropBench(parent:T.Group,h:number,r:number,span:number){

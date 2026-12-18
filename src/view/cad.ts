@@ -3,6 +3,7 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {type Stock,type AssemblyModel,type Point2,type Hole,type Finish,spurProfile,circlePattern} from '../geometry/assembly.ts'
 import {triangles,type Skin} from '../geometry/loft.ts'
+import {grain,brushedMaterial,smoothFacets} from './machining.ts'
 import {legalize} from '../geometry/planar.ts'
 import {sub,type V} from '../math/linear.ts'
 import {theme,spectral,themes} from '../ui/themes.ts'
@@ -168,7 +169,8 @@ export class CadView{
   this.model=model
   const mats=new Map<string,T.Material>(),geos=new Map<string|Stock,T.BufferGeometry>()
   for(const part of model.parts){
-   const key=part.finish+part.color+paintGroup(part)+JSON.stringify(part.pbr??null)+(part.stock.kind==='blade'?'blade'+String(part.stock.sections.at(-1)![0]>.08):''),stock=part.stock.kind==='skin'?part.stock:JSON.stringify(part.stock)
+   const process=grain(part)
+   const key=part.finish+part.color+paintGroup(part)+process+JSON.stringify(part.pbr??null)+(part.stock.kind==='blade'?'blade'+String(part.stock.sections.at(-1)![0]>.08):''),stock=part.stock.kind==='skin'?part.stock:JSON.stringify(part.stock)
    if(!mats.has(key)){
     if(part.stock.kind==='blade'&&part.stock.sections.at(-1)![0]>.08){
      const map=texture(512,32,c=>{
@@ -181,11 +183,17 @@ export class CadView{
       c.fillStyle='#acadaf';c.font='bold 9px Arial';c.fillText('RE  10  /  4.7',82,19)
      })
      mats.set(key,new T.MeshStandardMaterial({map,roughness:.47,metalness:.11}))
+    }else if(process){
+     mats.set(key,brushedMaterial(part,process==='turned'))
     }else if(part.pbr){
      mats.set(key,new T.MeshStandardMaterial({color:part.color,metalness:part.pbr.metal,roughness:part.pbr.roughness,side:part.pbr.twoSided?T.DoubleSide:T.FrontSide}))
     }else mats.set(key,surface(part.finish,part.color))
    }
-   if(!geos.has(stock))geos.set(stock,stockGeometry(part.stock))
+   if(!geos.has(stock)){
+    const g=stockGeometry(part.stock)
+    if(process==='turned'&&part.stock.kind==='skin')smoothFacets(part.stock.skin,g)
+    geos.set(stock,g)
+   }
    const home=sub(part.p,model.props.center)
    const m=mesh(root,geos.get(stock)!,mats.get(key)!,home)
    if(part.stock.kind==='blade')m.material.side=T.DoubleSide
