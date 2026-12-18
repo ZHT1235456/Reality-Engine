@@ -1,6 +1,6 @@
 # Reality Engine · 多物理场实验室
 
-在 Windows 本地运行的研究型仿真项目。物理核心使用 TypeScript 双精度计算，浏览器与 Node 共享。没有引入现成物理引擎。中文三维实验室、批量 CLI 和复算脚本均在本仓库。
+在 Windows 本地运行的研究型仿真项目。浏览器与 Node 共用 TypeScript 双精度求解器，水槽还提供嵌入式 Rust/WASM SIMD 双精度内核。没有引入现成物理引擎。中文三维实验室、批量 CLI 和复算脚本均在本仓库。
 
 ## 启动
 
@@ -13,6 +13,8 @@
 | `npm.cmd test` | 全部数值回归与报告 |
 | `npm.cmd test -- 1` | 仅第一阶段 |
 | `npm.cmd run bench` | 默认场景 CPU 基准 |
+| `npm.cmd run kernels:check` | 检查内置水槽内核与 Rust 源文件摘要 |
+| `node scripts/particles.ts` | 三种实现各重复六次，逐步对照数值与耗时 |
 | `npm.cmd run sim -- list` | 列出实验标识、参数与频率 |
 | `npm.cmd run sim -- drop h=2 mass=1 e=0.8 g=9.81 hz=240 seconds=2` | 执行标准落球 |
 | `npm.cmd run sim -- batch file=data/batch.json` | 批量执行算例 |

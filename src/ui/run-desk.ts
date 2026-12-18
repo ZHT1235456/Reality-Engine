@@ -107,7 +107,7 @@ export class RunDesk{
    speed:h.speed(),params:r.values,actions:r.actions,device:gpuIdentity(v),durationMs:this.seconds*1000,
    scope:el('workspace').dataset.space??'',tracking:v.follow,trace:v.traces,grid:v.grid,
    theme:document.documentElement.dataset.theme,desktop,bundle:import.meta.env.PROD?'release':'development',
-   instances:!el('frGroupRow').hidden&&v.useInstances,annotations:v.annotations,eye:v.camera.position.toArray(),look:v.controls.target.toArray(),imported:!!r.project
+   compute:v.lab.rig.compute??'CPU',instances:!el('frGroupRow').hidden&&v.useInstances,annotations:v.annotations,eye:v.camera.position.toArray(),look:v.controls.target.toArray(),imported:!!r.project
   }
   this.panel.close()
   const now=performance.now()

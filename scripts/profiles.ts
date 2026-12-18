@@ -48,7 +48,9 @@ for(const [name,r] of Object.entries(runs)){
 }
 const lines=['# 交互逐帧记录 · '+series,'',
  '同组设备与视口核对通过。显卡标识 '+device.gpu+'。WebGL 2，'+device.width+' × '+device.height+'，像素比 '+device.pixelRatio+'，MSAA '+device.samples+'，'+device.hardwareConcurrency+' 个逻辑处理器。'+Object.keys(runs).length+' 次交互运行，'+count+' 个画面间隔，'+ngpu+' 个有效 GPU 计时结果。','',
- '各次保持默认实验参数，仿真视图，正常速度，起点为第零步，预热至少 0.5 s。独立测得的步骤进度因主线程、Worker 调度和窗口长度而有别。报告区间从预热后的首张实际绘制帧起计算。设备未与系统其他负载隔离。','',
+ (results.some(r=>r.config.compute)?'各次计算路径见下表，完整实验参数保留在 JSON 内。':'各次保持默认实验参数。')+'使用仿真视图，正常速度，起点为第零步，预热至少 0.5 s。独立测得的步骤进度因主线程、Worker 调度和窗口长度而有别。报告区间从预热后的首张实际绘制帧起计算。设备未与系统其他负载隔离。','',
+ ...results.some(r=>r.config.compute)?['| 文件 | 实验 | 内核 | 实例绘制 |','|---|---|---|---|',
+ ...results.map(r=>'| '+[r.name,r.config.name,r.config.compute??'未标注',r.config.instances?'开':'关'].join(' | ')+' |'),'']:[],
  '| 文件 | Hz | 步区间 | 间隔数 | 秒 | FPS | 帧 P95 | RTF | 求解/步 | 主线程 | 绘制提交 | GPU | GPU P95 |',
  '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',...a,'',
  '除另注外，耗时为毫秒平均值。求解含 Worker 快照准备，主线程包括画面更新、绘制提交和标注。绘制提交包含标注，排除浏览器合成。GPU 时间用异步查询，三者有并行区间。RTF 取物理时间增量除以墙钟时间。当前方法不能测量显示器呈现时刻。','',

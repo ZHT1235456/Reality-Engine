@@ -14,6 +14,7 @@ export type BodyFrame={p:V;q:Q;v:V;w:V;a:V;L:V;mass:number}
 export type Ocean={spec:import('../hydro/sea.ts').SurfaceSpec;wave:import('../hydro/sea.ts').WaveSpec;cells:import('../models/hulls.ts').HullCell[];center:V}
 export type Frame={sensors?:import('../sensors/rig.ts').SensorBundle;wave?:Float32Array;depth?:Float32Array;field?:FieldFrame;time:number;tick:number;bodies:Record<string,BodyFrame>;values:Values;extra:Values;events:World['events']}
 export type Rig={
+ compute?:string
  /** Mapping from integrated shaft speeds to part angles in the frame. */
  shafts?:{hand:number;rpm:string;angle:string}[]
  engineering?:{design:import('../exchange/model.ts').Project;compiled:import('../exchange/physical.ts').Compiled;shift:V;static:boolean}

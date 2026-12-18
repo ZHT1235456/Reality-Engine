@@ -3,6 +3,7 @@ import {scalar} from './fields.ts'
 import {fieldRig} from './structure.ts'
 import {type V} from '../math/linear.ts'
 import {Liquid,freshwater,type Transfer} from '../fluid/liquid.ts'
+import {supportsParticleSIMD} from '../native/particles.ts'
 import {SPH,sphWater} from '../fluid/sph.ts'
 
 const modes:Transfer[]=['apic','flip','pic']
@@ -12,6 +13,7 @@ export const tank:Experiment={
  description:'1.50 m 封闭槽 · 粒子重建液面 · 相对槽体的速度与压力',
  inputs:[
   {...param('method','求解方法','',0,0,4,1),choices:['APIC','FLIP 95%','PIC','DFSPH','WCSPH']},
+  {...param('kernel','粒网内核','',supportsParticleSIMD()?1:0,0,1,1),choices:['TypeScript · FP64','WASM SIMD · FP64'],active:p=>p.method<3},
   {...param('seed','初始液体','',0,0,2,1),choices:['水柱','静水','双柱']},
   param('shake','横向激励幅值','mm',0,0,90,1,true),
   param('frequency','激励频率','Hz',.8,.2,1.8,.05,true),
@@ -35,7 +37,7 @@ export const tank:Experiment={
   const n=p.n,dx=.3/n,rho=p.rho,nu=p.nu*1e-6
   const box={lo,dx,cells:[5*n,3*n,n] as V}
   const seed=(x:number,y:number)=>p.seed===1?y<lo[1]+.3:y<lo[1]+.6&&(x<lo[0]+.3||p.seed===2&&x>.45)
-  const s=p.method<3?new Liquid(box,{...freshwater,rho,nu,method:modes[p.method],spacing:.01*p.spacing,sigma:p.sigma*.001},seed):
+  const s=p.method<3?new Liquid(box,{...freshwater,rho,nu,method:modes[p.method],backend:p.kernel?'simd':'ts',spacing:.01*p.spacing,sigma:p.sigma*.001},seed):
    new SPH(box,{...sphWater,rho,nu,method:p.method===3?'dfsph':'wcsph',sound:p.sound},seed)
   const pitch=s instanceof SPH?dx:dx/s.spec.subdivision
   const gravity=():V=>[0,-p.g,0]
@@ -44,7 +46,7 @@ export const tank:Experiment={
    scalars:[scalar('pressure','液体表压','kPa',.001),scalar('speed','液体速率','m/s'),scalar('curl','涡量模长','1/s')],
    glyphs:[{key:'v',label:'液体速度场',unit:'m/s',scale:.6}],defaultMode:'solid'},
    ()=>({x:Float32Array.from(s.x),scalars:{pressure:Float32Array.from(s.pressure),speed:Float32Array.from(s.speed),curl:Float32Array.from(s.curl)},vectors:{v:Float32Array.from(s.v)}}))
-  return {...rig,before(h){
+  return {...rig,compute:s instanceof Liquid&&s.kernel?'WASM SIMD':undefined,before(h){
    const omega=2*Math.PI*p.frequency
    base=-(omega**2)*.001*p.shake*Math.sin(phase+.5*h*omega)
    phase+=h*omega

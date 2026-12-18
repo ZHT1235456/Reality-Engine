@@ -331,7 +331,7 @@ dialog::backdrop{background:#07070777;backdrop-filter:blur(10px)}
  .spaces svg{display:none}
  .sceneList{grid-template-columns:repeat(2,minmax(0,1fr))}
  #desc{max-width:230px}
- #engine{font-size:0}#engine:before{content:"CPU";font-size:11px}
+ #engine{font-size:0}#engine:before{content:attr(data-short);font-size:11px}
  #commands{max-width:calc(100% - 2 * var(--gutter) - 358px)}
  .toolgroup button{padding-inline:5px}
  .toolgroup svg{width:15px;height:15px}

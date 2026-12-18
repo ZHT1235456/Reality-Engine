@@ -1,3 +1,4 @@
+import {ParticleKernel} from '../native/particles.ts'
 import {PairRemap} from './remap.ts'
 import {pointState} from './state.ts'
 import {SurfaceStress} from './capillary.ts'
@@ -7,7 +8,7 @@ import {vec,type Vec} from '../math/sparse.ts'
 import {clamp,zero,type V} from '../math/linear.ts'
 
 export type Transfer='pic'|'flip'|'apic'
-export type ParticleLiquid={rho:number;nu:number;method:Transfer;blend:number;subdivision:number;tolerance:number;iterations:number;cfl:number;thickness?:number;linear?:boolean;extendAir?:boolean;sigma?:number;spacing?:number}
+export type ParticleLiquid={rho:number;nu:number;method:Transfer;blend:number;subdivision:number;tolerance:number;iterations:number;cfl:number;thickness?:number;linear?:boolean;extendAir?:boolean;sigma?:number;spacing?:number;backend?:'ts'|'simd'}
 export const freshwater:ParticleLiquid={rho:998.2,nu:1.004e-6,method:'apic',blend:.95,subdivision:2,tolerance:5e-7,iterations:120,cfl:.48}
 export type Seed=(x:number,y:number,z:number)=>boolean
 export type InitVelocity=(x:number,y:number,z:number)=>V
@@ -17,6 +18,7 @@ export class Liquid{
  grid:MAC;spec:ParticleLiquid;count:number;particleMass:number;volume:number;thickness:number
  x:Vec;v:Vec;G:Vec;pressure:Vec;curl:Vec;speed:Vec;weights:Faces;old:Faces;air?:MAC;extra?:Projection
  occupied:Uint8Array;fraction:Vec;mask:Uint8Array;h:number;time=0;steps=0;maxSpeed=0
+ kernel?:ParticleKernel
  remap?:PairRemap;capillary?:SurfaceStress;projection?:Projection;pressureWork=0;viscousLoss=0;wallLoss=0;volumeEstimate=0
  bodyWork=0;failed=0;maxDivergence=0;maxResidual=0;hits=0
  constructor(region:Region,spec:ParticleLiquid,liquid:Seed,velocity:InitVelocity=zero){
@@ -50,6 +52,7 @@ export class Liquid{
    if(!(spec.spacing>0&&spec.spacing<=1))throw Error('Invalid resampling distance')
    this.remap=new PairRemap(region,count,a)
   }
+  if(spec.backend==='simd')this.kernel=new ParticleKernel(this)
   this.mark()
   for(let p=0;p<count;p++)this.speed[p]=Math.hypot(this.v[3*p],this.v[3*p+1],this.v[3*p+2])
  }
@@ -92,6 +95,7 @@ export class Liquid{
   const {x,v,G,grid:m,count,weights,old,spec}=this
   const {dim,dx,pitch:[,a,b],first,spec:{lo}}=m
   const affine=spec.method==='apic',blend=spec.method==='flip'?spec.blend:0
+  if(this.kernel)return this.kernel.wasm.transfer(Number(scatter),Number(affine),blend)
   const depth=dim===3?2:1
   for(let d=0;d<dim;d++){
    const W=weights[d],u=m.v[d],before=old[d]
@@ -226,6 +230,7 @@ export class Liquid{
   })
  }
  samplePressure(){
+  if(this.kernel)return this.kernel.wasm.sample()
   const {grid:m,count,x,pressure}=this
   const {pressure:P,kind,dx,pitch:[,a,b],first,spec:{lo},dim}=m
   for(let p=0;p<count;p++){
@@ -279,10 +284,15 @@ export class Liquid{
   if(p.relative>spec.tolerance*1.001)this.failed++
   this.pressureWork+=p.work*this.thickness
   this.extend();this.transfer(false);this.samplePressure()
-  if(!spec.linear)midpoint(m,this.x,dt,this.advect)
+  if(!spec.linear){
+   if(this.kernel)this.kernel.wasm.midpoint(dt)
+   else midpoint(m,this.x,dt,this.advect)
+  }
   this.move(dt,g)
   if(this.remap){
-   this.remap.run(this.x,this.v,this.particleMass,spec.spacing!,Math.min(.95,130*dt))
+   const relax=Math.min(.95,130*dt)
+   if(this.kernel)this.kernel.remap(this.remap,this.particleMass,spec.spacing!,relax)
+   else this.remap.run(this.x,this.v,this.particleMass,spec.spacing!,relax)
    for(let p=0;p<this.count;p++){
     const i=3*p
     this.speed[p]=Math.hypot(this.v[i],this.v[i+1],this.v[i+2]);this.maxSpeed=Math.max(this.maxSpeed,this.speed[p])

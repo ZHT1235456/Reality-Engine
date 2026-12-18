@@ -117,3 +117,9 @@ src/hydro/maneuver.ts 和 math/least-squares.ts 为另一路面向外部实船�
 交互计时分为 `diagnostics/frames.ts` 的步数与帧间隔归并、`view/meter.ts` 的异步 GPU 环形队列、`view/resources-audit.ts` 的逻辑资源估算和 `ui/run-desk.ts` 的前台控制。渲染调用的 ID 与采集序列号联合识别异步结果。帧间隔只使用发生实际绘制的循环起始时间。逐步物理代价按 Worker 批次总时长除以步数。
 
 每次载入实验创建独立的 CadBank，供组件按几何、表面处理和颜色共用资源。`view/instances.ts` 在实时实体绘制期间暂时以更新后的实例矩阵替换重复件。观察相机中的反射、阴影与主视图使用同一份姿态。按局部原点计算实例变换，水下部件保留单件视锥测试。曝光和导出继续使用原始装配。`view/image-audit.ts` 支持独立的同帧回读。
+
+### 水槽计算边界
+
+`kernels/particles` 是无外部依赖的 Rust 库，按 [wasm32-unknown-unknown](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html) 加 [simd128](https://doc.rust-lang.org/core/arch/wasm32/index.html) 编译。每个 JS 执行环境只编译一次模块，每个 Liquid 各有实例、容量限制、交错面网格和重采样链表。初始化先分配全部 Rust 存储，再以 [WebAssembly.Memory](https://developer.mozilla.org/en-US/docs/WebAssembly/Reference/JavaScript_interface/Memory) 上的视图连接网格、旧场、权重、标记点和仿射梯度。热路径不增长内存。主线程和 Worker 的实验各自独立。Worker 只转移新复制的显示帧，保留求解缓冲。
+
+速度散布与回采、压力采样、中点平流、重采样使用可替换的四个入口。液相标记、黏性、压力投影、界面条件、速度延拓、时间步长、边界冲量和能量账本仍由 TS 双精度实现。内核逐对处理沿网格 X 相邻的面，保持每个粒子的标量归约顺序，使用标准 [f64x2 操作](https://doc.rust-lang.org/core/arch/wasm32/fn.f64x2_add.html)。不启用 relaxed SIMD、FMA 合并或近似倒数。后续如改 Rust 源码需执行 `npm.cmd run kernels` 重建并提交内置镜像。

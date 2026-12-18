@@ -334,7 +334,7 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
  const r=e.data
  if(r.epoch!==epoch)return
  waiting=Math.max(0,waiting-1)
- if(r.error){pause();notify(r.error,12000);el('engine').textContent='求解停止';return}
+ if(r.error){pause();notify(r.error,12000);el('engine').textContent='求解停止';el('engine').dataset.short='停止';return}
  if(r.recipe)recipe=def.project?{...r.recipe,project:def.project}:r.recipe
  if(lab.rig.grid?.volume){
   let held=r.init?undefined:frames.at(-1)?.field
@@ -353,7 +353,8 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
   if(atEnd)index=frames.length-1
   if(!r.replace){runDesk.work(r.frames.length,r.ms);estimatedStep=.7*estimatedStep+.3*r.ms/r.frames.length;solveMs+=r.ms;ticks+=r.frames.length;simTime+=r.frames.length*lab.dt}
  }
- if(el('engine').textContent!=='CPU  ·  FP64  ·  Worker')el('engine').textContent='CPU  ·  FP64  ·  Worker'
+ const label=(lab.rig.compute??'CPU')+'  ·  FP64  ·  Worker'
+ if(el('engine').textContent!==label){el('engine').textContent=label;el('engine').dataset.short=lab.rig.compute?'WASM':'CPU'}
  if(findImpact){
   impacts.record.update(frames)
   const first=impacts.record.items[0]
