@@ -2,6 +2,10 @@
 
 在 Windows 本地运行的研究型仿真项目。浏览器与 Node 共用 TypeScript 双精度求解器，水槽还提供嵌入式 Rust/WASM SIMD 双精度内核。没有引入现成物理引擎。中文三维实验室、批量 CLI 和复算脚本均在本仓库。
 
+## 两台机器人的双目和机械装配
+
+在「高架作业」或「管廊巡检」按 **0** 查看头部，用「双目俯角微调」以 0.5° 为步长调整 ±12°。**O** 显示光轴，**V** 在左右眼之间切换，**1** 恢复全貌。修改安装角重新初始化实验。测距与建图请选择「台阶感知」或「落足感知」。[近景、外场模型和零件明细](reports/robots/README.md) 可用 `npm.cmd run robots` 复算。
+
 ## 桌面版与五个外场
 
 Windows x64 成品位于 [release/Reality Engine.exe](release/Reality%20Engine.exe)。双击全屏启动，右上角「退出」。本机需有 Microsoft Edge WebView2 运行时。演示和计算均可离线。源码仓库忽略 EXE，重建命令为 `npm.cmd run desktop:exe`，需要 Rust MSVC 工具链及 Windows C++ 构建工具。

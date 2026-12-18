@@ -42,7 +42,7 @@ export function patrolPack(a:Assembly,loaded:boolean){
  a.group(g)
  for(const s of [-1,1]){
   const q=outward(s)
-  plaque(a,g,'侧面识别 '+s,{design:'identity',width:.131,height:.044,title:'K–12',subtitle:'UNIT    08    /    RESCUE',signal:ochre,ink:white,base:ink},[-.042,-.014,s*.0886],q,.0008,.004)
+  plaque(a,g,'侧面识别 '+s,{design:'identity',width:.131,height:.044,title:'K–12',subtitle:'UNIT    08    /    RESCUE',signal:ochre,ink:white,base:ink},[-.038,-.012,s*.0917],q,.0008,.004)
   part(g,'肩护条 '+s,formed([[-.184,.044,.013,.018,s*.061],[-.138,.059,.037,.024,s*.068],[.118,.059,.037,.024,s*.068],[.192,.044,.013,.018,s*.061]],.006),zero(),ochre,'pom','paint',.036,identity(),'cover')
   strut(g,'防滚拉手 '+s,[-.132,.095,s*.061],[.117,.095,s*.061],.006,.004,f.c.graphite)
   for(const x of [-.132,.117]){
@@ -51,8 +51,8 @@ export function patrolPack(a:Assembly,loaded:boolean){
   }
   for(let j=0;j<6;j++)part(g,'肩部导热肋 '+s+j,block(.006,.014,.004,.001),[-.094+.011*j,.059,s*.081],ink,'al6061','metal',.0005,expQ(Z,-.32))
   const qx=fromTo(Y,X)
-  part(g,'照明壳 '+s,tube(.012,.034,.009),[.188,.048,s*.061],ink,'al6061','paint',.009,qx)
-  part(g,'照明窗 '+s,tube(.0088,.002),[.205,.048,s*.061],white,'glass','led',.001,qx,'cover')
+  part(g,'照明壳 '+s,tube(.012,.042,.009),[.205,.052,s*.061],ink,'al6061','paint',.009,qx)
+  part(g,'照明窗 '+s,tube(.0088,.002),[.226,.052,s*.061],white,'glass','led',.001,qx,'cover')
   cable(g,'护线 '+s,[[-.185,.04,s*.064],[-.155,.077,s*.052],[-.113,.069,s*.045]],.003,ink,.005)
  }
  if(!loaded){
@@ -66,17 +66,18 @@ export function patrolPack(a:Assembly,loaded:boolean){
 export function rescueHarness(a:Assembly){
  const g='高架作业护具',f=fittings(a),{part,bolt,strut,cable}=f
  a.group(g)
- plaque(a,g,'胸甲编号',{design:'identity',width:.144,height:.055,title:'H–24',subtitle:'HIGH    ACCESS    /    06',base:ink,signal:acid},[.097,.133,0],nose(),.001,.006)
+ plaque(a,g,'胸甲编号',{design:'identity',width:.144,height:.055,title:'H–24',subtitle:'HIGH    ACCESS    /    06',base:ink,signal:0xff6336},[.1036,.14,0],nose(),.001,.006)
  part(g,'后背模块',block(.042,.172,.157,.018),[-.132,.175,0],ink,'pom','matte',.215,identity(),'cover')
  plaque(a,g,'后背警示',{design:'hazard',width:.126,height:.021,base:ink,signal:acid},[-.154,.209,0],nose(-1),.001)
  plaque(a,g,'控制器编号',{design:'plate',width:.094,height:.041,title:'H–24   /   06',subtitle:'ISOLATE   POWER',signal:acid},[-.154,.147,0],nose(-1),.001)
  for(const s of [-1,1]){
-  plaque(a,g,'侧向反光 '+s,{design:'hazard',width:.088,height:.029,base:ink,signal:acid},[-.006,.19,.136*s],outward(s))
+  plaque(a,g,'侧向反光 '+s,{design:'hazard',width:.071,height:.016,base:ink,signal:white},[.005,.173,.1436*s],outward(s))
   const z=s*.099
   part(g,'肩部护罩 '+s,formed([[-.088,.274,.027,.031,z],[-.05,.306,.047,.039,z],[.038,.302,.046,.041,z],[.091,.278,.03,.036,z],[.104,.25,.018,.031,z]]),zero(),red,'pom','paint',.057,identity(),'cover')
-  part(g,'竖向护带 '+s,block(.013,.156,.024,.005),[.095,.19,z],red,'nylon','matte',.023,identity(),'cover')
-  part(g,'快拆扣 '+s,block(.019,.031,.033,.004),[.099,.153,z],ink,'al6061','metal',.018,identity(),'fastener')
-  part(g,'快拆片 '+s,block(.004,.014,.021,.001),[.109,.153,z],f.c.silver,'al6061','brushed',.004)
+  part(g,'竖向护带 '+s,block(.013,.156,.024,.005),[.092,.192,z],red,'nylon','matte',.023,identity(),'cover')
+  part(g,'快拆扣 '+s,block(.019,.031,.033,.004),[.099,.154,z],ink,'al6061','metal',.018,identity(),'fastener')
+  part(g,'快拆片 '+s,block(.004,.014,.021,.001),[.109,.154,z],f.c.silver,'al6061','brushed',.004)
+  part(g,'背囊挂架 '+s,block(.025,.059,.012,.004),[-.14,.184,.081*s],f.c.gun,'al6061','brushed',.009)
   strut(g,'后框 '+s,[-.15,.1,.08*s],[-.15,.254,.08*s],.006,.004)
   cable(g,'信号护套 '+s,[[-.129,.226,.078*s],[-.123,.26,.101*s],[-.064,.306,.096*s],[.001,.309,.096*s]],.005,ink,.014)
   for(let j=0;j<4;j++)bolt(g,'扣板 '+s+j,[-.019+.012*j,.29,.12*s],.003,axisZ)
@@ -88,8 +89,8 @@ export function rescueHelmet(a:Assembly){
  part(g,'头顶防护脊',formed([[-.081,.122,.018,.048],[-.054,.152,.025,.074],[-.016,.166,.023,.083],[.025,.164,.024,.083],[.074,.141,.016,.052]]),zero(),red,'pom','paint',.045,identity(),'cover')
  for(const s of [-1,1]){
   part(g,'侧向护圈 '+s,tube(.04,.007,.033),[-.012,.063,.099*s],red,'pom','paint',.009,axisZ)
-  part(g,'声孔罩 '+s,tube(.018,.003),[-.012,.063,.098*s],ink,'al6061','metal',.003,axisZ)
-  plaque(a,g,'声窗 '+s,{design:'grid',width:.022,height:.022,base:0x455265,ink:ink},[-.012,.063,.1*s],outward(s),.00045,.008)
-  part(g,'侧灯 '+s,block(.032,.011,.012,.003),[.054,.126,s*.06],white,'glass','led',.004,identity(),'cover')
+  part(g,'声孔罩 '+s,tube(.021,.009),[-.012,.063,.096*s],ink,'al6061','metal',.003,axisZ)
+  plaque(a,g,'声窗 '+s,{design:'grid',width:.022,height:.022,base:0x455265,ink:ink},[-.012,.063,.1008*s],outward(s),.00045,.008)
+  part(g,'侧灯 '+s,block(.032,.011,.012,.003),[.062,.126,s*.06],white,'glass','led',.004,identity(),'cover')
  }
 }

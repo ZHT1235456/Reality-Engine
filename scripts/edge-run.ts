@@ -15,7 +15,7 @@ export function edgeRun(human:boolean,protect:boolean){
  const key=def.id+'-'+(protect?'on':'off')
  const condition=conditions[def.id].find(([name])=>name==='外场 · 临边'+(protect?'停步':'无保护'))!
  const l=new Lab(def,condition[1])
- const model=(human?buildHuman:buildDog)(l.p.payload,l.p.shaft,true,true)
+ const model=(human?buildHuman:buildDog)(l.p.payload,l.p.shaft,true,true,l.p.eyeTrim)
  const links=model.tree.links
  const rows=[columns.join(',')]
  const history=[]

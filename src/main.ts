@@ -300,6 +300,7 @@ on('thermalReport',async()=>{
 on('help',()=>modal('实验室操作说明',`
  <p>按 Ctrl K 搜索实验。仿真视图显示关键测量与前三个常用参数，点击全部参数可设置求解器。切换到装配或分析时，实验继续使用同一组数据。数值参数变更会重新初始化实验，带圆点标记的输入可在运行中变化。单位采用 SI 制，输入上的角度与长度例外已标明。</p>
  <dl><dt>空格</dt><dd>运行 / 暂停</dd><dt>→ / ←</dt><dd>单步 / 上一帧</dd><dt>R</dt><dd>按当前设置复位</dd><dt>F</dt><dd>聚焦所选零件或主刚体</dd><dt>I / Shift 拖动</dt><dd>在运动刚体的受力点绘制冲量箭头，方向在相机平面内。拖动 180 像素对应施加约束前，沿箭头方向的受力点速度增量 1 m/s。松开鼠标施加，Esc 取消。</dd><dt>1 ～ 4</dt><dd>默认、正视、俯视、侧视</dd></dl>
+ <p>机器人视角下，按 0 轮换五处机构特写，O 显示装配光轴，V 切换左右眼预览，1 返回。右侧「双目俯角微调」以向下为正，修改会重置实验。预览绘制当前三维场景，测距帧需在台阶感知或落足感知的感知视图中读取。</p>
  <p>左键旋转，右键平移，滚轮缩放。点击三维对象检查真值。测量工具依次点选两个网格表面点，读数为世界坐标直线距离。冲量箭头使用压缩长度以显示大小趋势。</p>
  <p>点击关键读数可查看实时曲线，滚轮在图上缩放时间轴，双击恢复全程。拖动刻度尺可回看已计算帧或继续计算到选定时刻，白色小三角标记输入操作。回放时按运行会先播放记录，再继续求解。对比按钮固定本次数据，同场景修改参数后虚线显示此前结果。存档保存初值、步数和操作记录，读取时由求解器重演。</p>
  <p>分析视图中的频谱按钮分析最近一段连续记录，当前输出至少需要 128 个点。转子台架的加速度计使用 2,048 点窗口，历史帧只读取当时已到达的样本。若没有固定对比曲线，虚线表示在相同时刻抽取的测点真值。频谱悬停查看频率与功率谱密度，聚焦图标放大主峰附近频带。</p>
@@ -467,6 +468,10 @@ function openScene(id:string,params:Values=entryParameters(id),hz?:number,restor
  const face=old===id?view.field?.tank?.face:undefined
  const fit=old===id?view.field?.tank?.particles?.fit:undefined
  fieldModes(old!==id);view.load(lab)
+ el('view-detail').hidden=!view.details.length
+ el('view-optical').hidden=!view.axesGuide
+ el('view-eyes').hidden=!view.stereo
+ el('view-optical').classList.toggle('active',view.showAxesGuide)
  el('view-sweep').classList.toggle('active',view.scanVisible)
  el('follow').classList.toggle('active',view.follow)
  if(fit!==undefined)view.field?.tank?.fit(fit)
@@ -587,7 +592,8 @@ function renderParams(){
    if(v&&!lab.p.site&&next.soil===0)next.soil=preset
    if(!v&&lab.p.site&&next.soil===preset)next.soil=0
   }
-  openScene(def.id,next,recipe.hz)
+  const ok=openScene(def.id,next,recipe.hz)
+  if(ok&&f.key==='eyeTrim')notify('双目安装俯角 '+lab.read().eyePitch.toFixed(1)+'°　·　实验已重置　·　O 查看光轴')
   return lab.p[f.key]===v
  },notify)
 }
@@ -747,7 +753,27 @@ on('pin',()=>{
  pinned=pinned.length?[]:frames.slice(0,index+1).map(({time,tick,values})=>({time,tick,values}));el('pin').classList.toggle('active',!!pinned.length)
  notify(pinned.length?'已固定本次曲线，虚线表示参照组。':'已解除对比');plot()
 })
-pop('orient','views',[['home','默认视角'],['front','正视图'],['top','俯视图'],['side','侧视图'],['chase','追尾跟拍　5'],['escort','侧向跟拍　6'],['pilot','机载视角　7'],['wide','外场全景　8'],['sweep','临边测距线　9'],['pad','基站全景']].map(([k,title])=>['view-'+k,title,()=>{
+pop('orient','views',[['home','默认视角'],['front','正视图'],['top','俯视图'],['side','侧视图'],['detail','机构特写　0'],['optical','双目光轴　O'],['eyes','左右眼预览　V'],['chase','追尾跟拍　5'],['escort','侧向跟拍　6'],['pilot','机载视角　7'],['wide','外场全景　8'],['sweep','临边测距线　9'],['pad','基站全景']].map(([k,title])=>['view-'+k,title,()=>{
+ if(k==='eyes'&&view.stereo){
+  if(view.mode!=='solid'){sel('mode').value='solid';view.setMode('solid');refresh()}
+  view.orient(view.fieldAngle==='leftEye'?'rightEye':'leftEye')
+  el('follow').classList.add('active')
+  return
+ }
+ if(k==='optical'){
+  if(view.fieldAngle==='leftEye'||view.fieldAngle==='rightEye'||view.fieldAngle==='pilot')view.nextDetail()
+  view.showAxesGuide=!view.showAxesGuide
+  el('view-optical').classList.toggle('active',view.showAxesGuide)
+  view.dirty=true
+  notify(view.showAxesGuide?'装配光轴　·　左青 / 右黄　·　标线长 230 mm':'已隐藏双目光轴')
+  return
+ }
+ if(k==='detail'){
+  const title=view.nextDetail()
+  if(title)notify(title+'　·　0 切换　1 全貌')
+  el('follow').classList.toggle('active',view.follow)
+  return
+ }
  if(k==='sweep'){
   if(view.mode!=='solid'){sel('mode').value='solid';view.setMode('solid');refresh()}
   view.scanVisible=!view.scanVisible
@@ -870,6 +896,9 @@ window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||workspace.library.open||['INPUT','SELECT','TEXTAREA'].includes((e.target as HTMLElement).tagName))return
  if(toolTarget.drag){if(e.code==='Escape')toolTarget.cancel();return}
  if(impulse.drag){if(e.code==='Escape')impulse.cancel();return}
+ if(e.code==='KeyV'&&view.stereo){e.preventDefault();if(!e.repeat)el('view-eyes').click();return}
+ if(e.code==='KeyO'&&view.axesGuide){e.preventDefault();el('view-optical').click();return}
+ if(e.code==='Digit0'&&view.details.length){e.preventDefault();el('view-detail').click();return}
  if(lab.rig.site&&/^Digit[5-9]$/.test(e.code)){
   const key=Number(e.code.slice(5))-5
   const b=el('view-'+(fieldAngles[key]??'sweep'))

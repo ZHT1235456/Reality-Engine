@@ -6,7 +6,7 @@ import {Perception,sensorSpecs,type SensorBundle,type SensorOptions} from '../se
 import {TerrainNavigator} from '../sensors/terrain-nav.ts'
 import {Weather} from '../environment/air.ts'
 import {WalkingGround} from '../environment/walking-ground.ts'
-import {terrainInstruments} from '../models/terrain-head.ts'
+import {stereoFov,terrainInstruments} from '../models/terrain-head.ts'
 import {type V,sub,scale,norm,rotate,Y} from '../math/linear.ts'
 import type {ElevationFrame} from '../sensors/elevation.ts'
 import {read3} from '../multibody/floating.ts'
@@ -33,10 +33,10 @@ export class Trail{
   const index=this.host=human?m.tree.links.length-1:0
   const settings:SensorOptions={seed:p.seed,mode:p.optics,resolution:p.pixels,noise:p.depthNoise,
    rate:p.scanRate,loss:p.loss,latency:p.latency,columns:p.columns,exposure:1}
-  const unit=terrainInstruments(human,m.tree.links[index].center)
+  const unit=terrainInstruments(human,m.tree.links[index].center,p.eyeTrim)
   const spec=sensorSpecs(unit.camera,unit.laser,unit.baseline,settings)
   const c=spec.camera,laser=spec.laser
-  c.intrinsics=lens(c.intrinsics.width,c.intrinsics.height,(human?99:105)*DEG)
+  c.intrinsics=lens(c.intrinsics.width,c.intrinsics.height,stereoFov(human))
   c.range.far=laser.range.far=5
   c.range.threshold=.0015;laser.range.threshold=.001
   c.range.sigma=.0017*p.depthNoise;laser.range.sigma=.0028*p.depthNoise
@@ -152,13 +152,13 @@ export class Trail{
 function fieldTest(human:boolean):Experiment{
  const base=human?humanoid:quadruped
  const initial:Values={target:human?.34:.46,rise:human?30:0,bump:human?0:38,noise:.35,delay:2,firstStep:.61}
- const inputs=base.inputs.filter(f=>!['wind','site','deck','edgeAt','protect','reserve'].includes(f.key)).map(f=>({...f,initial:initial[f.key]??f.initial}))
+ const inputs=base.inputs.filter(f=>!['wind','site','deck','edgeAt','protect','reserve','kneeMargin'].includes(f.key)).map(f=>({...f,initial:initial[f.key]??f.initial}))
  const primary=human?'rise':'bump'
  const p=(key:string)=>inputs.find(f=>f.key===key)!
  return {...base,id:human?'stair':'trail',name:human?'台阶感知':'落足感知',stage:8,
   description:human?'H-24  /  双足跨阶 · 随动测距与落点规划':'K-12  /  近地测绘 · 测距反馈与步态控制',
   sensors:true,hz:240,rates:[240,480],duration:8,
-  inputs:[p('target'),p(primary),param('vision','使用高程反馈','',1,0,1,1),
+  inputs:[p('target'),p(primary),p('eyeTrim'),param('vision','使用高程反馈','',1,0,1,1),
    {...param('source','建图来源','',0,0,2,1),choices:['相机 + 雷达','仅相机','仅雷达']},
    {...param('policy','地形先验','',human?1:0,0,1,1),choices:['局部曲面','横向等高踏面']},
    ...(human?[{...param('guarded','踏面限速与跨距','',0,0,1,1),active:(p:Values)=>!!p.policy},
@@ -173,7 +173,7 @@ function fieldTest(human:boolean):Experiment{
    param('columns','扇扫列数','',120,64,384,8),param('latency','光学传输延迟','ms',36,16,500,1),
    param('loss','光学丢帧率','%',0,0,100,1),
    ...climateInputs.map(f=>f.key==='visibility'?{...f,min:.3,step:.1}:f),
-   ...inputs.filter(f=>f.key!=='target'&&f.key!==primary)],
+   ...inputs.filter(f=>f.key!=='target'&&f.key!==primary&&f.key!=='eyeTrim')],
   channels:[channel('available','前方可估覆盖','%',1),channel('observed','直接观测覆盖','%',1),
    channel('mapMAE','已测格高程 MAE','mm',2),channel('mapRMSE','已测格高程 RMSE','mm',2),channel('mapIn2','两倍标准差覆盖','%',1),
    channel('mapPeak','格点最大偏差','mm',1),channel('mapN','参与评分的格点','个',0),
@@ -183,7 +183,7 @@ function fieldTest(human:boolean):Experiment{
    channel('loadedPads','里程计承重垫数','个',0),channel('odoScatter','接触速度离散','m/s',3),
    channel('mapAge','距上次更新','s',3),channel('validAge','距充分观测','s',3),channel('updateCount','建图累计更新','次',0),channel('poseReject','无姿态配准','次',0),
    channel('windZ','横向风速','m/s',2),channel('film','地面积水','mm',4),channel('wetGrip','实际摩擦系数','',3),
-   ...(human?[channel('limited','踏面限速中','',0),channel('pelvisDrop','控制器目标下调','mm',1)]:[]),...sensorChannels,...base.channels],
+   ...(human?[channel('limited','踏面限速中','',0),channel('pelvisDrop','控制器目标下调','mm',1)]:[]),...sensorChannels,...base.channels.filter(c=>c.key!=='pelvisShiftMm')],
   commands:[{id:'feed',name:'暂停建图',arg:0},{id:'feed',name:'恢复建图',arg:1},...base.commands!.filter(x=>['kick','stop','resume','fail','restore'].includes(x.id))],
   setup:(p,h)=>new Trail(human,p,h).rig()
  }

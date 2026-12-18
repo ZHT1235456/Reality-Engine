@@ -211,7 +211,7 @@ export class CadView{
    if(!geos.has(stock)){
     const g=stockGeometry(part.stock)
     if(print)printFrame(g,print)
-    if(process==='turned'&&part.stock.kind==='skin')smoothFacets(part.stock.skin,g)
+    if(part.stock.kind==='skin'&&(process==='turned'||part.stock.skin.smooth))smoothFacets(part.stock.skin,g)
     geos.set(stock,g)
    }
    const home=sub(part.p,model.props.center)

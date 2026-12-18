@@ -13,3 +13,4 @@ Thumbs.db
 reports/runs/
 src-tauri/gen/
 release/*.exe
+reports/robots/*.glb

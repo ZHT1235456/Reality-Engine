@@ -4,6 +4,8 @@ import {Bathymetry,surveyBed} from './bathymetry.ts'
 import {ElevationView} from './elevation.ts'
 import {Guidance} from './guidance.ts'
 import {fieldCamera,isFieldAngle,type FieldAngle} from './field-camera.ts'
+import {boresight,isEye,stereoPose,stereoRig,type Eye} from './boresight.ts'
+import {inspectionPoints,detailTarget,type TrackingDetail} from './robot-closeup.ts'
 import {Footing} from './sites/footing.ts'
 import {apron} from './sites/apron.ts'
 import {worksite} from './sites/worksites.ts'
@@ -54,7 +56,10 @@ export class Viewport{
  terrain?:(depth?:Float32Array,film?:number)=>void
  field?:FieldView;ocean?:OceanView
  stage=new T.Group()
- fieldAngle?:FieldAngle;footing?:Footing;scanVisible=false
+ details:TrackingDetail[]=[];detail=-1
+ axesGuide?:T.Group;showAxesGuide=false
+ stereo?:ReturnType<typeof stereoRig>;reticle=document.createElement('div')
+ fieldAngle?:FieldAngle|Eye;footing?:Footing;scanVisible=false
  surveyGrid?:T.Group;exterior?:T.Group;dunes?:Dunes;siteShade?:SiteShade
  loft?:Lofted;onGrain?:(sample:NonNullable<ReturnType<Lofted['probe']>>)=>void
  onRut?:(probe:ReturnType<Dunes['probe']>)=>void
@@ -77,13 +82,14 @@ export class Viewport{
   this.renderer.outputColorSpace=T.SRGBColorSpace
   this.renderer.domElement.className='viewport'
   host.prepend(this.renderer.domElement)
+  this.reticle.className='eyeView';this.reticle.hidden=true;host.append(this.reticle)
   this.film=new Film(this.renderer)
   this.renderer.domElement.addEventListener('webglcontextrestored',()=>{this.film.release();this.siteShade?.invalidate();this.dirty=true})
   this.controls=new OrbitControls(this.camera,this.renderer.domElement)
   this.controls.enableDamping=true;this.controls.dampingFactor=.15;this.controls.maxPolarAngle=Math.PI*.498
   this.controls.addEventListener('start',()=>{
    if(!this.fieldAngle)return
-   if(this.fieldAngle==='pilot')this.orient('home')
+   if(this.fieldAngle==='pilot'||isEye(this.fieldAngle))this.orient('home')
    else this.leaveFieldCamera()
   })
   this.controls.addEventListener('change',()=>{this.dirty=true})
@@ -180,12 +186,29 @@ export class Viewport{
   const cx=(left+right)/2,cy=(top+bottom)/2
   this.camera.aspect=w/h
   this.camera.zoom=full?Math.min(1,w/h):Math.max(.12,Math.min(1.12,(room/h)*1.34,width/(h*1.22)))
+  // Keep the whole calibrated image rectangle visible. The area
+  // outside the guide is context for the operator.
+  this.reticle.hidden=true
+  if(this.stereo&&isEye(this.fieldAngle)&&this.lastFrame){
+   const ratio=this.stereo.aspect
+   const fh=Math.max(1,Math.min((width-32)/ratio,room-38)),fw=fh*ratio
+   this.camera.zoom=fh/h
+   this.reticle.hidden=false
+   const leftEye=this.fieldAngle==='leftEye'
+   this.reticle.dataset.side=leftEye?'left':'right'
+   this.reticle.textContent=(leftEye?'L  左目':'R  右目')+'   /   装配预览   '+this.lastFrame.values.eyePitch.toFixed(1)+'°    ·    V 换眼   1 返回'
+   Object.assign(this.reticle.style,{width:fw+'px',height:fh+'px',left:(cx-fw/2)+'px',top:(cy-fh/2)+'px'})
+  }
   this.camera.setViewOffset(w,h,w*.5-cx,h*.5-cy,w,h)
   this.camera.updateProjectionMatrix();this.dirty=true
  }
  load(lab:Lab){
-  const previous=this.lab?.rig.site===lab.rig.site?this.fieldAngle:undefined
-  this.leaveFieldCamera()
+  const sameModel=this.lab?.def.id===lab.def.id
+  const prevDetail=sameModel?this.detail:-1
+  if(!sameModel)this.showAxesGuide=false
+  this.axesGuide=undefined
+  const previous=sameModel&&this.lab?.rig.site===lab.rig.site?this.fieldAngle:undefined
+  this.leaveFieldCamera();this.stereo=undefined
   this.scanVisible=!!lab.rig.terrain?.deck&&lab.p.edgeAt<5
   this.volumeFocus=undefined;this.jetFocus=undefined
   this.focusing=false;this.film.exposure.focus=0
@@ -195,6 +218,7 @@ export class Viewport{
   this.field?.dispose();dispose(this.world);this.world=new T.Group();this.scene.add(this.world)
   this.contactArrows=[];this.helpers.clear();this.objects.clear();this.shells.clear();this.colliders.clear();this.paths.clear();this.vectors.clear()
   this.lab=lab;this.primary=lab.rig.primary.id;this.selected='';this.part='';this.section=false;this.renderer.localClippingEnabled=false;this.lastFrame=undefined
+  this.details=inspectionPoints(lab);this.detail=-1
   this.cad.clear();this.hiddenParts.clear();this.explode=0;this.cut=false;this.motion=mechanismMotion(this.world,lab.def.id)
   this.measureLine=undefined;this.start=undefined
   const {eye,look,span,followOffset}=lab.def.camera(lab.p)
@@ -204,7 +228,7 @@ export class Viewport{
   this.controls.minDistance=span*.025;this.controls.maxDistance=lab.rig.site?Math.max(46,span*8):span*(lab.def.id==='aerial'?20:8)
   this.relight()
   const bank=new CadBank()
-  bank.fixedFinishes=!!lab.p.outfit&&lab.def.id==='ugv'
+  bank.fixedFinishes=(!!lab.p.outfit&&lab.def.id==='ugv')||this.details.length>0
   for(const v of lab.rig.visuals){
    if(v.style==='ground')continue
    const b=lab.w.get(v.id),g=new T.Group(),shell=new T.Group(),coll=new T.Group()
@@ -243,6 +267,11 @@ export class Viewport{
     line.frustumCulled=false;this.paths.set(v.id,line);this.world.add(line)
    }
   }
+  if(this.details.length){
+   const id=this.details[0].link
+   this.axesGuide=boresight(this.objects.get(id)!,this.cad.get(id)!.model)
+   this.stereo=stereoRig(lab,id)
+  }
   if(this.cad.size&&!lab.def.project){
    const members=[...this.cad.values()].flatMap(g=>g.entries.map(e=>e.mesh))
    const anchor=this.objects.get(this.primary)?.position??new T.Vector3()
@@ -264,6 +293,7 @@ export class Viewport{
   this.stage.visible=this.grid;this.orient('home');this.lastFrame=lab.frame()
   this.setMode(this.mode);this.update(this.lastFrame,[],0)
   if(previous&&this.mode==='solid')this.orient(previous)
+  else if(prevDetail>=0&&prevDetail<this.details.length){this.detail=prevDetail-1;this.nextDetail()}
  }
  setMode(mode:Mode){
   if(this.fieldAngle&&mode!=='solid'&&mode!=='pure')this.orient('home')
@@ -316,7 +346,20 @@ export class Viewport{
   }
   this.dirty=true
  }
+ nextDetail(){
+  if(!this.details.length||!this.lastFrame)return
+  this.leaveFieldCamera()
+  this.detail=(this.detail+1)%this.details.length
+  const d=this.details[this.detail]
+  this.controls.maxPolarAngle=Math.PI*(this.detail===0?.61:.498)
+  this.follow=true
+  this.controls.target.set(...detailTarget(this.lastFrame,d))
+  this.camera.position.copy(this.controls.target).add(new T.Vector3(...d.offset))
+  this.controls.update();this.dirty=true
+  return d.title+'　'+(this.detail+1)+' / '+this.details.length
+ }
  trackingCenter(f:Frame){
+  if(this.detail>=0)return new T.Vector3(...detailTarget(f,this.details[this.detail]))
   const b=f.bodies[this.primary],p=new T.Vector3(...b.p)
   if(!this.jetFocus)return p.add(this.followOffset)
   const d=new T.Vector3(-1,0,0).applyQuaternion(new T.Quaternion(...b.q))
@@ -325,18 +368,20 @@ export class Viewport{
  }
  leaveFieldCamera(){
   if(!this.fieldAngle)return
+  const wasEye=isEye(this.fieldAngle)
   this.fieldAngle=undefined
+  if(wasEye)this.resize()
   this.camera.up.set(0,1,0);this.camera.fov=34;this.camera.updateProjectionMatrix()
   this.dirty=true
  }
  setFollow(active:boolean){
-  if(this.fieldAngle==='pilot')this.orient('home')
+  if(this.fieldAngle==='pilot'||isEye(this.fieldAngle))this.orient('home')
   else this.leaveFieldCamera()
   this.follow=active
  }
  private fieldPose(f:Frame){
   if(!this.fieldAngle)return
-  const lens=fieldCamera(this.lab,f,this.fieldAngle),c=this.camera
+  const lens=isEye(this.fieldAngle)?stereoPose(this.stereo!,f,this.fieldAngle):fieldCamera(this.lab,f,this.fieldAngle),c=this.camera
   this.controls.target.set(...lens.look)
   c.position.set(...lens.eye);c.up.set(...lens.up);c.lookAt(this.controls.target)
   if(c.fov!==lens.fov){c.fov=lens.fov;c.updateProjectionMatrix()}
@@ -344,6 +389,13 @@ export class Viewport{
   this.dirty=true
  }
  orient(view:string){
+  this.detail=-1;this.controls.maxPolarAngle=Math.PI*.498
+  if(this.stereo&&this.lastFrame&&isEye(view)){
+   this.fieldAngle=view;this.follow=true
+   this.resize();this.fieldPose(this.lastFrame)
+   return
+  }
+  if(isEye(this.fieldAngle))this.leaveFieldCamera()
   if(this.lab.rig.site&&this.lastFrame&&isFieldAngle(view)&&!this.jetFocus){
    this.fieldAngle=view;this.follow=view!=='wide'
    this.fieldPose(this.lastFrame)
@@ -589,13 +641,14 @@ export class Viewport{
    return false
   }
   this.dirty=false
-  const near=this.fieldAngle==='pilot'?.008:Math.max(1e-6,Math.min(this.span*.017,dist*.011))
+  const near=isEye(this.fieldAngle)?.002:this.fieldAngle==='pilot'?.008:Math.max(1e-6,Math.min(this.span*.017,dist*.011))
   if(near!==this.camera.near){this.camera.near=near;this.camera.updateProjectionMatrix()}
   const site=this.site
   if(this.lastFrame&&(this.lab.rig.terrain||this.ocean||this.guidance||this.lab.rig.site)){
    const focus=dist>this.span*3?this.controls.target.toArray() as V:this.lastFrame.bodies[this.primary].p
    this.lights(focus,Math.max(this.span,dist*.4),this.daylight,site)
   }
+  if(this.axesGuide)this.axesGuide.visible=this.showAxesGuide&&this.mode!=='collision'&&!this.explode&&!this.cut&&!this.section&&this.fieldAngle!=='pilot'&&!isEye(this.fieldAngle)
   if(this.footing&&this.lastFrame)this.footing.update(this.lastFrame,this.scanVisible&&!!site,this.lab.rig.terrain!.deck!.half)
   if(this.surveyGrid)this.surveyGrid.visible=!site
   if(this.exterior){

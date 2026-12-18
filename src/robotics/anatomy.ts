@@ -13,6 +13,12 @@ export type Leg={
  end:number;sole:V;stance:V;pads:number[]
 }
 export type RobotModel=Anatomy & {kind:'dog'|'human';assemblies:AssemblyModel[];legs:Leg[];height:number;footWidth:number;footLength:number;home:Vec;torso:number}
+/** Extension withheld at an intended knee flexion. Law of cosines for
+ * a serial pitch pair. No target or actual joint angle is clamped here. */
+export function kneeReserve({a,b}:Pick<Leg,'a'|'b'>,bend:number){
+ const full=a+b
+ return full-Math.sqrt(a*a+b*b+2*a*b*Math.cos(bend))
+}
 export function inverseLeg(leg:Leg,foot:V,q:Vec,yaw=0,pitch=0,roll=0){
  // Coordinates are local to the root, foot refers to the world-facing sole.
  const {a,b,width,hip,bend}=leg,sole=leg.ankle?leg.sole:zero()

@@ -1,0 +1,557 @@
+{
+  "models": [
+    {
+      "id": "humanoid",
+      "name": "H-24",
+      "bytes": 11897004,
+      "parts": 1232,
+      "mass": 37.94579094476488,
+      "triangles": 287308,
+      "baseline": 0.07378,
+      "pitch": 56,
+      "horizontalDegrees": 99.00000000000001,
+      "validator": "2.0.0-dev.3.10",
+      "flips": 0,
+      "errors": 0,
+      "warnings": 0,
+      "windows": [
+        {
+          "id": "humanoid",
+          "eyeTrim": -12,
+          "rays": 1152,
+          "hits": {}
+        },
+        {
+          "id": "humanoid",
+          "eyeTrim": 0,
+          "rays": 1152,
+          "hits": {}
+        },
+        {
+          "id": "humanoid",
+          "eyeTrim": 12,
+          "rays": 1152,
+          "hits": {}
+        },
+        {
+          "id": "stair",
+          "eyeTrim": -12,
+          "rays": 1152,
+          "hits": {}
+        },
+        {
+          "id": "stair",
+          "eyeTrim": 0,
+          "rays": 1152,
+          "hits": {}
+        },
+        {
+          "id": "stair",
+          "eyeTrim": 12,
+          "rays": 1152,
+          "hits": {}
+        }
+      ]
+    },
+    {
+      "id": "quadruped",
+      "name": "K-12",
+      "bytes": 4283420,
+      "parts": 695,
+      "mass": 15.658771876849006,
+      "triangles": 172012,
+      "baseline": 0.07626,
+      "pitch": 42,
+      "horizontalDegrees": 105,
+      "validator": "2.0.0-dev.3.10",
+      "flips": 0,
+      "errors": 0,
+      "warnings": 0,
+      "windows": [
+        {
+          "id": "quadruped",
+          "eyeTrim": -12,
+          "rays": 1152,
+          "hits": {}
+        },
+        {
+          "id": "quadruped",
+          "eyeTrim": 0,
+          "rays": 1152,
+          "hits": {}
+        },
+        {
+          "id": "quadruped",
+          "eyeTrim": 12,
+          "rays": 1152,
+          "hits": {}
+        },
+        {
+          "id": "trail",
+          "eyeTrim": -12,
+          "rays": 1152,
+          "hits": {}
+        },
+        {
+          "id": "trail",
+          "eyeTrim": 0,
+          "rays": 1152,
+          "hits": {}
+        },
+        {
+          "id": "trail",
+          "eyeTrim": 12,
+          "rays": 1152,
+          "hits": {}
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "stage": 6,
+      "title": "分体护壳 · 截面闭合、轴向惯量与网格收敛",
+      "checks": [
+        {
+          "name": "两片体积差 16",
+          "value": 2.5223974448149403e-16,
+          "limit": 1e-11,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "几何中心 16",
+          "value": 6.948626478514887e-17,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "两片体积差 32",
+          "value": 1.1132686283405472e-15,
+          "limit": 1e-11,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "几何中心 32",
+          "value": 8.373886564264037e-17,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "两片体积差 64",
+          "value": 2.4620176346840404e-16,
+          "limit": 1e-11,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "几何中心 64",
+          "value": 1.2597045012497408e-16,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "两片体积差 128",
+          "value": 2.582004627950404e-15,
+          "limit": 1e-11,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "几何中心 128",
+          "value": 3.19465976008337e-16,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "volume 加密误差比",
+          "value": 0.25145026373983664,
+          "limit": 0.26,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "volume 最细相对误差",
+          "value": 0.00040154685032418717,
+          "limit": 0.001,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "inertia 加密误差比",
+          "value": 0.25436448735195955,
+          "limit": 0.26,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "inertia 最细相对误差",
+          "value": 0.000802900221676415,
+          "limit": 0.001,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "rows": [
+          {
+            "steps": 16,
+            "volume": 0.02550464159556744,
+            "inertia": 0.050230989011342334
+          },
+          {
+            "steps": 32,
+            "volume": 0.006413148855795441,
+            "inertia": 0.012776979769052005
+          },
+          {
+            "steps": 64,
+            "volume": 0.0016056069643821664,
+            "inertia": 0.0032081209281801934
+          },
+          {
+            "steps": 128,
+            "volume": 0.00040154685032418717,
+            "inertia": 0.000802900221676415
+          }
+        ]
+      },
+      "ms": 5.093900000000076
+    },
+    {
+      "stage": 6,
+      "title": "H-24 与 K-12 · 零件质量、惯量、胶垫球心与分体护具",
+      "checks": [
+        {
+          "name": "human 活动轴数",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "human 总质量闭合",
+          "value": 2.2737367544323206e-13,
+          "limit": 1e-10,
+          "unit": "kg",
+          "pass": true
+        },
+        {
+          "name": "human 附加载荷质量差",
+          "value": 0,
+          "limit": 1e-10,
+          "unit": "kg",
+          "pass": true
+        },
+        {
+          "name": "human 非正定惯量",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "左足 胶垫个数差",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "右足 胶垫个数差",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "human 接触球心与半径误差",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "伸长余量的正运动学复核",
+          "value": 1.1102230246251565e-16,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "dog 活动轴数",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "dog 总质量闭合",
+          "value": 7.638334409421077e-14,
+          "limit": 1e-10,
+          "unit": "kg",
+          "pass": true
+        },
+        {
+          "name": "dog 附加载荷质量差",
+          "value": 0,
+          "limit": 1e-10,
+          "unit": "kg",
+          "pass": true
+        },
+        {
+          "name": "dog 非正定惯量",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "左前 胶垫个数差",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "右前 胶垫个数差",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "左后 胶垫个数差",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "右后 胶垫个数差",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "dog 接触球心与半径误差",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        }
+      ],
+      "data": {
+        "designs": [
+          {
+            "kind": "human",
+            "components": 1232,
+            "skins": 83,
+            "axes": 24,
+            "mass": 37.94579094476488
+          },
+          {
+            "kind": "dog",
+            "components": 695,
+            "skins": 20,
+            "axes": 12,
+            "mass": 15.658771876849006
+          }
+        ]
+      },
+      "ms": 120.85180000000003
+    },
+    {
+      "stage": 6,
+      "title": "双目镜座 · 装配光轴、基线、传感器外参与局部跟拍",
+      "checks": [
+        {
+          "name": "humanoid 特写缺失 -12",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "humanoid 特写缺失 0",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "humanoid 特写缺失 12",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "quadruped 特写缺失 -12",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "quadruped 特写缺失 0",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "quadruped 特写缺失 12",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "stair 特写缺失 -12",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "stair 特写缺失 0",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "stair 特写缺失 12",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "trail 特写缺失 -12",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "trail 特写缺失 0",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "trail 特写缺失 12",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "质量随安装角改变",
+          "value": 0,
+          "limit": 1e-11,
+          "unit": "kg",
+          "pass": true
+        },
+        {
+          "name": "左右轴不平行",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "实测光轴角度偏差",
+          "value": 1.4210854715202004e-14,
+          "limit": 1e-10,
+          "unit": "°",
+          "pass": true
+        },
+        {
+          "name": "基线向量误差",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "相机安装位姿与首帧外参偏差",
+          "value": 5.661048867003676e-16,
+          "limit": 1e-11,
+          "unit": "SI",
+          "pass": true
+        },
+        {
+          "name": "激光器原点偏差",
+          "value": 1.3877787807814457e-17,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "局部特写目标误差",
+          "value": 2.220446049250313e-16,
+          "limit": 1e-12,
+          "unit": "m",
+          "pass": true
+        }
+      ],
+      "data": {
+        "records": [
+          {
+            "id": "stair",
+            "eyeTrim": -12,
+            "pitch": 44,
+            "baseline": 0.07378,
+            "samples": 4596
+          },
+          {
+            "id": "stair",
+            "eyeTrim": 0,
+            "pitch": 56,
+            "baseline": 0.07378,
+            "samples": 5184
+          },
+          {
+            "id": "stair",
+            "eyeTrim": 12,
+            "pitch": 68,
+            "baseline": 0.07378,
+            "samples": 5184
+          },
+          {
+            "id": "trail",
+            "eyeTrim": -12,
+            "pitch": 30,
+            "baseline": 0.07626,
+            "samples": 4224
+          },
+          {
+            "id": "trail",
+            "eyeTrim": 0,
+            "pitch": 42,
+            "baseline": 0.07626,
+            "samples": 5182
+          },
+          {
+            "id": "trail",
+            "eyeTrim": 12,
+            "pitch": 54,
+            "baseline": 0.07626,
+            "samples": 5184
+          }
+        ]
+      },
+      "ms": 581.5987
+    }
+  ]
+}

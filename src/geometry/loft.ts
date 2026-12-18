@@ -2,7 +2,7 @@ import {type V,cross,sub,norm,dot,zero} from '../math/linear.ts'
 import {boxFaces,vertices,box,type Hull} from './shapes.ts'
 
 /** An oriented skin can be concave. It is not a collision hull. */
-export type Skin={vertices:V[],faces:number[][]}
+export type Skin={vertices:V[],faces:number[][];smooth?:boolean}
 export const boxSkin=(size:V,center:V=zero()):Skin=>({
  vertices:vertices(box(...size)).map(p=>[p[0]+center[0],p[1]+center[1],p[2]+center[2]]),
  faces:boxFaces.map(f=>f.slice())

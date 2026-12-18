@@ -1,3 +1,4 @@
+import {eyeMount} from '../models/terrain-head.ts'
 import {LedgeScanner} from '../sensors/ledge.ts'
 import {LedgeGuard} from '../control/ledge.ts'
 import {groundTrial} from './trials.ts'
@@ -12,7 +13,7 @@ import {plane} from '../geometry/shapes.ts'
 import type {AssemblyModel} from '../geometry/assembly.ts'
 import {flatRoad,Terrain} from '../environment/terrain.ts'
 import {configuration,worldPoint,read3} from '../multibody/floating.ts'
-import {footPosition,type RobotModel} from '../robotics/anatomy.ts'
+import {footPosition,kneeReserve,type RobotModel} from '../robotics/anatomy.ts'
 import {Articulated} from '../robotics/dynamics.ts'
 import {LegSensors,type Estimation} from '../sensors/legs.ts'
 import {WholeBody} from '../control/wholeBody.ts'
@@ -30,6 +31,7 @@ export type WalkingFeedback={
  wetGrip:number
 }
 export class RobotSystem{
+ eyePitch:number
  scanner?:LedgeScanner;guard?:LedgeGuard
  feedback?:WalkingFeedback
  model:RobotModel;p:Values;plant:Articulated;brain:WholeBody;sense:LegSensors;env:Terrain
@@ -38,7 +40,8 @@ export class RobotSystem{
  peakTilt=0;peakLoad=0;groundDistance=0;lastCom:V;interrupted=false;emergency=false;tripped=false;fallTime=-1;gaitCrossings=0
  constructor(human:boolean,p:Values,dt:number,scout=false){
   const field=!!p.site
-  const m=this.model=(human?buildHuman:buildDog)(p.payload,p.shaft,scout||field,field)
+  const m=this.model=(human?buildHuman:buildDog)(p.payload,p.shaft,scout||field,field,p.eyeTrim)
+  this.eyePitch=eyeMount(human,scout||field,p.eyeTrim).pitch
   this.dt=dt;this.p=p
   const road={...flatRoad(),grip:p.grip,grade:p.grade/100,height:p.bump*.001,location:p.at,halfWidth:p.width/2}
   const stairs=p.rise?{first:p.firstStep,rise:p.rise/1000,pitch:p.tread,count:p.stairs}:undefined
@@ -61,6 +64,9 @@ export class RobotSystem{
   this.lastCom=stat.com;this.initialEnergy=stat.ledger;this.initialX=stat.com[0]
   this.minY=this.maxY=plant.s.p[1]
   this.brain=new WholeBody(m)
+  // On risers, protect the trailing leg from a nearly straight-knee
+  // configuration. Only changes the height request in the WBC loop.
+  if(human&&p.kneeMargin>0)this.brain.gait.reachReserve=kneeReserve(m.legs[0],p.kneeMargin*DEG)
   this.sense=new LegSensors(m,this.env,p.seed,p.noise,p.delay*.001,p.dropout*.01)
   this.walking={speed:p.target,gait:p.gait,lift:p.lift*.001,gain:p.gain,friction:p.mu,enabled:!!p.balance,horizon:p.horizon,optimizer:p.optimizer,stairs:!!p.rise}
   this.accelerations=m.tree.links.map(zero)
@@ -170,6 +176,7 @@ export class RobotSystem{
    referenceZMP:brain.gait.balance.zmp,measuredZ:sense.estimate.state.p[2],probeAge:d.time-est.time,
    air:this.airTime,longestAir:this.longest,flightCount:this.gaitCrossings,internalHz:this.rate,maxHz:this.peakRate,qp:brain.planner.cost,
    stationarity:brain.planner.projected,controlSpeed:brain.gait.speed,reach:brain.unreachable,
+   pelvisShiftMm:brain.gait.pelvisShift*1000,eyePitch:this.eyePitch,
    contactResidual:d.maxResidual,driveResidual:d.maxShaftError}
   motor.forEach((a,i)=>{
    status['q'+i]=s.j[i];status['qd'+i]=s.u[i+6];status['qref'+i]=brain.reference[i]
@@ -235,6 +242,7 @@ function legged(human:boolean):Experiment{
   duration:8,hz:240,follow:true,
   inputs:[
    groundTrial(human?'高架检修道':'管廊巡检'),
+   param('eyeTrim','双目俯角微调','°',0,-12,12,.5),
    {...param('protect','临边自动停步','',1,0,1,1,true),active:p=>!!p.site},
    {...param('edgeAt','检修道尽头 X','m',human?9:15,.8,18,.05),active:p=>!!p.site},
    {...param('reserve','停步附加余量','m',.14,.03,.6,.01,true),active:p=>!!p.site&&!!p.protect},
@@ -249,6 +257,7 @@ function legged(human:boolean):Experiment{
    param('start','初始速度','m/s',0,-2,2,.1),param('grade','纵坡','%',0,-30,30,1),param('wind','横向风速','m/s',0,-20,20,.5,true),
    param('bump','单段起伏','mm',0,-85,120,1),param('at','起伏中心','m',.9,.6,7,.05),param('width','起伏全宽','m',.49,.24,.64,.01),
    param('stones','固定碎石等效起伏','mm',0,0,72,1),param('rise','阶梯高度差','mm',0,-130,130,1),
+   ...(human?[{...param('kneeMargin','跨阶屈膝余量','°',20,0,32,1),active:(p:Values)=>!!p.rise}]:[]),
    param('tread','踏步进深','m',.3,.28,.6,.01),param('firstStep','第一阶位置','m',.49,.36,4,.01),param('stairs','台阶数量','',3,1,12,1),
    param('noise','传感噪声倍率','',0,0,5,.1),param('delay','传感延迟','ms',0,0,24,.5),
    param('dropout','传感丢包率','%',0,0,50,1),param('seed','测量种子','',193,0,100000,1),
@@ -258,6 +267,7 @@ function legged(human:boolean):Experiment{
    channel('comV','质心前进速度','m/s'),channel('distance','前进位移','m'),channel('height','基座离地','m'),
    channel('tilt','基座倾角','°',2),channel('support','支撑足数','',0),channel('load','地面竖向合力','N',1),
    channel('torque','关节力矩幅值','N·m',2),channel('peakTorque','最大关节力矩','N·m',2),
+   ...(human?[channel('pelvisShiftMm','骨盆目标下调量','mm',2)]:[]),
    ...feet.map((name,i)=>channel('foot'+i,name+'承重','N',2)),...feet.map((name,i)=>channel('knee'+i,name+'膝力矩','N·m',2)),
    channel('peakTilt','最大倾角','°',2),channel('peakLoad','最大竖向合力','N',2),channel('zmpX','零力矩点 X','m'),
    channel('zmpZ','零力矩点 Z','m'),channel('zmpValid','ZMP 有效','',0),channel('comX','质心 X','m'),channel('comY','质心高度','m'),
@@ -270,14 +280,14 @@ function legged(human:boolean):Experiment{
    channel('damping','接触阻尼损失','J'),channel('contactResidual','法向迭代最大残差','N'),channel('stationarity','优化投影梯度',''),
    channel('residual','原始能量差','J'),channel('numerical','离散耗散估计','J'),channel('unexplained','计入离散项的差额','J'),
    channel('internalHz','内部频率','Hz',0),channel('mass','总质量','kg'),channel('edge','质心投影距临边','m'),
-   channel('edgeRange','测得前缘距离','m'),channel('brakeRange','请求停步距离','m'),channel('endDistance','真值 · 质心到尽头','m'),
+   channel('eyePitch','双目安装俯角','°',1),channel('edgeRange','测得前缘距离','m'),channel('brakeRange','请求停步距离','m'),channel('endDistance','真值 · 质心到尽头','m'),
    channel('ledgeStop','临边停步已触发','',0),channel('scanAge','最新扇扫帧龄','ms',1),channel('supportRays','有效回波','束',0),
    channel('scanLost','扇扫累计丢帧','',0),channel('rangeHold','测距保护等待','',0)],
   commands:[{id:'kick',name:'横向冲量',arg:1},...(!human?[{id:'jump',name:'跳跃',arg:1}]:[]),
    {id:'stop',name:'停步',arg:1},{id:'resume',name:'恢复运动',arg:1},
    {id:'fail',name:human?'左膝断电':'左前膝断电',arg:1},{id:'restore',name:'膝部复电',arg:1},{id:'off',name:'全机关机',arg:1}],
-  camera:p=>p.site?(human?{eye:[2.51,1.91+p.drop,2.414],look:[0,.823+p.drop,0],span:2.45,followOffset:[0,.012,0]}:
-   {eye:[.949,.545+p.drop,1.235],look:[.02,.242+p.drop,0],span:1.21,followOffset:[.02,-.14,0]}):human?{eye:[2.42,1.52+p.drop,2.71],look:[0,.777+p.drop,0],span:2.44,followOffset:[0,-.043,0]}:
+  camera:p=>p.site?(human?{eye:[2.785,1.50+p.drop,2.107],look:[0,.773+p.drop,0],span:2.45,followOffset:[0,.04,0]}:
+   {eye:[.878,.517+p.drop,1.038],look:[.02,.242+p.drop,0],span:1.21,followOffset:[.02,-.14,0]}):human?{eye:[2.42,1.52+p.drop,2.71],look:[0,.777+p.drop,0],span:2.44,followOffset:[0,-.043,0]}:
    {eye:[.942,.639+p.drop,1.22],look:[0,.219+p.drop,0],span:1.18,followOffset:[0,-.164,0]},
   setup:(p,h)=>new RobotSystem(human,p,h).rig()
  }

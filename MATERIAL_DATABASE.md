@@ -48,3 +48,7 @@
 ## 干砂与离床示踪
 
 干砂压密、抗剪和轮宽换算见[单轮协议](data/sand/README.md)。外场床层参数为文献先验。颗粒相采用矿物密度 2,650 kg/m³ 的常用量级，参考 [Verruijt，第 3 章](https://www-mdp.eng.cam.ac.uk/web/library/enginfo/textbooks_dvd_only/soilmechs/SoilMechBook.pdf#page=21)。孔隙率 0.40、粒径 90 / 190 / 410 μm、质量份额 12 / 53 / 35% 和首次释放效率都是敏感性输入。缺少现场取样、筛分、含水量与车轮扬砂实测。
+
+## 机器人外观与质量口径
+
+H-24、K-12 的涂装、玻璃镀膜色、警示条与端盖色不改变力学常数。装配表中的 design 为分配质量，visual 为不计质量的标记，density 为几何体积与库密度的乘积。镜片、护具和新壳体没有新增实测材料数据。
