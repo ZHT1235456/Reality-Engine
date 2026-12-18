@@ -1,0 +1,46 @@
+{
+  "source": "https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=861608#page=6",
+  "doi": "10.1103/PhysRevE.79.011604",
+  "figure": 7,
+  "series": "Measured",
+  "page": 6,
+  "sha256": "e90c8fa27a1de8a20b8c0573bc2e141a5b405c3ec0a25319e664691f128a5730",
+  "experiment": "O'Brien, Craig and Peyton (1968), Fig. 5c, Table II",
+  "original": "https://deepblue.lib.umich.edu/bitstream/2027.42/33195/1/0000583.pdf#page=5",
+  "method": "Wedge approximated as locally parallel plates. Transferred from NIST's digitization, not direct readings.",
+  "liquid": "water",
+  "temperature_C": 27,
+  "plates": [
+    "glass",
+    "PTFE"
+  ],
+  "advancing_deg": [
+    14,
+    110
+  ],
+  "interpolation_less_than_mm": 1,
+  "calibration_points": 0,
+  "caveat": "Figure positions retained. Last star near 0.55 mm despite description of measurements up to 0.5 mm. The reported angles are separate drop tests.",
+  "points": [
+    {
+      "gap_mm": 0.11003502327766632,
+      "rise_mm": 32.49715557037155
+    },
+    {
+      "gap_mm": 0.21996860718404315,
+      "rise_mm": 18.74642181623173
+    },
+    {
+      "gap_mm": 0.32999829154743093,
+      "rise_mm": 12.49990941306916
+    },
+    {
+      "gap_mm": 0.4400333148250972,
+      "rise_mm": 9.162324533114958
+    },
+    {
+      "gap_mm": 0.5499615598171955,
+      "rise_mm": 6.595453260767161
+    }
+  ]
+}

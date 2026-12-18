@@ -118,3 +118,9 @@ node scripts/sim.ts replay file=reports/runs/flange/workcell.json out=reports/ru
 ### 复查水与内壁是否接触
 
 打开「自由液面水槽」，在右栏选择「静水压平衡」。左下选「内壁接触」，从图例选「底板 · −Y」。底板应为 0.4500 m²，覆盖率 100%。切换「单侧溃流」，拖到 0.9000 s，同帧点「原始核」和「体积与质心」可比较采样条纹与体积偏差。读数对应显示几何。要检查由守恒体积分数推算的接触面，选「气液两相水槽」。[几何误差与反例](reports/surface-fit.md) · [光程校验](reports/optics.md)
+
+### 壁面附近的液位
+
+打开[壁面润湿与弯月面](http://127.0.0.1:5173/#wetting)，依次试「平直液面 · 90°」「玻璃与 PTFE · 角度对照」「亲水角隅 · 55°」。在「剖面对照」里把测点移向槽壁，查看接触线、液位、面积和水量。「实测对照」另算一组外接水浴的玻璃板数据。[模型与实测偏差](reports/meniscus.md) · [独立边值解](reports/meniscus-reference.md) · [数值成本](reports/meniscus-cycles.md)
+
+小槽固定水量，逐帧求毛细、重力和横向体力的准静态平衡。该模型独立于米级水槽中的溃流。

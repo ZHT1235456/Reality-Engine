@@ -80,6 +80,15 @@ el('waterSection').onclick=async()=>{
   dialog.addEventListener('close',done,{once:true})
  }catch(e){host.textContent=String(e)}
 }
+el('wetStudy').onclick=async()=>{
+ pause()
+ modal('实验验证　/　毛细上升','<div id="wetReport">正在求解平行板液面…</div>')
+ const host=el('wetReport')
+ try{
+  const {showPlates}=await import('./ui/plate-study.ts')
+  if(host.isConnected)showPlates(host,s=>downloadFile('Reality-capillary-study.json',s,notify))
+ }catch(e){host.textContent=String(e)}
+}
 const rayTest=document.createElement('button')
 rayTest.id='testWaterLight'
 rayTest.hidden=true;rayTest.textContent='显卡校验'
@@ -279,7 +288,7 @@ function fieldModes(newScene:boolean){
    const before=solid.nextElementSibling as HTMLOptionElement|null
    for(const [title,id] of [['清水 · 透射','pure'],['穿水长度','path'],['内壁接触','wet']])menu.add(new Option(title,id),before)
   }
-  if(grid.liquid&&!grid.liquid.plic)menu.add(new Option('流体标记点','particles'))
+  if(grid.liquid&&!grid.liquid.plic&&!grid.liquid.capillary)menu.add(new Option('流体标记点','particles'))
   if(grid.type==='surface')menu.add(new Option(grid.overlay?'壳面网格':'有限元网格','mesh'))
   for(const c of grid.scalars)menu.add(new Option(c.label,'field:'+c.key))
   for(const c of grid.glyphs??[])menu.add(new Option(c.label,'glyph:'+c.key))

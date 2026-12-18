@@ -168,3 +168,10 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 `geometry/water-section.ts` 的 `captureWater` 拷贝有向面与壁面索引，`sectionOfWater(snapshot,z)` 从后壁起量，返回以槽底左角为 (0,0) 的 [x₀,y₀,x₁,y₁,wall]。wall=0 表示流体界面，±1、±2、±3 分别表示 ±X、±Y、±Z 固壁。`probeColumn(section,x)` 按有向绕数列出全部水层，closed 为假表示测线异常，gap=null 表示无底层液体。CSV 用 water、dry、open 和层号区分结果。单位 SI。关闭剖面不会注入动作或替换主场景记录。
 
 `node scripts/sections.ts` 生成固定对照，追加不带后缀的文件前缀可逐项核对界面导出的同名 .json、.csv，使用本地实现重放。
+
+### 毛细平衡
+
+- `src/fluid/meniscus.ts` 的 `new Meniscus({L,D,nx,nz,stretch:1.65})` 以 m 计。双精度高度按 `id(i,j)=i*(nz+1)+j` 排列。坐标 `xs,zs` 从左、后内壁起算。角度按 −X、+X、−Z、+Z 排列，单位 °，从水侧量取。
+- `capillaryWater(temperature,g)` 返回 σ (N/m)、密度与密度差 (kg/m³)、g 及零横向体加速度 (m/s²)。`solve({...capillaryWater(20),angles:[28,122,90,90]})` 更新 `y`，返回压力乘子 Pa、接触力 N、相对势能 J、体积残差 m³、牛顿步数和残余力 N。`bath:true` 指定外部液面零压差。默认固定平均高度为零。`linearize(load,h)` 更新梯度和带状 Hessian。调用 `surface(base,p)` 前应先对同一载荷完成 `solve(p)`。
+- `surface(base,p)` 产生与 `triangles` 一致的顶点、相对液位 m 和压差 Pa，基准高度加入 Y，X、Z 以槽心为零。`#wetting` 导出 VTK 记录自由表面的三个顶点索引和逐点物理量。渲染闭合面由 `MeniscusSurface` 生成。前后墙隐含中性时仅需一格厚度即可独立对照一维解。
+- `node scripts/meniscus.ts --ui 文件.json` 对「实测对照」导出复算。`node scripts/sections.ts 文件前缀` 同时检查剖面 JSON 与 CSV。

@@ -109,7 +109,13 @@ export class FieldView{
   if(this.tank){
    this.tank.update(f,mode)
    if(mode==='path')this.legend=this.tank.optics.legend
-   if(this.tank.water.visible||mode==='wet'){this.cloud!.visible=false;this.symbols.visible=false;return}
+   if(this.tank.water.visible||mode==='wet'){
+    if(this.cloud)this.cloud.visible=false
+    if(this.shaded)this.shaded.visible=false
+    if(this.edges)this.edges.visible=false
+    this.symbols.visible=false
+    return
+   }
   }
   this.xyz.set(f.x);this.xyz.needsUpdate=true
   const c=new T.Color(this.tank?0x53c8f0:0xebeef3),matrix=new T.Matrix4()

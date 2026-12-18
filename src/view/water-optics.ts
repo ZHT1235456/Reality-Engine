@@ -1,5 +1,8 @@
 import * as T from 'three'
 import {OpticalCells,particleGrid} from '../geometry/water-path.ts'
+import {meniscusGLSL} from './meniscus-path.ts'
+import {MeniscusPath} from '../geometry/meniscus-path.ts'
+import {MeniscusSurface} from '../geometry/meniscus-surface.ts'
 import {PolyLiquid} from '../geometry/poly-liquid.ts'
 import type {LiquidSurface} from '../geometry/liquid-surface.ts'
 import type {FieldFrame} from '../experiments/fields.ts'
@@ -46,7 +49,7 @@ export const pathGLSL=/* glsl */`
 const colors=['#202859','#165ca9','#0eb7c3','#7df1a3','#f4fe77','#ff8052']
 const refraction=refractiveIndex(20,998.2)
 const dye:V=[6.5,1.1,.24] // display only, not a measured dye concentration
-type Net=LiquidSurface|PolyLiquid
+type Net=LiquidSurface|PolyLiquid|MeniscusSurface
 export class WaterLight{
  readonly cells:OpticalCells
  readonly planes:T.Data3DTexture
@@ -55,21 +58,24 @@ export class WaterLight{
  private mode=''
  private paths={value:false}
  get legend(){return {label:'穿水长度 · 点选读数',unit:'mm',colors,lo:0,hi:1000*this.hi}}
+ get kernel(){return this.cells instanceof MeniscusPath?meniscusGLSL:pathGLSL}
  get uniforms(){
-  return {phasePlanes:{value:this.planes},tankLo:{value:new T.Vector3(...this.cells.spec.lo)},invSpacing:{value:new T.Vector3(...this.cells.inv)}}
+  return {phasePlanes:{value:this.planes},tankSize:{value:new T.Vector3(...this.cells.spec.size)},tankLo:{value:new T.Vector3(...this.cells.spec.lo)},invSpacing:{value:new T.Vector3(...this.cells.inv)}}
  }
  constructor(n:Net){
-  const cells=this.cells=new OpticalCells(n.spec,n instanceof PolyLiquid?n.dims:particleGrid(n))
-  const tex=this.planes=new T.Data3DTexture(cells.planes,...cells.dims)
+  const cells=this.cells=n instanceof MeniscusSurface?new MeniscusPath(n):new OpticalCells(n.spec,n instanceof PolyLiquid?n.dims:particleGrid(n))
+  const [nx,ny,nz]=cells.dims
+  const tex=this.planes=new T.Data3DTexture(cells.planes,nx,cells instanceof MeniscusPath?2:ny,nz)
   tex.type=T.FloatType;tex.format=T.RGBAFormat
   tex.minFilter=tex.magFilter=T.NearestFilter
   tex.generateMipmaps=false
   const {size}=n.spec
   this.hi=Math.min(Math.hypot(...size),1.5*size[2])
   const mat=this.material
+  if(n.spec.capillary)mat.ior=refractiveIndex(n.spec.capillary.temperature,n.spec.capillary.rho)
   Object.assign(mat,{phaseVolume:tex})
   const palette=colors.map(c=>new T.Color(c))
-  mat.customProgramCacheKey=()=>'water-dda/v2'
+  mat.customProgramCacheKey=()=>n.spec.capillary?'water-meniscus/v1':'water-dda/v2'
   mat.onBeforeCompile=shader=>{
    const stock=T.ShaderChunk.transmission_fragment
    const start='vec4 transmitted = getIBLVolumeRefraction('
@@ -82,7 +88,7 @@ export class WaterLight{
     .replace('#include <transmission_pars_fragment>',`
      #include <transmission_pars_fragment>
      #ifdef USE_TRANSMISSION
-       ${pathGLSL}
+       ${this.kernel}
        uniform vec3 pathColors[6];
        uniform float pathLimit;
        uniform bool visualizePath;
@@ -102,6 +108,10 @@ export class WaterLight{
  }
  load(n:Net,f:FieldFrame){
   if(n instanceof PolyLiquid)this.cells.fromVolume(f.scalars.fraction,f.vectors!.normal)
+  else if(n instanceof MeniscusSurface){
+   if(!(this.cells instanceof MeniscusPath))throw Error('Incompatible optical model')
+   this.cells.load(n)
+  }
   else this.cells.fromParticles(n)
   this.planes.needsUpdate=true
  }
@@ -117,7 +127,8 @@ export class WaterLight{
   m.color.set(pure||path?0xffffff:wire||xray?0x24c5d9:0x93dff7)
   m.transmission=wire||xray?0:pure||path?1:.91
   m.envMapIntensity=.85
-  m.attenuationColor.setRGB(...transmittance(1,pure||path?undefined:dye))
+  const tint=this.cells.spec.capillary?[112,26,5] as V:dye
+  m.attenuationColor.setRGB(...transmittance(1,pure||path?undefined:tint))
   m.needsUpdate=true
  }
  probe(hit:T.Intersection,direction:T.Vector3){

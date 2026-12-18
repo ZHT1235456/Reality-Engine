@@ -20,7 +20,7 @@ const [L,,D]=snap[0].spec.size
 const sections=snap.map(s=>sectionOfWater(s,ref?.sections[0].z??D/2))
 const cursor=ref?.cursor??Number(((discrepancy(sections)??L*.5)*1000).toFixed(1))/1000
 const time=recipe.tick/recipe.hz
-const csv=sectionCsv(sections,time,cursor)
+const csv=sectionCsv(sections,time,cursor,snap[0].spec.capillary ? .0001 : .001)
 if(ref){
  assert.equal(ref.time,time)
  assert.deepEqual(ref.peer,peer)

@@ -3,7 +3,7 @@ import {probeColumn} from '../geometry/water-section.ts'
 import {theme} from './themes.ts'
 
 export function curveColor(m:WaterMethod){
- if(m==='fit')return theme().accent
+ if(m==='fit'||m==='meniscus')return theme().accent
  if(m==='plic')return theme().compare
  switch(document.documentElement.dataset.theme){
   case 'cobalt':return '#9452a4'
@@ -13,7 +13,7 @@ export function curveColor(m:WaterMethod){
   default:return '#f6a5ac'
  }
 }
-export const curveName=(s:Section)=>s.id==='fit'?s.model+' · 约束':s.id==='raw'?s.model+' · 原始':'VOF · PLIC'
+export const curveName=(s:Section)=>s.id==='meniscus'?'FEM · 弯月面':s.id==='fit'?s.model+' · 约束':s.id==='raw'?s.model+' · 原始':'VOF · PLIC'
 
 /** Pick the middle of the widest floor interval where two reconstructions
  * disagree. This only moves the measurement cursor. */
@@ -31,7 +31,7 @@ export function discrepancy(sections:Section[]){
  return x
 }
 
-export function sectionPlot(canvas:HTMLCanvasElement,sections:Section[],show:Set<WaterMethod>,cursor:number,zoom:boolean){
+export function sectionPlot(canvas:HTMLCanvasElement,sections:Section[],show:Set<WaterMethod>,cursor:number,zoom:boolean,mean?:number){
  const r=canvas.getBoundingClientRect(),ratio=Math.min(2,devicePixelRatio)
  if(r.width<1||r.height<1||!sections.length)return
  const w=Math.round(r.width*ratio),h=Math.round(r.height*ratio)
@@ -39,10 +39,12 @@ export function sectionPlot(canvas:HTMLCanvasElement,sections:Section[],show:Set
  if(canvas.height!==h)canvas.height=h
  const c=canvas.getContext('2d')!
  const L=sections[0].width,H=sections[0].height
- const height=zoom?Math.min(.12,H):H
+ const micro=mean!==undefined
+ const y0=micro&&zoom?Math.max(0,mean-.006):0
+ const height=(zoom?micro?Math.min(H,mean+.006):Math.min(.12,H):H)-y0
  const left=48,right=r.width-22,top=22,bottom=r.height-39-14*sections.length
  const width=right-left
- const X=(x:number)=>left+width*x/L,Y=(y:number)=>bottom-(bottom-top)*y/height
+ const X=(x:number)=>left+width*x/L,Y=(y:number)=>bottom-(bottom-top)*(y-y0)/height
  c.setTransform(ratio,0,0,ratio,0,0)
  c.clearRect(0,0,r.width,r.height)
  const css=getComputedStyle(canvas),ink=css.getPropertyValue('--ink'),secondary=css.getPropertyValue('--secondary')
@@ -51,11 +53,11 @@ export function sectionPlot(canvas:HTMLCanvasElement,sections:Section[],show:Set
  }
  c.lineWidth=1;c.strokeStyle=secondary;c.fillStyle=secondary;c.font='11px "IBM Plex Mono", Consolas, monospace'
  c.textAlign='right';c.textBaseline='middle'
- const ny=zoom?4:height>.5?6:4
+ const ny=micro&&zoom?6:zoom?4:height>.5?6:4
  for(let i=0;i<=ny;i++){
-  const y=Y(height*i/ny)
+  const value=y0+height*i/ny,y=Y(value)
   c.globalAlpha=.15;line(left,y,right,y)
-  c.globalAlpha=.85;c.fillText(Math.round(1000*height*i/ny).toString(),left-10,y)
+  c.globalAlpha=.85;c.fillText(micro?(1000*value).toFixed(1):Math.round(1000*value).toString(),left-10,y)
  }
  c.fillText('mm',left-9,9)
  c.textAlign='center';c.textBaseline='top'
@@ -71,7 +73,7 @@ export function sectionPlot(canvas:HTMLCanvasElement,sections:Section[],show:Set
   const color=curveColor(s.id),visible=show.has(s.id)
   c.globalAlpha=.1;c.fillStyle=ink;c.fillRect(left,y-2,width,4)
   c.globalAlpha=visible?.95:.26;c.fillStyle=color;c.textAlign='right';c.textBaseline='middle'
-  c.fillText(s.id.toUpperCase(),left-9,y)
+  c.fillText(micro?'FEM':s.id.toUpperCase(),left-9,y)
   if(!visible)continue
   for(const [a,b] of s.contact)c.fillRect(X(a),y-2,X(b)-X(a),4)
   c.save()
@@ -95,6 +97,9 @@ export function sectionPlot(canvas:HTMLCanvasElement,sections:Section[],show:Set
   c.stroke()
   c.restore()
  }
+ if(micro){
+  c.strokeStyle=secondary;c.setLineDash([5,5]);c.globalAlpha=.65;line(left,Y(mean),right,Y(mean))
+ }
  c.globalAlpha=.75;c.strokeStyle=ink;c.setLineDash([3,3])
  line(X(cursor),top,X(cursor),r.height-27)
  c.setLineDash([]);c.globalAlpha=1
@@ -103,7 +108,7 @@ export function sectionPlot(canvas:HTMLCanvasElement,sections:Section[],show:Set
   const p=probeColumn(s,cursor)
   c.fillStyle=curveColor(s.id);c.strokeStyle=css.getPropertyValue('--chart');c.lineWidth=1.5
   for(const v of p.layers.flat()){
-   if(v>height+2e-7)continue
+   if(v>height+y0+2e-7||v<y0-2e-7)continue
    c.beginPath();c.arc(X(cursor),Y(v),3.5,0,Math.PI*2);c.fill();c.stroke()
   }
  }

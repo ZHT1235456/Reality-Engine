@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {VolumeSurface} from '../geometry/water-fit.ts'
+import {MeniscusSurface} from '../geometry/meniscus-surface.ts'
+import {capillaryBench} from './capillary.ts'
 import {PolyLiquid} from '../geometry/poly-liquid.ts'
 import type {VolumeDisplay} from '../geometry/liquid-surface.ts'
 import {WaterLight} from './water-optics.ts'
@@ -143,7 +145,7 @@ export function waterBench(parent:T.Object3D,spec:VolumeDisplay){
 
 export class TankView{
  readonly optics:WaterLight
- net:VolumeSurface|PolyLiquid;water:T.Mesh<T.BufferGeometry,T.MeshPhysicalMaterial>
+ net:VolumeSurface|PolyLiquid|MeniscusSurface;water:T.Mesh<T.BufferGeometry,T.MeshPhysicalMaterial>
  last?:GridArray
  face=0
  private previousFace=-1
@@ -158,7 +160,7 @@ export class TankView{
   color:0xe0ff74,transparent:true,opacity:.97,depthWrite:false,toneMapped:false
  }))
  constructor(parent:T.Object3D,spec:VolumeDisplay){
-  const bench=waterBench(parent,spec)
+  const bench=spec.capillary?capillaryBench(parent,spec):waterBench(parent,spec)
   bench.traverse(o=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshPhysicalMaterial&&o.material.transparent)this.glass.push(o)})
   if(spec.gate){
    const b=this.blade=new T.Group(),[L,,D]=spec.size,tip=spec.gate.tip
@@ -172,7 +174,7 @@ export class TankView{
     mesh(b,new RoundedBoxGeometry(.01,.02,.02,2,.002),silver,[0,tip+.005,k*D*.4])
    }
   }
-  this.net=spec.plic?new PolyLiquid(spec):new VolumeSurface(spec,undefined,true)
+  this.net=spec.plic?new PolyLiquid(spec):spec.capillary?new MeniscusSurface(spec):new VolumeSurface(spec,undefined,true)
   this.optics=new WaterLight(this.net)
   const water=this.water=new T.Mesh(new T.BufferGeometry(),this.optics.material)
   water.receiveShadow=true;water.castShadow=false
@@ -182,7 +184,7 @@ export class TankView{
   this.patch.visible=this.outline.visible=false
  }
  get particles(){return this.net instanceof VolumeSurface?this.net:undefined}
- get reconstruction(){return !this.particles?'plic':this.particles.fit?'fit':'kernel'}
+ get reconstruction(){return this.net instanceof MeniscusSurface?'meniscus':!this.particles?'plic':this.particles.fit?'fit':'kernel'}
  fit(enabled:boolean){
   const n=this.particles
   if(!n||enabled===n.fit)return

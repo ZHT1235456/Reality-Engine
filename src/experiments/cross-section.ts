@@ -3,6 +3,7 @@ import type {FieldFrame} from './fields.ts'
 import {tank} from './tank.ts'
 import {twoPhase} from './vof.ts'
 import {VolumeSurface} from '../geometry/water-fit.ts'
+import {MeniscusSurface} from '../geometry/meniscus-surface.ts'
 import {PolyLiquid} from '../geometry/poly-liquid.ts'
 import type {VolumeDisplay} from '../geometry/liquid-surface.ts'
 import {captureWater,type WaterSnapshot} from '../geometry/water-section.ts'
@@ -15,6 +16,7 @@ export type SectionResult=
  |{kind:'error';message:string}
 
 export function counterpart(source:Recipe):{peer?:Recipe;note:string}{
+ if(source.scene==='wetting')return {note:source.values.walls?'四壁接触角相同。拖动距后壁滑块可以比较角隅与中部的爬升。':'弯月面由准静态平衡求得。前后壁中性时，各纵剖面应一致。'}
  if(source.scene==='gate')return {note:'二维闸门模型沿槽宽挤出，剖面在深度方向相同。'}
  if(source.scene!=='vof'&&source.scene!=='fluid')throw Error('Unsupported tank')
  const def=source.scene==='fluid'?twoPhase:tank,values:Values={}
@@ -34,6 +36,11 @@ function particleName(i:number){return ['APIC','FLIP 95%','PIC','DFSPH','WCSPH']
 
 export function sectionSources(r:SectionRequest):WaterSnapshot[]{
  const {display:s,recipe,sample}=r
+ if(s.capillary){
+  const net=new MeniscusSurface(s)
+  net.update(sample.x)
+  return [captureWater(net,'meniscus','FEM')]
+ }
  if(s.plic){
   const net=new PolyLiquid(s)
   net.update(sample.scalars.fraction,sample.vectors!.normal)

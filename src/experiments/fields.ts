@@ -11,7 +11,7 @@ export type Grid={
  /** Structured cell centers, X fastest. Display spacing is never exported. */
  volume?:{period:number;size:V;dims:V;center:V;layers:number;gap:number}
  count:number
- liquid?:{lo:V;size:V;pitch:number;plic?:V;gate?:{x:number;tip:number}}
+ liquid?:import('../geometry/liquid-surface.ts').VolumeDisplay
  /** Nonoverlapping ranges in faces[], replacing a set of assembly parts. */
  panels?:{part:string;start:number;count:number}[]
  /** Deformed tube replaces the outboard portion of this manufactured part. */
@@ -37,6 +37,13 @@ export function validField(grid:Grid,f:FieldFrame){
   if(a?.length!==n||a.some(x=>!Number.isFinite(x)))throw Error('Invalid field '+key)
  }
  validate(f.x,3*grid.count,'x')
+ if(grid.liquid?.capillary){
+  const {nx,nz,rho,temperature}=grid.liquid.capillary
+  if(grid.type!=='surface'||grid.liquid.plic||![nx,nz].every(n=>Number.isInteger(n)&&n>0)||
+   !(rho>0&&Number.isFinite(rho)&&Number.isFinite(temperature))||
+   grid.count!==(nx+1)*(nz+1)+nx*nz||grid.faces?.length!==nx*nz*12)
+   throw Error('Invalid capillary surface grid')
+ }
  if(grid.liquid?.plic){
   if(grid.liquid.plic.reduce((s,v)=>s*v,1)!==grid.count)throw Error('Invalid mixture grid')
   if(grid.liquid.gate&&!(Number.isFinite(f.opening)&&f.opening!>=0&&f.opening!<=grid.liquid.gate.tip+1e-10))throw Error('Invalid resolved opening')

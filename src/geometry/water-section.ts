@@ -1,7 +1,7 @@
 import type {WaterSurface,VolumeDisplay} from './liquid-surface.ts'
 import {wetGeometry} from './wetted.ts'
 
-export type WaterMethod='fit'|'raw'|'plic'
+export type WaterMethod='fit'|'raw'|'plic'|'meniscus'
 export type WaterSnapshot={
  id:WaterMethod
  spec:VolumeDisplay
@@ -84,7 +84,7 @@ export function probeColumn(s:Section,x:number):WaterProbe{
  const crossings:Interval[]=[]
  for(const [x0,y0,x1,y1] of s.lines){
   if((x0>at)===(x1>at))continue
-  const y=y0+(y1-y0)*((at-x0)/(x1-x0))
+  const y=y0+(y1-y0)*clamp((x-x0)/(x1-x0),1)
   crossings.push([y,x1>x0?1:-1])
  }
  crossings.sort((a,b)=>a[0]-b[0])

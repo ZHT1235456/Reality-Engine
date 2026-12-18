@@ -114,6 +114,7 @@ export class WettedPatch{
   const g=wetGeometry(net)
   this.area=face?g.wall[face-1]:g.wet
   this.total=tankArea(net.spec.size,face)
+  if(net.spec.capillary&&(face===0||face===4))this.total=face===4?0:this.total-net.spec.size[0]*net.spec.size[2]
   this.volume=g.volume
   this.count=k;this.ends=b
  }

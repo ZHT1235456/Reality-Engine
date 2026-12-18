@@ -49,7 +49,8 @@ import {testSections} from '../tests/sections.ts'
 import {testFit} from '../tests/fit.ts'
 import {testSurface} from '../tests/surface.ts'
 import {testOutput} from '../tests/output.ts'
-const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testMixture();testHydro();testResistance();testPotential();testMarine()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()},async()=>{testSurface();testFit();testSections();testImpacts();testSweep();testLens();testLight();testShutter();testProfile();testInstances();testKernels();testWorkcell();await testExchange();await testOutput()}]
+import {testMeniscus,testMeniscusMesh} from '../tests/meniscus.ts'
+const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testMixture();testMeniscus();testHydro();testResistance();testPotential();testMarine()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()},async()=>{testSurface();testFit();testSections();testMeniscusMesh();testImpacts();testSweep();testLens();testLight();testShutter();testProfile();testInstances();testKernels();testWorkcell();await testExchange();await testOutput()}]
 const selected=Number(process.argv[2]??0)
 if(selected&& !stages[selected-1])throw Error('Unknown stage')
 for(const [i,s] of stages.entries())if(!selected||i===selected-1)await s()

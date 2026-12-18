@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js'
-import {pathGLSL,type WaterLight} from './water-optics.ts'
+import type {WaterLight} from './water-optics.ts'
 import {waterPacket,waterError} from '../diagnostics/water.ts'
 
 /** Opt-in hardware check. Run the display kernel directly on stratified
@@ -14,7 +14,7 @@ export function auditWater(r:T.WebGLRenderer,light:WaterLight){
   uniforms:{...light.uniforms,rays:{value:tex}},
   vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`
-   ${pathGLSL}
+   ${light.kernel}
    uniform highp sampler2D rays;
    void main(){
     ivec2 i=ivec2(gl_FragCoord.xy);

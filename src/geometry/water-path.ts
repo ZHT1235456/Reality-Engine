@@ -9,12 +9,12 @@ export class OpticalCells{
  readonly dims:V
  readonly inv:V
  readonly planes:Float32Array
- constructor(spec:VolumeDisplay,dims:V){
+ constructor(spec:VolumeDisplay,dims:V,layers=1){
   if(dims.some(n=>!Number.isInteger(n)||n<1)||spec.size.some(d=>!(d>0&&Number.isFinite(d))))
    throw Error('Invalid optical grid')
   this.spec=spec;this.dims=dims
   this.inv=dims.map((n,d)=>n/spec.size[d]) as V
-  this.planes=new Float32Array(4*dims[0]*dims[1]*dims[2])
+  this.planes=new Float32Array(4*dims[0]*dims[1]*dims[2]*layers)
  }
  fromVolume(fraction:ArrayLike<number>,normal:ArrayLike<number>){
   const p=this.planes

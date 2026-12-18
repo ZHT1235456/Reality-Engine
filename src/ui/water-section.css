@@ -55,3 +55,9 @@
  #dialog:has(.ws) #content{padding:0 14px 15px}
  .wsBar{flex-wrap:wrap}
 }
+
+.wsRise{display:grid;gap:6px;padding:22px 0 18px;border-bottom:1px solid var(--rim)}
+.wsRise strong{font:500 31px var(--mono);color:var(--curve)}
+.wsRise small{font:14px var(--mono);color:var(--secondary)}
+.wsWall{display:grid;grid-template-columns:auto 1fr;gap:13px;font-size:12px;padding:19px 0 12px}
+.wsWall b{font:13px var(--mono);text-align:right;color:var(--ink)}

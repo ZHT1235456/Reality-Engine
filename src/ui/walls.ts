@@ -14,6 +14,7 @@ export class WallTools{
  private tools=el('waterTools')
  private relative=document.createElement('output')
  private offset=document.createElement('output')
+ private studies=document.createElement('button')
  private group=document.createElement('div')
  private variants:HTMLButtonElement[]=[]
  private readout=document.createElement('div')
@@ -60,13 +61,20 @@ export class WallTools{
   section.innerHTML=icon('ScanLine',16)+'剖面对照'+icon('ArrowUpRight',14)
   section.title='用当前帧比较接触线、液下气隙和水层厚度'
   this.group.append(row,out)
-  this.tools.append(this.group,section)
+  const actions=document.createElement('div')
+  actions.className='waterActions'
+  this.studies.id='wetStudy';this.studies.type='button'
+  this.studies.innerHTML=icon('ChartSpline',16)+'实测对照'+icon('ArrowUpRight',14)
+  this.studies.title='外接水浴中玻璃板与 PTFE 涂层板之间的毛细上升实验'
+  actions.append(section,this.studies)
+  this.tools.append(this.group,actions)
  }
  update(){
   const v=this.view,tank=v.field?.tank,e=this.parent,shown=v.mode==='wet'&&!!tank
   const n=tank?.particles
-  this.tools.hidden=!tank||!(tank.water.visible||shown)
+  this.tools.hidden=!tank||!(tank.water.visible||shown||tank.net.spec.capillary)
   this.group.hidden=!n
+  this.studies.hidden=!tank?.net.spec.capillary
   if(n&&!this.tools.hidden&&n.stats){
    const a=n.stats,excess=Math.abs(a.relative)>.001||a.centroidError>n.spec.pitch*.02
    this.variants.forEach((b,i)=>b.setAttribute('aria-pressed',String(n.fit===(i===0))))
@@ -80,10 +88,15 @@ export class WallTools{
   const {area,total,volume}=tank.wet
   const ratio=total?area/total:0
   this.select.value=String(tank.face)
-  this.area.value=area.toFixed(4)+' m²'
+  const micro=!!tank.net.spec.capillary
+  this.select.options[4].hidden=micro
+  this.select.options[4].disabled=micro
+  this.area.value=micro?(area*1e6).toFixed(2)+' mm²':area.toFixed(4)+' m²'
   this.coverage.value=(ratio*100).toFixed(1)+'%'
   this.track.value=ratio
-  e.title='青色为与内表面共面的重建网格，亮线为轮廓。所选总面积 '+total.toFixed(4)+' m²。网格体积 '+(1000*volume).toFixed(2)+' L。求解体积见测量通道。'
+  const areaText=micro?(total*1e6).toFixed(2)+' mm²':total.toFixed(4)+' m²'
+  const amount=micro?(1e6*volume).toFixed(4)+' mL':(1000*volume).toFixed(2)+' L'
+  e.title='青色为与内表面共面的重建网格，亮线为轮廓。所选总面积 '+areaText+'。网格体积 '+amount+'。求解体积见测量通道。'
   if(e.hidden){e.hidden=false;v.resize()}
   return true
  }
