@@ -13,6 +13,7 @@ import {testLegged} from '../tests/legged.ts'
 import {testVehicle} from '../tests/vehicle.ts'
 import {testLiquid} from '../tests/liquid.ts'
 import {testSPH} from '../tests/sph.ts'
+import {testMixture} from '../tests/mixture.ts'
 import {testTank} from '../tests/tank.ts'
 import {testHydro} from '../tests/hydro.ts'
 import {testMarine} from '../tests/marine.ts'
@@ -45,7 +46,7 @@ import {testSweep} from '../tests/sweep.ts'
 import {testImpacts} from '../tests/impacts.ts'
 import {testSurface} from '../tests/surface.ts'
 import {testOutput} from '../tests/output.ts'
-const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testHydro();testResistance();testPotential();testMarine()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()},async()=>{testSurface();testImpacts();testSweep();testLens();testShutter();testProfile();testInstances();testKernels();testWorkcell();await testExchange();await testOutput()}]
+const stages=[()=>{testRigid();testContact();testTennis()},testMultibody,testFlight,()=>{testStructures();testDamage();testSoft();testPoints()},testVehicle,testLegged,()=>{testLiquid();testSPH();testTank();testMixture();testHydro();testResistance();testPotential();testMarine()},()=>{testAir();testOptics();testEstimation();testSurvey();testInertial();testAerial();testHeat();testEnergy();testSpectra();testSpin();testAbsorber();testOdometry();testMap();testTrail();testRegistration();testWater();testManeuver();testSonar()},async()=>{testSurface();testImpacts();testSweep();testLens();testShutter();testProfile();testInstances();testKernels();testWorkcell();await testExchange();await testOutput()}]
 const selected=Number(process.argv[2]??0)
 if(selected&& !stages[selected-1])throw Error('Unknown stage')
 for(const [i,s] of stages.entries())if(!selected||i===selected-1)await s()

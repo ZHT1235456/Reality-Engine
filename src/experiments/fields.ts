@@ -11,7 +11,7 @@ export type Grid={
  /** Structured cell centers, X fastest. Display spacing is never exported. */
  volume?:{period:number;size:V;dims:V;center:V;layers:number;gap:number}
  count:number
- liquid?:{lo:V;size:V;pitch:number}
+ liquid?:{lo:V;size:V;pitch:number;plic?:V;gate?:{x:number;tip:number}}
  /** Nonoverlapping ranges in faces[], replacing a set of assembly parts. */
  panels?:{part:string;start:number;count:number}[]
  /** Deformed tube replaces the outboard portion of this manufactured part. */
@@ -26,6 +26,8 @@ export type Grid={
 export type FieldFrame={
  /** Timestamp of the actual solve if held across faster physics ticks. */
  time?:number
+ /** Discretely resolved opening of a withdrawn vertical gate in m. */
+ opening?:number
  /** Coordinates and fields in SI, including sub-element data where available. */
  x:GridArray;scalars:Record<string,GridArray>;vectors?:Record<string,GridArray>;cells?:Record<string,GridArray>
 }
@@ -35,6 +37,11 @@ export function validField(grid:Grid,f:FieldFrame){
   if(a?.length!==n||a.some(x=>!Number.isFinite(x)))throw Error('Invalid field '+key)
  }
  validate(f.x,3*grid.count,'x')
+ if(grid.liquid?.plic){
+  if(grid.liquid.plic.reduce((s,v)=>s*v,1)!==grid.count)throw Error('Invalid mixture grid')
+  if(grid.liquid.gate&&!(Number.isFinite(f.opening)&&f.opening!>=0&&f.opening!<=grid.liquid.gate.tip+1e-10))throw Error('Invalid resolved opening')
+  validate(f.vectors!.normal,grid.count*3,'normal')
+ }
  for(const {key} of grid.scalars)validate(f.scalars[key],grid.count,key)
  for(const {key} of grid.glyphs??[])validate(f.vectors?.[key]!,3*grid.count,key)
  if(grid.volume){
@@ -64,7 +71,11 @@ export function gridVtk(g:Grid,f:FieldFrame,time:number){
  }
  const type=g.tets?10:g.faces?5:1,m=g.tets?4:g.faces?3:1,ids=g.tets??g.faces??Array.from({length:g.count},(_,i)=>i)
  const n=ids.length/m
- if(g.volume){
+ if(g.liquid?.plic){
+  const {plic:dims,lo,pitch}=g.liquid
+  lines[3]='DATASET STRUCTURED_POINTS'
+  lines.push('DIMENSIONS '+dims.map(x=>x+1).join(' '),'ORIGIN '+lo.join(' '),'SPACING '+[pitch,pitch,dims[2]===1?g.liquid.size[2]:pitch].join(' '))
+ }else if(g.volume){
   const {dims,size,center}=g.volume
   lines[3]='DATASET STRUCTURED_POINTS'
   lines.push('DIMENSIONS '+dims.map(n=>n+1).join(' '),'ORIGIN '+center.map((x,i)=>x-size[i]/2).join(' '),'SPACING '+size.map((s,i)=>s/dims[i]).join(' '))
@@ -81,7 +92,7 @@ export function gridVtk(g:Grid,f:FieldFrame,time:number){
    for(const v of a)lines.push(String(v))
   }
  }
- lines.push((g.volume?'CELL_DATA ':'POINT_DATA ')+g.count);append(f.scalars)
+ lines.push((g.volume||g.liquid?.plic?'CELL_DATA ':'POINT_DATA ')+g.count);append(f.scalars)
  for(const [k,v] of Object.entries(f.vectors??{})){lines.push('VECTORS '+k+' double');triples(v)}
  if(f.cells){lines.push('CELL_DATA '+n);append(f.cells)}
  return lines.join('\n')+'\n'

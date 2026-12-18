@@ -1,27 +1,30 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {PolyLiquid} from '../geometry/poly-liquid.ts'
 import {LiquidSurface,type VolumeDisplay} from '../geometry/liquid-surface.ts'
 import {WettedPatch} from '../geometry/wetted.ts'
 import {mesh,texture,finish} from './resources.ts'
-import type {GridArray} from '../experiments/fields.ts'
+import type {GridArray,FieldFrame} from '../experiments/fields.ts'
 
-function ruler(width:number,height:number,vertical:boolean){
+function ruler(width:number,height:number,vertical:boolean,extent:number){
  const image=texture(width,height,c=>{
   c.fillStyle='#bce4f2'
   c.textBaseline='middle'
+  const mm=extent*1000,step=vertical&&mm<500?5:10
+  const majorStep=vertical&&mm<500?50:100
   if(vertical){
-   c.font='500 38px Consolas, monospace'
-   for(let i=0;i<=90;i++){
-    const y=height-i*height/90,major=i%10===0
-    c.fillRect(0,y-1,major?48:i%5===0?31:17,major?5:3)
-    if(major&&i>0&&i<90)c.fillText(String(10*i),62,y)
+   c.font='500 '+(mm<500?55:38)+'px Consolas, monospace'
+   for(let i=0;i<=mm;i+=step){
+    const y=height-i*height/mm,major=i%majorStep===0
+    c.fillRect(0,y-1,major?48:i%(majorStep/2)===0?31:17,major?5:3)
+    if(major&&i>0&&i<mm-6)c.fillText(String(i),62,y)
    }
   }else{
    c.font='500 30px Consolas, monospace';c.textAlign='center'
-   for(let i=0;i<=150;i++){
-    const x=i*width/150,major=i%10===0
-    c.fillRect(x-1,0,major?4:2,major?27:i%5===0?18:10)
-    if(major&&i>0&&i<150)c.fillText(String(10*i),x,48)
+   for(let i=0;i<=mm;i+=step){
+    const x=i*width/mm,major=i%majorStep===0
+    c.fillRect(x-1,0,major?4:2,major?27:i%50===0?18:10)
+    if(major&&i>0&&i<mm-6)c.fillText(String(i),x,48)
    }
   }
  })
@@ -65,18 +68,34 @@ export function waterBench(parent:T.Object3D,spec:VolumeDisplay){
    }
   }
  }
- block(panel,L+.02,.008,D+.023,0,H+.004,0)
- const scale=mesh(root,new T.PlaneGeometry(.094,H),ruler(192,2048,true),[-L/2+.06,H/2,D/2+.01])
- const tick=mesh(root,new T.PlaneGeometry(L,.044),ruler(3072,96,false),[0,-.029,D/2+.047])
+ if(spec.gate){
+  const a=spec.gate.x-L/2
+  const start=-L/2-.01,end=L/2+.01
+  block(panel,a-start-.004,.008,D+.023,.5*(start+a-.004),H+.004,0)
+  block(panel,end-a-.004,.008,D+.023,.5*(end+a+.004),H+.004,0)
+  for(const k of [-1,1]){
+   block(base,.019,H+.153,.021,a,H/2+.0765,k*(D/2+.024),.002)
+   block(cap,.008,H+.144,.024,a,H/2+.078,k*(D/2+.024),.001)
+   block(gasket,.022,.042,.028,a,H+.023,k*(D/2+.024),.003)
+   mesh(root,brace,cap,[a,H+.021,k*(D/2+.039)]).rotation.x=Math.PI/2
+  }
+  block(base,.026,.025,D+.08,a,H+.16,0,.003)
+  block(cap,.016,.016,D+.075,a,H+.16,0,.002)
+  block(gasket,.045,.053,.038,a,H+.184,0,.005)
+ }else block(panel,L+.02,.008,D+.023,0,H+.004,0)
+ const rw=H<.5?.068:.094
+ const scale=mesh(root,new T.PlaneGeometry(rw,H),ruler(192,H<.5?860:2048,true,H),[-L/2+rw/2+.015,H/2,D/2+.01])
+ const tick=mesh(root,new T.PlaneGeometry(L,.044),ruler(3072,96,false,L),[0,-.029,D/2+.047])
  for(const s of [scale,tick]){s.renderOrder=5;s.castShadow=s.receiveShadow=false}
  return root
 }
 
 export class TankView{
- net:LiquidSurface;water:T.Mesh<T.BufferGeometry,T.MeshPhysicalMaterial>
+ net:LiquidSurface|PolyLiquid;water:T.Mesh<T.BufferGeometry,T.MeshPhysicalMaterial>
  last?:GridArray
  face=0
  private previousFace=-1
+ private blade?:T.Group
  readonly wet=new WettedPatch()
  private readonly patch=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({
   color:0x25ecda,transparent:true,opacity:.52,depthWrite:false,toneMapped:false,side:T.DoubleSide,
@@ -86,8 +105,20 @@ export class TankView{
   color:0xe0ff74,transparent:true,opacity:.97,depthWrite:false,toneMapped:false
  }))
  constructor(parent:T.Object3D,spec:VolumeDisplay){
-  waterBench(parent,spec)
-  this.net=new LiquidSurface(spec)
+  const bench=waterBench(parent,spec)
+  if(spec.gate){
+   const b=this.blade=new T.Group(),[L,,D]=spec.size,tip=spec.gate.tip
+   b.position.x=spec.gate.x-L/2;bench.add(b)
+   const dark=finish(0x345067,.67,.19),silver=finish(0xb3cbdf,.7,.24)
+   mesh(b,new RoundedBoxGeometry(.003,tip,D-.0003,2,.0004),silver,[0,tip*.5,0])
+   mesh(b,new RoundedBoxGeometry(.008,.014,D+.019,3,.002),dark,[0,tip+.005,0])
+   mesh(b,new T.CylinderGeometry(.005,.005,.246,18),silver,[0,tip+.123,0])
+   mesh(b,new T.BoxGeometry(.005,.006,D),dark,[0,.003,0])
+   for(const k of [-1,1]){
+    mesh(b,new RoundedBoxGeometry(.01,.02,.02,2,.002),silver,[0,tip+.005,k*D*.4])
+   }
+  }
+  this.net=spec.plic?new PolyLiquid(spec):new LiquidSurface(spec)
   const water=this.water=new T.Mesh(new T.BufferGeometry(),new T.MeshPhysicalMaterial({
    color:0x0075ac,roughness:.115,metalness:.025,transmission:.34,thickness:.21,
    ior:1.333,attenuationColor:0x29dae6,attenuationDistance:.31,envMapIntensity:1.3,clearcoat:.28,clearcoatRoughness:.07
@@ -98,7 +129,9 @@ export class TankView{
   this.patch.frustumCulled=this.outline.frustumCulled=false
   this.patch.visible=this.outline.visible=false
  }
- update(x:GridArray,mode:string){
+ update(frame:FieldFrame,mode:string){
+  const x=frame.x
+  if(this.blade)this.blade.position.y=frame.opening??0
   const {water:w,net:n}=this
   w.visible=mode==='solid'||mode==='wire'||mode==='xray'
   w.material.wireframe=mode==='wire'
@@ -112,7 +145,9 @@ export class TankView{
   if(!w.visible&&!inspect)return
   if(x!==this.last){
    this.last=x;this.previousFace=-1
-   n.update(x);this.sync()
+   if(n instanceof PolyLiquid)n.update(frame.scalars.fraction,frame.vectors!.normal)
+   else n.update(x)
+   this.sync()
   }
   if(!inspect||this.previousFace===this.face)return
   this.previousFace=this.face

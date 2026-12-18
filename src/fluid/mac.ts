@@ -15,6 +15,8 @@ export class MAC{
  spec:Region;nx:number;ny:number;nz:number;dim:number;dx:number
  pitch:V;n:number;first:number;cells:Int32Array;kind:Uint8Array
  v:Faces;jump?:Faces;pressure:Vec;phi:Vec;wet:Int32Array;count=0;diag:Vec;ic:Vec
+ /** Optional internal zero-thickness faces in the two-fluid solver. */
+ barrierX?:Uint8Array
  rhs:Vec;r:Vec;q:Vec;d:Vec;s:Vec
  constructor(spec:Region){
   const {cells,dx}=spec

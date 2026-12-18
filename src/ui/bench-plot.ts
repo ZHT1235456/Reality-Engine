@@ -4,7 +4,7 @@ import {clamp} from '../math/linear.ts'
 export type Point=[number,number]
 export type PlotLine={maxGap?:number;name:string;points:Point[];markers?:boolean;unit?:string;digits?:number}
 export type BenchPlot={lines:PlotLine[];range:[number,number];unit:string;yLabel:string;log?:boolean;
- highlight?:{start:number;end:number;name:string};peaks?:{x:number;line:number}[];start?:number}
+ highlight?:{start:number;end:number;name:string};peaks?:{x:number;line:number}[];start?:number;yLimits?:[number,number]}
 
 /** All comparisons are between recorded samples. Cursor inspection uses
  * nearest measured abscissae, not an interpolated "observation". */
@@ -18,6 +18,7 @@ export function benchPlot(root:HTMLElement,p:BenchPlot){
  const points=all.filter(v=>v[0]>=a&&v[0]<=b)
  let min=log?Math.floor(Math.min(...points.map(v=>t(v[1])))):Math.min(0,...points.map(v=>v[1]))
  let max=log?Math.ceil(Math.max(...points.map(v=>t(v[1])))):Math.max(0,...points.map(v=>v[1]))*1.07
+ if(p.yLimits&&!log)[min,max]=p.yLimits
  if(max===min){max++;min--}
  const f=(u:number)=>String(+u.toPrecision(4))
  let w=0,h=0

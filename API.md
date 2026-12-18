@@ -150,3 +150,9 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 `new Liquid(region, {...freshwater, backend:'simd'}, seed)` 申请独立的双精度实例，缺省或指定 `'ts'` 则保留脚本实现。`supportsParticleSIMD()` 返回本环境能否编译内置镜像。交互水槽初值按环境选择；显式请求 SIMD 且不能创建时报告错误，避免静默更换路径。单实例限制为各轴不超过 65535 格，带四格扩展后的总数 N≤10⁶，粒子数 P≤5×10⁵，且 19P+18N≤2×10⁷。诊断 `liquid.kernel?.checks` 与 `skips` 分别是累计点对检查数与跳过的非空桶访问数。关闭 `kernel.prune` 可单独测量裁剪成本。
 
 常规运行自带生成的镜像。源码复建需要 Rust stable 与 `rustup target add wasm32-unknown-unknown`。执行 `cargo test --locked --manifest-path kernels/particles/Cargo.toml`、`npm.cmd run kernels`、`npm.cmd run kernels:check` 与 `npm.cmd test -- 9`。摘要校验覆盖 Rust 源文件、清单、锁文件与已嵌入的镜像，工具链版本差异可能改变二进制。
+
+### 气液两相
+
+`new TwoPhase({lo,cells,dx}, (center,dx)=>f, options)` 初始化 0 ≤ f ≤ 1 的液相体积分数。SI 单位，`cells[2]===1` 代表二维单位宽度。`advance(dt,[ax,ay,az])` 细分时间步，`volume()` 和 `kinetic()` 返回液量及两相动能，`wetted()` 顺序为 −X、+X、−Y、+Y、−Z、+Z，二维时前四项为单位宽度的接触长度。`phaseField(s)` 是独立可转移帧，含两个相的混合速度、压力、密度、体积分数及分片平面法线。`phaseState(s)` 返回由分片平面求得的一阶矩。二维液相高度用实际 SI 单位。
+
+`sluice({depth:.018,dx:.005,speed:1.5})` 返回 flow 和 gate。使用 `gate!.advance(dt,g)` 推进流动并打开闸门，`gate!.reaction` 在二维时单位为 N/m。`instant:true` 会省略闸门，此时调用 `flow.advance`。初始压力尚未求解时 reaction 为 0，交互实验额外执行静止初始加速度投影。

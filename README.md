@@ -15,6 +15,8 @@
 | `npm.cmd run bench` | 默认场景 CPU 基准 |
 | `npm.cmd run kernels:check` | 检查内置水槽内核与 Rust 源文件摘要 |
 | `node scripts/particles.ts` | 三种实现各重复六次，逐步对照数值与耗时 |
+| `node scripts/sim.ts vof n=6 seconds=2` | 水槽气液两相流、内壁面积、动能、单元 VTK |
+| `node scripts/sim.ts gate bed=18 mesh=0` | 18 mm 水深的二维提闸溃流 |
 | `npm.cmd run sim -- list` | 列出实验标识、参数与频率 |
 | `npm.cmd run sim -- drop h=2 mass=1 e=0.8 g=9.81 hz=240 seconds=2` | 执行标准落球 |
 | `npm.cmd run sim -- batch file=data/batch.json` | 批量执行算例 |
@@ -95,7 +97,7 @@ node scripts/sim.ts replay file=reports/runs/flange/workcell.json out=reports/ru
 
 ### 孔缘冲击和测量
 
-[第 37 项实验](http://127.0.0.1:5173/#clearance)可以对比 F-116 中心通孔、键槽、台阶和外包代理。左下切换「接触冲量」，点「定位首次冲击」和右侧剖面图。记录冲击时刻、位置、相对速度、法向和切向冲量。[对照实验](reports/clearance.md)覆盖三档 STEP 网格。控制台使用 `node scripts/sim.ts clearance stride=100 seconds=0.15` 检查输出帧之间的接触明细。
+[孔隙与局部接触实验](http://127.0.0.1:5173/#clearance)可以对比 F-116 中心通孔、键槽、台阶和外包代理。左下切换「接触冲量」，点「定位首次冲击」和右侧剖面图。记录冲击时刻、位置、相对速度、法向和切向冲量。[对照实验](reports/clearance.md)覆盖三档 STEP 网格。控制台使用 `node scripts/sim.ts clearance stride=100 seconds=0.15` 检查输出帧之间的接触明细。
 
 ### 材质、微距和图像导出
 
@@ -106,3 +108,9 @@ node scripts/sim.ts replay file=reports/runs/flange/workcell.json out=reports/ru
 右下波形按钮打开性能测量。可由导出的逐帧数据重新计算 FPS、P95、RTF、主线程、GPU 和 Worker 开销。[七场景初测](reports/frames-initial.md)。
 
 实体视图的重复零件支持实例绘制，可在性能测量里比较同一帧的两种提交方式。[读回差异](reports/instances.md)列出了实际测量值和局限。
+
+## 水槽贴壁与溃流
+
+- 需要查看内壁时，打开[气液两相水槽](http://127.0.0.1:5173/#vof)，拖到 0.9 s，左下切换「内壁接触」并选择「底板」。[粒子法](http://127.0.0.1:5173/#fluid)与两相法保留独立的求解和重建路径。可以观察覆盖率、真实留空的上部壁面和回落时的局部干区。
+- [湿底闸门水槽](http://127.0.0.1:5173/#gate)按竖闸提升速度、上游和下游水深计算流量和闸板受力。二维截面沿宽度均匀延伸，包含气相运动。
+- 在右上「文件与帮助 → 水槽与溃流对照」检查[时间步、网格和前缘](reports/vof.md)，或查看[湿底水面轮廓](reports/wetbed.md)。界面曲线是标注工况的离线数据。宏观贴壁试验没有直接验证玻璃润湿性或动态接触角。

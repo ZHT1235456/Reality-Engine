@@ -1,5 +1,10 @@
 import type {V} from '../math/linear.ts'
-export type VolumeDisplay={lo:V;size:V;pitch:number}
+export type VolumeDisplay={lo:V;size:V;pitch:number;plic?:V;gate?:{x:number;tip:number}}
+export interface WaterSurface{
+ spec:VolumeDisplay;xyz:Float32Array;normals:Float32Array;indices:Uint32Array;drawIndices:Uint32Array
+ vertices:number;drawVertices:number;length:number
+ wall(index:number):number
+}
 /** Convolve particle volumes, average surface crossings in each dual cell
  * and connect them around lattice edges. This optional visualization mesh
  * never enters a force, pressure or physical volume estimate. */
@@ -15,6 +20,7 @@ export class LiquidSurface{
  private copies:Int32Array
  readonly pad:number
  vertices=0;length=0;drawVertices=0
+ wall(index:number){return this.planes[Math.floor(index/6)]}
  constructor(spec:VolumeDisplay){
   this.spec=spec
   const {pitch,size,lo}=spec

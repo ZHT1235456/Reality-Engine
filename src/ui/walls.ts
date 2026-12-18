@@ -42,7 +42,7 @@ export class WallTools{
   this.area.value=area.toFixed(4)+' m²'
   this.coverage.value=(ratio*100).toFixed(1)+'%'
   this.track.value=ratio
-  e.title='青色为与内表面共面的重建网格，亮线为轮廓。可选总面积 '+total.toFixed(4)+' m²。当前重建体积 '+(1000*volume).toFixed(2)+' L。此估计不能用于替代粒子质量和体积。'
+  e.title='青色为与内表面共面的重建网格，亮线为轮廓。所选总面积 '+total.toFixed(4)+' m²。网格体积 '+(1000*volume).toFixed(2)+' L。求解体积见测量通道。'
   if(e.hidden){e.hidden=false;v.resize()}
   return true
  }

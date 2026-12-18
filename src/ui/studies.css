@@ -46,3 +46,5 @@
 .bx-track input{width:100%;height:18px;accent-color:var(--accent)}
 .bx-view:has(.bx-map) .bx-graph{height:clamp(165px,29vh,316px)}
 .bx-cursor{row-gap:5px}
+
+.bx-graph.bx-profile{height:clamp(156px,26vh,244px)}

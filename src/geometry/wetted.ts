@@ -1,9 +1,9 @@
-import type {LiquidSurface} from './liquid-surface.ts'
+import type {WaterSurface} from './liquid-surface.ts'
 import type {V} from '../math/linear.ts'
 
 /** Measurements of the geometric reconstruction only. Area is attributed
  * to a wall if all three triangle vertices are coplanar with its inside. */
-export function wetGeometry(net:LiquidSurface){
+export function wetGeometry(net:WaterSurface){
  const {xyz:p,indices:idx,spec:{lo,size}}=net
  const high=size.map((v,i)=>lo[i]+v) as V
  const eps=2e-7
@@ -62,9 +62,9 @@ export class WettedPatch{
  area=0
  total=0
  volume=0
- update(net:LiquidSurface,face:number){
+ update(net:WaterSurface,face:number){
   if(!Number.isInteger(face)||face<0||face>=wallNames.length)throw RangeError('Invalid tank wall')
-  const {drawIndices:ids,length,drawVertices:n,planes}=net
+  const {drawIndices:ids,length,drawVertices:n,xyz:p}=net
   if(length>this.indices.length){
    this.indices=new Uint32Array(ids.length)
    this.boundary=new Uint32Array(2*ids.length)
@@ -75,15 +75,42 @@ export class WettedPatch{
    if(!edges.delete(key))edges.add(key)
   }
   let k=0,b=0
-  for(let i=0;i<length;i+=6){
-   const axis=planes[i/6]
+  for(let i=0;i<length;i+=3){
+   const axis=net.wall(i)
    if(!axis||face&&2*Math.abs(axis)-Number(axis<0)!==face)continue
-   const a=ids[i],x=ids[i+1],y=ids[i+2],z=ids[i+5]
+   const a=ids[i],x=ids[i+1],y=ids[i+2]
    this.indices[k++]=a;this.indices[k++]=x;this.indices[k++]=y
-   this.indices[k++]=a;this.indices[k++]=y;this.indices[k++]=z
-   toggle(a,x);toggle(x,y);toggle(y,z);toggle(z,a)
+   toggle(a,x);toggle(x,y);toggle(y,a)
   }
-  for(const key of edges){this.boundary[b++]=Math.floor(key/n);this.boundary[b++]=key%n}
+  // A PLIC patch may have a hanging vertex at a grid edge. Cancel
+  // overlapping intervals by parity, separately on each wall plane.
+  const intervals=new Map<string,number[]>()
+  for(const key of edges){
+   const i=Math.floor(key/n),j=key%n
+   if(net.spec.plic){
+    let varying=-1
+    for(let d=0;d<3;d++)if(p[3*i+d]!==p[3*j+d]){
+     if(varying<0)varying=d
+     else{varying=-1;break}
+    }
+    if(varying>=0){
+     const a=(varying+1)%3,c=(varying+2)%3
+     const code=[varying,p[3*i+a],p[3*i+c],net.normals[3*i+a],net.normals[3*i+c]].join(',')
+     let list=intervals.get(code)
+     if(!list)intervals.set(code,list=[])
+     list.push(i,j)
+     continue
+    }
+   }
+   this.boundary[b++]=i;this.boundary[b++]=j
+  }
+  for(const [key,list] of intervals){
+   const d=Number(key[0])
+   list.sort((i,j)=>p[3*i+d]-p[3*j+d])
+   for(let j=0;j<list.length;j+=2)if(p[3*list[j]+d]!==p[3*list[j+1]+d]){
+    this.boundary[b++]=list[j];this.boundary[b++]=list[j+1]
+   }
+  }
   const g=wetGeometry(net)
   this.area=face?g.wall[face-1]:g.wet
   this.total=tankArea(net.spec.size,face)

@@ -9,6 +9,8 @@ import {materialPoints} from './mpm.ts'
 import {vehicle} from './vehicle.ts'
 import {quadruped,humanoid} from './legged.ts'
 import {trail,stair} from './trail.ts'
+import {gateFlow} from './gate.ts'
+import {twoPhase} from './vof.ts'
 import {tank} from './tank.ts'
 import {shoal} from './shoal.ts'
 import {marine} from './marine.ts'
@@ -20,7 +22,7 @@ import {thermal,endurance} from './energy.ts'
 import {clearance} from './clearance.ts'
 import {workcell} from './workcell.ts'
 import type {Project} from '../exchange/model.ts'
-export const catalog=[...rigidExperiments,hertzExperiment,...mechanisms,...flightExperiments,landing,...structural,trampoline,materialPoints,vehicle,quadruped,humanoid,tank,marine,survey,aerial,thermal,endurance,spin,absorber,trail,stair,shoal,workcell(),clearance]
+export const catalog=[...rigidExperiments,hertzExperiment,...mechanisms,...flightExperiments,landing,...structural,trampoline,materialPoints,vehicle,quadruped,humanoid,tank,twoPhase,gateFlow,marine,survey,aerial,thermal,endurance,spin,absorber,trail,stair,shoal,workcell(),clearance]
 export function getExperiment(id:string,design?:Project){
  if(design!==undefined){
   if(id!=='workcell')throw Error('工程模型须在装配实验中读取')

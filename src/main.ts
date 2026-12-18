@@ -173,6 +173,14 @@ on('benchReport',async()=>{
   if(host.isConnected)await showBenchmarks(host,def.id,(id,params)=>{dialog.close();openScene(id,params)})
  }catch(e){host.textContent=String(e)}
 })
+on('waterReportAction',async()=>{
+ modal('科学验证　/　水槽与溃流','<div id="flowReport">读取本地记录…</div>')
+ const host=el('flowReport')
+ try{
+  const {showWaterStudies}=await import('./ui/water-studies.ts')
+  if(host.isConnected)await showWaterStudies(host,(id,params)=>{dialog.close();openScene(id,params)})
+ }catch(e){host.textContent=String(e)}
+})
 on('sailingReport',async()=>{
  modal('科学验证　/　实航与测深','<div id="waterReport">读取本地记录…</div>')
  const host=el('waterReport')
@@ -237,7 +245,7 @@ function fieldModes(newScene:boolean){
    for(const o of [...menu.options])if(!['solid','wire','xray'].includes(o.value))o.remove()
   }
   if(grid.liquid)menu.add(new Option('内壁接触','wet'))
-  if(grid.liquid)menu.add(new Option('流体标记点','particles'))
+  if(grid.liquid&&!grid.liquid.plic)menu.add(new Option('流体标记点','particles'))
   if(grid.type==='surface')menu.add(new Option(grid.overlay?'壳面网格':'有限元网格','mesh'))
   for(const c of grid.scalars)menu.add(new Option(c.label,'field:'+c.key))
   for(const c of grid.glyphs??[])menu.add(new Option(c.label,'glyph:'+c.key))
@@ -287,7 +295,11 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe,design?
    if(snapshots*g.count*36+(1+Math.ceil(next.duration/prepared.dt))*4096>256*1024**2)throw Error('热场全量回放预计超过 256 MiB，请降低记录频率或热场分辨率。')
   }
   if(initialFrame.wave&&(1+Math.ceil(next.duration/prepared.dt))*(initialFrame.wave.byteLength+prepared.rig.grid!.count*36+3200)>256*1024**2)throw Error('波场全量回放将超过 256 MiB，请降低记录频率或辐射阶数。')
-  if(prepared.rig.grid?.liquid&&(1+Math.ceil(next.duration/prepared.dt))*prepared.rig.grid.count*36>256*1024**2)throw Error('水槽全量回放将超过 256 MiB，请降低记录频率或分格数。命令行可逐步计算与导出。')
+  if(prepared.rig.grid?.liquid&&initialFrame.field){
+   const f=initialFrame.field
+   const perFrame=[f.x,...Object.values(f.scalars),...Object.values(f.vectors??{})].reduce((s,a)=>s+a.byteLength,4096)
+   if((1+Math.ceil(next.duration/prepared.dt))*perFrame>256*1024**2)throw Error('水槽全量回放将超过 256 MiB，请降低记录频率或分格数。命令行可逐步计算与导出。')
+  }
  }catch(e){
   if(!def||restore)throw e
   notify(e instanceof Error?e.message:String(e),6400)
