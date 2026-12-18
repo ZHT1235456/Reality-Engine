@@ -12,7 +12,7 @@ type ThrustPoint={curve:string;pct:number;observed:number;predicted:number;refer
 type MotorReport={thrust:{settings:{curve:string;held:Stats;heldReference:Stats;ratio:number}[];summary:{held:Stats};held:ThrustPoint[]};
  signals:{scores:{id:string;quality:string;timestamp:string;run:string;measured:{df:number;peak:number;rms:number;centroid:number};bins:number[]}[]}}
 type SpinReport={results:{input:Values;rpm:number;zAC:number;final:ReturnType<SpinBench['values']>}[]}
-type Sheet={title:string;sub:string;stats:[string,string][];note:string;ref:string;open?:[string,Values]}&({chart:BenchPlot}|{route:RoutePlot}|{draw:(node:HTMLElement)=>()=>void})
+type Sheet={title:string;sub:string;stats:[string,string][];note:string;ref:string;open?:[string,Values,number?]}&({chart:BenchPlot}|{route:RoutePlot}|{draw:(node:HTMLElement)=>()=>void})
 export type Study={tab:string;name:string;options:string[];render:(i:number)=>Sheet}
 const paper='Özer 等　·　Shock and Vibration　2015　/　10.1155/2015/154892　/　CC BY　图线读数'
 const rig='Albaraj 等　·　Zenodo　/　10.5281/zenodo.24144742　/　CC BY 4.0　换算及频谱处理'
@@ -78,7 +78,7 @@ function analyses(a:AbsorberReport,p:MotorReport,s:SpinReport):Study[]{
   }}
  ]
 }
-export type OpenTrial=(id:string,params:Values)=>void
+export type OpenTrial=(id:string,params:Values,hz?:number)=>void
 export async function showBenchmarks(host:HTMLElement,start:string,open:OpenTrial){
  const [a,p,s]=await Promise.all([import('../../reports/absorber.json?raw'),import('../../reports/propulsion.json?raw'),import('../../reports/spin.json?raw')])
  if(!host.isConnected)return

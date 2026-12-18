@@ -7,7 +7,7 @@ export function icon(name:Icon,size=16){
 }
 export const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 export const btn=(id:string,i:Icon,title:string,label='',cl='')=>'<button id="'+id+'" class="'+cl+'" aria-label="'+title+'" title="'+title+'">'+icon(i,17)+label+'</button>'
-export const sceneIcons:Record<string,Icon>={clearance:'Crosshair',workcell:'Boxes',shoal:'Ship',trail:'Dog',stair:'PersonStanding',absorber:'Waves',spin:'Activity',thermal:'BatteryCharging',endurance:'Drone',aerial:'Drone',survey:'ScanLine',drop:'Orbit',elastic:'Magnet',projectile:'Route',stack:'Boxes',incline:'TriangleRight',wall:'ScanLine',rotor:'Axis3d',uav:'Drone',takeoff:'Move3d',prop:'Wind',landing:'Drone',shell:'Layers3',mpm:'Grid3x3',beam:'Activity',solid:'Boxes',fracture:'ScanLine',ugv:'Car',usv:'Ship',humanoid:'PersonStanding',quadruped:'Dog',wetting:'Waves',fluid:'Waves',vof:'Waves',gate:'Waves',hertz:'Scan',pendulum:'Orbit',double:'Waypoints',gears:'Settings2',spring:'Activity'}
+export const sceneIcons:Record<string,Icon>={clearance:'Crosshair',workcell:'Boxes',shoal:'Ship',trail:'Dog',stair:'PersonStanding',absorber:'Waves',spin:'Activity',thermal:'BatteryCharging',endurance:'Drone',aerial:'Drone',survey:'ScanLine',drop:'Orbit',elastic:'Magnet',projectile:'Route',stack:'Boxes',incline:'TriangleRight',wall:'ScanLine',rotor:'Axis3d',uav:'Drone',takeoff:'Move3d',prop:'Wind',landing:'Drone',shell:'Layers3',mpm:'Grid3x3',beam:'Activity',solid:'Boxes',fracture:'ScanLine',ugv:'Car',usv:'Ship',humanoid:'PersonStanding',quadruped:'Dog',wetting:'Waves',capwave:'Waves',fluid:'Waves',vof:'Waves',gate:'Waves',hertz:'Scan',pendulum:'Orbit',double:'Waypoints',gears:'Settings2',spring:'Activity'}
 export function layout(){
  el('app').innerHTML=`
  <header>
@@ -91,6 +91,7 @@ export function layout(){
      ${btn('reset','RotateCcw','重置实验 · R')}${btn('play','Play','运行或暂停 · 空格','','accent')}${btn('step','SkipForward','单步 · →')}
     </div>
     <div class="timedata"><span id="state"></span><strong id="clock">0.0000 s</strong></div>
+    <button id="recover" hidden title="查看停止原因，导出记录或从当前帧重新计算">${icon('Route',16)}<span>恢复求解</span></button>
     <div class="scrub"><canvas id="rulerTrack"></canvas><input id="seek" type="range" aria-label="实验回放" min="0" max="1" value="0" step="1"><span id="end"></span><span id="seekTip" hidden></span></div>
     <label class="select speed"><select aria-label="播放速度" id="speed"><option>0.005×</option><option>0.01×</option><option>0.05×</option><option>0.1×</option><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option><option>16×</option><option>64×</option><option>128×</option></select>${icon('ChevronDown',13)}</label>
     ${btn('chartToggle','ChartSpline','查看实时曲线')}

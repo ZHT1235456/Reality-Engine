@@ -8,9 +8,9 @@ import {icon} from './layout.ts'
 export function showSection(host:HTMLElement,r:SectionRequest,save:(ext:string,text:string)=>void){
  const {recipe,display}=r
  const [L,,D]=display.size,time=recipe.tick/recipe.hz
- const side=recipe.scene==='gate',micro=!!display.capillary
+ const side=recipe.scene==='gate'||recipe.scene==='capwave',micro=!!display.capillary
  const mean=micro?recipe.values.height/1000:undefined
- host.className='ws'
+ host.className=display.capillary?.column?'ws wsColumn':'ws'
  host.innerHTML=`<div class="wsBar"><span>${time.toFixed(4)} s</span><span>STEP ${String(recipe.tick).padStart(6,'0')}</span>
   <span class="wsTitle">XY　/　从前壁观察</span>
   <div role="group" aria-label="剖面高度范围"><button id="wsAll" aria-pressed="true">全槽</button><button id="wsZoom" aria-pressed="false">${micro?'液面附近':'近底 120 mm'}</button></div></div>
@@ -24,7 +24,7 @@ export function showSection(host:HTMLElement,r:SectionRequest,save:(ext:string,t
    </div>
    <div class="wsMetrics" id="wsRows"></div>
   </div>
-  <div class="wsNote"><span role="status">正在提取当前帧…</span> ${micro?'横虚线是平均液面，独立端壁工况的前后壁为 90°。点击曲线读取相对平均面高差。':'图下色条表示剖面与底板接触的区间。气隙量到底层水的下缘，水厚为各层合计。剖面只用于对照，不反推实测润湿情况。'}</div>
+  <div class="wsNote"><span role="status">正在提取当前帧…</span> ${display.capillary?.column?'横虚线代表平均液面。数值沿前后方向一致。':micro?'横虚线是平均液面，独立端壁工况的前后壁为 90°。点击曲线读取相对平均面高差。':'图下色条表示剖面与底板接触的区间。气隙量到底层水的下缘，水厚为各层合计。剖面只用于对照，不反推实测润湿情况。'}</div>
   <div class="wsFoot">
    <button id="wsFind" disabled>${icon('Crosshair',15)}定位贴底差异</button>
    <button id="wsJson" disabled>${icon('FileBox',15)}剖面与工况</button>
@@ -47,7 +47,7 @@ export function showSection(host:HTMLElement,r:SectionRequest,save:(ext:string,t
  const info=(s:Section)=>{
   const v=probeColumn(s,cursor())
   if(mean!==undefined){
-   const level=(at:number)=>((probeColumn(s,at).crest!-mean)*1e3).toFixed(3)
+   const level=(at:number)=>{const p=probeColumn(s,at);return p.crest!==null&&p.closed?((p.crest-mean)*1e3).toFixed(3):'—'}
    const d=level(cursor())
    return `<div class="wsRise"><span>测点相对平均面</span><strong>${Number(d)>0?'+':''}${d} <small>mm</small></strong></div>
     <div class="wsWall"><span>左壁</span><b>${level(0)} mm</b><span>右壁</span><b>${level(L)} mm</b>

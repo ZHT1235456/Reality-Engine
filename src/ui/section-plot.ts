@@ -3,7 +3,7 @@ import {probeColumn} from '../geometry/water-section.ts'
 import {theme} from './themes.ts'
 
 export function curveColor(m:WaterMethod){
- if(m==='fit'||m==='meniscus')return theme().accent
+ if(m==='fit'||m==='meniscus'||m==='column')return theme().accent
  if(m==='plic')return theme().compare
  switch(document.documentElement.dataset.theme){
   case 'cobalt':return '#9452a4'
@@ -13,7 +13,7 @@ export function curveColor(m:WaterMethod){
   default:return '#f6a5ac'
  }
 }
-export const curveName=(s:Section)=>s.id==='meniscus'?'FEM · 弯月面':s.id==='fit'?s.model+' · 约束':s.id==='raw'?s.model+' · 原始':'VOF · PLIC'
+export const curveName=(s:Section)=>s.id==='column'?'VOF · 守恒水柱':s.id==='meniscus'?'FEM · 弯月面':s.id==='fit'?s.model+' · 约束':s.id==='raw'?s.model+' · 原始':'VOF · PLIC'
 
 /** Pick the middle of the widest floor interval where two reconstructions
  * disagree. This only moves the measurement cursor. */
@@ -73,7 +73,7 @@ export function sectionPlot(canvas:HTMLCanvasElement,sections:Section[],show:Set
   const color=curveColor(s.id),visible=show.has(s.id)
   c.globalAlpha=.1;c.fillStyle=ink;c.fillRect(left,y-2,width,4)
   c.globalAlpha=visible?.95:.26;c.fillStyle=color;c.textAlign='right';c.textBaseline='middle'
-  c.fillText(micro?'FEM':s.id.toUpperCase(),left-9,y)
+  c.fillText(s.id==='column'?'HF':s.id==='meniscus'?'FEM':s.id.toUpperCase(),left-9,y)
   if(!visible)continue
   for(const [a,b] of s.contact)c.fillRect(X(a),y-2,X(b)-X(a),4)
   c.save()

@@ -519,3 +519,11 @@ dialog::backdrop{background:#07070777;backdrop-filter:blur(10px)}
 }
 
 .choices label.select #p-policy{width:min(156px,45vw)}
+
+#recover{background:var(--tint);color:var(--accent);font-size:12px;gap:7px;white-space:nowrap;padding:7px 12px}
+#recover:hover{background:var(--button);color:var(--on-button)}
+#stoppedAt{display:block;background:var(--inset);color:var(--secondary);padding:14px 16px;border-radius:12px;line-height:1.7;overflow-wrap:anywhere}
+.recoverActions{display:flex;flex-wrap:wrap;gap:10px;justify-content:end;margin-top:18px}
+.recoverActions button{padding:10px 16px;font-size:13px}
+.recoverActions button+button{background:var(--button);color:var(--on-button)}
+@media(max-width:950px){#recover span{display:none}#recover{padding:6px}}

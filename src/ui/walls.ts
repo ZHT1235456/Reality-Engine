@@ -75,6 +75,14 @@ export class WallTools{
   this.tools.hidden=!tank||!(tank.water.visible||shown||tank.net.spec.capillary)
   this.group.hidden=!n
   this.studies.hidden=!tank?.net.spec.capillary
+  if(!this.studies.hidden){
+   const dynamic=!!tank?.net.spec.capillary?.column
+   const title=dynamic?'小槽接触线、网格收敛与一米槽实测频率':'外接水浴中玻璃板与 PTFE 涂层板之间的毛细上升实验'
+   if(this.studies.title!==title){
+    this.studies.title=title
+    this.studies.innerHTML=icon('ChartSpline',16)+(dynamic?'水波对照':'实测对照')+icon('ArrowUpRight',14)
+   }
+  }
   if(n&&!this.tools.hidden&&n.stats){
    const a=n.stats,excess=Math.abs(a.relative)>.001||a.centroidError>n.spec.pitch*.02
    this.variants.forEach((b,i)=>b.setAttribute('aria-pressed',String(n.fit===(i===0))))
@@ -89,8 +97,9 @@ export class WallTools{
   const ratio=total?area/total:0
   this.select.value=String(tank.face)
   const micro=!!tank.net.spec.capillary
-  this.select.options[4].hidden=micro
-  this.select.options[4].disabled=micro
+  const open=micro&&!tank.net.spec.capillary?.column
+  this.select.options[4].hidden=open
+  this.select.options[4].disabled=open
   this.area.value=micro?(area*1e6).toFixed(2)+' mm²':area.toFixed(4)+' m²'
   this.coverage.value=(ratio*100).toFixed(1)+'%'
   this.track.value=ratio

@@ -61,3 +61,8 @@
 .wsRise small{font:14px var(--mono);color:var(--secondary)}
 .wsWall{display:grid;grid-template-columns:auto 1fr;gap:13px;font-size:12px;padding:19px 0 12px}
 .wsWall b{font:13px var(--mono);text-align:right;color:var(--ink)}
+
+.wsColumn .wsRise{padding:3px 0 7px;gap:4px;grid-template-columns:1fr auto;align-items:center}
+.wsColumn .wsRise strong{font-size:19px}.wsColumn .wsRise small{font-size:12px}
+.wsColumn .wsWall{gap:4px;padding:8px 0 0;font-size:11px}.wsColumn .wsWall b{font-size:12px}
+.wsColumn .wsMetrics article{gap:4px;padding-block:6px}

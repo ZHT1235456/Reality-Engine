@@ -24,6 +24,8 @@ export type Grid={
  defaultMode?:string
 }
 export type FieldFrame={
+ /** Conservative graph over each horizontal column (m above bed). */
+ waterline?:Float64Array
  /** Timestamp of the actual solve if held across faster physics ticks. */
  time?:number
  /** Discretely resolved opening of a withdrawn vertical gate in m. */
@@ -39,8 +41,13 @@ export function validField(grid:Grid,f:FieldFrame){
  validate(f.x,3*grid.count,'x')
  if(grid.liquid?.capillary){
   const {nx,nz,rho,temperature}=grid.liquid.capillary
-  if(grid.type!=='surface'||grid.liquid.plic||![nx,nz].every(n=>Number.isInteger(n)&&n>0)||
-   !(rho>0&&Number.isFinite(rho)&&Number.isFinite(temperature))||
+  if(![nx,nz].every(n=>Number.isInteger(n)&&n>0)||
+   !(rho>0&&Number.isFinite(rho)&&Number.isFinite(temperature)))throw Error('Invalid capillary properties')
+  if(grid.liquid.capillary.column){
+   const d=grid.liquid.plic
+   if(!d||grid.type!=='particles'||nz!==1||d[2]!==1||nx%d[0]!==0)throw Error('Invalid wave geometry')
+   validate(f.waterline!,nx+1,'waterline')
+  }else if(grid.type!=='surface'||grid.liquid.plic||
    grid.count!==(nx+1)*(nz+1)+nx*nz||grid.faces?.length!==nx*nz*12)
    throw Error('Invalid capillary surface grid')
  }

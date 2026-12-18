@@ -124,3 +124,9 @@ node scripts/sim.ts replay file=reports/runs/flange/workcell.json out=reports/ru
 打开[壁面润湿与弯月面](http://127.0.0.1:5173/#wetting)，依次试「平直液面 · 90°」「玻璃与 PTFE · 角度对照」「亲水角隅 · 55°」。在「剖面对照」里把测点移向槽壁，查看接触线、液位、面积和水量。「实测对照」另算一组外接水浴的玻璃板数据。[模型与实测偏差](reports/meniscus.md) · [独立边值解](reports/meniscus-reference.md) · [数值成本](reports/meniscus-cycles.md)
 
 小槽固定水量，逐帧求毛细、重力和横向体力的准静态平衡。该模型独立于米级水槽中的溃流。
+
+### 液面和内壁
+
+在实验库搜索“毛细波与接触线”或打开 [动态小槽](http://127.0.0.1:5173/#capwave)。拖到 0.20 s，左下选择“内壁接触”并切换到底板，使用右侧“剖面对照”放大两壁。切换“等深释放”可以观察接触线爬升。点“水波对照”查看端高、网格收敛和米级水槽的[实测频率](reports/slosh.md)。
+
+`node scripts/sim.ts capwave seconds=0.8` 输出双相场。运行 `node scripts/wave-stress.ts` 复查模型的[适用范围](reports/wave-limit.md)。平衡润湿选 `wetting`，大幅溃流选 `fluid`、`vof` 或 `gate`。各模型的可解析长度和壁面条件不同，见[理论](PHYSICS_THEORY.md)。

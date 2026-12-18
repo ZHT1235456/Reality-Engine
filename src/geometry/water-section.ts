@@ -1,7 +1,7 @@
 import type {WaterSurface,VolumeDisplay} from './liquid-surface.ts'
 import {wetGeometry} from './wetted.ts'
 
-export type WaterMethod='fit'|'raw'|'plic'|'meniscus'
+export type WaterMethod='fit'|'raw'|'plic'|'meniscus'|'column'
 export type WaterSnapshot={
  id:WaterMethod
  spec:VolumeDisplay

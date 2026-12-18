@@ -1,6 +1,6 @@
 import type {ParticleSupport} from './particle-support.ts'
 import type {V} from '../math/linear.ts'
-export type VolumeDisplay={lo:V;size:V;pitch:number;plic?:V;capillary?:{nx:number;nz:number;rho:number;temperature:number};gate?:{x:number;tip:number}}
+export type VolumeDisplay={lo:V;size:V;pitch:number;plic?:V;capillary?:{nx:number;nz:number;rho:number;temperature:number;column?:boolean};gate?:{x:number;tip:number}}
 export interface WaterSurface{
  spec:VolumeDisplay;xyz:Float32Array;normals:Float32Array;indices:Uint32Array;drawIndices:Uint32Array
  vertices:number;drawVertices:number;length:number

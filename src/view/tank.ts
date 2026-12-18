@@ -174,7 +174,7 @@ export class TankView{
     mesh(b,new RoundedBoxGeometry(.01,.02,.02,2,.002),silver,[0,tip+.005,k*D*.4])
    }
   }
-  this.net=spec.plic?new PolyLiquid(spec):spec.capillary?new MeniscusSurface(spec):new VolumeSurface(spec,undefined,true)
+  this.net=spec.capillary?new MeniscusSurface(spec):spec.plic?new PolyLiquid(spec):new VolumeSurface(spec,undefined,true)
   this.optics=new WaterLight(this.net)
   const water=this.water=new T.Mesh(new T.BufferGeometry(),this.optics.material)
   water.receiveShadow=true;water.castShadow=false
@@ -203,6 +203,7 @@ export class TankView{
   if(x!==this.last){
    this.last=x;this.previousFace=-1
    if(n instanceof PolyLiquid)n.update(frame.scalars.fraction,frame.vectors!.normal)
+   else if(n instanceof MeniscusSurface&&frame.waterline)n.columns(frame.waterline)
    else n.update(x)
    this.optics.load(n,frame)
    this.sync()

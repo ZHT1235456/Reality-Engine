@@ -10,7 +10,16 @@ export type MixtureOptions={
 }
 export const waterAir:MixtureOptions={water:998.2,air:1.204,nu:1.004e-6,airNu:1.5e-5,cfl:.32,tolerance:2e-10,iterations:240}
 type Initial=(center:V,dx:number)=>number
+/** Optional conservative interface forcing. Projection operates on a
+ * reduced pressure when hydrostatic and capillary gradients are removed.
+ * Restore the physical gauge before publishing any fields. */
+export interface InterfacialLoad{
+ limit(s:TwoPhase):number
+ accelerate(s:TwoPhase,dt:number,body:V):void
+ recover(s:TwoPhase,body:V):void
+}
 export class TwoPhase{
+ boundary?:InterfacialLoad
  readonly spec:MixtureOptions
  readonly m:MAC
  readonly f:Vec
@@ -109,12 +118,14 @@ export class TwoPhase{
   this.diffuse(dt)
   const viscous=this.kinetic()
   this.viscousLoss+=remapped-viscous
-  for(let d=0;d<m.dim;d++){
+  if(this.boundary)this.boundary.accelerate(this,dt,g)
+  else for(let d=0;d<m.dim;d++){
    const list=solver.internal[d],u=m.v[d],a=dt*g[d]
    for(let j=0;j<list.length;j++)u[list[j]]+=a
   }
   this.bodyWork+=this.kinetic()-viscous
   const p=this.projection=solver.project(dt,rho,o.tolerance,o.iterations)
+  this.boundary?.recover(this,g)
   this.pressureWork+=p.work;this.iterations+=p.iterations
   this.maxResidual=Math.max(this.maxResidual,p.relative)
   this.maxDivergence=Math.max(this.maxDivergence,p.max)
@@ -133,12 +144,17 @@ export class TwoPhase{
   if(!(dt>0&&Number.isFinite(dt)))throw Error('Invalid flow interval')
   const {spec:o,m}=this,dx=m.dx,gravity=Math.hypot(...g)
   const viscous=.045*dx*dx/Math.max(o.nu,o.airNu,1e-18)
+  const surface=this.boundary?.limit(this)??Infinity
+  if(!(surface>0))throw Error('Invalid surface stress step')
   let sub=0
   this.maxSpeed=this.maximum()
   for(let t=dt;t>1e-14;){
    const u=this.maxSpeed
    const courant=2*o.cfl*dx/Math.max(1e-12,u+Math.sqrt(u*u+4*gravity*o.cfl*dx))
-   const dt0=Math.min(t,viscous,courant)
+   const maxStep=Math.min(viscous,courant,surface)
+   // Avoid a vanishing last interval when a contact-line rate is
+   // obtained from a finite difference in the column integrals.
+   const dt0=this.boundary?t/Math.ceil(t/maxStep):Math.min(t,maxStep)
    if(!(dt0>0)||++sub>1024)throw Error('Two-phase CFL substep limit')
    this.step(dt0,g);t-=dt0
   }

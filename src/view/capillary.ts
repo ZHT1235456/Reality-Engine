@@ -4,7 +4,7 @@ import type {VolumeDisplay} from '../geometry/liquid-surface.ts'
 import {texture,mesh,finish} from './resources.ts'
 
 /** Micro-cell drawn in mm in its own group. Every glass inside face
- * coincides with the physical wall. The top is open to air. */
+ * coincides with the physical wall. Only the two-fluid channel has a lid. */
 export function capillaryBench(parent:T.Object3D,spec:VolumeDisplay){
  const [L,H,D]=spec.size.map(u=>1000*u),base=new T.Group()
  base.scale.setScalar(.001);base.position.set(spec.lo[0]+L*.0005,spec.lo[1],spec.lo[2]+D*.0005)
@@ -40,6 +40,13 @@ export function capillaryBench(parent:T.Object3D,spec:VolumeDisplay){
  const bed=mesh(base,new T.PlaneGeometry(L,D),new T.MeshStandardMaterial({map:plate,metalness:.25,roughness:.58,envMapIntensity:.34}))
  bed.rotation.x=-Math.PI/2;bed.castShadow=false
  const clear=.72
+ if(spec.capillary?.column){
+  block(glass,L+2*clear,clear,D+2*clear,0,H+clear/2,0)
+  for(const s of [-1,1]){
+   block(strip,L+2*clear,.08,.10,0,H+clear,s*(D/2+clear))
+   block(core,1.12,.52,D+2*clear,s*(L+clear)/2,H+clear+.25,0,.15)
+  }
+ }
  const screw=new T.CylinderGeometry(.88,.88,.29,36)
  const socket=new T.CylinderGeometry(.434,.434,.043,6)
  for(const i of [-1,1]){

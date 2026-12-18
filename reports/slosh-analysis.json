@@ -1,0 +1,402 @@
+{
+  "source": {
+    "authors": "Kun Liu, Xianshu Li, Peng Peng, Zefeng Zhou, Zhenguo Gao",
+    "title": "Experimental Study on the Sloshing of a Rectangular Tank under Pitch Excitations",
+    "journal": "Water 2024, 16(11), 1551",
+    "doi": "10.3390/w16111551",
+    "url": "https://mdpi-res.com/d_attachment/water/water-16-01551/article_deploy/water-16-01551.pdf#page=5",
+    "license": "CC BY 4.0",
+    "method": "Geometry on page 3. Values transcribed in SI from Table 1, page 5. Pressure FFT after free perturbation. Not the imposed pitch frequencies in Table 2.",
+    "length_m": 1,
+    "width_m": 0.5,
+    "height_m": 1,
+    "wall_m": 0.02,
+    "material": "Plexiglas",
+    "liquid": "water, rhodamine B",
+    "calibration": 0,
+    "values": [
+      {
+        "fill": 0.2,
+        "measured_Hz": 0.657,
+        "reported_theory_Hz": 0.659
+      },
+      {
+        "fill": 0.3,
+        "measured_Hz": 0.754,
+        "reported_theory_Hz": 0.758
+      },
+      {
+        "fill": 0.7,
+        "measured_Hz": 0.869,
+        "reported_theory_Hz": 0.872
+      }
+    ]
+  },
+  "rows": [
+    {
+      "level": 0.2,
+      "amplitude_mm": 1.0,
+      "nx": 20,
+      "measured": 0.657,
+      "analytic": 0.6587540451356347,
+      "in_vacuum": 0.6593493324451355,
+      "reference": 0.659,
+      "crossing": 0.6568460164399732,
+      "pressure": 0.6568147929204682,
+      "modal_fft": 0.6568168605457951,
+      "volume_error": 8.43769498715119e-15,
+      "pressure_xyz": [
+        0.025,
+        0.125,
+        0
+      ]
+    },
+    {
+      "level": 0.3,
+      "amplitude_mm": 1.0,
+      "nx": 20,
+      "measured": 0.754,
+      "analytic": 0.7574122584808974,
+      "in_vacuum": 0.7581833679666176,
+      "reference": 0.758,
+      "crossing": 0.7554213212332563,
+      "pressure": 0.755401819974887,
+      "modal_fft": 0.7554016622412817,
+      "volume_error": 7.438494264988549e-15,
+      "pressure_xyz": [
+        0.025,
+        0.125,
+        0
+      ]
+    },
+    {
+      "level": 0.7,
+      "amplitude_mm": 1.0,
+      "nx": 20,
+      "measured": 0.869,
+      "analytic": 0.8715600946494806,
+      "in_vacuum": 0.872746013767121,
+      "reference": 0.872,
+      "crossing": 0.8697316774771813,
+      "pressure": 0.869729697351217,
+      "modal_fft": 0.8697298014642701,
+      "volume_error": 7.105427357601002e-15,
+      "pressure_xyz": [
+        0.025,
+        0.325,
+        0
+      ]
+    },
+    {
+      "level": 0.2,
+      "amplitude_mm": 0.5,
+      "nx": 40,
+      "measured": 0.657,
+      "analytic": 0.6587540451356347,
+      "in_vacuum": 0.6593493324451355,
+      "reference": 0.659,
+      "crossing": 0.6583505803426969,
+      "pressure": 0.6583234139628411,
+      "modal_fft": 0.658324649001069,
+      "volume_error": 7.438494264988549e-15,
+      "pressure_xyz": [
+        0.0125,
+        0.1125,
+        0
+      ]
+    },
+    {
+      "level": 0.3,
+      "amplitude_mm": 0.5,
+      "nx": 40,
+      "measured": 0.754,
+      "analytic": 0.7574122584808974,
+      "in_vacuum": 0.7581833679666176,
+      "reference": 0.758,
+      "crossing": 0.75703689521812,
+      "pressure": 0.7570186489548131,
+      "modal_fft": 0.7570186158277764,
+      "volume_error": 6.661338147750939e-15,
+      "pressure_xyz": [
+        0.0125,
+        0.1375,
+        0
+      ]
+    },
+    {
+      "level": 0.7,
+      "amplitude_mm": 0.5,
+      "nx": 40,
+      "measured": 0.869,
+      "analytic": 0.8715600946494806,
+      "in_vacuum": 0.872746013767121,
+      "reference": 0.872,
+      "crossing": 0.8712917380442422,
+      "pressure": 0.8712896895126541,
+      "modal_fft": 0.8712898021090074,
+      "volume_error": 4.107825191113079e-15,
+      "pressure_xyz": [
+        0.0125,
+        0.3375,
+        0
+      ]
+    },
+    {
+      "level": 0.2,
+      "amplitude_mm": 1.0,
+      "nx": 40,
+      "measured": 0.657,
+      "analytic": 0.6587540451356347,
+      "in_vacuum": 0.6593493324451355,
+      "reference": 0.659,
+      "crossing": 0.6583239005223445,
+      "pressure": 0.6582940340892484,
+      "modal_fft": 0.6582968598904669,
+      "volume_error": 7.438494264988549e-15,
+      "pressure_xyz": [
+        0.0125,
+        0.1125,
+        0
+      ]
+    },
+    {
+      "level": 0.3,
+      "amplitude_mm": 1.0,
+      "nx": 40,
+      "measured": 0.754,
+      "analytic": 0.7574122584808974,
+      "in_vacuum": 0.7581833679666176,
+      "reference": 0.758,
+      "crossing": 0.7570034413398357,
+      "pressure": 0.7569847420721395,
+      "modal_fft": 0.7569848575489136,
+      "volume_error": 7.549516567451064e-15,
+      "pressure_xyz": [
+        0.0125,
+        0.1375,
+        0
+      ]
+    },
+    {
+      "level": 0.7,
+      "amplitude_mm": 1.0,
+      "nx": 40,
+      "measured": 0.869,
+      "analytic": 0.8715600946494806,
+      "in_vacuum": 0.872746013767121,
+      "reference": 0.872,
+      "crossing": 0.8712483346564426,
+      "pressure": 0.8712456550939588,
+      "modal_fft": 0.8712461313525007,
+      "volume_error": 1.7763568394002505e-15,
+      "pressure_xyz": [
+        0.0125,
+        0.3375,
+        0
+      ]
+    },
+    {
+      "level": 0.2,
+      "amplitude_mm": 2.0,
+      "nx": 40,
+      "measured": 0.657,
+      "analytic": 0.6587540451356347,
+      "in_vacuum": 0.6593493324451355,
+      "reference": 0.659,
+      "crossing": 0.658291101726515,
+      "pressure": 0.658254185483557,
+      "modal_fft": 0.6582600758060786,
+      "volume_error": 1.2212453270876722e-14,
+      "pressure_xyz": [
+        0.0125,
+        0.1125,
+        0
+      ]
+    },
+    {
+      "level": 0.3,
+      "amplitude_mm": 2.0,
+      "nx": 40,
+      "measured": 0.754,
+      "analytic": 0.7574122584808974,
+      "in_vacuum": 0.7581833679666176,
+      "reference": 0.758,
+      "crossing": 0.756950906004031,
+      "pressure": 0.7569311320697585,
+      "modal_fft": 0.7569315333997465,
+      "volume_error": 5.551115123125783e-15,
+      "pressure_xyz": [
+        0.0125,
+        0.1375,
+        0
+      ]
+    },
+    {
+      "level": 0.7,
+      "amplitude_mm": 2.0,
+      "nx": 40,
+      "measured": 0.869,
+      "analytic": 0.8715600946494806,
+      "in_vacuum": 0.872746013767121,
+      "reference": 0.872,
+      "crossing": 0.8711800419989709,
+      "pressure": 0.8711762570224335,
+      "modal_fft": 0.8711774435039925,
+      "volume_error": 1.7763568394002505e-15,
+      "pressure_xyz": [
+        0.0125,
+        0.3375,
+        0
+      ]
+    },
+    {
+      "level": 0.2,
+      "amplitude_mm": 1.0,
+      "nx": 60,
+      "measured": 0.657,
+      "analytic": 0.6587540451356347,
+      "in_vacuum": 0.6593493324451355,
+      "reference": 0.659,
+      "crossing": 0.6586134377111238,
+      "pressure": 0.6585837818198091,
+      "modal_fft": 0.6585867823831755,
+      "volume_error": 6.217248937900877e-15,
+      "pressure_xyz": [
+        0.008333333333333333,
+        0.10833333333333334,
+        0
+      ]
+    },
+    {
+      "level": 0.3,
+      "amplitude_mm": 1.0,
+      "nx": 60,
+      "measured": 0.754,
+      "analytic": 0.7574122584808974,
+      "in_vacuum": 0.7581833679666176,
+      "reference": 0.758,
+      "crossing": 0.757313793308069,
+      "pressure": 0.7572951840338437,
+      "modal_fft": 0.7572954005372289,
+      "volume_error": 7.549516567451064e-15,
+      "pressure_xyz": [
+        0.008333333333333333,
+        0.15833333333333333,
+        0
+      ]
+    },
+    {
+      "level": 0.7,
+      "amplitude_mm": 1.0,
+      "nx": 60,
+      "measured": 0.869,
+      "analytic": 0.8715600946494806,
+      "in_vacuum": 0.872746013767121,
+      "reference": 0.872,
+      "crossing": 0.8715516978248722,
+      "pressure": 0.8715488414192456,
+      "modal_fft": 0.8715494406940676,
+      "volume_error": 3.9968028886505635e-15,
+      "pressure_xyz": [
+        0.008333333333333333,
+        0.35833333333333334,
+        0
+      ]
+    },
+    {
+      "level": 0.2,
+      "amplitude_mm": 1.0,
+      "nx": 80,
+      "measured": 0.657,
+      "analytic": 0.6587540451356347,
+      "in_vacuum": 0.6593493324451355,
+      "reference": 0.659,
+      "crossing": 0.658719989122172,
+      "pressure": 0.6586904172849645,
+      "modal_fft": 0.658693492657939,
+      "volume_error": 6.328271240363392e-15,
+      "pressure_xyz": [
+        0.00625,
+        0.10625000000000001,
+        0
+      ],
+      "mirror": 0.6587200420088759
+    },
+    {
+      "level": 0.3,
+      "amplitude_mm": 1.0,
+      "nx": 80,
+      "measured": 0.754,
+      "analytic": 0.7574122584808974,
+      "in_vacuum": 0.7581833679666176,
+      "reference": 0.758,
+      "crossing": 0.757428084025789,
+      "pressure": 0.7574095164037326,
+      "modal_fft": 0.7574097648810543,
+      "volume_error": 7.438494264988549e-15,
+      "pressure_xyz": [
+        0.00625,
+        0.14375000000000002,
+        0
+      ],
+      "mirror": 0.7574281292371159
+    },
+    {
+      "level": 0.7,
+      "amplitude_mm": 1.0,
+      "nx": 80,
+      "measured": 0.869,
+      "analytic": 0.8715600946494806,
+      "in_vacuum": 0.872746013767121,
+      "reference": 0.872,
+      "crossing": 0.8716655086699711,
+      "pressure": 0.8716625701859898,
+      "modal_fft": 0.8716631955933155,
+      "volume_error": 3.3306690738754696e-15,
+      "pressure_xyz": [
+        0.00625,
+        0.34375,
+        0
+      ],
+      "mirror": 0.8716655623498418
+    }
+  ],
+  "stats": {
+    "crossing": {
+      "mae_Hz": 0.0026045272726440047,
+      "rmse_Hz": 0.002696606456143869,
+      "max_Hz": 0.00342808402578898,
+      "mape_pct": 0.3410601047229752,
+      "bias_Hz": 0.0026045272726440047
+    },
+    "pressure": {
+      "mae_Hz": 0.0025875012915622664,
+      "rmse_Hz": 0.0026815165298732044,
+      "max_Hz": 0.0034095164037325487,
+      "mape_pct": 0.33862619290044493,
+      "bias_Hz": 0.0025875012915622664
+    },
+    "modal_fft": {
+      "mae_Hz": 0.0025888177107695753,
+      "rmse_Hz": 0.002682475516807768,
+      "max_Hz": 0.003409764881054267,
+      "mape_pct": 0.33881719839145374,
+      "bias_Hz": 0.0025888177107695753
+    },
+    "analytic": {
+      "mae_Hz": 0.0025754660886709115,
+      "rmse_Hz": 0.0026629724552712022,
+      "max_Hz": 0.0034122584808974343,
+      "mape_pct": 0.3380448340164932,
+      "bias_Hz": 0.0025754660886709115
+    },
+    "reference": {
+      "mae_Hz": 0.0030000000000000027,
+      "rmse_Hz": 0.003109126351029608,
+      "max_Hz": 0.0040000000000000036,
+      "mape_pct": 0.39338079256043823,
+      "bias_Hz": 0.0030000000000000027
+    }
+  },
+  "max_identification_delta_Hz": 2.9571837207531537e-05
+}

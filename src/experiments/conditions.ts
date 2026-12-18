@@ -36,6 +36,7 @@ export const conditions:Record<string,Condition[]>={
    ['面元辐射 · 横浪',{auto:0,wave:.08,waveDir:90,panels:1,band:8}],
    ['左中舱进水',{auto:0,breach:2}],['单舷进水 · 倾覆',{auto:0,breach:8,hole:45}],['全舱进水 · 沉底',{auto:0,breach:7,hole:65}],
    ['码头碰撞 · 3.4 m/s',{auto:0,initial:3.4,wall:1}],['浅滩搁浅',{depth:.55,shoal:.045,target:1.25}]],
+ capwave:[['异质端壁 · 驻波释放',{}],['静止弯月面 · 无扰动',{amplitude:0}],['等深释放 · 接触线爬升',{amplitude:0,relaxed:0,left:55,right:55}],['中性壁 · 二阶驻波',{left:90,right:90,drag:0,amplitude:.25}],['小振幅 · 色散检验',{left:90,right:90,drag:0,amplitude:.02,inviscid:1}],['疏水壁 · 回落',{amplitude:0,relaxed:0,left:125,right:125}],['横向强迫 · 一阶',{amplitude:0,frequency:3.9,drive:.39,harmonic:1}],['一侧亲水 · 细网格',{left:58,right:90,mesh:2,amplitude:.22}]],
  wetting:[['两侧异质 · 缓变体力',{}],['玻璃与 PTFE · 角度对照',{left:14,right:110,temperature:27,amplitude:0}],['平直液面 · 90°',{left:90,right:90,amplitude:0}],['亲水角隅 · 55°',{walls:1,amplitude:0}],['疏水角隅 · 125°',{walls:1,angle:125,amplitude:0}],['疏水端壁 · 反向',{left:140,right:25}],['单面爬升 · 细网格',{left:18,right:90,amplitude:0,mesh:2}]],
  gate:[['薄水层 · 18 mm',{}],['深水层 · 38 mm',{bed:38}],['干底放水',{bed:0}],['慢开闸门',{speed:.5}],['关闸静压',{bed:40,speed:0}],['无门瞬时释放',{release:1}],['细网格 · 5 mm',{mesh:1}]],
  vof:[['单侧溃流',{}],['静水压平衡',{seed:1}],['两侧水柱对冲',{seed:2}],['横向晃荡 · 0.8 Hz',{seed:1,shake:62}],['溃流 · 细网格',{n:10}],['高黏液体',{nu:1800}]],

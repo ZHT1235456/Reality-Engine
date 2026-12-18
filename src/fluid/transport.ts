@@ -6,6 +6,8 @@ import {cutDistance,slabFraction} from './plic.ts'
  * transverse directions. Mirror fractional volumes through all walls. */
 export class CellNormals{
  readonly n:Faces
+ /** Specialized graph flows may supply conservative column normals. */
+ heightNormals?:(f:Vec,n:Faces)=>void
  private a:Vec
  private b:Vec
  readonly m:MAC
@@ -14,6 +16,7 @@ export class CellNormals{
  }
  reconstruct(f:Vec){
   const {m,n}=this,{cells,pitch,dim,kind}=m
+  if(this.heightNormals){this.heightNormals(f,n);return n}
   for(let d=0;d<dim;d++){
    let src=f,tgt=this.a
    for(let q=0;q<dim;q++){

@@ -28,10 +28,10 @@ for(const r of data){
  if(r.sha256!==createHash('sha256').update(bytes).digest('hex'))throw Error(r.name+' corrupted')
  const l=Lab.restore(getExperiment(r.recipe.scene),r.recipe)
  const spec=l.rig.grid!.liquid!,f=l.frame().field!
- const net=spec.plic?new PolyLiquid(spec):spec.capillary?new MeniscusSurface(spec):new VolumeSurface(spec)
+ const net=spec.capillary?new MeniscusSurface(spec):spec.plic?new PolyLiquid(spec):new VolumeSurface(spec)
  const cells=net instanceof MeniscusSurface?new MeniscusPath(net):new OpticalCells(spec,net instanceof PolyLiquid?net.dims:particleGrid(net))
  if(net instanceof PolyLiquid)cells.fromVolume(f.scalars.fraction,f.vectors!.normal)
- else if(net instanceof MeniscusSurface){net.update(f.x);(cells as MeniscusPath).load(net)}
+ else if(net instanceof MeniscusSurface){if(f.waterline)net.columns(f.waterline);else net.update(f.x);(cells as MeniscusPath).load(net)}
  else{net.fit=r.reconstruction==='fit';net.update(f.x);cells.fromParticles(net)}
  const {wet,dimensions,rms,max,p95,aboveTolerance:over}=waterError(cells,bytes)
  const s=[r.name,r.recipe.scene,(r.recipe.tick/r.recipe.hz).toFixed(3),dimensions.join('×'),wet,fmt(rms),fmt(p95),fmt(max),over].join(' | ')
@@ -48,7 +48,7 @@ writeFileSync('reports/optics.md',`# 水层透射的数值检查
 |---|---|---:|---|---:|---:|---:|---:|---:|
 ${curves.join('\n')}
 
-fit 与 fluid 都是第 54 步，前者采用体积与质心重建，后者使用原始核，static 使用 PLIC。meniscus-0 是 27 °C、两端 14° 与 110° 的定容量槽，meniscus-9 是四壁 55° 的无横向激励量槽。对这两组沿加密网格及单元对角线分段，以线性液面直接裁剪。缺少 reconstruction 的旧记录按原始核或原始 PLIC 解释。
+fit 与 fluid 都是第 54 步，前者采用体积与质心重建，后者使用原始核，static 使用 PLIC。meniscus-0 是 27 °C、两端 14° 与 110° 的定容量槽，meniscus-9 是四壁 55° 的无横向激励量槽。capwave-48 是 20 °C 异质壁面驻波释放 0.2 s 的守恒水柱。对这三组沿加密网格及单元对角线分段，以线性液面直接裁剪。缺少 reconstruction 的旧记录按原始核或原始 PLIC 解释。
 
 v1 是故意保留的失败基线。混合浮点大哨兵和下一次越界距离时可能消去第一段长度。修正后仅在不可能越界的轴上加哨兵，其余分量保留原值。static 与 v1 共用 135 L 静水状态和射线序列。表中当前版本均要求零条超限，失败基线必须能检出该问题。
 

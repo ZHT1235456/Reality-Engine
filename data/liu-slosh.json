@@ -1,0 +1,33 @@
+{
+  "authors": "Kun Liu, Xianshu Li, Peng Peng, Zefeng Zhou, Zhenguo Gao",
+  "title": "Experimental Study on the Sloshing of a Rectangular Tank under Pitch Excitations",
+  "journal": "Water 2024, 16(11), 1551",
+  "doi": "10.3390/w16111551",
+  "url": "https://mdpi-res.com/d_attachment/water/water-16-01551/article_deploy/water-16-01551.pdf#page=5",
+  "license": "CC BY 4.0",
+  "method": "Geometry on page 3. Values transcribed in SI from Table 1, page 5. Pressure FFT after free perturbation. Not the imposed pitch frequencies in Table 2.",
+  "length_m": 1,
+  "width_m": 0.5,
+  "height_m": 1,
+  "wall_m": 0.02,
+  "material": "Plexiglas",
+  "liquid": "water, rhodamine B",
+  "calibration": 0,
+  "values": [
+    {
+      "fill": 0.2,
+      "measured_Hz": 0.657,
+      "reported_theory_Hz": 0.659
+    },
+    {
+      "fill": 0.3,
+      "measured_Hz": 0.754,
+      "reported_theory_Hz": 0.758
+    },
+    {
+      "fill": 0.7,
+      "measured_Hz": 0.869,
+      "reported_theory_Hz": 0.872
+    }
+  ]
+}

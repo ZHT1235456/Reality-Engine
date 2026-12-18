@@ -175,3 +175,10 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 - `capillaryWater(temperature,g)` 返回 σ (N/m)、密度与密度差 (kg/m³)、g 及零横向体加速度 (m/s²)。`solve({...capillaryWater(20),angles:[28,122,90,90]})` 更新 `y`，返回压力乘子 Pa、接触力 N、相对势能 J、体积残差 m³、牛顿步数和残余力 N。`bath:true` 指定外部液面零压差。默认固定平均高度为零。`linearize(load,h)` 更新梯度和带状 Hessian。调用 `surface(base,p)` 前应先对同一载荷完成 `solve(p)`。
 - `surface(base,p)` 产生与 `triangles` 一致的顶点、相对液位 m 和压差 Pa，基准高度加入 Y，X、Z 以槽心为零。`#wetting` 导出 VTK 记录自由表面的三个顶点索引和逐点物理量。渲染闭合面由 `MeniscusSurface` 生成。前后墙隐含中性时仅需一格厚度即可独立对照一维解。
 - `node scripts/meniscus.ts --ui 文件.json` 对「实测对照」导出复算。`node scripts/sections.ts 文件前缀` 同时检查剖面 JSON 与 CSV。
+
+### 两相毛细波
+
+- `new WaveChannel(waveCase(parameters(capwave)))` 建立 `src/fluid/wave-channel.ts` 中的二维水气求解器。WaveCase 的角度用 °，线摩擦用 Pa·s，其余尺寸和参数按 SI。要求均匀正方形网格、足够上层与下层厚度、每半波至少 4 格。用于校核时应加密网格。
+- `step(dt,ax)` 积分时长 s 和加速度 m/s²，返回内部步数。每个输出时刻调用 `profile(3)` 检查完整曲线是否仍在域内。出现越界异常后放弃该实例，使用有效存档重建。只读取 `flow`、`h`、`curvature` 和 `current`，依次为两相网格、列积分 m、曲率 1/m 和动态角余弦。`mode()` 返回模态系数 m，`energy()` 按单位槽宽给出 J/m，`standingFrequency(p)` 返回线性频率 Hz。
+- `Lab(capwave)` 中 `height`、`amplitude` 的单位 mm，`drag` 用 mPa·s，`drive` 和 `frequency` 可在运行中修改。场记录的 `waterline` 是以底板为零的 Float64Array（m，长度 3 nx + 1）。场量 `fraction` 以 0 至 1 储存，绘制时换算为百分比。VTK 记录原始格点或单元量，连续曲线与逐格切面可由剖面 JSON 和 CSV 导出。
+- `SimulationStream.execute(request)` 处理 init、act、advance。同一组消息用相同 epoch，切换实验或从停点恢复要更换 epoch。成功时返回 `{result,transfer}`，过期的非初始化消息忽略。错误时 `result.error`、`frames` 和可选 `recipe` 标明能保留的记录。遇错后要求重新 init，调用者保留工程数据。

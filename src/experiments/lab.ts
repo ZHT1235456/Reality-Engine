@@ -112,6 +112,10 @@ export class Lab{
  recipe():Recipe{return {version:1,scene:this.def.id,...(this.def.project?{project:this.def.project}:{}),hz:Math.round(1/this.dt),values:this.initial,tick:this.w.tick,actions:this.actions.slice()}}
  static restore(def:Experiment,r:Recipe,onFrame?:(f:Frame)=>void,onStep?:(tick:number)=>void){
   if(r.version!==1||def.id!==r.scene||!Number.isInteger(r.tick)||r.tick<0||r.tick>2e6||!Array.isArray(r.actions))throw Error('Invalid experiment archive')
+  // Reject corrupt chronology before publishing any frames. Otherwise a
+  // recovery checkpoint could accidentally retain an unexecuted command.
+  if(r.actions.some((a,i)=>!a||!Number.isSafeInteger(a.tick)||a.tick<0||a.tick>r.tick||
+   (i>0&&a.tick<r.actions[i-1].tick)||typeof a.id!=='string'||!Number.isFinite(a.arg)))throw Error('Action history does not match timeline')
   const l=new Lab(def,r.values,r.hz)
   let j=0
   for(let i=0;i<=r.tick;i++){

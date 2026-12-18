@@ -56,7 +56,7 @@ const playback=new Playback()
 let lastStats=performance.now(),drawn=0,simTime=0,solveMs=0,ticks=0,msgTimer=0
 let timeWindow:[number,number]|undefined
 let hover=-1,plotBounds:ReturnType<typeof drawPlot>,renderData=false
-let desiredTick=-1,findImpact=false
+let desiredTick=-1,findImpact=false,stopped=''
 let live:ReturnType<typeof telemetry>
 const workspace=createWorkspace(id=>openScene(id,{},undefined,undefined,null),()=>{
  if(lab.rig.grid?.volume&&el('workspace').dataset.space==='cad'&&view.field?.group.visible){
@@ -82,6 +82,15 @@ el('waterSection').onclick=async()=>{
 }
 el('wetStudy').onclick=async()=>{
  pause()
+ if(def.id==='capwave'){
+  modal('实验验证　/　毛细重力波','<div id="waveStudy">加载时序和实测频率…</div>')
+  const node=el('waveStudy')
+  try{
+   const {showWaveStudies}=await import('./ui/wave-study.ts')
+   if(node.isConnected)showWaveStudies(node,(id,params,hz)=>{dialog.close();openScene(id,params,hz)})
+  }catch(e){node.textContent=String(e)}
+  return
+ }
  modal('实验验证　/　毛细上升','<div id="wetReport">正在求解平行板液面…</div>')
  const host=el('wetReport')
  try{
@@ -146,7 +155,7 @@ const lens=new LensDesk(view,{recipe:archive,pause,closeMenus,status:notify,canc
 }})
 const runDesk=new RunDesk(view,{
  archive,speed:()=>speed(),pause,play:togglePlay,notify,running:()=>playing,
- ready:()=>desiredTick>=0||waiting?'正在接收求解记录，请稍后开始':
+ ready:()=>stopped?'请先恢复求解':desiredTick>=0||waiting?'正在接收求解记录，请稍后开始':
   index<frames.length-1?'当前在回放，请回到最新记录或重置实验':
   index>=duration()?'实验已结束，请重置后重新测量':''
 })
@@ -251,19 +260,51 @@ on('help',()=>modal('实验室操作说明',`
  <p>分析视图中的频谱按钮分析最近一段连续记录，当前输出至少需要 128 个点。转子台架的加速度计使用 2,048 点窗口，历史帧只读取当时已到达的样本。若没有固定对比曲线，虚线表示在相同时刻抽取的测点真值。频谱悬停查看频率与功率谱密度，聚焦图标放大主峰附近频带。</p>
  <p>配有相机和激光雷达的实验可进入感知视图。点击采集首圈或运行实验。点击图像或扫描图定位三维射线，方向键逐点移动。彩色数据下方显示有参考表面的有效率与平均绝对误差。黑色表示深度或激光缺测，误差图中红色为无参考表面的额外测量。点云真值校正使用发射时姿态，关闭后整圈使用最后一列姿态。</p>
  <p>物理模型的工程假设和适用范围见项目文档。接触冲量不代表峰值力。未独立验证的参数请勿用于安全判定。</p>`))
+function inspectStop(){
+ if(!stopped)return
+ pause()
+ const end=frames.at(-1)!.time,here=current().time
+ modal('求解停止　/　可恢复的记录','<output id="stoppedAt"></output><p>记录已保留至 '+end.toFixed(5)+' s。可关闭窗口后拖动时间轴回看，或导出全部有效记录。</p>'+
+  '<p>从当前 '+here.toFixed(5)+' s 重新计算会重放初值和此前的载荷，重新开放实时输入，并替换这之后的记录。若保持全部载荷不变，可能再次停止。</p>'+
+  '<div class="recoverActions"><button id="saveStopped">导出有效存档</button><button id="branchRecord">从 '+here.toFixed(5)+' s 恢复</button></div>')
+ el('stoppedAt').textContent=stopped
+ on('saveStopped',()=>void downloadFile('Reality-'+def.id+'-'+recipe.tick+'-last-valid.json',JSON.stringify(recipe),notify))
+ on('branchRecord',()=>{
+  const r=archive()
+  dialog.close()
+  if(openScene(r.scene,r.values,r.hz,r))notify('正在从存档恢复。完成后可以更改实时参数再运行。',4500)
+ })
+}
+on('recover',inspectStop)
+function stopAtLast(message:string){
+ stopped=message
+ // A later queued slider or command may have been rejected by the worker.
+ // Roll the inputs back to the exact live values of the last good recipe.
+ for(const f of def.inputs)if(f.live)lab.p[f.key]=recipe.values[f.key]??f.initial
+ for(const a of recipe.actions)if(def.inputs.some(f=>f.live&&f.key===a.id))lab.p[a.id]=a.arg
+ renderParams()
+ waiting=0;epoch++
+ pause()
+ runDesk.cancel('数值求解已停止')
+ el('engine').textContent='求解停止';el('engine').dataset.short='停止'
+ renderData=true
+ notify('已停在 '+frames.at(-1)!.time.toFixed(5)+' s　'+message+'　可回放或恢复求解。',9000)
+}
 function transport(){
  const replay=index<frames.length-1,end=index>=duration()
  const seeking=desiredTick>=0
+ el('recover').hidden=!stopped
+ const locked=!!stopped&&!replay
  const glyph=playing||seeking?'Pause':end?'RotateCcw':'Play'
  const button=el('play')
  if(button.dataset.glyph!==glyph){button.innerHTML=icon(glyph,21);button.dataset.glyph=glyph}
- el('play').title=(seeking?'停止求解':playing?'暂停':replay?'回放':end?'重新运行':'运行')+' · 空格'
- const state=seeking?'求解中':playing?(replay?'回放中':'运行中'):(replay?'历史帧':end?'已完成':index?'已暂停':'就绪')
+ el('play').title=(seeking?'停止求解':playing?'暂停':replay?'回放':locked?'查看停止原因':end?'重新运行':'运行')+' · 空格'
+ const state=seeking?'求解中':playing?(replay?'回放中':'运行中'):(replay?'历史帧':locked?'已停止':end?'已完成':index?'已暂停':'就绪')
  if(el('state').textContent!==state)el('state').textContent=state
  el('state').classList.toggle('running',playing||seeking)
 }
 function pause(){findImpact=false;desiredTick=-1;playing=false;transport()}
-function post(r:Request){waiting++;worker.postMessage(r)}
+function post(r:Request){if(stopped&&r.op!=='init'){inspectStop();return}waiting++;worker.postMessage(r)}
 const modes=sel('mode').innerHTML
 function fieldModes(newScene:boolean){
  const menu=sel('mode'),grid=lab.rig.grid,was=menu.value
@@ -341,7 +382,7 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe,design?
   if(initialFrame.wave&&(1+Math.ceil(next.duration/prepared.dt))*(initialFrame.wave.byteLength+prepared.rig.grid!.count*36+3200)>256*1024**2)throw Error('波场全量回放将超过 256 MiB，请降低记录频率或辐射阶数。')
   if(prepared.rig.grid?.liquid&&initialFrame.field){
    const f=initialFrame.field
-   const perFrame=[f.x,...Object.values(f.scalars),...Object.values(f.vectors??{})].reduce((s,a)=>s+a.byteLength,4096)
+   const perFrame=(f.waterline?.byteLength??0)+[f.x,...Object.values(f.scalars),...Object.values(f.vectors??{})].reduce((s,a)=>s+a.byteLength,4096)
    if((1+Math.ceil(next.duration/prepared.dt))*perFrame>256*1024**2)throw Error('水槽全量回放将超过 256 MiB，请降低记录频率或分格数。命令行可逐步计算与导出。')
   }
  }catch(e){
@@ -352,7 +393,7 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe,design?
  }
  runDesk.cancel('当前实验已重置')
  timeWindow=undefined
- def=next;playing=false;findImpact=false;desiredTick=-1;playback.reset();waiting=0;index=0
+ stopped='';def=next;playing=false;findImpact=false;desiredTick=-1;playback.reset();waiting=0;index=0
  if(old!==id){setFrequency(false);pinned=[];el('pin').classList.remove('active');sel('speed').value=def.duration<.1?'0.01×':(def.speed??1)+'×'}
  lab=prepared;frames=[initialFrame];recipe=restore?{...restore,project:next.project}:lab.recipe()
  if(old!==id&&innerWidth<880){el('hideTuning').click()}
@@ -372,6 +413,7 @@ function openScene(id:string,params:Values={},hz?:number,restore?:Recipe,design?
 function reset(){openScene(def.id,lab.p,Math.round(1/lab.dt))}
 function togglePlay(){
  if(playing||desiredTick>=0){pause();return}
+ if(stopped&&index===frames.length-1){inspectStop();return}
  if(index>=duration())reset()
  playing=true;lastStats=performance.now();playback.start(lastStats);transport()
  lastDraw=solveMs=simTime=drawn=ticks=0;durations.length=0
@@ -380,6 +422,7 @@ function advance(n:number){
  if(index+1<frames.length){
   index=Math.min(index+n,frames.length-1);renderData=true;return
  }
+ if(stopped){pause();return}
  if(index>=duration()){pause();return}
  if(!waiting)post({op:'advance',n:Math.min(duration()-index,n),epoch})
 }
@@ -389,9 +432,10 @@ function go(i:number){
 function seekTo(tick:number){
  const next=Math.max(0,Math.min(duration(),Math.round(tick)))
  go(next)
- if(next>=frames.length){desiredTick=next;transport()}
+ if(!stopped&&next>=frames.length){desiredTick=next;transport()}
 }
 function act(id:string,arg:number){
+ if(stopped){inspectStop();return false}
  if(index!==frames.length-1){notify('当前处于历史帧，返回记录末尾后可施加载荷。');return false}
  if(def.inputs.some(f=>f.key===id&&f.live))lab.p[id]=arg
  post({op:'act',id,arg,epoch})
@@ -401,7 +445,11 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
  const r=e.data
  if(r.epoch!==epoch)return
  waiting=Math.max(0,waiting-1)
- if(r.error){pause();notify(r.error,12000);el('engine').textContent='求解停止';el('engine').dataset.short='停止';return}
+ if(r.error&&!r.frames.length){
+  if(r.init)recipe=lab.recipe()
+  stopAtLast(r.error)
+  return
+ }
  if(r.recipe)recipe=def.project?{...r.recipe,project:def.project}:r.recipe
  if(lab.rig.grid?.volume){
   let held=r.init?undefined:frames.at(-1)?.field
@@ -420,6 +468,7 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
   if(atEnd)index=frames.length-1
   if(!r.replace){runDesk.work(r.frames.length,r.ms);playback.observe(r.frames.length,r.ms);solveMs+=r.ms;ticks+=r.frames.length;simTime+=r.frames.length*lab.dt}
  }
+ if(r.error){stopAtLast(r.error);return}
  const label=(lab.rig.compute??'CPU')+'  ·  FP64  ·  Worker'
  if(el('engine').textContent!==label){el('engine').textContent=label;el('engine').dataset.short=lab.rig.compute?'WASM':'CPU'}
  if(findImpact){
@@ -435,7 +484,7 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
   if(!runDesk.due(now))pump(now,false,false)
  }
 }
-worker.onerror=e=>{waiting=0;pause();notify('求解进程异常 '+e.message,12000)}
+worker.onerror=e=>stopAtLast('求解进程异常 '+e.message)
 function renderParams(){
  tuning(def,lab.p,p=>openScene(def.id,p,recipe.hz),(f,v)=>{
   if(f.live)return act(f.key,v)
@@ -700,7 +749,7 @@ function loop(now:number){
   else advance(Math.min(desiredTick-index,playback.batch))
  }
  if(playing){
-  if(index>=duration())pause()
+  if(index>=duration()||stopped&&index===frames.length-1)pause()
   else pump(start,true,due&&(renderData||view.dirty))
  }
  if(renderData)refresh()

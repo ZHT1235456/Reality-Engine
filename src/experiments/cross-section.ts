@@ -16,6 +16,7 @@ export type SectionResult=
  |{kind:'error';message:string}
 
 export function counterpart(source:Recipe):{peer?:Recipe;note:string}{
+ if(source.scene==='capwave')return {note:'同一帧的守恒水柱和逐格 PLIC 切面。两者保留各列水量，局部界面与接触线求法不同。'}
  if(source.scene==='wetting')return {note:source.values.walls?'四壁接触角相同。拖动距后壁滑块可以比较角隅与中部的爬升。':'弯月面由准静态平衡求得。前后壁中性时，各纵剖面应一致。'}
  if(source.scene==='gate')return {note:'二维闸门模型沿槽宽挤出，剖面在深度方向相同。'}
  if(source.scene!=='vof'&&source.scene!=='fluid')throw Error('Unsupported tank')
@@ -38,6 +39,12 @@ export function sectionSources(r:SectionRequest):WaterSnapshot[]{
  const {display:s,recipe,sample}=r
  if(s.capillary){
   const net=new MeniscusSurface(s)
+  if(sample.waterline){
+   net.columns(sample.waterline)
+   const raw=new PolyLiquid(s)
+   raw.update(sample.scalars.fraction,sample.vectors!.normal)
+   return [captureWater(net,'column','VOF'),captureWater(raw,'plic','VOF')]
+  }
   net.update(sample.x)
   return [captureWater(net,'meniscus','FEM')]
  }

@@ -68,6 +68,20 @@ export class MeniscusSurface implements WaterSurface{
   p[3*center]=lo[0]+size[0]*.5;p[3*center+1]=lo[1];p[3*center+2]=lo[2]+size[2]*.5
  }
  wall(i:number){return this.patch[Math.floor(i/3)]}
+ /** Uniform extrusion of a conservative line in the 2D channel. */
+ columns(h:ArrayLike<number>){
+  const {nx,nz,spec:{lo,size}}=this
+  if(nz!==1||h.length!==nx+1||!this.spec.capillary?.column)throw Error('Invalid wave profile')
+  const a=this.xyz
+  const emit=(id:number,x:number,y:number,z:number)=>{
+   a[3*id]=lo[0]+x*size[0]/nx;a[3*id+1]=lo[1]+y;a[3*id+2]=lo[2]+z*size[2]
+  }
+  for(let i=0;i<=nx;i++){
+   emit(2*i,i,h[i],0);emit(2*i+1,i,h[i],1)
+   if(i<nx)emit(2*(nx+1)+i,i+.5,.5*(h[i]+h[i+1]),.5)
+  }
+  this.update(a.subarray(0,3*this.top))
+ }
  update(x:ArrayLike<number>){
   if(x.length!==3*this.top)throw Error('Invalid capillary field size')
   const {xyz:p,top,normals:n,rim,spec:{lo},indices}=this
