@@ -6,6 +6,45 @@ import {Lab} from '../src/experiments/lab.ts'
 import {tank} from '../src/experiments/tank.ts'
 import {experiment} from './harness.ts'
 
+/** Independently recover each old face from its four-cycle. The active
+ * dual cell has the highest index and was the first vertex on the old
+ * diagonal. Compare signed areas (fixed boundary), and sum |A| to catch
+ * local overlap even when global signed volume is conserved. */
+export function inspectWall(net:VolumeSurface){
+ const {indices:t,xyz:p,length}=net
+ let backward=0,flat=0,legacyBackward=0,diagonals=0,triangles=0,residual=0
+ const bias=Array<number>(6).fill(0)
+ const area=(i:number,j:number,k:number,axis:number)=>{
+  const u=Math.abs(axis)%3,v=(u+1)%3
+  return .5*Math.sign(axis)*(
+   p[3*i+u]*(p[3*j+v]-p[3*k+v])+
+   p[3*j+u]*(p[3*k+v]-p[3*i+v])+
+   p[3*k+u]*(p[3*i+v]-p[3*j+v]))
+ }
+ for(let i=0;i<length;i+=6){
+  const axis=net.wall(i)
+  if(!axis)continue
+  const a=t[i],b=t[i+1],c=t[i+2],d=t[i+5],j=Math.abs(axis)-1
+  assert.ok(t[i+3]===a&&t[i+4]===c)
+  assert.ok(p[3*a+j]===p[3*b+j]&&p[3*a+j]===p[3*c+j]&&p[3*a+j]===p[3*d+j])
+  const first=area(a,b,c,axis),second=area(a,c,d,axis)
+  triangles+=2
+  backward+=Number(first<0)+Number(second<0)
+  flat+=Number(!first)+Number(!second)
+  if(a>d){
+   assert.ok(a>b&&a>c)
+   legacyBackward+=Number(first<0)+Number(second<0)
+  }else{
+   assert.ok(d>b&&d>c)
+   diagonals++
+   const oldA=area(d,a,b,axis),oldB=area(d,b,c,axis)
+   legacyBackward+=Number(oldA<0)+Number(oldB<0)
+   bias[2*j+Number(axis>0)]+=Math.abs(oldA)+Math.abs(oldB)-Math.abs(first)-Math.abs(second)
+   residual=Math.max(residual,Math.abs(oldA+oldB-first-second))
+  }
+ }
+ return {triangles,diagonals,backward,legacyBackward,flat,bias,residual}
+}
 /** Compare only meaningful prefixes. Padding capacity varies by backend. */
 export function compareSurface(reference:VolumeSurface,accelerated:VolumeSurface){
  assert.equal(accelerated.usingWasm,true,accelerated.fallback)
@@ -117,6 +156,22 @@ export function testFit(){
   check('最大质心距离',offset,.004,'m')
   check('越界',wall,1e-7,'m')
   return {bytes,steps}
+ })
+ experiment(9,'撞壁曲面 · 凹四边形保持接触线与有向面积，消除双层反面',check=>{
+  const lab=new Lab(tank,{method:0,n:6})
+  for(let i=0;i<54;i++)lab.step()
+  const x=lab.frame().field!.x,s=lab.rig.grid!.liquid!
+  const reference=new VolumeSurface(s),accelerated=new VolumeSurface(s,undefined,true)
+  const data=[false,true].map(fit=>{
+   reference.fit=accelerated.fit=fit
+   reference.update(x);accelerated.update(x)
+   if(fit)compareSurface(reference,accelerated)
+   return inspectWall(reference)
+  })
+  check('未覆盖原始凹面反例',data.filter(r=>r.legacyBackward===0||Math.max(...r.bias)<=0).length,0)
+  check('反向或退化面',data.reduce((n,r)=>n+r.backward+r.flat,0),0)
+  check('有向面积残差',Math.max(...data.map(r=>r.residual)),1e-16,'m²')
+  return {raw:data[0],fit:data[1]}
  })
  experiment(9,'粒子液面 · 超容量自动切回同精度参考实现与坏样本拒绝',check=>{
   const s={lo:[0,0,0] as V,size:[.6,.6,.3] as V,pitch:.025}

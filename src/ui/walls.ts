@@ -66,7 +66,11 @@ export class WallTools{
   this.studies.id='wetStudy';this.studies.type='button'
   this.studies.innerHTML=icon('ChartSpline',16)+'实测对照'+icon('ArrowUpRight',14)
   this.studies.title='外接水浴中玻璃板与 PTFE 涂层板之间的毛细上升实验'
-  actions.append(section,this.studies)
+  const optical=document.createElement('button')
+  optical.type='button';optical.id='throughGlass'
+  optical.innerHTML=icon('Waypoints',16)+'光路'+icon('ArrowUpRight',14)
+  optical.title='从玻璃外表面逐段追踪，核对液面接触线'
+  actions.append(section,optical,this.studies)
   this.tools.append(this.group,actions)
  }
  update(){

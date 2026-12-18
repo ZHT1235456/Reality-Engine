@@ -40,3 +40,7 @@
 ## 外部工程的质量来源
 
 外观颜色不推断材质。没有声明密度或质量的普通几何默认以 2,700 kg/m³ 试算，可编辑。该数只是缺省假设，不能作为牌号证据。MJCF 的未指定几何密度按其语义取 1,000 kg/m³。URDF 声明连杆惯量时不再叠加零件质量。M-475 样机的克重分配、驱动额定值和关节摩擦均为设计输入，尚未进行实机标定。细则见 [工程模型](ENGINEERING.md)。
+
+## 光路用材料
+
+多界面光路假定 [SCHOTT BOROFLOAT 33](https://www.schott.com/en-us/products/borofloat/technical-details) 光学板，589.3 nm 下 n = 1.47133。普通和钢化浮法玻璃的力学表独立保留，不混用强度数据。水的折射率按 [IAPWS R9-97](https://iapws.org/technical-guidance/release/Rindex) 计算，米槽取名义 20 °C、998.2 kg/m³，毛细槽采用该帧计算条件。纯水吸收取 [Lohrenz 等，表 3](https://seabass.gsfc.nasa.gov/archive/USM/lohrenz/documents/Cruise_report_Pelican_AprMay2006.pdf#page=10) 的 650、550、450 nm 三点，依次为 0.340、0.0565、0.00922 m⁻¹。板厚、表面光洁度和空气折射率 1 为设计近似。尚未测量具体槽体。

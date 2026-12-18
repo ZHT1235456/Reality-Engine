@@ -39,3 +39,8 @@
 .waterActions>button svg:last-child{margin-left:auto}
 .waterActions>button:hover{color:var(--accent);background:var(--tint)}
 @media(max-width:1200px){.waterActions>button{gap:4px;padding-inline:6px}.waterActions:has(#wetStudy:not([hidden])) svg:last-child{display:none}}
+
+.waterActions:has(#wetStudy:not([hidden]))>button{gap:4px;justify-content:center;padding-inline:4px}
+.waterActions:has(#wetStudy:not([hidden])) svg:last-child{display:none}
+.waterActions:has(#wetStudy:not([hidden])) #throughGlass{flex:.79}
+@media(max-width:1200px){.waterActions:has(#wetStudy:not([hidden]))>button{font-size:11.5px;gap:3px}}

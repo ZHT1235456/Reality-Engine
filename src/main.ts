@@ -80,6 +80,22 @@ el('waterSection').onclick=async()=>{
   dialog.addEventListener('close',done,{once:true})
  }catch(e){host.textContent=String(e)}
 }
+el('throughGlass').onclick=async()=>{
+ pause()
+ const recipe=archive(),sample=current().field,display=lab.rig.grid?.liquid
+ if(!sample||!display)return
+ const raw=view.field?.tank?.reconstruction==='kernel'
+ modal('水槽　/　玻璃与水的光路','<div id="beamHost">正在提取界面…</div>')
+ const node=el('beamHost')
+ try{
+  const {showGlass}=await import('./ui/glass.ts')
+  if(!node.isConnected)return
+  const done=showGlass(node,{recipe,sample,display},raw,(suffix,data)=>{
+   void downloadFile('Reality-'+recipe.scene+'-'+recipe.tick+suffix,data,notify)
+  })
+  dialog.addEventListener('close',done,{once:true})
+ }catch(e){node.textContent=String(e)}
+}
 el('wetStudy').onclick=async()=>{
  pause()
  if(def.id==='capwave'){

@@ -1,5 +1,11 @@
 use crate::{Grid, density::Density};
 
+#[inline]
+fn turn(p: &[[f32; 3]], i: u32, j: u32, k: u32, u: usize, v: usize) -> f64 {
+    let [a, b, c] = [i, j, k].map(|id| p[id as usize].map(f64::from));
+    (b[u] - a[u]) * (c[v] - a[v]) - (b[v] - a[v]) * (c[u] - a[u])
+}
+
 /// One shared index for each active dual cell. The host duplicates only
 /// the normals on glass/free edges, after optimization is complete.
 pub(super) struct Mesh {
@@ -103,6 +109,9 @@ impl Mesh {
                     let fraction = if n == 0 { 0.5 } else { sum[d] / n as f64 };
                     c[8 + d] + (ijk[d] as f64 + fraction) * c[1]
                 } as f32;
+            }
+            for d in 0..3 {
+                let bound = mask & (1 << d) != 0;
                 if (f[a + g.s[d]] > 0.) == solid {
                     continue;
                 }
@@ -116,16 +125,22 @@ impl Mesh {
                 } else {
                     -((d + 1) as i8)
                 };
-                let u = g.s[(d + if solid { 1 } else { 2 }) % 3];
-                let v = g.s[(d + if solid { 2 } else { 1 }) % 3];
-                self.tri[count] = [
-                    num as u32,
-                    self.id[a - u],
-                    self.id[a - u - v],
-                    num as u32,
-                    self.id[a - u - v],
-                    self.id[a - v],
-                ];
+                let u = (d + if solid { 1 } else { 2 }) % 3;
+                let v = (d + if solid { 2 } else { 1 }) % 3;
+                let start = num as u32;
+                let b = self.id[a - g.s[u]];
+                let opposite = self.id[a - g.s[u] - g.s[v]];
+                let e = self.id[a - g.s[v]];
+                // Keep the diagonal inside concave coplanar wall quads.
+                // No vertex, boundary edge or free-surface diagonal moves.
+                self.tri[count] = if bound
+                    && (turn(&self.xyz, start, b, opposite, u, v) <= 0.
+                        || turn(&self.xyz, start, opposite, e, u, v) <= 0.)
+                {
+                    [b, opposite, e, b, e, start]
+                } else {
+                    [start, b, opposite, start, opposite, e]
+                };
                 count += 1;
             }
             num += 1;

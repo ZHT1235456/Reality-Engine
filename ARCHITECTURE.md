@@ -149,3 +149,7 @@ src/hydro/maneuver.ts 和 math/least-squares.ts 为另一路面向外部实船�
 `TwoPhase` 提供可选的 `InterfacialLoad`。每次子步先输运相率与交错动量，再更新物性、推进黏性，交给 `WaveChannel.accelerate` 处理表面势及体力，随后作压力投影与物理压强恢复。周期分析单独位于 `diagnostics/standing.ts`。通过 `fields.ts` 中原始单元场与 `waterline` 分流，VTK 可取有限体积数据，三维曲面、光程与剖面共享连续水线。剖面对照还可直接重建每格 PLIC。未选择界面载荷时保留两相溃流原有行为。
 
 `SimulationStream` 和 Web Worker 的事件注册分离。每批只发布整步快照。中止时保留已完成帧、对应步数和已经执行的操作，丢弃求解器实例。主界面作废未完成请求，回退超前的实时输入。恢复会创建新的消息代号并从初值重演至选定时刻。延迟到达的旧响应无法追加到恢复后的记录。显式异常中止可恢复，进程崩溃只能恢复至主线程已收到的记录。
+
+### 光学计算
+
+`src/tracing` 从冻结的液体几何读入三角面、介质编号及内壁尺寸，构造顶层实例和底层几何两级 [BVH](https://www.pbr-book.org/4ed/Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies)。12 桶面积代价划分，节点深度优先存储，可用跳转位置无栈遍历。CPU 与显卡共享 FP32 顶点、索引和层次，CPU 在 FP64 上求交，WGSL 投影采用 [Woop 等](https://jcgt.org/published/0002/01/05/) 的主轴与剪切思路。对共面板使用面坐标计算 t。次生光线重建局部重心位置并跳过上一面。光程诊断不向物理 Worker 回写。独立 Worker 串行接收扫描和校验任务，不可用时可切回双精度扫描。

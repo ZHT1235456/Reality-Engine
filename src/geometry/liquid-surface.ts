@@ -13,6 +13,12 @@ export interface EdgeSensitivity{
  edge:(vertex:number,d:number,i:number,j:number,k:number,scale:number,w:number,at:number,inc:number)=>void
  end:(vertex:number,count:number)=>void
 }
+/** Twice signed area in the outward-oriented tangent plane. Work on the
+ * stored FP32 vertices with FP64 differences, exactly as in the Rust kernel. */
+function turn(p:Float32Array,i:number,j:number,k:number,u:number,v:number){
+ const a=3*i,b=3*j,c=3*k
+ return (p[b+u]-p[a+u])*(p[c+v]-p[a+v])-(p[b+v]-p[a+v])*(p[c+u]-p[a+u])
+}
 /** Convolve particle volumes, average surface crossings in each dual cell
  * and connect them around lattice edges. This optional visualization mesh
  * never enters a force, pressure or physical volume estimate. */
@@ -136,9 +142,18 @@ export class LiquidSurface{
      const next=new Int8Array(t.length/6);next.set(this.planes);this.planes=next
     }
     this.planes[count/6]=mask&(1<<d)?(solid?d+1:-d-1):0
-    const u=s[(d+(solid?1:2))%3],v=s[(d+(solid?2:1))%3]
-    t[count++]=num;t[count++]=id[a-u];t[count++]=id[a-u-v]
-    t[count++]=num;t[count++]=id[a-u-v];t[count++]=id[a-v]
+    const u=(d+(solid?1:2))%3,v=(d+(solid?2:1))%3
+    const b=id[a-s[u]],c=id[a-s[u]-s[v]],e=id[a-s[v]]
+    // A wet patch may be concave. Its four dual vertices lie in successive
+    // quadrants about the crossed edge, so the other diagonal is internal
+    // whenever either triangle on the default diagonal turns backwards.
+    if((mask&(1<<d))&&(turn(p,num,b,c,u,v)<=0||turn(p,num,c,e,u,v)<=0)){
+     t[count++]=b;t[count++]=c;t[count++]=e
+     t[count++]=b;t[count++]=e;t[count++]=num
+    }else{
+     t[count++]=num;t[count++]=b;t[count++]=c
+     t[count++]=num;t[count++]=c;t[count++]=e
+    }
    }
    num++
   }

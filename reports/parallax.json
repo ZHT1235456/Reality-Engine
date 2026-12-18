@@ -1,0 +1,493 @@
+[
+  {
+    "name": "capwave-48",
+    "old": false,
+    "model": "column",
+    "width": 640,
+    "height": 427,
+    "area": 0.0003599999857432018,
+    "count": 273280,
+    "mask": 113868,
+    "normal": {
+      "tilt": 0,
+      "wet": 113868,
+      "where": [
+        273280,
+        0,
+        0,
+        0,
+        0
+      ],
+      "truncated": 0,
+      "mismatch": 0,
+      "wetOnly": 0,
+      "optOnly": 0,
+      "diff": 0,
+      "failed": []
+    },
+    "measured": {
+      "tilt": -32,
+      "wet": 113830,
+      "where": [
+        137443,
+        0,
+        135837,
+        0,
+        0
+      ],
+      "truncated": 0,
+      "mismatch": 0,
+      "wetOnly": 3200,
+      "optOnly": 3162,
+      "diff": 0.023280152224824355,
+      "failed": []
+    },
+    "shift": {
+      "through": 0.00039457979261015887,
+      "uniform": 0.0007199998944997786,
+      "difference": 0.00032542010188961977,
+      "tangent": [
+        0.00039457979261015887,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "name": "fluid-54-raw",
+    "old": false,
+    "model": "raw",
+    "width": 640,
+    "height": 384,
+    "area": 0.17779406177905643,
+    "count": 245760,
+    "mask": 32361,
+    "normal": {
+      "tilt": 0,
+      "wet": 32361,
+      "where": [
+        245704,
+        0,
+        56,
+        0,
+        0
+      ],
+      "truncated": 0,
+      "mismatch": 0,
+      "wetOnly": 0,
+      "optOnly": 0,
+      "diff": 0,
+      "failed": []
+    },
+    "measured": {
+      "tilt": -32,
+      "wet": 32350,
+      "where": [
+        178906,
+        0,
+        66854,
+        0,
+        0
+      ],
+      "truncated": 0,
+      "mismatch": 0,
+      "wetOnly": 1076,
+      "optOnly": 1065,
+      "diff": 0.008711751302083333,
+      "failed": []
+    },
+    "shift": {
+      "through": 0.004932241793332071,
+      "uniform": 0.008999988436698912,
+      "difference": 0.004067746643366841,
+      "tangent": [
+        0.004932241793332071,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "name": "fluid-54",
+    "old": false,
+    "model": "fit",
+    "width": 640,
+    "height": 384,
+    "area": 0.18243915056956458,
+    "count": 245760,
+    "mask": 33218,
+    "normal": {
+      "tilt": 0,
+      "wet": 33218,
+      "where": [
+        245561,
+        0,
+        199,
+        0,
+        0
+      ],
+      "truncated": 0,
+      "mismatch": 0,
+      "wetOnly": 0,
+      "optOnly": 0,
+      "diff": 0,
+      "failed": []
+    },
+    "measured": {
+      "tilt": -32,
+      "wet": 33232,
+      "where": [
+        178158,
+        0,
+        67602,
+        0,
+        0
+      ],
+      "truncated": 0,
+      "mismatch": 0,
+      "wetOnly": 1011,
+      "optOnly": 1025,
+      "diff": 0.008284505208333333,
+      "failed": []
+    },
+    "shift": {
+      "through": 0.004932241793332071,
+      "uniform": 0.008999988436698912,
+      "difference": 0.004067746643366841,
+      "tangent": [
+        0.004932241793332071,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "name": "gate-17",
+    "old": false,
+    "model": "plic",
+    "width": 640,
+    "height": 110,
+    "area": 0.07535999984628718,
+    "count": 70400,
+    "mask": 15697,
+    "normal": {
+      "tilt": 0,
+      "wet": 15697,
+      "where": [
+        70400,
+        0,
+        0,
+        0,
+        0
+      ],
+      "truncated": 0,
+      "mismatch": 0,
+      "wetOnly": 0,
+      "optOnly": 0,
+      "diff": 0,
+      "failed": []
+    },
+    "measured": {
+      "tilt": -32,
+      "wet": 15576,
+      "where": [
+        34598,
+        0,
+        35802,
+        0,
+        0
+      ],
+      "truncated": 0,
+      "mismatch": 0,
+      "wetOnly": 1280,
+      "optOnly": 1159,
+      "diff": 0.034644886363636364,
+      "failed": []
+    },
+    "shift": {
+      "through": 0.004932245876455632,
+      "uniform": 0.008999995887279495,
+      "difference": 0.004067750010823863,
+      "tangent": [
+        0.004932245876455632,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "name": "v1-fit",
+    "old": true,
+    "model": "fit",
+    "width": 640,
+    "height": 384,
+    "area": 0.18254799447308775,
+    "count": 245760,
+    "mask": 33227,
+    "measured": {
+      "tilt": -32,
+      "wet": 33238,
+      "where": [
+        178152,
+        0,
+        67594,
+        0,
+        14
+      ],
+      "truncated": 0,
+      "mismatch": 14,
+      "wetOnly": 1011,
+      "optOnly": 1016,
+      "diff": 0.008247884114583333,
+      "failed": [
+        50548,
+        69740,
+        90217,
+        172722,
+        173361,
+        173801,
+        174000,
+        177799,
+        223922,
+        224561,
+        224860,
+        225001,
+        225200,
+        228999
+      ]
+    },
+    "shift": {
+      "through": 0.004932241793332071,
+      "uniform": 0.008999988436698912,
+      "difference": 0.004067746643366841,
+      "tangent": [
+        0.004932241793332071,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "name": "v2-raw",
+    "old": true,
+    "model": "raw",
+    "width": 640,
+    "height": 384,
+    "area": 0.1779564603082965,
+    "count": 245760,
+    "mask": 32379,
+    "measured": {
+      "tilt": -32,
+      "wet": 32363,
+      "where": [
+        178895,
+        0,
+        66842,
+        0,
+        23
+      ],
+      "truncated": 0,
+      "mismatch": 23,
+      "wetOnly": 1076,
+      "optOnly": 1047,
+      "diff": 0.008638509114583333,
+      "failed": [
+        45420,
+        64603,
+        65242,
+        65880,
+        66518,
+        95981,
+        96620,
+        115803,
+        117080,
+        117718,
+        172926,
+        173563,
+        173564,
+        177163,
+        177802,
+        204111,
+        224125,
+        224126,
+        224763,
+        224764,
+        224918,
+        228363,
+        229002
+      ]
+    },
+    "shift": {
+      "through": 0.004932241793332071,
+      "uniform": 0.008999988436698912,
+      "difference": 0.004067746643366841,
+      "tangent": [
+        0.004932241793332071,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "name": "vof-0",
+    "old": false,
+    "model": "plic",
+    "width": 640,
+    "height": 384,
+    "area": 0.45000002346932866,
+    "count": 245760,
+    "mask": 81920,
+    "normal": {
+      "tilt": 0,
+      "wet": 81920,
+      "where": [
+        245760,
+        0,
+        0,
+        0,
+        0
+      ],
+      "truncated": 0,
+      "mismatch": 0,
+      "wetOnly": 0,
+      "optOnly": 0,
+      "diff": 0,
+      "failed": []
+    },
+    "measured": {
+      "tilt": -32,
+      "wet": 81920,
+      "where": [
+        160640,
+        0,
+        85120,
+        0,
+        0
+      ],
+      "truncated": 0,
+      "mismatch": 0,
+      "wetOnly": 640,
+      "optOnly": 640,
+      "diff": 0.005208333333333333,
+      "failed": []
+    },
+    "shift": {
+      "through": 0.004932241793332071,
+      "uniform": 0.008999988436698912,
+      "difference": 0.004067746643366841,
+      "tangent": [
+        0.004932241793332071,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "name": "vof-54",
+    "old": false,
+    "model": "plic",
+    "width": 640,
+    "height": 384,
+    "area": 0.17999999887828683,
+    "count": 245760,
+    "mask": 32796,
+    "normal": {
+      "tilt": 0,
+      "wet": 32796,
+      "where": [
+        245760,
+        0,
+        0,
+        0,
+        0
+      ],
+      "truncated": 0,
+      "mismatch": 0,
+      "wetOnly": 0,
+      "optOnly": 0,
+      "diff": 0,
+      "failed": []
+    },
+    "measured": {
+      "tilt": -32,
+      "wet": 33025,
+      "where": [
+        176753,
+        0,
+        69007,
+        0,
+        0
+      ],
+      "truncated": 0,
+      "mismatch": 0,
+      "wetOnly": 654,
+      "optOnly": 883,
+      "diff": 0.006254069010416667,
+      "failed": []
+    },
+    "shift": {
+      "through": 0.004932241793332071,
+      "uniform": 0.008999988436698912,
+      "difference": 0.004067746643366841,
+      "tangent": [
+        0.004932241793332071,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "name": "wetting-0",
+    "old": false,
+    "model": "meniscus",
+    "width": 640,
+    "height": 409,
+    "area": 0.00035999998181596155,
+    "count": 261760,
+    "mask": 113818,
+    "normal": {
+      "tilt": 0,
+      "wet": 113818,
+      "where": [
+        261760,
+        0,
+        0,
+        0,
+        0
+      ],
+      "truncated": 0,
+      "mismatch": 0,
+      "wetOnly": 0,
+      "optOnly": 0,
+      "diff": 0,
+      "failed": []
+    },
+    "measured": {
+      "tilt": -32,
+      "wet": 113762,
+      "where": [
+        126199,
+        0,
+        135561,
+        0,
+        0
+      ],
+      "truncated": 0,
+      "mismatch": 0,
+      "wetOnly": 3200,
+      "optOnly": 3144,
+      "diff": 0.0242359413202934,
+      "failed": []
+    },
+    "shift": {
+      "through": 0.00039457979261015887,
+      "uniform": 0.0007199998944997786,
+      "difference": 0.00032542010188961977,
+      "tangent": [
+        0.00039457979261015887,
+        0,
+        0
+      ]
+    }
+  }
+]

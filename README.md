@@ -130,3 +130,7 @@ node scripts/sim.ts replay file=reports/runs/flange/workcell.json out=reports/ru
 在实验库搜索“毛细波与接触线”或打开 [动态小槽](http://127.0.0.1:5173/#capwave)。拖到 0.20 s，左下选择“内壁接触”并切换到底板，使用右侧“剖面对照”放大两壁。切换“等深释放”可以观察接触线爬升。点“水波对照”查看端高、网格收敛和米级水槽的[实测频率](reports/slosh.md)。
 
 `node scripts/sim.ts capwave seconds=0.8` 输出双相场。运行 `node scripts/wave-stress.ts` 复查模型的[适用范围](reports/wave-limit.md)。平衡润湿选 `wetting`，大幅溃流选 `fluid`、`vof` 或 `gate`。各模型的可解析长度和壁面条件不同，见[理论](PHYSICS_THEORY.md)。
+
+### 液体与玻璃
+
+在自由液面、两相、闸门和毫米槽中用「光路」查看接触线、穿水距离与剩余功率。侧看时先点「正入射」核对内壁。真实几何间隙可用「剖面对照」检查。用 `node scripts/glass.ts` 复算 [CPU 与显卡记录](reports/glass.md)，用 `node scripts/parallax.ts` 核对 [光线与贴壁投影](reports/parallax.md)。七组数值一致性试验不含实物标定。

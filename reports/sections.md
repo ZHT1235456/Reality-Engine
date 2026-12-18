@@ -12,4 +12,4 @@
 
 运行 `node scripts/sections.ts` 复算[结果与配方](sections.json)。界面在同一位置导出两种格式后，运行 `node scripts/sections.ts 路径前缀` 对比所有有向线段和 CSV 各层记录，路径前缀不带扩展名。
 
-当前 CSV 摘要为 `6ef5b2041feef24d56e39999ac6cb48398e096496295f326a69247dc2bac6b78`。
+当前 CSV 摘要为 `fbd1fa9f1a86029e8a059efadf207ac2968b196b1ae3213ae07a599e4bc7cf6d`。

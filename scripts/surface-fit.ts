@@ -8,7 +8,7 @@ import {Lab} from '../src/experiments/lab.ts'
 import {tank} from '../src/experiments/tank.ts'
 import {VolumeSurface} from '../src/geometry/water-fit.ts'
 import {wetGeometry} from '../src/geometry/wetted.ts'
-import {compareSurface,gapChecks} from '../tests/fit.ts'
+import {compareSurface,gapChecks,inspectWall} from '../tests/fit.ts'
 import {digest} from '../src/native/surface-image.ts'
 
 function series(method:number,n:number){
@@ -33,7 +33,10 @@ function series(method:number,n:number){
  const read=(net:VolumeSurface)=>{
   const geom=wetGeometry(net),a=net.stats!
   assert.ok(Math.abs(geom.volume-a.volume)<1e-10)
-  return {tri:net.length/3,outside:geom.outside,wall:geom.wall,relative:a.relative,offset:a.centroidError}
+  const orientation=inspectWall(net)
+  assert.equal(orientation.backward,0)
+  assert.ok(orientation.residual<1e-16)
+  return {orientation,tri:net.length/3,outside:geom.outside,wall:geom.wall,relative:a.relative,offset:a.centroidError}
  }
  const rows=[]
  let bytes=0
@@ -65,6 +68,12 @@ const errorTable=(r:typeof all[number],k:'raw'|'fit')=>{
  return [fmt(vr.mean),fmt(vr.peak),fmt(cr.mean),fmt(cr.peak),fmt(100*r.rows[54][k].wall[2]/.45)]
 }
 const row=(s:(string|number)[])=>'| '+s.join(' | ')+' |'
+function checks(k:'fit'|'raw'){
+ const list=all.flatMap(r=>r.rows.map(s=>s[k].orientation)),step=all[0].rows[54][k].orientation
+ const sum=(name:'triangles'|'legacyBackward'|'diagonals'|'backward'|'flat')=>list.reduce((n,r)=>n+r[name],0)
+ return row([k==='fit'?'体积与质心':'原始核',sum('triangles'),sum('legacyBackward'),sum('diagonals'),sum('backward'),sum('flat'),
+  Math.max(...list.map(t=>t.residual)).toExponential(2),step.legacyBackward,fmt(1e6*step.bias.reduce((a,b)=>a+b,0)),fmt(1e6*step.bias[2])])
+}
 const md=['# 水槽自由液面重建 · 体积与一阶矩','',
  '单侧溃流，初始 54 L，0 至 2 秒，每 1/60 秒独立重建。粒子坐标来自同一次仿真，不跨帧平滑。体积目标由质量与密度给定，质心目标为等质量粒子坐标平均值。误差按三角面片封闭体积分，表中统计绝对值。底板面积 0.45 m²，覆盖率取第 54 步即 0.900 秒。','',
  '覆盖率没有实测真值。体积和质心是拟合约束，不能据此认定自由液面形状或压力已得到实验验证。分离判断用标记点初始立方单元的外接球，不能分辨所有亚粒距气膜。','',
@@ -72,6 +81,10 @@ const md=['# 水槽自由液面重建 · 体积与一阶矩','',
  '|---|---:|---|---:|---:|---:|---:|---:|',
  ...all.flatMap(r=>[row([r.label,r.n,'原始核',...errorTable(r,'raw')]),row([r.label,r.n,'体积与质心',...errorTable(r,'fit')])]),'',
  '最大越界量 '+fmt(Math.max(...all.flatMap(s=>s.rows.map(r=>r.fit.outside*1e6))))+' µm。默认 APIC 六分格的全程粒子和观测量摘要已与首次修复前的 [原始记录](walls-original.json) 对照。','',
+ '## 内壁三角形朝向','',
+ '对每个贴壁四边形独立检查共面性，用同一圈顶点重建原固定对角线与当前剖分。原剖分在凹面上会产生方向相反的重叠，绝对面积重复相加，即使有向体积正确。只换对角线，保留四条边与全部顶点。前七列误差统计覆盖每种重建的全部 '+count+' 帧，末三列为 APIC 六分格 0.9 s 的原剖分反面数和原面积多计量。退化面单列。','',
+ '| 重建 | 总贴壁三角形 | 原反面 | 换线数 | 现反面 | 现零面积 | 最大有向面积差 m² | 原反面 | 六壁多计 mm² | 底板多计 mm² |',
+ '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|',checks('raw'),checks('fit'),'',
  '## 反例与局限','',
  '均匀中心采样，粒距 25 mm。水平气层将铺满底板的液层整体上移，离壁液块再缩小平面范围。竖缝移除中部若干列，测量下方 135 mm 内从缝中线到最近顶点距离的两倍。几何规则仅参与检验，重建器只接收粒子与槽体尺寸。','',
  '| 构型 | 间隙 mm | 重建 mm | 贴底 m² | 组分 |',

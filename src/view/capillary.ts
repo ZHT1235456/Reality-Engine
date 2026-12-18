@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import type {VolumeDisplay} from '../geometry/liquid-surface.ts'
+import {plateDimensions} from '../tracing/mesh.ts'
+import {plateIndex} from '../tracing/interface.ts'
 import {texture,mesh,finish} from './resources.ts'
 
 /** Micro-cell drawn in mm in its own group. Every glass inside face
@@ -10,7 +12,7 @@ export function capillaryBench(parent:T.Object3D,spec:VolumeDisplay){
  base.scale.setScalar(.001);base.position.set(spec.lo[0]+L*.0005,spec.lo[1],spec.lo[2]+D*.0005)
  parent.add(base)
  const glass=new T.MeshPhysicalMaterial({transparent:true,color:0xc1dded,opacity:.052,depthWrite:false,metalness:0,roughness:.045,
-  envMapIntensity:.32,ior:1.49,side:T.FrontSide})
+  envMapIntensity:.32,ior:plateIndex,side:T.FrontSide})
  const strip=new T.MeshBasicMaterial({transparent:true,color:0xc7e3f9,opacity:.44,depthWrite:false,toneMapped:false})
  const core=finish(0x253549,.72,.28),silver=finish(0x96aabc,.82,.18),rubber=finish(0x17222c,.14,.51)
  const block=(m:T.Material,w:number,h:number,d:number,x:number,y:number,z:number,r=0)=>{
@@ -39,7 +41,7 @@ export function capillaryBench(parent:T.Object3D,spec:VolumeDisplay){
  })
  const bed=mesh(base,new T.PlaneGeometry(L,D),new T.MeshStandardMaterial({map:plate,metalness:.25,roughness:.58,envMapIntensity:.34}))
  bed.rotation.x=-Math.PI/2;bed.castShadow=false
- const clear=.72
+ const clear=plateDimensions(spec).wall*1000
  if(spec.capillary?.column){
   block(glass,L+2*clear,clear,D+2*clear,0,H+clear/2,0)
   for(const s of [-1,1]){
@@ -76,7 +78,7 @@ export function capillaryBench(parent:T.Object3D,spec:VolumeDisplay){
   for(let i=0;i<=2*H;i++){
    const y=2048*(1-i/(2*H))
    c.fillRect(264,y-1.6,-(i%4===0?98:i%2===0?65:30),i%2?2:4)
-   if(i%4===0&&i)c.fillText(String(i/2),148,y)
+   if(i%4===0&&i&&i<2*H)c.fillText(String(i/2),148,y)
   }
  })
  const x=-L/2-2.45,z=D/2+.3

@@ -5,6 +5,8 @@ import {MeniscusSurface} from '../geometry/meniscus-surface.ts'
 import {capillaryBench} from './capillary.ts'
 import {PolyLiquid} from '../geometry/poly-liquid.ts'
 import type {VolumeDisplay} from '../geometry/liquid-surface.ts'
+import {plateDimensions} from '../tracing/mesh.ts'
+import {plateIndex} from '../tracing/interface.ts'
 import {WaterLight} from './water-optics.ts'
 import {WettedPatch} from '../geometry/wetted.ts'
 import {mesh,texture,finish} from './resources.ts'
@@ -83,7 +85,8 @@ export function waterBench(parent:T.Object3D,spec:VolumeDisplay){
  parent.add(root)
  root.position.set(left+L/2,bottom,back+D/2)
  const cap=finish(0x99afc2,.76,.22),base=finish(0x304052,.75,.27),gasket=finish(0x0e1520,.15,.48)
- const panel=new T.MeshPhysicalMaterial({color:0x81bad1,transparent:true,opacity:.021,depthWrite:false,ior:1.5,
+ const {wall,top,overX,overZ,slot}=plateDimensions(spec)
+ const panel=new T.MeshPhysicalMaterial({color:0x81bad1,transparent:true,opacity:.021,depthWrite:false,ior:plateIndex,
   roughness:.06,envMapIntensity:.4,side:T.FrontSide})
  panel.onBeforeCompile=s=>{
   s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
@@ -104,8 +107,8 @@ export function waterBench(parent:T.Object3D,spec:VolumeDisplay){
  const brace=new T.CylinderGeometry(.0058,.0058,.007,18)
  const nut=new T.CylinderGeometry(.0032,.0032,.0015,6)
  for(const i of [-1,1]){
-  block(panel,.009,H,D,i*(L/2+.0045),H/2,0)
-  block(panel,L+.018,H,.009,0,H/2,i*(D/2+.0045))
+  block(panel,wall,H,D,i*(L+wall)/2,H/2,0)
+  block(panel,L+2*wall,H,wall,0,H/2,i*(D+wall)/2)
   block(line,L+.018,.004,.01,0,H-.002,i*(D/2+.0045))
   block(line,.009,.004,D,i*(L/2+.0045),H-.002,0)
   block(base,.015,H+.012,.035,i*(L/2+.02),H/2,-D/2-.006,.004)
@@ -123,9 +126,9 @@ export function waterBench(parent:T.Object3D,spec:VolumeDisplay){
  }
  if(spec.gate){
   const a=spec.gate.x-L/2
-  const start=-L/2-.01,end=L/2+.01
-  block(panel,a-start-.004,.008,D+.023,.5*(start+a-.004),H+.004,0)
-  block(panel,end-a-.004,.008,D+.023,.5*(end+a+.004),H+.004,0)
+  const start=-L/2-overX,end=L/2+overX
+  block(panel,a-start-slot,top,D+2*overZ,.5*(start+a-slot),H+top/2,0)
+  block(panel,end-a-slot,top,D+2*overZ,.5*(end+a+slot),H+top/2,0)
   for(const k of [-1,1]){
    block(base,.019,H+.153,.021,a,H/2+.0765,k*(D/2+.024),.002)
    block(cap,.008,H+.144,.024,a,H/2+.078,k*(D/2+.024),.001)
@@ -135,7 +138,7 @@ export function waterBench(parent:T.Object3D,spec:VolumeDisplay){
   block(base,.026,.025,D+.08,a,H+.16,0,.003)
   block(cap,.016,.016,D+.075,a,H+.16,0,.002)
   block(gasket,.045,.053,.038,a,H+.184,0,.005)
- }else block(panel,L+.02,.008,D+.023,0,H+.004,0)
+ }else block(panel,L+2*overX,top,D+2*overZ,0,H+top/2,0)
  const rw=H<.5?.068:.094
  const scale=mesh(root,new T.PlaneGeometry(rw,H),ruler(192,H<.5?860:2048,true,H),[-L/2+rw/2+.015,H/2,D/2+.01])
  const tick=mesh(root,new T.PlaneGeometry(L,.044),ruler(3072,96,false,L),[0,-.029,D/2+.047])
