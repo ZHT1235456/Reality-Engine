@@ -15,6 +15,8 @@ import {Markers} from './ui/markers.ts'
 import './ui/colors.css'
 import './ui/style.css'
 import './ui/spectral.css'
+import {setupOperation,showOperation} from './ui/mission.ts'
+import {statusText} from './missions/plans.ts'
 import './ui/sensing.css'
 import './ui/volume.css'
 import './ui/impact.css'
@@ -208,7 +210,12 @@ const durations:number[]=[]
 let lastDraw=0
 const current=()=>frames[index]
 const speed=()=>parseFloat(sel('speed').value)
-const duration=()=>Math.ceil(def.duration/lab.dt)
+let operationUI:ReturnType<typeof setupOperation>
+const missionEnded=()=>!!lab.rig.mission&&frames.at(-1)!.values.opState>=3
+const duration=()=>{
+ if(!lab.rig.mission)return Math.ceil(def.duration/lab.dt)
+ return frames.at(-1)!.values.opState>=3?Math.max(1,frames.length-1):Math.ceil(lab.rig.mission.limit/lab.dt)
+}
 const on=(id:string,f:()=>void)=>{el(id).onclick=f}
 function notify(text:string,ms=3200){
  const m=el('msg');m.textContent=text;m.hidden=false
@@ -300,6 +307,7 @@ on('thermalReport',async()=>{
 on('help',()=>modal('实验室操作说明',`
  <p>按 Ctrl K 搜索实验。仿真视图显示关键测量与前三个常用参数，点击全部参数可设置求解器。切换到装配或分析时，实验继续使用同一组数据。数值参数变更会重新初始化实验，带圆点标记的输入可在运行中变化。单位采用 SI 制，输入上的角度与长度例外已标明。</p>
  <dl><dt>空格</dt><dd>运行 / 暂停</dd><dt>→ / ←</dt><dd>单步 / 上一帧</dd><dt>R</dt><dd>按当前设置复位</dd><dt>F</dt><dd>聚焦所选零件或主刚体</dd><dt>I / Shift 拖动</dt><dd>在运动刚体的受力点绘制冲量箭头，方向在相机平面内。拖动 180 像素对应施加约束前，沿箭头方向的受力点速度增量 1 m/s。松开鼠标施加，Esc 取消。</dd><dt>1 ～ 4</dt><dd>默认、正视、俯视、侧视</dd></dl>
+ <p>五个外场名称旁均可进入长程任务，也可以在实验库搜索「长程」。任务使用连续仿真，在达到位置、稳定性与作业观测要求后才会切换节点。就地保持仍计算能耗与任务限时。空格暂停全部计算。任务记录可导出，点击已完成节点可回到验收帧。</p>
  <p>机器人视角下，按 0 轮换五处机构特写，O 显示装配光轴，V 切换左右眼预览，1 返回。右侧「双目俯角微调」以向下为正，修改会重置实验。预览绘制当前三维场景，测距帧需在台阶感知或落足感知的感知视图中读取。</p>
  <p>左键旋转，右键平移，滚轮缩放。点击三维对象检查真值。测量工具依次点选两个网格表面点，读数为世界坐标直线距离。冲量箭头使用压缩长度以显示大小趋势。</p>
  <p>点击关键读数可查看实时曲线，滚轮在图上缩放时间轴，双击恢复全程。拖动刻度尺可回看已计算帧或继续计算到选定时刻，白色小三角标记输入操作。回放时按运行会先播放记录，再继续求解。对比按钮固定本次数据，同场景修改参数后虚线显示此前结果。存档保存初值、步数和操作记录，读取时由求解器重演。</p>
@@ -345,7 +353,8 @@ function transport(){
  const button=el('play')
  if(button.dataset.glyph!==glyph){button.innerHTML=icon(glyph,21);button.dataset.glyph=glyph}
  el('play').title=(seeking?'停止求解':playing?'暂停':replay?'回放':locked?'查看停止原因':end?'重新运行':'运行')+' · 空格'
- const state=seeking?'求解中':playing?(replay?'回放中':'运行中'):(replay?'历史帧':locked?'已停止':end?'已完成':index?'已暂停':'就绪')
+ const terminal=lab.rig.mission&&current().values.opState>=3?statusText[current().values.opState]:undefined
+ const state=seeking?'求解中':playing?(replay?'回放中':'运行中'):(replay?'历史帧':locked?'已停止':terminal??(end?'已完成':index?'已暂停':'就绪'))
  if(el('state').textContent!==state)el('state').textContent=state
  el('state').classList.toggle('running',playing||seeking)
 }
@@ -434,7 +443,7 @@ function openScene(id:string,params:Values=entryParameters(id),hz?:number,restor
    const snapshots=1+Math.ceil(next.duration/Math.max(prepared.dt,g.volume!.period))
    if(snapshots*g.count*36+(1+Math.ceil(next.duration/prepared.dt))*4096>256*1024**2)throw Error('热场全量回放预计超过 256 MiB，请降低记录频率或热场分辨率。')
   }
-  if(initialFrame.wave&&(1+Math.ceil(next.duration/prepared.dt))*(initialFrame.wave.byteLength+prepared.rig.grid!.count*36+3200+(prepared.rig.wash?washBudget:0))>256*1024**2)throw Error('波场全量回放将超过 256 MiB，请降低记录频率或辐射阶数。')
+  if(initialFrame.wave&&(1+Math.ceil((prepared.rig.mission?.limit??next.duration)/prepared.dt))*(initialFrame.wave.byteLength+prepared.rig.grid!.count*36+3200+(prepared.rig.wash?washBudget:0))>256*1024**2)throw Error('波场全量回放将超过 256 MiB，请降低记录频率或辐射阶数。')
   if(prepared.rig.grid?.liquid&&initialFrame.field){
    const f=initialFrame.field
    const perFrame=(f.waterline?.byteLength??0)+[f.x,...Object.values(f.scalars),...Object.values(f.vectors??{})].reduce((s,a)=>s+a.byteLength,4096)
@@ -486,7 +495,7 @@ function reset(){openScene(def.id,lab.p,Math.round(1/lab.dt))}
 function togglePlay(){
  if(playing||desiredTick>=0){pause();return}
  if(stopped&&index===frames.length-1){inspectStop();return}
- if(index>=duration())reset()
+ if(index>=duration()||lab.rig.mission&&current().values.opState>=3)reset()
  playing=true;lastStats=performance.now();playback.start(lastStats);transport()
  lastDraw=solveMs=simTime=drawn=ticks=0;durations.length=0
 }
@@ -494,9 +503,9 @@ function advance(n:number){
  if(index+1<frames.length){
   index=Math.min(index+n,frames.length-1);renderData=true;return
  }
- if(stopped){pause();return}
+ if(stopped||missionEnded()){pause();return}
  if(index>=duration()){pause();return}
- if(!waiting)post({op:'advance',n:Math.min(duration()-index,n),epoch})
+ if(!waiting)post({op:'advance',n:Math.min(duration()-index,n,lab.rig.mission?8:Infinity),epoch})
 }
 function go(i:number){
  pause();index=Math.max(0,Math.min(Math.round(i),frames.length-1));refresh()
@@ -504,10 +513,11 @@ function go(i:number){
 function seekTo(tick:number){
  const next=Math.max(0,Math.min(duration(),Math.round(tick)))
  go(next)
- if(!stopped&&next>=frames.length){desiredTick=next;transport()}
+ if(!stopped&&!missionEnded()&&next>=frames.length){desiredTick=next;transport()}
 }
 function act(id:string,arg:number){
  if(stopped){inspectStop();return false}
+ if(missionEnded()){notify('任务已结束，请重置后操作。');return false}
  if(index!==frames.length-1){notify('当前处于历史帧，返回记录末尾后可施加载荷。');return false}
  if(def.inputs.some(f=>f.key===id&&f.live))lab.p[id]=arg
  post({op:'act',id,arg,epoch})
@@ -556,7 +566,7 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
   if(first){index=first.frame;impacts.current=0;pause()}
  }
  if(desiredTick>=0&&frames.length>desiredTick){index=desiredTick;pause()}
- if(index>=duration())pause()
+ if(index>=duration()||lab.rig.mission&&frames.at(-1)!.values.opState>=3&&!r.init&&index===frames.length-1)pause()
  renderData=true
  if(playing&&!waiting&&!r.replace&&!r.init&&index===frames.length-1){
   const now=performance.now()
@@ -607,6 +617,10 @@ function renderPanels(){
   summary.title='查看质量和接触报告'
  }
  renderParams();workspace.setup(def);sensors.bind(lab)
+ operationUI=setupOperation(lab,{
+  open:id=>{workspace.change('sim');openScene(id)},
+  record:()=>{pause();showOperation(lab,frames,index,modal,i=>{dialog.close();go(i)},download)}
+ })
  const site=lab.rig.site,trial=fieldTrials[def.id]
  el('workspace').dataset.venue=site??''
  document.documentElement.dataset.venue=site??''
@@ -666,7 +680,7 @@ function plot(){
   el('peakView').title='放大主峰附近的频带';el('peakView').setAttribute('aria-label',el('peakView').title)
   drawSpectrum(chart,frames,index,c,pinned,hover,el('peakView').classList.contains('active'));return
  }
- plotBounds=drawPlot(chart,frames,index,c,def.duration,pinned,hover,timeWindow)
+ plotBounds=drawPlot(chart,frames,index,c,lab.rig.mission?Math.max(lab.dt,duration()*lab.dt):def.duration,pinned,hover,timeWindow)
  el('peakView').hidden=!timeWindow
  if(timeWindow){el('peakView').title='恢复完整时间轴';el('peakView').setAttribute('aria-label',el('peakView').title)}
  el('signalVal').textContent=printSignal(c,sample(c,current()))+' '+c.unit
@@ -679,13 +693,15 @@ function refresh(){
  if(s){const a=performance.now();s.poseMs=a-t;t=a}
  transport()
  live(frames,index)
+ operationUI?.(f)
  if(s){const a=performance.now();s.gaugesMs=a-t;t=a}
  if(seek.max!==String(duration()))seek.max=String(duration())
  seek.value=String(index);fill(seek)
  timeline(index,frames.length-1,duration(),lab.dt,recipe.actions,impacts.record.items)
  if(s){const a=performance.now();s.timelineMs=a-t;t=a}
  el('clock').textContent=f.time.toFixed(4)+' s'
- if(el('end').textContent!==def.duration+' s')el('end').textContent=def.duration+' s'
+ const limit=(lab.rig.mission?Number((duration()*lab.dt).toFixed(2)):def.duration)+' s'
+ if(el('end').textContent!==limit)el('end').textContent=limit
  if(el('workspace').dataset.space==='data')for(const c of def.channels){
   const m=el('metric-'+c.key),v=sample(c,f)
   m.querySelector('strong')!.textContent=printSignal(c,v)
@@ -696,7 +712,8 @@ function refresh(){
   const title=lab.rig.visuals.find(v=>v.id===view.selected)?.label??''
   el('details').innerHTML='<h2>'+icon('Box')+title+'</h2><div class="bodydata">质量 '+format(b.mass)+' kg<br>'+([['位置 m',b.p],['速度 m/s',b.v],['角速率 rad/s',b.w],['姿态 xyzw',b.q]] as [string,number[]][]).map(([k,v])=>k+'<br><b>'+v.map(x=>format(x,3)).join(' · ')+'</b>').join('<br>')+'</div>'
  }
- if(f.values.internalHz)el('rate').textContent=recipe.hz+' Hz · 内步 '+Math.round(f.values.internalHz)+' Hz'
+ if(lab.rig.mission)el('rate').textContent='记录 '+recipe.hz+' Hz · 计算 '+Math.round(f.values.internalHz||f.values.frequency||recipe.hz*lab.rig.cycles!)+' Hz'
+ else if(f.values.internalHz)el('rate').textContent=recipe.hz+' Hz · 内步 '+Math.round(f.values.internalHz)+' Hz'
  el('readout').textContent='STEP  '+String(f.tick).padStart(6,'0')
  if(s){const a=performance.now();s.infoMs=a-t;t=a}
  plot()

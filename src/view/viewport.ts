@@ -9,6 +9,7 @@ import {inspectionPoints,detailTarget,type TrackingDetail} from './robot-closeup
 import {Footing} from './sites/footing.ts'
 import {apron} from './sites/apron.ts'
 import {worksite} from './sites/worksites.ts'
+import {operationSite} from './sites/operation.ts'
 import {desert} from './sites/desert.ts'
 import {Lofted} from './sites/lofted.ts'
 import {Dunes} from './sites/dunes.ts'
@@ -59,6 +60,7 @@ export class Viewport{
  details:TrackingDetail[]=[];detail=-1
  axesGuide?:T.Group;showAxesGuide=false
  stereo?:ReturnType<typeof stereoRig>;reticle=document.createElement('div')
+ updateMission?:(frame:Frame)=>void
  fieldAngle?:FieldAngle|Eye;footing?:Footing;scanVisible=false
  surveyGrid?:T.Group;exterior?:T.Group;dunes?:Dunes;siteShade?:SiteShade
  loft?:Lofted;onGrain?:(sample:NonNullable<ReturnType<Lofted['probe']>>)=>void
@@ -113,12 +115,13 @@ export class Viewport{
   this.dunes?.dispose();this.dunes=undefined
   this.siteShade?.dispose();this.siteShade=undefined
   dispose(this.stage);this.stage=new T.Group();this.world.add(this.stage)
-  this.footing=undefined
+  this.footing=undefined;this.updateMission=undefined
   this.terrain=undefined;this.surveyGrid=undefined;this.exterior=undefined;this.loft=undefined
   if(this.lab.rig.site){
    const root=this.exterior=new T.Group()
    const redraw=()=>{this.dirty=true}
    this.stage.add(root)
+   if(this.lab.rig.mission)this.updateMission=operationSite(root,this.lab,redraw)
    if(this.lab.rig.site==='apron'){
     root.userData.body='gates'
     apron(root,redraw)
@@ -228,7 +231,7 @@ export class Viewport{
   this.controls.minDistance=span*.025;this.controls.maxDistance=lab.rig.site?Math.max(46,span*8):span*(lab.def.id==='aerial'?20:8)
   this.relight()
   const bank=new CadBank()
-  bank.fixedFinishes=(!!lab.p.outfit&&lab.def.id==='ugv')||this.details.length>0
+  bank.fixedFinishes=((!!lab.p.outfit||lab.def.platform==='ugv')&&(lab.def.platform??lab.def.id)==='ugv')||this.details.length>0
   for(const v of lab.rig.visuals){
    if(v.style==='ground')continue
    const b=lab.w.get(v.id),g=new T.Group(),shell=new T.Group(),coll=new T.Group()
@@ -278,7 +281,7 @@ export class Viewport{
    this.instances=new Instances(this.world,members,anchor,Math.min(25,4*this.span),!!lab.rig.site&&this.renderer.extensions.has('WEBGL_multi_draw'))
    if(this.ocean)this.instances.reflectionY=0
   }
-  if(lab.def.id==='ugv'&&lab.p.outfit&&lab.rig.terrain?.sand){
+  if((lab.def.platform??lab.def.id)==='ugv'&&(lab.p.outfit||lab.def.platform==='ugv')&&lab.rig.terrain?.sand){
    this.tires=new TireDisplay(lab.rig.terrain,lab.p.tread,this.cad)
   }
   const grid=lab.rig.grid
@@ -649,6 +652,7 @@ export class Viewport{
    this.lights(focus,Math.max(this.span,dist*.4),this.daylight,site)
   }
   if(this.axesGuide)this.axesGuide.visible=this.showAxesGuide&&this.mode!=='collision'&&!this.explode&&!this.cut&&!this.section&&this.fieldAngle!=='pilot'&&!isEye(this.fieldAngle)
+  if(this.lastFrame)this.updateMission?.(this.lastFrame)
   if(this.footing&&this.lastFrame)this.footing.update(this.lastFrame,this.scanVisible&&!!site,this.lab.rig.terrain!.deck!.half)
   if(this.surveyGrid)this.surveyGrid.visible=!site
   if(this.exterior){

@@ -1,0 +1,101 @@
+import * as T from 'three'
+import type {Frame,Lab} from '../../experiments/lab.ts'
+import {add,rotate,sub,type V} from '../../math/linear.ts'
+import {chart,panel,valveX} from '../../missions/plans.ts'
+import {valvePoint} from '../../missions/industrial.ts'
+import {radiometer} from '../../models/dog.ts'
+import {terrainHeight} from '../../environment/terrain.ts'
+import {mesh,finish} from '../resources.ts'
+import {Yard,vertical} from './construction.ts'
+import {sign,ice,safety,steel,ink} from './wayfinding.ts'
+
+/** Fixture geometry and operational guides. Never advances a task or
+ * applies a pose to a simulated body. Press travel comes from contact. */
+export function operationSite(root:T.Group,lab:Lab,redraw:()=>void){
+ const d=lab.rig.mission!
+ const plan=d.plan,y=new Yard(root,redraw)
+ const animate:((f:Frame)=>void)[]=[]
+ if(plan.platform==='uav'){
+  const {x,y:h,z,side}=chart,n=8
+  y.box([x+.02,h,z],[.04,side,side],ink)
+  y.box([x+.055,h/2,z],[.055,h,.055],steel,'steel')
+  for(let j=0;j<n;j++)for(let k=0;k<n;k++){
+   const edge=(j===0||j===n-1)&&(k===0||k===n-1)
+   y.box([x-.0004,h+((j+.5)/n-.5)*side,z+((k+.5)/n-.5)*side],[.001,side/n,side/n],edge?safety:(j+k)%2?ink:ice)
+  }
+  sign(y,[x-.002,h-.45,0],.44,.10,-Math.PI/2,'SCAN  04','OPTICAL   /   720 mm')
+ }
+ if(plan.platform==='humanoid'){
+  for(const [i,g] of plan.steps.slice(0,d.period).entries()){
+   if(!g.work)continue
+   const x=g.x,h=panel.y,z=panel.z
+   y.box([x,h/2,z+.104],[.074,h,.073],steel,'steel')
+   y.box([x,.035,z+.04],[.27,.067,.18],ink)
+   y.box([x,h,z+.093],[.353,.418,.09],ink)
+   for(const a of [-1,1]){
+    y.box([x+.172*a,h,z+.052],[.014,.414,.023],safety)
+    for(const b of [-1,1])y.rod([x+a*.134,h+.185*b,z+.049],.008,.012,steel,'steel',vertical,6)
+   }
+   const code=i?'B':'A'
+   sign(y,[x,h+.151,z+.047],.225,.068,Math.PI,'RELAY   '+code,'PUSH   /   RELEASE')
+   sign(y,[x,h+.038,z+.14],.29,.149,0,'IO   '+code,'CONTACT    STATION')
+   const face=new T.Group()
+   root.add(face)
+   mesh(face,new T.BoxGeometry(2*panel.halfX,2*panel.halfY,.017),finish(0xe9ae35,.22,.43),[0,0,.0085])
+   const surround=new T.MeshStandardMaterial({color:0x2c3c49,metalness:.52,roughness:.46})
+   mesh(face,new T.TorusGeometry(.063,.004,10,36),surround,[0,0,-.001])
+   const light=new T.MeshStandardMaterial({color:0x101924,emissive:0x212e3a})
+   mesh(root,new T.BoxGeometry(.164,.015,.013),light,[x,h-.146,z+.04])
+   for(let j=0;j<3;j++)mesh(face,new T.BoxGeometry(.075,.005,.002),surround,[0,(j-1)*.016,-.001])
+   animate.push(f=>{
+    const v=f.values,mm=v.opContact===i?v.opTravel:0
+    face.position.set(x,h,z+mm*.001)
+    light.emissive.setHex(v['done'+((v.opRound-1)*d.period+i)]>=0?0x1df7b6:mm>=panel.trip*1000?0xffb818:0x212e3a)
+   })
+  }
+ }
+ if(plan.platform==='quadruped'){
+  const points=new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()])
+  const ray=new T.Line(points,new T.LineDashedMaterial({color:0xffdf81,dashSize:.048,gapSize:.018,toneMapped:false}))
+  ray.frustumCulled=false;ray.userData.guide=true;root.add(ray)
+  const center=lab.rig.assemblies!.base.props.center
+  animate.push(f=>{
+   const v=f.values,idx=v.opLocal<3?v.opLocal:v.opHot
+   ray.visible=idx>=0&&v.opAligned>0&&v.opState===1
+   if(!ray.visible)return
+   const a=f.bodies.base,p=add(a.p,rotate(a.q,sub(radiometer,center)))
+   const q=valvePoint(valveX[idx],lab.rig.terrain!.deck!.half)
+   points.setFromPoints([new T.Vector3(...p),new T.Vector3(...q)])
+   ray.computeLineDistances()
+  })
+ }
+ if(plan.platform==='ugv'||plan.platform==='usv'){
+  const boat=plan.platform==='usv'
+  const stations=new Set<number>()
+  for(const [i,g] of plan.steps.slice(0,d.period).entries()){
+   if(!g.work||stations.has(g.x))continue
+   stations.add(g.x)
+   if(!boat){
+    const z=g.z>0?1.98:-1.98,h=terrainHeight(lab.rig.terrain!,g.x,z)
+    y.box([g.x,h+.45,z],[.035,.9,.035],steel,'steel')
+    const yaw=z>0?Math.PI:0
+    sign(y,[g.x,h+.75,z-Math.sign(z)*.022],.384,.24,yaw,'S 0'+(i+1),'SOIL   /   '+g.x+' M')
+   }
+  }
+ }
+ y.finish('作业设施')
+ const overlay=new T.Group()
+ overlay.userData.guide=true
+ const material=new T.MeshBasicMaterial({color:0x72efff,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false,toneMapped:false})
+ const radius=plan.platform==='usv'?.58:plan.platform==='ugv'?.43:.18
+ const ring=new T.Mesh(new T.RingGeometry(radius*.95,radius,64),material)
+ ring.rotation.x=-Math.PI/2;overlay.add(ring);root.add(overlay)
+ animate.push(f=>{
+  const v=f.values,x=v.opTargetX,z=v.opTargetZ
+  const h=lab.rig.terrain?terrainHeight(lab.rig.terrain,x,z):0
+  const p:V=[x,h+(plan.platform==='usv'?.075:.018),z]
+  overlay.position.set(...p);overlay.visible=v.opState<3
+  material.color.setHex(v.opState===1?0x70ffb5:0x62e9ff)
+ })
+ return (f:Frame)=>{for(const update of animate)update(f)}
+}

@@ -215,3 +215,24 @@ console.log(l.read().gates, l.read().margin)
 - 飞行输入 cruise、trim、crosswind 单位为 m/s、m、m/s。输出 gates、passed、margin、measuringGap、targetZ。机器人 deck 和 edge 单位为 m。
 - ugv 的 dust 以千分数输入。rutGrid 为 0 至 3，格距 0.025/2^rutGrid m。tread 为 0、1、2。grains 是可选 Float32Array，每组按 x、y、z、vx、vy、vz、质量、直径、年龄、扩散宽度、轮号、组号、净高度排列，使用 SI。遥测 sandAir、sandEjected、sandFall 以 g 显示，sandMassError 以 kg 表示。列名及版本以 [parcelFields](src/vehicle/saltation.ts) 和导出头为准。
 - `npm.cmd test -- field` 单独写 reports/field-trials.md 和 JSON，不覆盖全量报告。
+
+## 长程任务与机器人观察
+
+```ts
+import {Lab} from './src/experiments/lab.ts'
+import {getExperiment} from './src/experiments/catalog.ts'
+import {workRecord} from './src/missions/record.ts'
+
+const job = new Lab(getExperiment('sandLine'), {rounds: 2, retrace: 1}, 10)
+const director = job.rig.mission!
+while (!director.ended) job.step()
+const result = workRecord(director.plan, job.p, job.read())
+const replay = Lab.restore(job.def, job.recipe())
+console.log(result.tours, result.findings, replay.read().opEnergy)
+```
+
+- 场景 ID 为 `airPatrol`、`tideLine`、`sandLine`、`valveRun`、`relayRun`。作业速度 `pace` 使用 m/s，`rounds` 取 1 至 3 的整数，`deadline` 是每轮时限秒数，`allowance` 为所有轮次合计 Wh。记录取 10、15、30 Hz。检查 `rig.mission.ended` 后停止外部循环。终态不再接收指令或推进。
+- `lossRate` 为作业报文丢帧率，机器人另有 `rangeDrop` 临边测距丢帧率和 `dropout` 本体传感丢包率，均以百分数表示。K-12 的 `hotValve` 取 0 至 3，分别代表无附加热源及阀组 02、03、04。`heatFlux` 使用 W/m²，`threshold` 使用 °C。R-620 的 `retrace=1` 使后续轮次回访首次验收定位。两台机器人均有 `eyeTrim`（±12°），改变初值后重新装配。`WholeBody.upper` 索引为关节序号，值为弧度参考量，仅输入关节反馈控制。
+- `lab.act('opHold',1)` 保持，参数 0 恢复。`lab.act('opAbort',1)` 中止。状态 `opState` 的 0 至 5 依次为在途、作业、保持、完成、人工中止、未完成。`opIndex` 为从零开始的全局目标序号，`opLocal` 为轮内序号，`opRound` 从 1 开始。`opDone` 为验收数。每站用 `doneN`、`arrivalXN`、`arrivalZN`、`meanN`、`stdN`、`samplesN`、`usedN` 和 `pathN` 保存时刻、观测值与累计量，未验收时刻为 −1。
+- `opFault` 的 0 至 13 依次为正常、人工中止、超时、预算耗尽、定位中断、碰撞或失稳、临边保护、驱动故障、作业超时、越站、作业报文失联、触板过载、不足以再出发、临边测距失联。保护是试验终止条件。
+- `workRecord` 返回 `steps`、`tours` 和 `findings`。未验收的读数用 null 表示。`workCsv` 返回带 UTF-8 BOM 的节点表。`Lab.recipe()` 生成版本 1 的重演输入，结果汇总和重演输入用途不同。

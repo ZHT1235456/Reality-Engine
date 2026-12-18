@@ -1,0 +1,3049 @@
+{
+  "timestamp": "2026-12-18T14:10:51.566Z",
+  "node": "v24.22.3",
+  "passed": 16,
+  "count": 16,
+  "results": [
+    {
+      "stage": 10,
+      "title": "测量窗口 · 拒收重复、过时及未来报文",
+      "checks": [
+        {
+          "name": "非唯一报文被计入",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "中断后沿用旧窗口",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "连续窗口未就绪",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "窗口平均误差",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "无偏标准差误差",
+          "value": 0,
+          "limit": 1e-12,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "跨节点重复使用",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {},
+      "ms": 1.8362999999999374
+    },
+    {
+      "stage": 10,
+      "title": "长程记录 · 人工保持、恢复、中止与重演",
+      "checks": [
+        {
+          "name": "保持未耗电或误达站",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "恢复未离开保持",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "主动中止状态异常",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "终态后多余帧",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "同一环境重算差异字段数",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "接受超长档案",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "hold_Wh": 0.024892565376672577,
+        "actionHistory": [
+          {
+            "tick": 0,
+            "id": "opHold",
+            "arg": 1
+          },
+          {
+            "tick": 18,
+            "id": "opHold",
+            "arg": 0
+          },
+          {
+            "tick": 40,
+            "id": "opAbort",
+            "arg": 1
+          }
+        ]
+      },
+      "ms": 1491.7181999999993
+    },
+    {
+      "stage": 10,
+      "title": "保护 · 限时、耗电和作业传感器失联",
+      "checks": [
+        {
+          "name": "airPatrol 保护代码 3 偏差",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "airPatrol 故障误报成功",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "airPatrol 保护代码 2 偏差",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "airPatrol 故障误报成功",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "valveRun 保护代码 10 偏差",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "valveRun 故障误报成功",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "faults": [
+          {
+            "id": "airPatrol",
+            "time": 0.23333333333333311,
+            "fault": 3
+          },
+          {
+            "id": "airPatrol",
+            "time": 2.0000000000000466,
+            "fault": 2
+          },
+          {
+            "id": "valveRun",
+            "time": 3.266666666666724,
+            "fault": 10
+          }
+        ]
+      },
+      "ms": 4397.8492
+    },
+    {
+      "stage": 10,
+      "title": "阀组热平衡 · 对流与灰体长波辐射",
+      "checks": [
+        {
+          "name": "0 W/m² 平衡残差",
+          "value": 0,
+          "limit": 1e-8,
+          "unit": "W/m²",
+          "pass": true
+        },
+        {
+          "name": "黑体反算误差 0",
+          "value": 0,
+          "limit": 1e-10,
+          "unit": "°C",
+          "pass": true
+        },
+        {
+          "name": "115 W/m² 平衡残差",
+          "value": 1.1368683772161603e-13,
+          "limit": 1e-8,
+          "unit": "W/m²",
+          "pass": true
+        },
+        {
+          "name": "黑体反算误差 115",
+          "value": 1.4210854715202004e-14,
+          "limit": 1e-10,
+          "unit": "°C",
+          "pass": true
+        },
+        {
+          "name": "820 W/m² 平衡残差",
+          "value": 1.1368683772161603e-12,
+          "limit": 1e-8,
+          "unit": "W/m²",
+          "pass": true
+        },
+        {
+          "name": "黑体反算误差 820",
+          "value": 0,
+          "limit": 1e-10,
+          "unit": "°C",
+          "pass": true
+        },
+        {
+          "name": "1800 W/m² 平衡残差",
+          "value": 5.229594535194337e-12,
+          "limit": 1e-8,
+          "unit": "W/m²",
+          "pass": true
+        },
+        {
+          "name": "黑体反算误差 1800",
+          "value": 1.4210854715202004e-14,
+          "limit": 1e-10,
+          "unit": "°C",
+          "pass": true
+        }
+      ],
+      "data": {},
+      "ms": 1.4544000000005326
+    },
+    {
+      "stage": 10,
+      "title": "续航 · 轮次交界预算保护与换向条件",
+      "checks": [
+        {
+          "name": "未在轮次边界拒绝超预算再出发",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "已完成轮次时间被覆盖",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "倒车与第三轮起点错位",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "临边测距丢失未停步",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {},
+      "ms": 3761.5239
+    },
+    {
+      "stage": 10,
+      "title": "Q-470 · 航门巡查",
+      "checks": [
+        {
+          "name": "非成功终态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未验收节点",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "计数、时间戳、能量或有限值异常",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "时钟与帧号偏差",
+          "value": 1.1905143537660479e-11,
+          "limit": 1e-7,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "耗电",
+          "value": 1.3564631015919206,
+          "limit": 7,
+          "unit": "Wh",
+          "pass": true
+        },
+        {
+          "name": "末站平面定位偏差",
+          "value": 0.019936247531192833,
+          "limit": 0.3,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "未观测或时间倒序的作业",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未净空穿越航门数",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "标板有效投影不足",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "返航段质心高度低于 2.8 m 或无返航",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "返抵悬停高度偏差",
+          "value": 0.02076127538884842,
+          "limit": 0.11,
+          "unit": "m",
+          "pass": true
+        }
+      ],
+      "data": {
+        "receipt": {
+          "task": "airPatrol",
+          "platform": "Q-470",
+          "title": "航门巡查",
+          "status": "已完成",
+          "fault": "",
+          "elapsed_s": 31.900000000011904,
+          "distance_m": 53.42342815464929,
+          "positiveEnergy_Wh": 1.3564631015919206,
+          "allowance_Wh": 7,
+          "limit_s": 90,
+          "roundLimit_s": 90,
+          "tours": [
+            {
+              "round": 1,
+              "completed": true,
+              "duration_s": 31.866666666678544,
+              "energy_Wh": 1.3549559283145,
+              "distance_m": 53.42331796921478
+            }
+          ],
+          "completed": 8,
+          "expected": 8,
+          "measure": "标板成像宽度",
+          "unit": "px",
+          "acceptedSamples": 10,
+          "steps": [
+            {
+              "round": 1,
+              "station": "穿越 01",
+              "objective": "飞越门框，待后桨离开门面",
+              "work": false,
+              "arrived": true,
+              "time": 2.2708333333333646,
+              "x": 3.9625499999999976,
+              "z": 0.86485,
+              "distance_m": 4.101944332659797,
+              "energy_Wh": 0.09815868703600698,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 1,
+              "station": "穿越 02",
+              "objective": "飞越门框，待后桨离开门面",
+              "work": false,
+              "arrived": true,
+              "time": 4.974999999999878,
+              "x": 9.961044999999997,
+              "z": -0.9181549999999999,
+              "distance_m": 10.586184465779702,
+              "energy_Wh": 0.2139492461974497,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 1,
+              "station": "穿越 03",
+              "objective": "飞越门框，待后桨离开门面",
+              "work": false,
+              "arrived": true,
+              "time": 7.683333333333057,
+              "x": 15.960766666666665,
+              "z": 0.90298,
+              "distance_m": 17.083426576663665,
+              "energy_Wh": 0.33003573398647607,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 1,
+              "station": "穿越 04",
+              "objective": "飞越门框，待后桨离开门面",
+              "work": false,
+              "arrived": true,
+              "time": 10.387499999999571,
+              "x": 21.96034,
+              "z": -0.8736124999999999,
+              "distance_m": 23.567841396118574,
+              "energy_Wh": 0.44601312812465815,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 1,
+              "station": "定点摄影",
+              "objective": "稳定悬停，连续采集标板四角",
+              "work": true,
+              "arrived": true,
+              "time": 13.752083333332713,
+              "x": 25.799143750000002,
+              "z": 0.01851041666666664,
+              "distance_m": 27.548618224707205,
+              "energy_Wh": 0.5879557624718682,
+              "samples": 10,
+              "mean": 221.54999999999998,
+              "std": 1.8922355972646714
+            },
+            {
+              "round": 1,
+              "station": "净空爬升",
+              "objective": "上升至航门上方，确认高度",
+              "work": false,
+              "arrived": true,
+              "time": 16.26666666666613,
+              "x": 25.81986,
+              "z": 0.00963333333333336,
+              "distance_m": 27.586374744773824,
+              "energy_Wh": 0.701035456432624,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 1,
+              "station": "高位返航",
+              "objective": "从上方越过航门返回出发端",
+              "work": false,
+              "arrived": true,
+              "time": 29.366666666676554,
+              "x": 0.030093333333332455,
+              "z": 0.0044,
+              "distance_m": 53.37082443152266,
+              "energy_Wh": 1.2515702510732387,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 1,
+              "station": "归位悬停",
+              "objective": "降至观测高度，稳定保持",
+              "work": false,
+              "arrived": true,
+              "time": 31.866666666678544,
+              "x": -0.01948999999999991,
+              "z": 0.004890000000000072,
+              "distance_m": 53.42331796921478,
+              "energy_Wh": 1.3549559283145,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            }
+          ]
+        },
+        "reverseDistance_m": 25.845178615515756,
+        "frames": 958,
+        "cycles": 16,
+        "finalSensorTime": 13.666666666666051
+      },
+      "ms": 12881.7725
+    },
+    {
+      "stage": 10,
+      "title": "Q-470 · 航门巡查 · 连续两轮",
+      "checks": [
+        {
+          "name": "非成功终态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未验收节点",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "计数、时间戳、能量或有限值异常",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "时钟与帧号偏差",
+          "value": 1.6854073692229576e-11,
+          "limit": 1e-7,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "耗电",
+          "value": 2.7119853394214024,
+          "limit": 7,
+          "unit": "Wh",
+          "pass": true
+        },
+        {
+          "name": "末站平面定位偏差",
+          "value": 0.022255693754945034,
+          "limit": 0.3,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "未观测或时间倒序的作业",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "10 与 30 Hz 记录下首轮节点最大数值差",
+          "value": 0,
+          "limit": 1e-8,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "重复作业无新增能耗、航程或用时",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "第二轮错误使用第一轮样本",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "下一轮未继承电池消耗",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未净空穿越航门数",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "标板有效投影不足",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "返航段质心高度低于 2.8 m 或无返航",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "返抵悬停高度偏差",
+          "value": 0.021081429932434004,
+          "limit": 0.11,
+          "unit": "m",
+          "pass": true
+        }
+      ],
+      "data": {
+        "receipt": {
+          "task": "airPatrol",
+          "platform": "Q-470",
+          "title": "航门巡查",
+          "status": "已完成",
+          "fault": "",
+          "elapsed_s": 63.69999999998315,
+          "distance_m": 106.87201436083929,
+          "positiveEnergy_Wh": 2.7119853394214024,
+          "allowance_Wh": 7,
+          "limit_s": 180,
+          "roundLimit_s": 90,
+          "tours": [
+            {
+              "round": 1,
+              "completed": true,
+              "duration_s": 31.866666666678544,
+              "energy_Wh": 1.3549559283145,
+              "distance_m": 53.42331796921478
+            },
+            {
+              "round": 2,
+              "completed": true,
+              "duration_s": 31.799999999971302,
+              "energy_Wh": 1.3555201971688764,
+              "distance_m": 53.448541254855314
+            }
+          ],
+          "completed": 16,
+          "expected": 16,
+          "measure": "标板成像宽度",
+          "unit": "px",
+          "acceptedSamples": 20,
+          "steps": [
+            {
+              "round": 1,
+              "station": "穿越 01",
+              "objective": "飞越门框，待后桨离开门面",
+              "work": false,
+              "arrived": true,
+              "time": 2.2708333333333646,
+              "x": 3.9625499999999976,
+              "z": 0.86485,
+              "distance_m": 4.101944332659797,
+              "energy_Wh": 0.09815868703600698,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 1,
+              "station": "穿越 02",
+              "objective": "飞越门框，待后桨离开门面",
+              "work": false,
+              "arrived": true,
+              "time": 4.974999999999878,
+              "x": 9.961044999999997,
+              "z": -0.9181549999999999,
+              "distance_m": 10.586184465779702,
+              "energy_Wh": 0.2139492461974497,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 1,
+              "station": "穿越 03",
+              "objective": "飞越门框，待后桨离开门面",
+              "work": false,
+              "arrived": true,
+              "time": 7.683333333333057,
+              "x": 15.960766666666665,
+              "z": 0.90298,
+              "distance_m": 17.083426576663665,
+              "energy_Wh": 0.33003573398647607,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 1,
+              "station": "穿越 04",
+              "objective": "飞越门框，待后桨离开门面",
+              "work": false,
+              "arrived": true,
+              "time": 10.387499999999571,
+              "x": 21.96034,
+              "z": -0.8736124999999999,
+              "distance_m": 23.567841396118574,
+              "energy_Wh": 0.44601312812465815,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 1,
+              "station": "定点摄影",
+              "objective": "稳定悬停，连续采集标板四角",
+              "work": true,
+              "arrived": true,
+              "time": 13.752083333332713,
+              "x": 25.799143750000002,
+              "z": 0.01851041666666664,
+              "distance_m": 27.548618224707205,
+              "energy_Wh": 0.5879557624718682,
+              "samples": 10,
+              "mean": 221.54999999999998,
+              "std": 1.8922355972646714
+            },
+            {
+              "round": 1,
+              "station": "净空爬升",
+              "objective": "上升至航门上方，确认高度",
+              "work": false,
+              "arrived": true,
+              "time": 16.26666666666613,
+              "x": 25.81986,
+              "z": 0.00963333333333336,
+              "distance_m": 27.586374744773824,
+              "energy_Wh": 0.701035456432624,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 1,
+              "station": "高位返航",
+              "objective": "从上方越过航门返回出发端",
+              "work": false,
+              "arrived": true,
+              "time": 29.366666666676554,
+              "x": 0.030093333333332455,
+              "z": 0.0044,
+              "distance_m": 53.37082443152266,
+              "energy_Wh": 1.2515702510732387,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 1,
+              "station": "归位悬停",
+              "objective": "降至观测高度，稳定保持",
+              "work": false,
+              "arrived": true,
+              "time": 31.866666666678544,
+              "x": -0.01948999999999991,
+              "z": 0.004890000000000072,
+              "distance_m": 53.42331796921478,
+              "energy_Wh": 1.3549559283145,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 2,
+              "station": "穿越 01",
+              "objective": "飞越门框，待后桨离开门面",
+              "work": false,
+              "arrived": true,
+              "time": 34.12916666667671,
+              "x": 3.963534166666608,
+              "z": 0.8701583333333327,
+              "distance_m": 57.545357132861675,
+              "energy_Wh": 1.4533228396150941,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 2,
+              "station": "穿越 02",
+              "objective": "飞越门框，待后桨离开门面",
+              "work": false,
+              "arrived": true,
+              "time": 36.83333333334092,
+              "x": 9.964199999999932,
+              "z": -0.9182066666666654,
+              "distance_m": 64.0307302886849,
+              "energy_Wh": 1.569544610164876,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 2,
+              "station": "穿越 03",
+              "objective": "飞越门框，待后桨离开门面",
+              "work": false,
+              "arrived": true,
+              "time": 39.54375000000512,
+              "x": 15.963342499999913,
+              "z": 0.905901249999998,
+              "distance_m": 70.53190053921135,
+              "energy_Wh": 1.686082119384644,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 2,
+              "station": "穿越 04",
+              "objective": "飞越门框，待后桨离开门面",
+              "work": false,
+              "arrived": true,
+              "time": 42.247916666669326,
+              "x": 21.960488749999907,
+              "z": -0.8754687499999984,
+              "distance_m": 77.01728302083899,
+              "energy_Wh": 1.802376345271617,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 2,
+              "station": "定点摄影",
+              "objective": "稳定悬停，连续采集标板四角",
+              "work": true,
+              "arrived": true,
+              "time": 45.58541666666629,
+              "x": 25.802307083333336,
+              "z": 0.017024999999999613,
+              "distance_m": 80.99565845058177,
+              "energy_Wh": 1.9435102508235678,
+              "samples": 10,
+              "mean": 221.15,
+              "std": 1.6167525750370342
+            },
+            {
+              "round": 2,
+              "station": "净空爬升",
+              "objective": "上升至航门上方，确认高度",
+              "work": false,
+              "arrived": true,
+              "time": 48.066666666664034,
+              "x": 25.816603333333333,
+              "z": 0.008766666666666697,
+              "distance_m": 81.0351499011181,
+              "energy_Wh": 2.0555010225613577,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 2,
+              "station": "高位返航",
+              "objective": "从上方越过航门返回出发端",
+              "work": false,
+              "arrived": true,
+              "time": 61.16666666665212,
+              "x": 0.025363333333334275,
+              "z": 0.011279999999999927,
+              "distance_m": 106.8210988614392,
+              "energy_Wh": 2.6069736607380505,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 2,
+              "station": "归位悬停",
+              "objective": "降至观测高度，稳定保持",
+              "work": false,
+              "arrived": true,
+              "time": 63.666666666649846,
+              "x": -0.020736666666666726,
+              "z": 0.008523333333333404,
+              "distance_m": 106.87185922407009,
+              "energy_Wh": 2.7104761254833765,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            }
+          ]
+        },
+        "reverseDistance_m": 25.845613676355644,
+        "frames": 638,
+        "cycles": 48,
+        "finalSensorTime": 45.4999999999997
+      },
+      "ms": 18560.956099999996
+    },
+    {
+      "stage": 10,
+      "title": "R-620 · 沙地勘测",
+      "checks": [
+        {
+          "name": "非成功终态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未验收节点",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "计数、时间戳、能量或有限值异常",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "时钟与帧号偏差",
+          "value": 1.4424017535930034e-12,
+          "limit": 1e-7,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "耗电",
+          "value": 2.031821563547487,
+          "limit": 14,
+          "unit": "Wh",
+          "pass": true
+        },
+        {
+          "name": "末站平面定位偏差",
+          "value": 0.12267238177204211,
+          "limit": 0.3,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "未观测或时间倒序的作业",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "交替测线横向最大偏差",
+          "value": 0.055132500000000084,
+          "limit": 0.34,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "非正沉陷测站数",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "末站观测车速",
+          "value": 0.005652114648518729,
+          "limit": 0.076,
+          "unit": "m/s",
+          "pass": true
+        },
+        {
+          "name": "末站未驻车",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "receipt": {
+          "task": "sandLine",
+          "platform": "R-620",
+          "title": "沙地勘测",
+          "status": "已完成",
+          "fault": "",
+          "elapsed_s": 35.700000000001445,
+          "distance_m": 56.16347696248335,
+          "positiveEnergy_Wh": 2.031821563547487,
+          "allowance_Wh": 14,
+          "limit_s": 100,
+          "roundLimit_s": 100,
+          "tours": [
+            {
+              "round": 1,
+              "completed": true,
+              "duration_s": 35.666666666668085,
+              "energy_Wh": 2.0317197116594454,
+              "distance_m": 56.16340115601185
+            }
+          ],
+          "completed": 5,
+          "expected": 5,
+          "measure": "平均轮下沉陷",
+          "unit": "mm",
+          "acceptedSamples": 110,
+          "steps": [
+            {
+              "round": 1,
+              "station": "取样 01",
+              "objective": "减速驻车，四轮承重后测量砂层沉陷",
+              "work": true,
+              "arrived": true,
+              "time": 6.208333333333301,
+              "x": 7.867982999999999,
+              "z": 0.29075249999999997,
+              "distance_m": 7.913247646053071,
+              "energy_Wh": 0.3799821265807897,
+              "samples": 22,
+              "mean": 13.50090909090909,
+              "std": 0.12735062551154555
+            },
+            {
+              "round": 1,
+              "station": "取样 02",
+              "objective": "减速驻车，四轮承重后测量砂层沉陷",
+              "work": true,
+              "arrived": true,
+              "time": 13.041666666666247,
+              "x": 17.865824999999997,
+              "z": -0.33486749999999993,
+              "distance_m": 17.965018129554174,
+              "energy_Wh": 0.7634709362022124,
+              "samples": 22,
+              "mean": 13.340000000000002,
+              "std": 0.16097914683053144
+            },
+            {
+              "round": 1,
+              "station": "取样 03",
+              "objective": "减速驻车，四轮承重后测量砂层沉陷",
+              "work": true,
+              "arrived": true,
+              "time": 20.41666666666583,
+              "x": 29.870652,
+              "z": 0.39062399999999997,
+              "distance_m": 30.022991948359376,
+              "energy_Wh": 1.19184222801015,
+              "samples": 22,
+              "mean": 14.605,
+              "std": 0.033911649915626285
+            },
+            {
+              "round": 1,
+              "station": "取样 04",
+              "objective": "减速驻车，四轮承重后测量砂层沉陷",
+              "work": true,
+              "arrived": true,
+              "time": 28.041666666665396,
+              "x": 42.8572425,
+              "z": -0.3511725,
+              "distance_m": 43.08502355561369,
+              "energy_Wh": 1.5742029729738551,
+              "samples": 22,
+              "mean": 13.838636363636365,
+              "std": 0.10552794504844144
+            },
+            {
+              "round": 1,
+              "station": "取样 05",
+              "objective": "减速驻车，四轮承重后测量砂层沉陷",
+              "work": true,
+              "arrived": true,
+              "time": 35.666666666668085,
+              "x": 55.88541599999999,
+              "z": -0.02908799999999994,
+              "distance_m": 56.16340115601185,
+              "energy_Wh": 2.0317197116594454,
+              "samples": 22,
+              "mean": 13.925454545454548,
+              "std": 0.055525821768946736
+            }
+          ]
+        },
+        "reverseDistance_m": 0,
+        "frames": 1072,
+        "cycles": 8,
+        "finalSensorTime": 35.625000000001386
+      },
+      "ms": 59875.6038
+    },
+    {
+      "stage": 10,
+      "title": "R-620 · 沙地勘测 · 连续两轮",
+      "checks": [
+        {
+          "name": "非成功终态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未验收节点",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "计数、时间戳、能量或有限值异常",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "时钟与帧号偏差",
+          "value": 1.2676082405960187e-11,
+          "limit": 1e-7,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "耗电",
+          "value": 3.14289862070387,
+          "limit": 14,
+          "unit": "Wh",
+          "pass": true
+        },
+        {
+          "name": "末站平面定位偏差",
+          "value": 0.12498756812779398,
+          "limit": 0.3,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "未观测或时间倒序的作业",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "10 与 30 Hz 记录下首轮节点最大数值差",
+          "value": 0,
+          "limit": 1e-8,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "重复作业无新增能耗、航程或用时",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "第二轮错误使用第一轮样本",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "无倒车回测",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "压密历史或电池状态回滚",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "交替测线横向最大偏差",
+          "value": 0.055132500000000084,
+          "limit": 0.34,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "非正沉陷测站数",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "末站观测车速",
+          "value": 0.005506941074680208,
+          "limit": 0.076,
+          "unit": "m/s",
+          "pass": true
+        },
+        {
+          "name": "末站未驻车",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "receipt": {
+          "task": "sandLine",
+          "platform": "R-620",
+          "title": "沙地勘测",
+          "status": "已完成",
+          "fault": "",
+          "elapsed_s": 76.40000000001268,
+          "distance_m": 112.16397170115833,
+          "positiveEnergy_Wh": 3.14289862070387,
+          "allowance_Wh": 14,
+          "limit_s": 200,
+          "roundLimit_s": 100,
+          "tours": [
+            {
+              "round": 1,
+              "completed": true,
+              "duration_s": 35.666666666668085,
+              "energy_Wh": 2.0317197116594454,
+              "distance_m": 56.16340115601185
+            },
+            {
+              "round": 2,
+              "completed": true,
+              "duration_s": 40.654166666678,
+              "energy_Wh": 1.1109370088357844,
+              "distance_m": 56.00045512524806
+            }
+          ],
+          "completed": 10,
+          "expected": 10,
+          "measure": "平均轮下沉陷",
+          "unit": "mm",
+          "acceptedSamples": 198,
+          "steps": [
+            {
+              "round": 1,
+              "station": "取样 01",
+              "objective": "减速驻车，四轮承重后测量砂层沉陷",
+              "work": true,
+              "arrived": true,
+              "time": 6.208333333333301,
+              "x": 7.867982999999999,
+              "z": 0.29075249999999997,
+              "distance_m": 7.913247646053071,
+              "energy_Wh": 0.3799821265807897,
+              "samples": 22,
+              "mean": 13.50090909090909,
+              "std": 0.12735062551154555
+            },
+            {
+              "round": 1,
+              "station": "取样 02",
+              "objective": "减速驻车，四轮承重后测量砂层沉陷",
+              "work": true,
+              "arrived": true,
+              "time": 13.041666666666247,
+              "x": 17.865824999999997,
+              "z": -0.33486749999999993,
+              "distance_m": 17.965018129554174,
+              "energy_Wh": 0.7634709362022124,
+              "samples": 22,
+              "mean": 13.340000000000002,
+              "std": 0.16097914683053144
+            },
+            {
+              "round": 1,
+              "station": "取样 03",
+              "objective": "减速驻车，四轮承重后测量砂层沉陷",
+              "work": true,
+              "arrived": true,
+              "time": 20.41666666666583,
+              "x": 29.870652,
+              "z": 0.39062399999999997,
+              "distance_m": 30.022991948359376,
+              "energy_Wh": 1.19184222801015,
+              "samples": 22,
+              "mean": 14.605,
+              "std": 0.033911649915626285
+            },
+            {
+              "round": 1,
+              "station": "取样 04",
+              "objective": "减速驻车，四轮承重后测量砂层沉陷",
+              "work": true,
+              "arrived": true,
+              "time": 28.041666666665396,
+              "x": 42.8572425,
+              "z": -0.3511725,
+              "distance_m": 43.08502355561369,
+              "energy_Wh": 1.5742029729738551,
+              "samples": 22,
+              "mean": 13.838636363636365,
+              "std": 0.10552794504844144
+            },
+            {
+              "round": 1,
+              "station": "取样 05",
+              "objective": "减速驻车，四轮承重后测量砂层沉陷",
+              "work": true,
+              "arrived": true,
+              "time": 35.666666666668085,
+              "x": 55.88541599999999,
+              "z": -0.02908799999999994,
+              "distance_m": 56.16340115601185,
+              "energy_Wh": 2.0317197116594454,
+              "samples": 22,
+              "mean": 13.925454545454548,
+              "std": 0.055525821768946736
+            },
+            {
+              "round": 2,
+              "station": "回测 04",
+              "objective": "倒车沿测线回访，测量同站轮下沉陷",
+              "work": true,
+              "arrived": true,
+              "time": 44.50000000000845,
+              "x": 43.117452,
+              "z": -0.3873150000000001,
+              "distance_m": 68.97161242445326,
+              "energy_Wh": 2.262023204299075,
+              "samples": 22,
+              "mean": 15.05,
+              "std": 0.032950178841916714
+            },
+            {
+              "round": 2,
+              "station": "回测 03",
+              "objective": "倒车沿测线回访，测量同站轮下沉陷",
+              "work": true,
+              "arrived": true,
+              "time": 53.87500000001591,
+              "x": 30.14406,
+              "z": 0.4450680000000001,
+              "distance_m": 82.03805713085264,
+              "energy_Wh": 2.486649293042741,
+              "samples": 22,
+              "mean": 15.67409090909091,
+              "std": 0.11882997420921541
+            },
+            {
+              "round": 2,
+              "station": "回测 02",
+              "objective": "倒车沿测线回访，测量同站轮下沉陷",
+              "work": true,
+              "arrived": true,
+              "time": 62.45833333335607,
+              "x": 18.116591999999997,
+              "z": -0.3523335,
+              "distance_m": 94.11798191278992,
+              "energy_Wh": 2.761307855033563,
+              "samples": 22,
+              "mean": 15.896818181818182,
+              "std": 0.11399191131021441
+            },
+            {
+              "round": 2,
+              "station": "回测 01",
+              "objective": "倒车沿测线回访，测量同站轮下沉陷",
+              "work": true,
+              "arrived": true,
+              "time": 70.0000000000185,
+              "x": 8.130617999999998,
+              "z": 0.30053699999999983,
+              "distance_m": 104.1396380111844,
+              "energy_Wh": 2.9575261059903224,
+              "samples": 22,
+              "mean": 15.313636363636364,
+              "std": 0.04644971213662905
+            },
+            {
+              "round": 2,
+              "station": "返回入口",
+              "objective": "返回起点，驻车并确认车身稳定",
+              "work": false,
+              "arrived": true,
+              "time": 76.32083333334609,
+              "x": 0.12200624999999986,
+              "z": 0.0034125000000000067,
+              "distance_m": 112.16385628125991,
+              "energy_Wh": 3.14265672049523,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            }
+          ]
+        },
+        "reverseDistance_m": 55.76262584296708,
+        "frames": 765,
+        "cycles": 24,
+        "finalSensorTime": 76.33333333334608
+      },
+      "ms": 75896.91849999999
+    },
+    {
+      "stage": 10,
+      "title": "K-12 · 管线热巡检",
+      "checks": [
+        {
+          "name": "非成功终态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未验收节点",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "计数、时间戳、能量或有限值异常",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "时钟与帧号偏差",
+          "value": 1.7628565274208086e-11,
+          "limit": 1e-7,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "耗电",
+          "value": 1.1336461282348278,
+          "limit": 5,
+          "unit": "Wh",
+          "pass": true
+        },
+        {
+          "name": "末站平面定位偏差",
+          "value": 0.055440493828969456,
+          "limit": 0.3,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "未观测或时间倒序的作业",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "复核热源选择错误",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "第 1 轮复测站位置偏差",
+          "value": 0.054219999999999935,
+          "limit": 0.145,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "第 1 轮复测温差",
+          "value": 0.004285714285707343,
+          "limit": 0.6,
+          "unit": "°C",
+          "pass": true
+        },
+        {
+          "name": "复测报警不符",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未实际退回",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "receipt": {
+          "task": "valveRun",
+          "platform": "K-12",
+          "title": "管线热巡检",
+          "status": "已完成",
+          "fault": "",
+          "elapsed_s": 56.03333333335096,
+          "distance_m": 19.192408572311084,
+          "positiveEnergy_Wh": 1.1336461282348278,
+          "allowance_Wh": 5,
+          "limit_s": 110,
+          "roundLimit_s": 110,
+          "tours": [
+            {
+              "round": 1,
+              "completed": true,
+              "duration_s": 56.00416666668427,
+              "energy_Wh": 1.1334287950104476,
+              "distance_m": 19.192384331676802
+            }
+          ],
+          "completed": 5,
+          "expected": 5,
+          "measure": "阀体表观温度",
+          "unit": "°C",
+          "acceptedSamples": 57,
+          "steps": [
+            {
+              "round": 1,
+              "station": "阀组 02",
+              "objective": "对正阀体，驻足采集辐射温度",
+              "work": true,
+              "arrived": true,
+              "time": 3.137500000000051,
+              "x": 0.44535600000000003,
+              "z": -0.00018,
+              "distance_m": 0.5981509249810405,
+              "energy_Wh": 0.06095819906722158,
+              "samples": 14,
+              "mean": 28.935714285714287,
+              "std": 0.1008208072018626
+            },
+            {
+              "round": 1,
+              "station": "阀组 03",
+              "objective": "对正阀体，驻足采集辐射温度",
+              "work": true,
+              "arrived": true,
+              "time": 14.824999999999479,
+              "x": 4.942836,
+              "z": -0.00018,
+              "distance_m": 5.1429708254116235,
+              "energy_Wh": 0.3119928748494868,
+              "samples": 14,
+              "mean": 63.364285714285714,
+              "std": 0.12157392722216291
+            },
+            {
+              "round": 1,
+              "station": "阀组 04",
+              "objective": "对正阀体，驻足采集辐射温度",
+              "work": true,
+              "arrived": true,
+              "time": 25.88749999999885,
+              "x": 9.44478,
+              "z": -0.00019800000000000002,
+              "distance_m": 9.697228829028555,
+              "energy_Wh": 0.5555656353077232,
+              "samples": 14,
+              "mean": 29.764285714285716,
+              "std": 0.07449463436684865
+            },
+            {
+              "round": 1,
+              "station": "回程复测",
+              "objective": "回到最高温测站，复核热读数",
+              "work": true,
+              "arrived": true,
+              "time": 42.32500000000672,
+              "x": 5.05422,
+              "z": -0.000054,
+              "distance_m": 14.13759698582071,
+              "energy_Wh": 0.8379553602978078,
+              "samples": 15,
+              "mean": 63.36000000000001,
+              "std": 0.09102589898328074
+            },
+            {
+              "round": 1,
+              "station": "撤回入口",
+              "objective": "沿已通过的检修道倒退，稳定站立",
+              "work": false,
+              "arrived": true,
+              "time": 56.00416666668427,
+              "x": 0.055314,
+              "z": 0.000108,
+              "distance_m": 19.192384331676802,
+              "energy_Wh": 1.1334287950104476,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            }
+          ]
+        },
+        "reverseDistance_m": 9.410541229688876,
+        "frames": 1682,
+        "cycles": 8,
+        "finalSensorTime": 42.25000000000666
+      },
+      "ms": 25535.12929999997
+    },
+    {
+      "stage": 10,
+      "title": "K-12 · 管线热巡检 · 连续两轮",
+      "checks": [
+        {
+          "name": "非成功终态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未验收节点",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "计数、时间戳、能量或有限值异常",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "时钟与帧号偏差",
+          "value": 2.015099198615644e-11,
+          "limit": 1e-7,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "耗电",
+          "value": 2.2708291514290737,
+          "limit": 5,
+          "unit": "Wh",
+          "pass": true
+        },
+        {
+          "name": "末站平面定位偏差",
+          "value": 0.05562228344827278,
+          "limit": 0.3,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "未观测或时间倒序的作业",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "10 与 30 Hz 记录下首轮节点最大数值差",
+          "value": 0,
+          "limit": 1e-8,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "重复作业无新增能耗、航程或用时",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "第二轮错误使用第一轮样本",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "交界帧电机温度异常重置",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "复核热源选择错误",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "第 1 轮复测站位置偏差",
+          "value": 0.054219999999999935,
+          "limit": 0.145,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "第 1 轮复测温差",
+          "value": 0.004285714285707343,
+          "limit": 0.6,
+          "unit": "°C",
+          "pass": true
+        },
+        {
+          "name": "第 2 轮复测站位置偏差",
+          "value": 0.05404000000000053,
+          "limit": 0.145,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "第 2 轮复测温差",
+          "value": 0.0004761904761849678,
+          "limit": 0.6,
+          "unit": "°C",
+          "pass": true
+        },
+        {
+          "name": "复测报警不符",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未实际退回",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "receipt": {
+          "task": "valveRun",
+          "platform": "K-12",
+          "title": "管线热巡检",
+          "status": "已完成",
+          "fault": "",
+          "elapsed_s": 112.49999999997985,
+          "distance_m": 38.39460858146469,
+          "positiveEnergy_Wh": 2.2708291514290737,
+          "allowance_Wh": 5,
+          "limit_s": 220,
+          "roundLimit_s": 110,
+          "tours": [
+            {
+              "round": 1,
+              "completed": true,
+              "duration_s": 56.00416666668427,
+              "energy_Wh": 1.1334287950104476,
+              "distance_m": 19.192384331676802
+            },
+            {
+              "round": 2,
+              "completed": true,
+              "duration_s": 56.4708333332956,
+              "energy_Wh": 1.137253332506384,
+              "distance_m": 19.20217691350305
+            }
+          ],
+          "completed": 10,
+          "expected": 10,
+          "measure": "阀体表观温度",
+          "unit": "°C",
+          "acceptedSamples": 114,
+          "steps": [
+            {
+              "round": 1,
+              "station": "阀组 02",
+              "objective": "对正阀体，驻足采集辐射温度",
+              "work": true,
+              "arrived": true,
+              "time": 3.137500000000051,
+              "x": 0.44535600000000003,
+              "z": -0.00018,
+              "distance_m": 0.5981509249810405,
+              "energy_Wh": 0.06095819906722158,
+              "samples": 14,
+              "mean": 28.935714285714287,
+              "std": 0.1008208072018626
+            },
+            {
+              "round": 1,
+              "station": "阀组 03",
+              "objective": "对正阀体，驻足采集辐射温度",
+              "work": true,
+              "arrived": true,
+              "time": 14.824999999999479,
+              "x": 4.942836,
+              "z": -0.00018,
+              "distance_m": 5.1429708254116235,
+              "energy_Wh": 0.3119928748494868,
+              "samples": 14,
+              "mean": 63.364285714285714,
+              "std": 0.12157392722216291
+            },
+            {
+              "round": 1,
+              "station": "阀组 04",
+              "objective": "对正阀体，驻足采集辐射温度",
+              "work": true,
+              "arrived": true,
+              "time": 25.88749999999885,
+              "x": 9.44478,
+              "z": -0.00019800000000000002,
+              "distance_m": 9.697228829028555,
+              "energy_Wh": 0.5555656353077232,
+              "samples": 14,
+              "mean": 29.764285714285716,
+              "std": 0.07449463436684865
+            },
+            {
+              "round": 1,
+              "station": "回程复测",
+              "objective": "回到最高温测站，复核热读数",
+              "work": true,
+              "arrived": true,
+              "time": 42.32500000000672,
+              "x": 5.05422,
+              "z": -0.000054,
+              "distance_m": 14.13759698582071,
+              "energy_Wh": 0.8379553602978078,
+              "samples": 15,
+              "mean": 63.36000000000001,
+              "std": 0.09102589898328074
+            },
+            {
+              "round": 1,
+              "station": "撤回入口",
+              "objective": "沿已通过的检修道倒退，稳定站立",
+              "work": false,
+              "arrived": true,
+              "time": 56.00416666668427,
+              "x": 0.055314,
+              "z": 0.000108,
+              "distance_m": 19.192384331676802,
+              "energy_Wh": 1.1334287950104476,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 2,
+              "station": "阀组 02",
+              "objective": "对正阀体，驻足采集辐射温度",
+              "work": true,
+              "arrived": true,
+              "time": 59.1375000000201,
+              "x": 0.45446400000000003,
+              "z": 0.00019800000000000002,
+              "distance_m": 19.805084457136495,
+              "energy_Wh": 1.1973309100348377,
+              "samples": 14,
+              "mean": 28.92857142857143,
+              "std": 0.09944903161976983
+            },
+            {
+              "round": 2,
+              "station": "阀组 03",
+              "objective": "对正阀体，驻足采集辐射温度",
+              "work": true,
+              "arrived": true,
+              "time": 70.76250000001781,
+              "x": 4.943268,
+              "z": 0.000054,
+              "distance_m": 24.34026687727438,
+              "energy_Wh": 1.4474058595905444,
+              "samples": 14,
+              "mean": 63.39285714285715,
+              "std": 0.06157279262148626
+            },
+            {
+              "round": 2,
+              "station": "阀组 04",
+              "objective": "对正阀体，驻足采集辐射温度",
+              "work": true,
+              "arrived": true,
+              "time": 81.63750000000792,
+              "x": 9.444510000000001,
+              "z": 0.000108,
+              "distance_m": 28.896866425461315,
+              "energy_Wh": 1.6896578510106486,
+              "samples": 14,
+              "mean": 29.742857142857147,
+              "std": 0.06462061726588529
+            },
+            {
+              "round": 2,
+              "station": "回程复测",
+              "objective": "回到最高温测站，复核热读数",
+              "work": true,
+              "arrived": true,
+              "time": 99.01249999999212,
+              "x": 5.0540400000000005,
+              "z": -0.000216,
+              "distance_m": 33.338996386678126,
+              "energy_Wh": 1.977520830620507,
+              "samples": 15,
+              "mean": 63.39333333333334,
+              "std": 0.05936168397046546
+            },
+            {
+              "round": 2,
+              "station": "撤回入口",
+              "objective": "沿已通过的检修道倒退，稳定站立",
+              "work": false,
+              "arrived": true,
+              "time": 112.47499999997987,
+              "x": 0.055368,
+              "z": 0.000342,
+              "distance_m": 38.39456124517985,
+              "energy_Wh": 2.2706821275168316,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            }
+          ]
+        },
+        "reverseDistance_m": 9.410129083905044,
+        "frames": 1126,
+        "cycles": 24,
+        "finalSensorTime": 98.93749999999218
+      },
+      "ms": 51616.05970000001
+    },
+    {
+      "stage": 10,
+      "title": "H-24 · 高架联锁巡检",
+      "checks": [
+        {
+          "name": "非成功终态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未验收节点",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "计数、时间戳、能量或有限值异常",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "时钟与帧号偏差",
+          "value": 1.7408297026122455e-12,
+          "limit": 1e-7,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "耗电",
+          "value": 0.9144738815048129,
+          "limit": 5,
+          "unit": "Wh",
+          "pass": true
+        },
+        {
+          "name": "末站平面定位偏差",
+          "value": 0.01246478880687515,
+          "limit": 0.3,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "未观测或时间倒序的作业",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未达到触发阈值",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未解除接触",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "触板峰值力",
+          "value": 3.279952688114429,
+          "limit": 32,
+          "unit": "N",
+          "pass": true
+        },
+        {
+          "name": "无接触功或负耗散",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未实际退回",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "receipt": {
+          "task": "relayRun",
+          "platform": "H-24",
+          "title": "高架联锁巡检",
+          "status": "已完成",
+          "fault": "",
+          "elapsed_s": 36.066666666668404,
+          "distance_m": 7.586649423744992,
+          "positiveEnergy_Wh": 0.9144738815048129,
+          "allowance_Wh": 5,
+          "limit_s": 95,
+          "roundLimit_s": 95,
+          "tours": [
+            {
+              "round": 1,
+              "completed": true,
+              "duration_s": 36.041666666668384,
+              "energy_Wh": 0.9142585848542675,
+              "distance_m": 7.586121336763867
+            }
+          ],
+          "completed": 3,
+          "expected": 3,
+          "measure": "压板行程",
+          "unit": "mm",
+          "acceptedSamples": 36,
+          "steps": [
+            {
+              "round": 1,
+              "station": "联锁 A",
+              "objective": "站稳后伸出右臂，压下并释放触板",
+              "work": true,
+              "arrived": true,
+              "time": 9.729166666666435,
+              "x": 1.579887,
+              "z": 0.000468,
+              "distance_m": 1.74549985015619,
+              "energy_Wh": 0.21545727097313466,
+              "samples": 18,
+              "mean": 7.961111111111112,
+              "std": 0.43133021182614445
+            },
+            {
+              "round": 1,
+              "station": "联锁 B",
+              "objective": "确认第二处开关动作并收回右臂",
+              "work": true,
+              "arrived": true,
+              "time": 20.412499999999163,
+              "x": 3.429657,
+              "z": -0.004995,
+              "distance_m": 3.774883126865221,
+              "energy_Wh": 0.4650963333729721,
+              "samples": 18,
+              "mean": 7.997222222222223,
+              "std": 0.4995504515009182
+            },
+            {
+              "round": 1,
+              "station": "撤回入口",
+              "objective": "退回检修道入口并恢复站姿",
+              "work": false,
+              "arrived": true,
+              "time": 36.041666666668384,
+              "x": 0.012951,
+              "z": -0.000711,
+              "distance_m": 7.586121336763867,
+              "energy_Wh": 0.9142585848542675,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            }
+          ]
+        },
+        "reverseDistance_m": 3.444521109543029,
+        "frames": 1083,
+        "cycles": 8,
+        "finalSensorTime": 20.387499999999164
+      },
+      "ms": 29517.30660000001
+    },
+    {
+      "stage": 10,
+      "title": "H-24 · 高架联锁巡检 · 连续两轮",
+      "checks": [
+        {
+          "name": "非成功终态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未验收节点",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "计数、时间戳、能量或有限值异常",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "时钟与帧号偏差",
+          "value": 1.6683543435647152e-11,
+          "limit": 1e-7,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "耗电",
+          "value": 1.8449976296228663,
+          "limit": 5,
+          "unit": "Wh",
+          "pass": true
+        },
+        {
+          "name": "末站平面定位偏差",
+          "value": 0.01291644242816109,
+          "limit": 0.3,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "未观测或时间倒序的作业",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "10 与 30 Hz 记录下首轮节点最大数值差",
+          "value": 0,
+          "limit": 1e-8,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "重复作业无新增能耗、航程或用时",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "第二轮错误使用第一轮样本",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "交界帧电机温度异常重置",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未达到触发阈值",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未解除接触",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "触板峰值力",
+          "value": 3.295729249360546,
+          "limit": 32,
+          "unit": "N",
+          "pass": true
+        },
+        {
+          "name": "无接触功或负耗散",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未实际退回",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "receipt": {
+          "task": "relayRun",
+          "platform": "H-24",
+          "title": "高架联锁巡检",
+          "status": "已完成",
+          "fault": "",
+          "elapsed_s": 72.00000000001668,
+          "distance_m": 15.18239782038103,
+          "positiveEnergy_Wh": 1.8449976296228663,
+          "allowance_Wh": 5,
+          "limit_s": 190,
+          "roundLimit_s": 95,
+          "tours": [
+            {
+              "round": 1,
+              "completed": true,
+              "duration_s": 36.041666666668384,
+              "energy_Wh": 0.9142585848542675,
+              "distance_m": 7.586121336763867
+            },
+            {
+              "round": 2,
+              "completed": true,
+              "duration_s": 35.94166666668165,
+              "energy_Wh": 0.9306260680285896,
+              "distance_m": 7.5959018717150695
+            }
+          ],
+          "completed": 6,
+          "expected": 6,
+          "measure": "压板行程",
+          "unit": "mm",
+          "acceptedSamples": 72,
+          "steps": [
+            {
+              "round": 1,
+              "station": "联锁 A",
+              "objective": "站稳后伸出右臂，压下并释放触板",
+              "work": true,
+              "arrived": true,
+              "time": 9.729166666666435,
+              "x": 1.579887,
+              "z": 0.000468,
+              "distance_m": 1.74549985015619,
+              "energy_Wh": 0.21545727097313466,
+              "samples": 18,
+              "mean": 7.961111111111112,
+              "std": 0.43133021182614445
+            },
+            {
+              "round": 1,
+              "station": "联锁 B",
+              "objective": "确认第二处开关动作并收回右臂",
+              "work": true,
+              "arrived": true,
+              "time": 20.412499999999163,
+              "x": 3.429657,
+              "z": -0.004995,
+              "distance_m": 3.774883126865221,
+              "energy_Wh": 0.4650963333729721,
+              "samples": 18,
+              "mean": 7.997222222222223,
+              "std": 0.4995504515009182
+            },
+            {
+              "round": 1,
+              "station": "撤回入口",
+              "objective": "退回检修道入口并恢复站姿",
+              "work": false,
+              "arrived": true,
+              "time": 36.041666666668384,
+              "x": 0.012951,
+              "z": -0.000711,
+              "distance_m": 7.586121336763867,
+              "energy_Wh": 0.9142585848542675,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 2,
+              "station": "联锁 A",
+              "objective": "站稳后伸出右臂，压下并释放触板",
+              "work": true,
+              "arrived": true,
+              "time": 45.7416666666761,
+              "x": 1.574136,
+              "z": -0.00036,
+              "distance_m": 9.329347818550737,
+              "energy_Wh": 1.1353844093753913,
+              "samples": 18,
+              "mean": 7.722222222222222,
+              "std": 0.3945295866867803
+            },
+            {
+              "round": 2,
+              "station": "联锁 B",
+              "objective": "确认第二处开关动作并收回右臂",
+              "work": true,
+              "arrived": true,
+              "time": 56.61666666668476,
+              "x": 3.428901,
+              "z": -0.00117,
+              "distance_m": 11.393676302215447,
+              "energy_Wh": 1.3912799746698685,
+              "samples": 18,
+              "mean": 8.183333333333335,
+              "std": 0.4814194697790613
+            },
+            {
+              "round": 2,
+              "station": "撤回入口",
+              "objective": "退回检修道入口并恢复站姿",
+              "work": false,
+              "arrived": true,
+              "time": 71.98333333335003,
+              "x": 0.003447,
+              "z": 0.012654,
+              "distance_m": 15.182023208478936,
+              "energy_Wh": 1.844884652882857,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            }
+          ]
+        },
+        "reverseDistance_m": 3.4509496659789827,
+        "frames": 721,
+        "cycles": 24,
+        "finalSensorTime": 56.58750000001807
+      },
+      "ms": 76924.56409999996
+    },
+    {
+      "stage": 10,
+      "title": "M-140 · 浅滩复测",
+      "checks": [
+        {
+          "name": "非成功终态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未验收节点",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "计数、时间戳、能量或有限值异常",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "时钟与帧号偏差",
+          "value": 2.4655832930875476e-12,
+          "limit": 1e-7,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "耗电",
+          "value": 0.6939753293160092,
+          "limit": 12,
+          "unit": "Wh",
+          "pass": true
+        },
+        {
+          "name": "末站平面定位偏差",
+          "value": 0.07835727539255334,
+          "limit": 0.3,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "未观测或时间倒序的作业",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "第 1 轮去回测站纵向偏差",
+          "value": 0.06112166666666674,
+          "limit": 0.15,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "第 1 轮去回测站斜距差",
+          "value": 31.186666666666696,
+          "limit": 60,
+          "unit": "mm",
+          "pass": true
+        },
+        {
+          "name": "第 1 轮浅滩未分辨",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未实际倒航",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "receipt": {
+          "task": "tideLine",
+          "platform": "M-140",
+          "title": "浅滩复测",
+          "status": "已完成",
+          "fault": "",
+          "elapsed_s": 54.79999999999753,
+          "distance_m": 20.593790691206372,
+          "positiveEnergy_Wh": 0.6939753293160092,
+          "allowance_Wh": 12,
+          "limit_s": 90,
+          "roundLimit_s": 90,
+          "tours": [
+            {
+              "round": 1,
+              "completed": true,
+              "duration_s": 54.7666666666642,
+              "energy_Wh": 0.6939753293160092,
+              "distance_m": 20.592697423012353
+            }
+          ],
+          "completed": 4,
+          "expected": 4,
+          "measure": "换能器斜距",
+          "unit": "m",
+          "acceptedSamples": 45,
+          "steps": [
+            {
+              "round": 1,
+              "station": "坡段测深",
+              "objective": "在斜坡测站稳定采集声测斜距",
+              "work": true,
+              "arrived": true,
+              "time": 11.791666666666638,
+              "x": 3.3742191666666668,
+              "z": 0.08430916666666662,
+              "distance_m": 3.7274991657043204,
+              "energy_Wh": 0.15160375265791418,
+              "samples": 15,
+              "mean": 0.9417866666666667,
+              "std": 0.01426012756237609
+            },
+            {
+              "round": 1,
+              "station": "滩顶测深",
+              "objective": "进入浅水平台，测量水下余量",
+              "work": true,
+              "arrived": true,
+              "time": 26.5416666666658,
+              "x": 9.770413333333334,
+              "z": 0.10203750000000006,
+              "distance_m": 10.368002358287809,
+              "energy_Wh": 0.3993359257553657,
+              "samples": 15,
+              "mean": 0.44706666666666667,
+              "std": 0.015622816037846106
+            },
+            {
+              "round": 1,
+              "station": "倒航复核",
+              "objective": "保持艏向倒航，复测第一测站",
+              "work": true,
+              "arrived": true,
+              "time": 42.541666666664895,
+              "x": 3.4353408333333335,
+              "z": 0.009432500000000014,
+              "distance_m": 16.938278831108104,
+              "energy_Wh": 0.5782211806051288,
+              "samples": 15,
+              "mean": 0.9106,
+              "std": 0.013289523263512088
+            },
+            {
+              "round": 1,
+              "station": "抵达起点",
+              "objective": "降速并稳定保持起点位置",
+              "work": false,
+              "arrived": true,
+              "time": 54.7666666666642,
+              "x": 0.013450000000000031,
+              "z": 0.07725666666666667,
+              "distance_m": 20.592697423012353,
+              "energy_Wh": 0.6939753293160092,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            }
+          ]
+        },
+        "reverseDistance_m": 9.765660386640478,
+        "frames": 1645,
+        "cycles": 4,
+        "finalSensorTime": 54.749999999997534
+      },
+      "ms": 78796.08360000001
+    },
+    {
+      "stage": 10,
+      "title": "M-140 · 浅滩复测 · 连续两轮",
+      "checks": [
+        {
+          "name": "非成功终态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未验收节点",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "计数、时间戳、能量或有限值异常",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "时钟与帧号偏差",
+          "value": 3.2883917810977437e-11,
+          "limit": 1e-7,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "耗电",
+          "value": 1.3938259054156406,
+          "limit": 12,
+          "unit": "Wh",
+          "pass": true
+        },
+        {
+          "name": "末站平面定位偏差",
+          "value": 0.09678881251710963,
+          "limit": 0.3,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "未观测或时间倒序的作业",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "10 与 30 Hz 记录下首轮节点最大数值差",
+          "value": 0,
+          "limit": 1e-8,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "重复作业无新增能耗、航程或用时",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "第二轮错误使用第一轮样本",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "第 1 轮去回测站纵向偏差",
+          "value": 0.06112166666666674,
+          "limit": 0.15,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "第 1 轮去回测站斜距差",
+          "value": 31.186666666666696,
+          "limit": 60,
+          "unit": "mm",
+          "pass": true
+        },
+        {
+          "name": "第 1 轮浅滩未分辨",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "第 2 轮去回测站纵向偏差",
+          "value": 0.07770916666666405,
+          "limit": 0.15,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "第 2 轮去回测站斜距差",
+          "value": 36.30666666666671,
+          "limit": 60,
+          "unit": "mm",
+          "pass": true
+        },
+        {
+          "name": "第 2 轮浅滩未分辨",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未实际倒航",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "receipt": {
+          "task": "tideLine",
+          "platform": "M-140",
+          "title": "浅滩复测",
+          "status": "已完成",
+          "fault": "",
+          "elapsed_s": 109.10000000003289,
+          "distance_m": 41.06319464083071,
+          "positiveEnergy_Wh": 1.3938259054156406,
+          "allowance_Wh": 12,
+          "limit_s": 180,
+          "roundLimit_s": 90,
+          "tours": [
+            {
+              "round": 1,
+              "completed": true,
+              "duration_s": 54.7666666666642,
+              "energy_Wh": 0.6939753293160092,
+              "distance_m": 20.592697423012353
+            },
+            {
+              "round": 2,
+              "completed": true,
+              "duration_s": 54.28333333336865,
+              "energy_Wh": 0.6998505760996313,
+              "distance_m": 20.468548629366637
+            }
+          ],
+          "completed": 8,
+          "expected": 8,
+          "measure": "换能器斜距",
+          "unit": "m",
+          "acceptedSamples": 90,
+          "steps": [
+            {
+              "round": 1,
+              "station": "坡段测深",
+              "objective": "在斜坡测站稳定采集声测斜距",
+              "work": true,
+              "arrived": true,
+              "time": 11.791666666666638,
+              "x": 3.3742191666666668,
+              "z": 0.08430916666666662,
+              "distance_m": 3.7274991657043204,
+              "energy_Wh": 0.15160375265791418,
+              "samples": 15,
+              "mean": 0.9417866666666667,
+              "std": 0.01426012756237609
+            },
+            {
+              "round": 1,
+              "station": "滩顶测深",
+              "objective": "进入浅水平台，测量水下余量",
+              "work": true,
+              "arrived": true,
+              "time": 26.5416666666658,
+              "x": 9.770413333333334,
+              "z": 0.10203750000000006,
+              "distance_m": 10.368002358287809,
+              "energy_Wh": 0.3993359257553657,
+              "samples": 15,
+              "mean": 0.44706666666666667,
+              "std": 0.015622816037846106
+            },
+            {
+              "round": 1,
+              "station": "倒航复核",
+              "objective": "保持艏向倒航，复测第一测站",
+              "work": true,
+              "arrived": true,
+              "time": 42.541666666664895,
+              "x": 3.4353408333333335,
+              "z": 0.009432500000000014,
+              "distance_m": 16.938278831108104,
+              "energy_Wh": 0.5782211806051288,
+              "samples": 15,
+              "mean": 0.9106,
+              "std": 0.013289523263512088
+            },
+            {
+              "round": 1,
+              "station": "抵达起点",
+              "objective": "降速并稳定保持起点位置",
+              "work": false,
+              "arrived": true,
+              "time": 54.7666666666642,
+              "x": 0.013450000000000031,
+              "z": 0.07725666666666667,
+              "distance_m": 20.592697423012353,
+              "energy_Wh": 0.6939753293160092,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            },
+            {
+              "round": 2,
+              "station": "坡段测深",
+              "objective": "在斜坡测站稳定采集声测斜距",
+              "work": true,
+              "arrived": true,
+              "time": 66.29166666666549,
+              "x": 3.361190833333335,
+              "z": 0.15274333333333318,
+              "distance_m": 24.232325507650003,
+              "energy_Wh": 0.8519833242205354,
+              "samples": 15,
+              "mean": 0.9482533333333334,
+              "std": 0.01178775797576613
+            },
+            {
+              "round": 2,
+              "station": "滩顶测深",
+              "objective": "进入浅水平台，测量水下余量",
+              "work": true,
+              "arrived": true,
+              "time": 80.79166666667703,
+              "x": 9.777825833333337,
+              "z": 0.11501749999999926,
+              "distance_m": 30.87616360357213,
+              "energy_Wh": 1.1019687161499019,
+              "samples": 15,
+              "mean": 0.44525333333333333,
+              "std": 0.015995439826340985
+            },
+            {
+              "round": 2,
+              "station": "倒航复核",
+              "objective": "保持艏向倒航，复测第一测站",
+              "work": true,
+              "arrived": true,
+              "time": 96.70833333335636,
+              "x": 3.438899999999999,
+              "z": 0.04678749999999986,
+              "distance_m": 37.43313238300427,
+              "energy_Wh": 1.281067995146458,
+              "samples": 15,
+              "mean": 0.9119466666666667,
+              "std": 0.01303456211477041
+            },
+            {
+              "round": 2,
+              "station": "抵达起点",
+              "objective": "降速并稳定保持起点位置",
+              "work": false,
+              "arrived": true,
+              "time": 109.05000000003285,
+              "x": 0.020419999999998106,
+              "z": 0.09365000000000036,
+              "distance_m": 41.06124605237899,
+              "energy_Wh": 1.3938259054156406,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            }
+          ]
+        },
+        "reverseDistance_m": 9.765907050290929,
+        "frames": 1092,
+        "cycles": 12,
+        "finalSensorTime": 109.00000000003281
+      },
+      "ms": 133631.4586
+    },
+    {
+      "stage": 10,
+      "title": "K-12 · 管线热巡检 · 改变热源与报警阈值",
+      "checks": [
+        {
+          "name": "非成功终态",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未验收节点",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "计数、时间戳、能量或有限值异常",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "时钟与帧号偏差",
+          "value": 1.447375552743324e-11,
+          "limit": 1e-7,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "耗电",
+          "value": 1.1080223096518362,
+          "limit": 5,
+          "unit": "Wh",
+          "pass": true
+        },
+        {
+          "name": "末站平面定位偏差",
+          "value": 0.058573593094499506,
+          "limit": 0.3,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "未观测或时间倒序的作业",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "复核热源选择错误",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "第 1 轮复测站位置偏差",
+          "value": 0.051304000000000016,
+          "limit": 0.145,
+          "unit": "m",
+          "pass": true
+        },
+        {
+          "name": "第 1 轮复测温差",
+          "value": 0.014285714285712459,
+          "limit": 0.6,
+          "unit": "°C",
+          "pass": true
+        },
+        {
+          "name": "复测报警不符",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        },
+        {
+          "name": "未实际退回",
+          "value": 0,
+          "limit": 0,
+          "unit": "",
+          "pass": true
+        }
+      ],
+      "data": {
+        "receipt": {
+          "task": "valveRun",
+          "platform": "K-12",
+          "title": "管线热巡检",
+          "status": "已完成",
+          "fault": "",
+          "elapsed_s": 52.06666666668114,
+          "distance_m": 19.181416888789638,
+          "positiveEnergy_Wh": 1.1080223096518362,
+          "allowance_Wh": 5,
+          "limit_s": 110,
+          "roundLimit_s": 110,
+          "tours": [
+            {
+              "round": 1,
+              "completed": true,
+              "duration_s": 52.03333333334778,
+              "energy_Wh": 1.1077806611599204,
+              "distance_m": 19.181370894488182
+            }
+          ],
+          "completed": 5,
+          "expected": 5,
+          "measure": "阀体表观温度",
+          "unit": "°C",
+          "acceptedSamples": 56,
+          "steps": [
+            {
+              "round": 1,
+              "station": "阀组 02",
+              "objective": "对正阀体，驻足采集辐射温度",
+              "work": true,
+              "arrived": true,
+              "time": 3.137500000000051,
+              "x": 0.44535600000000003,
+              "z": -0.00018,
+              "distance_m": 0.5981509249810405,
+              "energy_Wh": 0.06095819906722158,
+              "samples": 14,
+              "mean": 63.371428571428574,
+              "std": 0.08254203058555462
+            },
+            {
+              "round": 1,
+              "station": "阀组 03",
+              "objective": "对正阀体，驻足采集辐射温度",
+              "work": true,
+              "arrived": true,
+              "time": 14.824999999999479,
+              "x": 4.942836,
+              "z": -0.00018,
+              "distance_m": 5.1429708254116235,
+              "energy_Wh": 0.3119928748494868,
+              "samples": 14,
+              "mean": 29.32857142857143,
+              "std": 0.10690449676496942
+            },
+            {
+              "round": 1,
+              "station": "阀组 04",
+              "objective": "对正阀体，驻足采集辐射温度",
+              "work": true,
+              "arrived": true,
+              "time": 25.88749999999885,
+              "x": 9.44478,
+              "z": -0.00019800000000000002,
+              "distance_m": 9.697228829028555,
+              "energy_Wh": 0.5555656353077232,
+              "samples": 14,
+              "mean": 29.764285714285716,
+              "std": 0.07449463436684865
+            },
+            {
+              "round": 1,
+              "station": "回程复测",
+              "objective": "回到最高温测站，复核热读数",
+              "work": true,
+              "arrived": true,
+              "time": 48.95000000001199,
+              "x": 0.551304,
+              "z": 0,
+              "distance_m": 18.63582770838064,
+              "energy_Wh": 1.0550235764066156,
+              "samples": 14,
+              "mean": 63.385714285714286,
+              "std": 0.07703288865196259
+            },
+            {
+              "round": 1,
+              "station": "撤回入口",
+              "objective": "沿已通过的检修道倒退，稳定站立",
+              "work": false,
+              "arrived": true,
+              "time": 52.03333333334778,
+              "x": 0.058698,
+              "z": -0.000648,
+              "distance_m": 19.181370894488182,
+              "energy_Wh": 1.1077806611599204,
+              "samples": 0,
+              "mean": null,
+              "std": null
+            }
+          ]
+        },
+        "reverseDistance_m": 9.407241127412668,
+        "frames": 1563,
+        "cycles": 8,
+        "finalSensorTime": 48.87500000001193
+      },
+      "ms": 32584.070899999933
+    }
+  ]
+}

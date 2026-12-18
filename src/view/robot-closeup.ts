@@ -18,13 +18,14 @@ const dog:Detail[]=[
  {title:'右前足端',label:'右前膝关节',target:[0,-.194,0],offset:[.084,.073,.204]}
 ]
 export function inspectionPoints(lab:Lab):TrackingDetail[]{
- const id=lab.def.id
+ const id=lab.def.platform??lab.def.id
  const items=['humanoid','stair'].includes(id)?biped:['quadruped','trail'].includes(id)?dog:[]
  return items.flatMap(d=>{
   const link=lab.rig.visuals.find(v=>v.label===d.label)?.id
   const props=link&&lab.rig.assemblies?.[link]?.props
   if(!link||!props)return []
-  return [{...d,link,local:sub(d.target,props.center)}]
+  const offset:V=lab.def.id==='relayRun'&&d.label==='右腕回旋'?[.37,.084,-.142]:d.offset
+  return [{...d,offset,link,local:sub(d.target,props.center)}]
  })
 }
 /** The solver exports the COM pose. Subtracting each link's own COM

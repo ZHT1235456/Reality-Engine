@@ -134,19 +134,19 @@ export class World{
   }
  }
  /** F and torque are held over dt and cleared exactly once. Re-evaluate state-dependent loads between calls. */
- step(dt:number,substeps=1){
+ step(dt:number,substeps=1,endOfRecord=true){
   if(!(Number.isFinite(dt)&&dt>0&&Number.isInteger(substeps)&&substeps>0))throw Error('Invalid step')
   this.events=[];this.stats={candidates:0,contacts:0,splits:0,maxDepth:0}
   const dynamic=this.bodies.filter(b=>b.invMass)
   if(!dynamic.length&&!this.constraints.length&&!this.afterSubstep&&!this.beforeSubstep){
-   this.time+=dt;this.tick++
+   this.time+=dt;if(endOfRecord)this.tick++
    this.cache.clear();this.previousH=0
    return
   }
   const before=dynamic.map(b=>({v:b.v,w:b.w}))
   const start=this.time
   for(let i=0;i<substeps;i++)this.substep(dt/substeps,dynamic)
-  this.time=start+dt;this.tick++
+  this.time=start+dt;if(endOfRecord)this.tick++
   dynamic.forEach((b,i)=>{
    b.a=scale(sub(b.v,before[i].v),1/dt);b.alpha=scale(sub(b.w,before[i].w),1/dt)
    b.assertFinite()

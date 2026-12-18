@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "scene": "airPatrol",
+  "hz": 30,
+  "values": {
+    "pace": 2.25,
+    "rounds": 1,
+    "allowance": 7,
+    "deadline": 90,
+    "lossRate": 0,
+    "crosswind": -0.6,
+    "wind": 0,
+    "noise": 0.2,
+    "payload": 0
+  },
+  "tick": 957,
+  "actions": []
+}

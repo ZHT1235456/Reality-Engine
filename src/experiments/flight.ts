@@ -20,6 +20,7 @@ export class FlightSystem{
  supply?:PropulsionBus
  battery=new Battery();rotors:Rotor[];nav?:Navigation;params:Values
  navigation?:()=>Navigation|undefined
+ destination?:(nav:Navigation,time:number)=>V
  apron?:ApronGuidance
  windVelocity?:V
  mount?:(i:number)=>{body:Body;point:V;axis:V}
@@ -70,7 +71,7 @@ export class FlightSystem{
  step(h:number){
   const b=this.primary,w=this.world,p=this.params,t=w.time
   this.nav=this.navigation?this.navigation():this.avionics.sense(t,b,w.options.gravity)
-  this.flight.setpoint=this.apron&&this.nav?this.apron.target(this.nav,t,p.cruise,p.altitude,p.trim,p.goalX):[this.baseGoal[0]+(p.goalX??0),p.altitude??this.baseGoal[1],this.baseGoal[2]]
+  this.flight.setpoint=this.destination&&this.nav?this.destination(this.nav,t):this.apron&&this.nav?this.apron.target(this.nav,t,p.cruise,p.altitude,p.trim,p.goalX):[this.baseGoal[0]+(p.goalX??0),p.altitude??this.baseGoal[1],this.baseGoal[2]]
   if(t+1e-10>=this.nextControl){
    if(this.running&&!this.cutoff)this.flight.update(t,t-this.controlTime,this.nav,p.g,p.rho)
    this.controlTime=t;this.nextControl=t+1/120

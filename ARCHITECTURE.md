@@ -177,3 +177,10 @@ M-140 的辐射谱与诊断射流各自保存在 `Frame.wave`、`Frame.wash`。W
 - [catwalk.ts](src/environment/catwalk.ts) 定义有厚度的有限平台。足端求解与平台表面图形读取 TerrainSpec.deck，同一宽度和高差控制临边与地坪。外场附件在装配求质量属性和生成浮动树前加入。
 - 场地由 src/view/sites 构建，按材质合并静态几何。大气照明本地读取 HDR。装配检查时隐藏外场布景，仍保留求解器状态。[封面](public/field)为 WebGL 导出的静帧，仅用于实验库导航。
 - 桌面入口打包本地 dist，窗口配置位于 src-tauri/tauri.conf.json。npm.cmd run desktop:exe 运行 Tauri 2 的 no-bundle 构建，复制 EXE 并生成 SHA-256。
+
+## 机器人装配和任务层（2026-12-18）
+
+- `src/geometry/fairing.ts` 与模型装配提供分体护壳、关节机匣及镜片坐标。渲染、惯量积分、射线安装和装配导出共用装配变换。视口的 `boresight.ts` 与 `robot-closeup.ts` 将装配坐标转换到连杆质心局部系，再用当前帧姿态成像。
+- `src/experiments/operations.ts` 选择外场配置。任务清单位于 `src/missions/plans.ts`。节点只给目标和验收语义。Director 管理窗口、轮次、能源、故障及事件。移动平台与工业机器人的适配器分别在 `mobile.ts`、`industrial.ts`。定位和作业观测决定动作。独立真值审计负责评估碰撞、稳定性和能耗。
+- `Lab.step` 在记录帧内反复执行平台前处理、世界积分和后处理，合并该段碰撞事件。最后一个周期才提交记录帧号。Worker 在终态截断批次。模型和命令序列可用相同接口无界面复算。持续轮次共用同一物理实例，包含随机数流、电池、绕组温度和地形历史。
+- `src/missions/record.ts` 从当前帧构造节点、轮次与测量结论，`src/ui/mission.ts` 仅查看播放头之前的数据。视口的 `src/view/sites/operation.ts` 显示设施、测站和接触板位移。离线报告从计算记录生成，未被控制器或求解器读取。

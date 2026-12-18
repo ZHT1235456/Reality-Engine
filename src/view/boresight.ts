@@ -38,7 +38,7 @@ export const isEye=(name?:string):name is Eye=>name==='leftEye'||name==='rightEy
 export function stereoRig(lab:Lab,link:string){
  const axes=lensAxes(lab.rig.assemblies![link])
  const lateral=unit(sub(axes[1].p,axes[0].p))
- const human=lab.def.id==='humanoid'||lab.def.id==='stair'
+ const human=(lab.def.platform??lab.def.id)==='humanoid'||lab.def.id==='stair'
  const c=lab.rig.sensors?.config.camera.intrinsics??lens(96,54,stereoFov(human))
  return {axes,link,lateral,aspect:c.width/c.height,fov:2*Math.atan(c.height/(2*c.fy))*180/Math.PI}
 }

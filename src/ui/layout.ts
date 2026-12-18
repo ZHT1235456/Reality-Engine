@@ -29,9 +29,10 @@ export function layout(){
  <main id="workspace" data-space="sim">
    <section id="stage" aria-label="三维实验区"><div id="markers"></div></section>
    <div class="caption">
-    <div class="eyebrow"><span id="sceneIndex"></span><i></i><span id="category"></span></div>
+    <div class="eyebrow"><span id="sceneIndex"></span><i></i><span id="category"></span><button id="operationEntry" hidden></button></div>
     <div id="platform" aria-hidden="true"></div><h1 id="title"></h1><div id="desc"></div>
    </div>
+   <section id="missionDeck" hidden aria-label="任务执行"></section>
    <section id="telemetry" aria-label="关键测量"></section>
    <div class="viewbar">
     <label class="select mode">${icon('Layers3')}<select id="mode" aria-label="可视化模式">

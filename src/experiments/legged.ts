@@ -33,6 +33,8 @@ export type WalkingFeedback={
 export class RobotSystem{
  eyePitch:number
  scanner?:LedgeScanner;guard?:LedgeGuard
+ stepDrawJ=0
+ tooling?:(state:Articulated)=>import('../robotics/dynamics.ts').WrenchAt|undefined
  feedback?:WalkingFeedback
  model:RobotModel;p:Values;plant:Articulated;brain:WholeBody;sense:LegSensors;env:Terrain
  walking:Walking;accelerations:V[];ids:string[];dt:number;initialEnergy:number;initialX:number
@@ -40,14 +42,14 @@ export class RobotSystem{
  peakTilt=0;peakLoad=0;groundDistance=0;lastCom:V;interrupted=false;emergency=false;tripped=false;fallTime=-1;gaitCrossings=0
  constructor(human:boolean,p:Values,dt:number,scout=false){
   const field=!!p.site
-  const m=this.model=(human?buildHuman:buildDog)(p.payload,p.shaft,scout||field,field,p.eyeTrim)
+  const m=this.model=(human?buildHuman:buildDog)(p.payload,p.shaft,scout||field,field,p.eyeTrim,!!p.radiometer)
   this.eyePitch=eyeMount(human,scout||field,p.eyeTrim).pitch
   this.dt=dt;this.p=p
   const road={...flatRoad(),grip:p.grip,grade:p.grade/100,height:p.bump*.001,location:p.at,halfWidth:p.width/2}
   const stairs=p.rise?{first:p.firstStep,rise:p.rise/1000,pitch:p.tread,count:p.stairs}:undefined
   this.env=new Terrain({road,stairs,deck:field?{...platform(human,p.deck),end:p.edgeAt}:undefined,stones:p.stones/1000,extent:30,style:'road'})
   if(field){
-   this.scanner=new LedgeScanner(human,this.env,p.seed,p.noise,p.delay*.001,p.dropout*.01)
+   this.scanner=new LedgeScanner(human,this.env,p.seed,p.noise,p.delay*.001,(p.rangeDrop??p.dropout)*.01)
    this.guard=new LedgeGuard(human)
   }
   const n=unit([-road.grade,1,0])
@@ -90,6 +92,7 @@ export class RobotSystem{
  step(dt:number){
   const {p,plant:d,walking:cmd,brain,sense,model:m}=this
   const start=d.k,t0=d.time
+  this.stepDrawJ=0
   d.env.gravity=[0,-p.g,0];this.env.spec.road.grip=p.grip*(this.feedback?.wetGrip??1)
   Object.assign(cmd,{speed:this.interrupted?0:p.target,friction:p.mu,gain:p.gain,enabled:!!p.balance&&!this.emergency&&!this.tripped,lift:p.lift*.001})
   let rate=p.rate
@@ -116,7 +119,11 @@ export class RobotSystem{
    }
    const wind=p.wind,drag=wind?.5*1.225*(m.kind==='dog'?.13:.43)*(wind-d.k[m.torso].vc[2])*Math.abs(wind-d.k[m.torso].vc[2]):0
    const load=this.feedback?.load(d)??(drag?[0,0,drag] as V:undefined)
-   d.step(h,brain.commands,load?[{link:m.torso,point:d.k[m.torso].p,force:load}]:[])
+   const forces=load?[{link:m.torso,point:d.k[m.torso].p,force:load}]:[]
+   const tool=this.tooling?.(d)
+   if(tool)forces.push(tool)
+   d.step(h,brain.commands,forces)
+   for(const m of d.motors)this.stepDrawJ+=h*Math.max(0,m.electrical.power)
    const tilt=Math.acos(clamp(rotate(d.s.q,Y)[1],-1,1))/DEG
    if(tilt>=62&&this.fallTime<0)this.fallTime=d.time
    this.peakTilt=Math.max(tilt,this.peakTilt)

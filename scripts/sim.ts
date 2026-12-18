@@ -64,7 +64,7 @@ for(let i=0;i<jobs.length;i++)for(let j=0;j<n;j++){
  const start=performance.now()
  for(let t=0;t<=steps;t++){
   while(actions[jAction]?.tick===t){const a=actions[jAction++];l.apply(a)}
-  const keep=t%stride===0||t===steps
+  const ended=!!l.rig.mission?.ended,keep=t%stride===0||t===steps||ended
   if(l.w.events.length){
    const row={tick:t,time:l.w.time,events:l.w.events}
    contacts.push(row)
@@ -86,6 +86,10 @@ for(let i=0;i<jobs.length;i++)for(let j=0;j<n;j++){
    if(record==='none')delete f.sensors
    frames.push(f)
   }
+  if(ended){
+   if(job.archive&&t!==steps)throw Error('Archive extends beyond the end of the mission')
+   break
+  }
   if(t<steps)l.step()
  }
  const elapsed=performance.now()-start
@@ -101,5 +105,5 @@ for(let i=0;i<jobs.length;i++)for(let j=0;j<n;j++){
  if(contacts.length)saveParts(base+'-contacts.csv',contactRows(contacts))
  saveParts(base+'.json',jsonParts(l.recipe(),frames,l.rig.grid,sensors?.config,arrivals,intermediate))
  saveGeometry(base,l,frames.at(-1)!,job.geometry??args.geometry,job.body??args.body)
- console.log(base,steps+' steps',frames.length+' frames',elapsed.toFixed(2)+' ms',l.read())
+ console.log(base,l.w.tick+' steps',frames.length+' frames',elapsed.toFixed(2)+' ms',l.read())
 }

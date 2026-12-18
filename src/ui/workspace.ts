@@ -9,7 +9,7 @@ const icons:Record<string,Icon>={beacons:'ScanLine',gnss:'Orbit',outlier:'Crossh
 export function renderCommands(d:Experiment,act:(k:string,v:number)=>boolean){
  const box=el('commands')
  box.innerHTML=(d.commands??[]).map((c,i)=>{
-  const symbol=c.id==='blackout'?c.arg?'Unplug':'PlugZap':c.id==='cutoff'?c.arg?'Power':'Play':icons[c.id]??'Plus'
+  const symbol=c.id==='opHold'?c.arg?'Pause':'Play':c.id==='opAbort'?'SquareStack':c.id==='blackout'?c.arg?'Unplug':'PlugZap':c.id==='cutoff'?c.arg?'Power':'Play':icons[c.id]??'Plus'
   return btn('cmd'+i,symbol,c.name,c.name)
  }).join('')
  d.commands?.forEach((c,i)=>el('cmd'+i).onclick=()=>act(c.id,c.arg))
@@ -59,10 +59,10 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
    const t=fieldTrials[id]
    return '<button type="button" id="field-'+id+'" aria-label="进入'+t.label+' · '+t.title+'"><img src="/field/'+id+'.jpg" alt=""><span>'+t.label+'</span><small>'+t.title+'</small></button>'
   }).join('')+'</div>':''
-  const groups=[...new Set(hits.map(d=>d.category))]
+  const groups=[...new Set(hits.map(d=>d.category))].sort((a,b)=>Number(b==='长程任务')-Number(a==='长程任务'))
   el('nexp').textContent=String(hits.length)
   el('library').innerHTML=board+groups.map(name=>'<div class="category">'+name+'</div><div class="sceneList">'+hits.filter(d=>d.category===name).map(d=>
-   btn('scene-'+d.id,sceneIcons[d.id]??'Box',d.name,d.name+'<small>'+d.hz+' Hz</small>',d===active?'chosen':'')).join('')+'</div>').join('')||'<p>没有匹配的实验</p>'
+   btn('scene-'+d.id,sceneIcons[d.platform??d.id]??'Box',d.name,d.name+'<small>'+(d.platform?'任务':d.hz+' Hz')+'</small>',d===active?'chosen':'')).join('')+'</div>').join('')||'<p>没有匹配的实验</p>'
   el('library').scrollTop=0
   for(const id of featured)el('field-'+id).onclick=()=>{
    library.close()
@@ -71,6 +71,7 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
   }
   for(const d of hits)el('scene-'+d.id).onclick=()=>{
    library.close()
+   if(d.platform&&space!=='sim')change('sim')
    if(active!==d)switchTo(d.id)
   }
  }
@@ -124,7 +125,7 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
   el('sceneIndex').textContent='EXP '+String(catalog.findIndex(item=>item.id===d.id)+1).padStart(2,'0')
   el('category').textContent=d.category
   const machines:Record<string,string>={clearance:'F-116',shoal:'M-140S',trail:'K-12',stair:'H-24',absorber:'T-380',spin:'Q-470',thermal:'4S-33',endurance:'Q-470',aerial:'Q-470',survey:'R-620',uav:'Q-470',takeoff:'Q-470',landing:'Q-470',ugv:'R-620',usv:'M-140',quadruped:'K-12',humanoid:'H-24'}
-  const platform=d.id==='workcell'?d.project?.format??'M-475':machines[d.id]??''
+  const platform=d.id==='workcell'?d.project?.format??'M-475':machines[d.platform??d.id]??''
   el('platform').textContent=platform
   el('title').textContent=d.name;el('desc').textContent=platform?d.description.replace(platform,'').replace(/^[ /·]+/,''):d.description
   el('nchannels').textContent=String(d.channels.length)

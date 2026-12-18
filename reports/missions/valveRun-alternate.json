@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "scene": "valveRun",
+  "hz": 30,
+  "values": {
+    "pace": 0.54,
+    "hotValve": 1,
+    "rounds": 1,
+    "allowance": 5,
+    "deadline": 110,
+    "lossRate": 0,
+    "heatFlux": 820,
+    "threshold": 75,
+    "rangeDrop": 0,
+    "eyeTrim": 0,
+    "noise": 0.2,
+    "grip": 0.76,
+    "wind": 0,
+    "stones": 9,
+    "dropout": 0,
+    "delay": 1,
+    "seed": 193
+  },
+  "tick": 1562,
+  "actions": []
+}

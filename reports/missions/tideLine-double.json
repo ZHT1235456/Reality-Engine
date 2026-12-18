@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "scene": "tideLine",
+  "hz": 10,
+  "values": {
+    "pace": 1,
+    "rounds": 2,
+    "allowance": 12,
+    "deadline": 90,
+    "lossRate": 0,
+    "wave": 0.045,
+    "shortSea": 28,
+    "depth": 1.55,
+    "shoal": 0.55,
+    "noise": 0.2,
+    "payload": 0,
+    "stream": 0,
+    "streamDir": 90
+  },
+  "tick": 1091,
+  "actions": []
+}

@@ -83,6 +83,12 @@ conditions.usv.push(
  ['外场 · 导标碰撞',{...fieldTrials.usv.values,yaw:-70,course:-70,initial:1.7,target:1.65}],
  ['外场 · 岸壁斜碰',{...fieldTrials.usv.values,yaw:58,course:58,initial:1.95,target:1.9}]
 )
+const taskFaults:Condition[]=[['连续两轮',{rounds:2}],['低能耗预算',{allowance:.08}],['作业信号中断',{lossRate:100}]]
+conditions.airPatrol=[['航门作业',{}],['侧风巡查',{crosswind:1.8}],...taskFaults]
+conditions.tideLine=[['坡面复测',{}],['短浪观测',{shortSea:28}],...taskFaults]
+conditions.sandLine=[['五站停车',{}],['记忆停车点',{rounds:2,retrace:1}],['低速勘测',{pace:1.9}],...taskFaults]
+conditions.relayRun=[['双站联锁',{}],['全程测距丢失',{rangeDrop:100}],...taskFaults]
+conditions.valveRun=[['中段发热',{}],['近端发热',{hotValve:1}],['远端发热',{hotValve:3}],['无附加热源',{hotValve:0}],['全程测距丢失',{rangeDrop:100}],...taskFaults]
 export function conditionIndex(def:Experiment,p:Values){
  const list=def.project?undefined:conditions[def.id]
  if(!list)return -1

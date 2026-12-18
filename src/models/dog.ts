@@ -10,7 +10,8 @@ import {fittings} from './hardware.ts'
 import {servo,footPad,signAxis} from './servo.ts'
 const radii={ankle:.027,hip:.041,knee:.035}
 const names=['左前','右前','左后','右后']
-function core(payload:number,scout:boolean,field:boolean,eyeTrim:number){
+export const radiometer:V=[.026,.027,-.136]
+function core(payload:number,scout:boolean,field:boolean,eyeTrim:number,thermal:boolean){
  const a=new Assembly(),{part,c,bolt,strut,cable}=fittings(a)
  const spine='主承力框架',energy='能源单元',skin='机身包覆',sight='双目测距',compute='控制与通讯'
  for(const g of [spine,energy,skin,compute])a.group(g)
@@ -34,6 +35,14 @@ function core(payload:number,scout:boolean,field:boolean,eyeTrim:number){
  dogChassis(a,field)
  for(const side of [-1,1])strut(spine,'底部缓冲 '+side,[-.169,-.061,.055*side],[.169,-.061,.055*side],.007,0,c.rubber,'rubber')
  if(field)patrolPack(a,!!payload)
+ if(thermal){
+  const g='左舷测温组件',q=fromTo(Y,scale(Z,-1))
+  a.group(g)
+  part(g,'隔热底座',block(.055,.05,.018,.004),[.026,.027,-.099],t.satin,'al6061','brushed',.024)
+  part(g,'测温头',tube(.019,.023,.012,24),[.026,.027,-.118],t.black,'al6061','matte',.027,q,'sensor')
+  part(g,'遮光环',tube(.018,.007,.012,24),[.026,.027,-.133],t.amber,'al6061','paint',.006,q,'sensor')
+  part(g,'接收窗',tube(.012,.003,0,30),[radiometer[0],radiometer[1],radiometer[2]+.0015],t.optic,'glass','glass',.004,q,'sensor')
+ }
  if(scout)addTerrainHead(a,false,eyeTrim)
  else installStereo(a,sight,false,eyeTrim)
  if(payload>0){
@@ -116,9 +125,9 @@ function shank(label:string,side:number,length:number){
  footPad(a,label,[0,-length,0],radii.ankle)
  return a.build()
 }
-export function buildDog(payload=0,shaftScale=1,scout=false,field=false,eyeTrim=0){
+export function buildDog(payload=0,shaftScale=1,scout=false,field=false,eyeTrim=0,thermal=false){
  const b=new RobotBuilder(),height=.384,r=radii.ankle
- const root=b.link('躯干',-1,zero(),zero(),core(payload,scout,field,eyeTrim))
+ const root=b.link('躯干',-1,zero(),zero(),core(payload,scout,field,eyeTrim,thermal))
  for(const x of [-.158,0,.158])b.pad(root,[x,0,0],.067,0)
  b.pad(root,[.209,.003,0],.034,0)
  if(scout){b.pad(root,[.229,.011,0],.035,0);b.pad(root,[.214,.095,0],.031,0)}

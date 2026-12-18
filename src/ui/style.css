@@ -541,7 +541,7 @@ dialog::backdrop{background:#07070777;backdrop-filter:blur(10px)}
 .recoverActions button+button{background:var(--button);color:var(--on-button)}
 @media(max-width:950px){#recover span{display:none}#recover{padding:6px}}
 
-.eyeView{position:absolute;z-index:2;pointer-events:none;color:#dffcff;text-shadow:0 1px 3px #010d15;
+.eyeView{position:absolute;text-align:center;z-index:2;pointer-events:none;color:#dffcff;text-shadow:0 1px 3px #010d15;
  box-shadow:0 0 0 120vmax #07111c99,inset 0 0 0 1px #dcf5ff6b;font:500 11px/1.5 var(--mono,monospace);
  padding:10px 14px;white-space:pre;letter-spacing:.025em;background:linear-gradient(#08172599,transparent 15%);--eye:#63eef9}
 .eyeView[data-side=right]{--eye:#ffbe63}

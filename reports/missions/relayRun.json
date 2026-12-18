@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "scene": "relayRun",
+  "hz": 30,
+  "values": {
+    "pace": 0.3,
+    "rounds": 1,
+    "allowance": 5,
+    "deadline": 95,
+    "lossRate": 0,
+    "rangeDrop": 0,
+    "eyeTrim": 0,
+    "noise": 0.1,
+    "grip": 0.83,
+    "wind": 0,
+    "dropout": 0,
+    "delay": 0,
+    "seed": 193
+  },
+  "tick": 1082,
+  "actions": []
+}

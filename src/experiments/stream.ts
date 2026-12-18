@@ -27,7 +27,7 @@ export class SimulationStream{
     const l=this.lab
     if(!l)throw Error('求解已停止，请从有效帧恢复或重新加载实验。')
     if(r.op==='advance'){
-     for(let i=0;i<r.n;i++){l.step();result.frames.push(l.frame())}
+     for(let i=0;i<r.n&&!l.rig.mission?.ended;i++){l.step();result.frames.push(l.frame())}
     }else{
      l.apply(r);result.frames=[l.frame()];result.replace=true
     }

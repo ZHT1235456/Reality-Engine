@@ -28,6 +28,7 @@ const max=(a:number[])=>Math.max(...a.map(Math.abs))
 export class VehicleSystem{
  design:ReturnType<typeof buildRover>;driver=new Driver()
  navigation?:()=>Navigation|undefined;windVelocity?:V
+ lastNav?:Navigation;reverse=false
  nav:Avionics;enc:Sampled;sample:number[]=[]
  markers:ReturnType<typeof surveyMarkers>=[]
  private forecast?:World['broad']['clearSweep']
@@ -155,13 +156,13 @@ export class VehicleSystem{
   }
   this.currentSteps=Math.max(this.steps,Math.ceil(h*target-1e-9))
   this.currentHz=this.currentSteps/h;this.peakHz=Math.max(this.peakHz,this.currentHz)
-  const nav=this.navigation?this.navigation():this.nav.sense(w.time,c,w.options.gravity)
+  const nav=this.lastNav=this.navigation?this.navigation():this.nav.sense(w.time,c,w.options.gravity)
   const spin=this.guides.map(g=>g.spin)
   this.sample=this.enc.sample(w.time,spin)?.value??[]
   let steer=p.steer*DEG,spinTarget:number|undefined
   if(this.road.sand&&nav&&p.auto&&!this.off){
    const u=unrotate(nav.q,nav.v)[0]
-   spinTarget=(Math.max(0,u)*1.34+.48)/radius
+   spinTarget=(Math.max(0,this.reverse?-u:u)*1.34+.48)/radius
    if(p.course&&!p.steer){
     // Pure pursuit of the instrumented centreline. Estimate current
     // antenna position from the delayed receiver and compensate yaw rate.
@@ -171,7 +172,7 @@ export class VehicleSystem{
     steer=clamp(Math.atan2(2*wheelbase*cross,L*L+z*z)-.1*nav.w[1],-.41,.41)
    }
   }
-  d.update(h,{target:p.target,steer,spinTarget,brake:this.handbrake?1:p.brake*.01,auto:!!p.auto&&!this.off,throttle:this.off?0:p.throttle*.01},nav,this.sample,spin)
+  d.update(h,{target:p.target,steer,reverse:this.reverse,spinTarget,brake:this.handbrake?1:p.brake*.01,auto:!!p.auto&&!this.off,throttle:this.off?0:p.throttle*.01},nav,this.sample,spin)
   this.guides.forEach((g,i)=>{
    const target=i<2?ackermann(d.angle,wheelbase,corner(i)[2]):0
    g.steerRate=(target-g.steer)/h

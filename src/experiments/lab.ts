@@ -14,6 +14,9 @@ export type BodyFrame={p:V;q:Q;v:V;w:V;a:V;L:V;mass:number}
 export type Ocean={spec:import('../hydro/sea.ts').SurfaceSpec;wave:import('../hydro/sea.ts').WaveSpec;cells:import('../models/hulls.ts').HullCell[];center:V}
 export type Frame={grains?:Float32Array;tracks?:import('../environment/sand.ts').SandTile[];sensors?:import('../sensors/rig.ts').SensorBundle;wave?:Float32Array;wash?:Float32Array;depth?:Float32Array;field?:FieldFrame;time:number;tick:number;bodies:Record<string,BodyFrame>;values:Values;extra:Values;events:World['events']}
 export type Rig={
+ /** Record several native steps as one timeline tick without thinning
+  * controller, force or contact evaluations. */
+ cycles?:number;mission?:import('../missions/director.ts').Director
  site?:import('./trials.ts').Venue
  compute?:string
  /** Mapping from integrated shaft speeds to part angles in the frame. */
@@ -39,7 +42,7 @@ export type Rig={
 }
 export type Experiment={
  project?:import('../exchange/model.ts').Project
- id:string;rates?:number[];speed?:number;follow?:boolean;sensors?:boolean;minHz?:number;stage:number;name:string;description:string;category:string;duration:number;hz:number
+ id:string;rates?:number[];speed?:number;follow?:boolean;sensors?:boolean;minHz?:number;stage:number;name:string;description:string;category:string;duration:number;hz:number;platform?:string
  inputs:Input[];channels:Channel[];camera:(p:Values)=>{eye:V;look:V;span:number;followOffset?:V}
  setup:(p:Values,dt:number)=>Rig
  commands?:{id:string;name:string;arg:number}[]
@@ -71,10 +74,17 @@ export class Lab{
  }
  get w(){return this.rig.world}
  step(){
+  if(this.rig.mission?.ended)throw Error('任务结束后不可继续推进')
   if(this.p.g!==undefined)this.w.options.gravity=[0,-this.p.g,0]
-  this.rig.before?.(this.dt)
-  this.w.step(this.dt,typeof this.rig.substeps==='function'?this.rig.substeps():this.rig.substeps??1)
-  this.rig.after?.(this.dt)
+  const r=this.rig,n=r.cycles??1,h=this.dt/n
+  const history=n>1?[] as World['events']:undefined
+  for(let i=0;i<n;i++){
+   r.before?.(h)
+   this.w.step(h,typeof r.substeps==='function'?r.substeps():r.substeps??1,i===n-1)
+   r.after?.(h)
+   if(history)for(const e of this.w.events)history.push(e)
+  }
+  if(history)this.w.events=history
  }
  read():Values{
   const d=this.w.diagnostics(),b=this.rig.primary
@@ -88,6 +98,7 @@ export class Lab{
  }
  /** Local point coordinates are relative to the center of mass. The impulse is in world axes. */
  push(hit:AppliedImpulse){
+  if(this.rig.mission?.ended)throw Error('任务结束后不可施加载荷')
   const {body,point,vector}=hit,b=this.w.get(body)
   const delegated=this.rig.impulse
   if((!delegated&&(!b.invMass||this.rig.bodyFrames))||![point,vector].every(x=>Array.isArray(x)&&x.length===3&&x.every(Number.isFinite)))throw Error('Invalid rigid-body impulse')
@@ -106,6 +117,7 @@ export class Lab{
   else this.act(a.id,a.arg)
  }
  act(id:string,arg:number){
+  if(this.rig.mission?.ended)throw Error('任务结束后不可操作')
   const f=this.def.inputs.find(f=>f.key===id&&f.live)
   if(f){if(!(Number.isFinite(arg)&&arg>=f.min&&arg<=f.max)||((f.choices||f.step===1&&f.min===0&&f.max===1)&&!Number.isInteger(arg)))throw Error('Out of range');this.p[id]=arg}
   else if(this.def.commands?.some(c=>c.id===id&&c.arg===arg))this.rig.command?.(id,arg)

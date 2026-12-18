@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reality Engine · 长程任务记录</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;--bg:#0b0e14;--panel:#141923;--rim:#28313e;--ink:#f1f5fa;--soft:#9baabd;--green:#a7f9cd;--cyan:#8adfff}
+body{margin:0;background:radial-gradient(ellipse 60% 460px at 80% 0%,#13212b,transparent),var(--bg);color:var(--ink);font:14px/1.55 'Segoe UI','Microsoft YaHei UI',sans-serif}
+main{max-width:1480px;margin:auto;padding:0 clamp(16px,4vw,64px) 30px}
+header,nav,.sub,.switch,.key,footer,.links,.buttons{display:flex;align-items:center;gap:12px}
+header,footer{justify-content:space-between;padding:21px 0;border-bottom:1px solid var(--rim)}
+.logo{display:flex;gap:10px;align-items:center;font-weight:650;font-size:16px;letter-spacing:-.02em}
+.logo svg{color:var(--green)}
+small,dt,p,footer,.links{font-size:12px;color:var(--soft)}
+h1{font-size:clamp(26px,2.4vw,40px);line-height:1.24;letter-spacing:-.035em;margin:0}
+h2{font-size:16px;letter-spacing:.01em;margin:0}p{margin:7px 0 0}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+button,select{font:inherit;color:inherit;background:none;border:none;cursor:pointer;outline-offset:3px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cyan)}
+button:hover{color:var(--green)}.links{flex-wrap:wrap}
+nav{margin:22px 0 28px;overflow:auto;scrollbar-width:thin;padding:2px 1px}
+nav button{--bgimg:none;position:relative;isolation:isolate;overflow:hidden;flex:1 0 143px;border:1px solid var(--rim);background:var(--panel);border-radius:13px;padding:17px;text-align:left;font-weight:600}
+nav button:before{position:absolute;content:'';inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,15,20,.92) 0%,rgba(8,15,20,.75) 35%,rgba(8,15,20,.17)),var(--bgimg) center 48%/cover}
+nav b{display:block;font:600 12px/1.6 'Consolas',monospace;color:#b3c9da;letter-spacing:.08em;margin-bottom:6px}
+nav button[aria-pressed=true]{border-color:var(--green);color:var(--green);box-shadow:inset 0 0 0 1px #a7f9cd55}
+nav button[aria-pressed=true] b{color:inherit}
+.sub{justify-content:space-between;flex-wrap:wrap}.sub p{font-size:13px}
+.switch{padding:4px;border-radius:10px;background:var(--panel);gap:3px}
+.switch button{padding:7px 15px;font-size:12px;color:var(--soft);border-radius:7px}
+.switch button[aria-pressed=true]{background:#283746;color:var(--ink)}
+[hidden]{display:none!important}
+dl{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:23px 0}
+dl>div{border-left:1px solid var(--rim);padding-left:clamp(10px,2vw,30px)}dl>div:first-child{padding:0;border:none}
+dd{margin:4px 0 0;font-size:clamp(22px,2vw,32px);letter-spacing:-.02em}
+dd span{color:var(--soft);font-size:.48em;margin-left:5px}
+dd,.mono,time,td:not(:first-child),.key b{font-variant-numeric:tabular-nums;font-family:'Cascadia Mono','Consolas',monospace}
+.work{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr);gap:15px}
+article{background:linear-gradient(145deg,#171d28,#11161e);border:1px solid var(--rim);border-radius:17px;padding:clamp(15px,1.65vw,26px);min-width:0}
+article.graph{display:flex;flex-direction:column}
+select{font-size:12px;padding:6px 8px;background:var(--panel);border:1px solid var(--rim);border-radius:8px}
+#scope{height:clamp(220px,25vh,340px);width:100%;touch-action:pan-y;cursor:crosshair;display:block;margin:11px 0 0;flex:1}
+#rail{width:100%;accent-color:var(--green);cursor:ew-resize;margin:0 0 12px;height:14px}
+.key{justify-content:space-between;flex-wrap:wrap;font-size:12px;color:var(--soft);padding-top:10px}
+.key b{color:var(--green);font-size:14px}.key time{color:var(--ink)}
+#findings{margin-top:16px}#findings div{padding:6px 0;color:#dfeaf8;font-size:13px}#findings b{font-size:12px;color:var(--green);margin-right:10px}
+#note{min-height:38px;margin-top:16px;color:#bdcbd8}
+#flag{font-size:12px;color:var(--green)}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px;margin:12px 0}
+th{color:var(--soft);font-size:11px;font-weight:400;padding:6px 0}
+th:first-child,td:first-child{text-align:left}
+td{border-top:1px solid var(--rim);padding:0;white-space:nowrap}
+td button{padding:10px 1px;display:block;width:100%;text-align:left;font-size:12px}
+td button i{font:11px 'Consolas',monospace;color:var(--soft);margin-right:10px}
+tr.on{color:var(--green);background:#9cf3c607}
+tr:hover{color:var(--cyan)}.hint{line-height:1.7}
+#tours:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+#tours section{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rim);padding-top:10px;color:var(--soft);font-size:12px}
+#tours b{font-size:13px;font-weight:500;color:var(--green);font-variant-numeric:tabular-nums}
+#tours span{letter-spacing:.01em}
+footer{margin-top:22px;border:0;flex-wrap:wrap;gap:18px}.links a{padding:6px 10px;border:1px solid var(--rim);border-radius:8px}
+@media(min-width:901px){article.graph{align-self:start;position:sticky;top:14px}#scope{flex:0 0 clamp(210px,32vh,338px)}}
+@media(min-width:901px) and (max-height:840px){header{padding:12px 0}nav{margin:12px 0 16px}nav button{padding:11px 16px}nav b{margin-bottom:3px}h1{font-size:27px}dl{margin:14px 0}dd{font-size:23px;margin-top:2px}.sub p{margin-top:4px}article{padding:17px 20px}td button{padding:8px 1px}}
+@media(max-width:900px){.work{grid-template-columns:1fr}dd{font-size:20px}main{padding-inline:22px}header{padding-top:15px}}
+@media(max-width:580px){dl{grid-template-columns:repeat(3,1fr);row-gap:18px}dl>div:nth-child(4){border:none;padding:0}
+main{padding-inline:13px}.logo{font-size:14px}header small{font-size:10px}nav{margin:12px 0 19px}.sub{gap:8px}
+dd{font-size:18px}td button i{margin-right:5px}article{padding:15px}#scope{height:213px}.links{gap:6px}.links a{padding:6px}}
+</style>
+<main>
+<header><div class="logo"><svg width="27" height="27" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 2 29 9v14l-13 7L3 23V9zm0 28V16L3 9m13 7 13-7M10 5.3l13 7v7.4"/></svg>Reality Engine</div><small id="stamp"></small></header>
+<nav aria-label="选择任务"></nav>
+<div class="sub"><div><h1 id="title"></h1><p id="brief"></p></div><div class="switch" id="pair"></div></div>
+<dl id="stats"></dl>
+<div class="work">
+<article class="graph">
+ <div class="sub"><h2>全程观测</h2><select id="axis" aria-label="观测变量"></select></div>
+ <canvas id="scope" aria-label="全程观测曲线，竖线表示节点验收时刻"></canvas>
+ <input type="range" id="rail" min="0" step="1" aria-label="选择记录帧">
+ <div class="key"><time id="cursor"></time><span id="phase"></span><b id="value"></b></div>
+ <div id="findings"></div><p id="note"></p><div id="tours"></div>
+</article>
+<article><div class="sub"><h2>节点记录</h2><span id="flag"></span></div>
+<table><thead><tr><th>节点 ↗</th><th>时刻 s</th><th>样本</th><th id="unit"></th></tr></thead><tbody></tbody></table>
+<p class="hint" id="how"></p></article>
+</div>
+<footer><div>点选节点或拖动时间轴可定位记录帧。全部结果均为仿真值，未做实物校准。</div><div class="links">
+<a id="csv" download>全程 CSV</a><a id="stations" download>测站 CSV</a><a id="json" download>重演 JSON</a><a id="result" download>结果 JSON</a>
+</div></footer>
+</main>
+<script>
+const cases=/*RECORDS*/;
+const $=id=>document.getElementById(id),nav=document.querySelector('nav'),table=document.querySelector('tbody')
+const rail=$('rail'),canvas=$('scope'),axis=$('axis'),pair=$('pair')
+const def=cases.filter(c=>c.key===c.r.task)
+let item,metric,range,points,raf
+const fmt=(v,d=2)=>v==null?'—':v.toFixed(d)
+const at=(row,k)=>k===7&&row[6]===0||(k===1||k===2)&&row[13]<0?null:row[k]
+const graph=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(paint)}
+function select(which){
+ item=which
+ const {r,kind,key,recipe,data,brief,note,digits}=item
+ const multi=r.tours.length>1
+ pair.replaceChildren(...cases.filter(c=>c.kind===kind).map(c=>{
+  const b=document.createElement('button')
+  b.textContent=c.key.endsWith('double')?'连续两轮':c.key.endsWith('revisit')?'记忆停车点':c.key.endsWith('alternate')?'02 发热 · 75 °C':kind==='quadruped'?'03 发热 · 50 °C':'单轮基准'
+  b.setAttribute('aria-pressed',String(c===item));b.onclick=()=>select(c)
+  return b
+ }))
+ $('stamp').textContent='长程任务记录　/　'+recipe.hz+' Hz'
+ $('tours').innerHTML=multi?r.tours.map(s=>'<section><b>第 '+s.round+' 轮　'+fmt(s.duration_s)+' s</b><span>'+fmt(s.distance_m)+' m　/　'+fmt(s.energy_Wh,3)+' Wh</span></section>').join(''):''
+ ;[...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(kind===def[i].kind)))
+ if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)
+ $('title').textContent=r.title
+ $('brief').textContent=r.platform+'　/　'+(multi&&kind==='ugv'?'五站取样 · 倒车回测 · 入口停驻':brief)
+ $('stats').innerHTML=[['验收节点',r.completed,'/ '+r.expected],['仿真用时',fmt(r.elapsed_s),'s'],['水平航程',fmt(r.distance_m),'m'],['正向耗电',fmt(r.positiveEnergy_Wh,3),'Wh'],['有效样本',r.acceptedSamples,'帧']].map(([k,v,u])=>'<div><dt>'+k+'</dt><dd>'+v+'<span>'+u+'</span></dd></div>').join('')
+ $('findings').innerHTML=r.findings.map(f=>'<div><b>'+(multi?'第 '+f.round+' 轮 · ':'')+f.title+'</b>'+f.summary+'</div>').join('')
+ $('note').textContent=note
+ $('flag').textContent=r.status
+ $('unit').textContent='均值 '+r.unit
+ $('how').textContent='测量量为'+r.measure+'。均值仅纳入验收窗口中的独立样本。曲线以 '+recipe.hz+' Hz 记录，节点时间取自控制周期。'
+ const options=[[1,'定位 X','m',2],[2,'定位 Z','m',3],[4,'观测水平速度','m/s',2],[3,'累计正向耗电','Wh',3],[7,'验收窗口读数',r.unit,digits],[12,'累计接收样本','帧',0]]
+ if(kind==='humanoid')options.unshift([9,'触板反力','N',2],[10,'压板行程','mm',2])
+ if(kind==='uav')options.push([11,'飞行高度','m',2])
+ if(data.at(-1)[15]!=null)options.push([15,'最高电机温度','°C',2])
+ if(data.at(-1)[16]!=null)options.push([16,'电池余量','%',2])
+ if(kind==='ugv')options.push([17,'压密体积','L',3])
+ if(kind==='usv')options.push([18,'辐射波能','J',3])
+ axis.replaceChildren(...options.map(([i,name,u])=>new Option(name+'  /  '+u,i)))
+ axis.onchange=()=>{metric=options.find(a=>a[0]===+axis.value);scale()}
+ table.innerHTML=r.steps.map((s,i)=>'<tr><td><button><i>'+(multi?s.round+' ·':('0'+(i+1)).slice(-2))+'</i>'+s.station+'</button></td><td>'+fmt(s.time)+'</td><td>'+(s.samples||'—')+'</td><td>'+fmt(s.mean,digits)+'</td></tr>').join('')
+ ;[...table.children].forEach((tr,i)=>tr.onclick=()=>{const t=r.steps[i].time;if(t!==null){rail.value=Math.ceil(t*recipe.hz-1e-7);graph()}})
+ for(const [id,ext] of [['csv','.csv'],['stations','.stations.csv'],['json','.json'],['result','.result.json']])$(id).href=key+ext
+ rail.max=data.length-1
+ rail.value=kind==='humanoid'?data.reduce((a,d,i)=>d[9]>data[a][9]?i:a,0):data.length-1
+ axis.onchange()
+}
+function scale(){
+ points=item.data.map(r=>at(r,metric[0]))
+ const valid=points.filter(v=>v!=null),a=Math.min(0,...valid),b=Math.max(1e-5,...valid)
+ range=[a,b+(b-a)*.08];graph()
+}
+function paint(){
+ const {r,data}=item,w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(3,window.devicePixelRatio||1)
+ if(!w||!h)return
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
+ const g=canvas.getContext('2d'),[k,label,unit,digits]=metric,[low,high]=range,i=+rail.value,row=data[i],t=row[0]
+ g.scale(dpr,dpr);g.font='11px Consolas, monospace'
+ const left=45,right=w-10,base=h-26,top=12,X=t=>left+(right-left)*t/r.elapsed_s,Y=v=>base-(base-top)*(v-low)/(high-low)
+ function line(x,y,u,v,color){g.beginPath();g.strokeStyle=color;g.moveTo(x,y);g.lineTo(u,v);g.stroke()}
+ for(let j=0;j<5;j++){
+  const v=low+(high-low)*j/4,y=Y(v),time=r.elapsed_s*j/4
+  line(left,y,right,y,'#2b3544')
+  g.fillStyle='#91a2b9';g.textAlign='right';g.fillText(fmt(v,high-low<2?2:1),left-8,y+4)
+  g.textAlign=j===4?'right':j===0?'left':'center';g.fillText(fmt(time,1)+'s',X(time),base+19)
+ }
+ g.setLineDash([3,5])
+ r.steps.forEach(s=>{if(s.arrived)line(X(s.time),top,X(s.time),base,'#54788b')})
+ g.setLineDash([])
+ let open=false
+ g.beginPath()
+ points.forEach((v,j)=>{
+  if(v==null){open=false;return}
+  const x=X(data[j][0]),y=Y(v)
+  if(open)g.lineTo(x,y)
+  else g.moveTo(x,y)
+  if(k===7){g.fillStyle='#a7f9cd';g.fillRect(x-1,y-1,2,2)}
+  open=true
+ })
+ g.strokeStyle='#99f0cd';g.lineWidth=1.9;g.lineJoin='round';g.stroke();g.lineWidth=1
+ if(r.tours.length>1){
+  const first=r.tours[0].duration_s
+  const split=X(first)
+  line(split,top,split,base,'#8adfff88')
+  g.fillStyle='#a6e8ff';g.textAlign='left';g.fillText('02',split+6,top+10)
+ }
+ const x=X(t),val=points[i];line(x,top,x,base,'#bddcf9')
+ if(val!=null){g.beginPath();g.arc(x,Y(val),4,0,2*Math.PI);g.fillStyle='#eefaff';g.fill()}
+ $('cursor').textContent=fmt(t)+' / '+fmt(r.elapsed_s)+' s'
+ const event=r.steps.findIndex(s=>s.time!=null&&s.time<=t+1e-5&&t-s.time<1/item.recipe.hz+1e-5)
+ const active=r.steps[event<0?row[5]:event]
+ $('phase').textContent=(r.tours.length>1?'第 '+active.round+' 轮 · ':'')+active.station+'　'+(event<0?['在途','作业中','保持','完成','中止','未完成'][row[8]]:'已验收')
+ $('value').textContent=val==null?'无窗口数据':fmt(val,digits)+' '+unit
+ ;[...table.children].forEach((tr,j)=>tr.classList.toggle('on',j===(event<0?row[5]:event)))
+}
+function pick(e){const rect=canvas.getBoundingClientRect();rail.value=Math.round(rail.max*(e.clientX-rect.left-45)/(rect.width-55));graph()}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pick(e)}
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))pick(e)}
+rail.oninput=graph
+new ResizeObserver(graph).observe(canvas)
+for(const c of def){
+ const b=document.createElement('button')
+ b.style.setProperty('--bgimg','url(../../public/field/'+c.kind+'.jpg)')
+ b.innerHTML='<b>'+c.r.platform+'</b>'+c.name;b.onclick=()=>select(c);nav.append(b)
+}
+select(cases.find(c=>c.key===location.hash.slice(1))||def.find(c=>c.kind==='humanoid'))
+</script>
+</html>

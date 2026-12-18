@@ -14,6 +14,8 @@ export class WholeBody {
  model:RobotModel;planner=new ForcePlanner();gait:FootPlanner
  contacts:number[];request:V[];reference:Vec;commands:Vec;next=0;unreachable=0
  targetX=0;targetZ=0;neutral:V;lastActive=''
+ /** Controlled upper-body joint targets, in radians. */
+ upper=new Map<number,number>()
  swingFrequency=35
  constructor(m:RobotModel){
   this.model=m;this.gait=new FootPlanner(m)
@@ -128,6 +130,7 @@ export class WholeBody {
   const ref=this.reference,delta=m.home.slice(),dv=.002
   const rates=vec(ref.length)
   ref.set(m.home)
+  for(const [i,angle] of this.upper)ref[i]=delta[i]=angle
   const gain=cmd.gain,sta=human?340:42,sw=human?490:100
   const gains=ref.map(()=>human?196:68),damp=ref.map(()=>human?8:2.2)
   if(human)for(let i=0;i<ref.length;i++){
