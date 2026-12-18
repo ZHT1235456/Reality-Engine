@@ -108,6 +108,7 @@ export class FieldView{
   if(!this.group.visible)return
   if(this.tank){
    this.tank.update(f,mode)
+   if(mode==='path')this.legend=this.tank.optics.legend
    if(this.tank.water.visible||mode==='wet'){this.cloud!.visible=false;this.symbols.visible=false;return}
   }
   this.xyz.set(f.x);this.xyz.needsUpdate=true

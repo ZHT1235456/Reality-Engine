@@ -16,15 +16,15 @@ export function sceneResources(scene:T.Scene){
  function size(t?:T.Texture|null){
   if(!t||maps.has(t))return 0
   maps.add(t)
-  const it=t.image as {width:number;height:number}|null
+  const it=t.image as {width:number;height:number;depth?:number}|null
   if(!it||!(it.width>0&&it.height>0)){omitted++;return 0}
-  let {width:w,height:h}=it,bytes=0
+  let {width:w,height:h,depth:d=1}=it,bytes=0
   if(t.format===T.DepthFormat)return w*h*(t.type===T.UnsignedShortType?2:4)
   try{
    for(;;){
-    bytes+=T.TextureUtils.getByteLength(w,h,t.format,t.type)
-    if(!t.generateMipmaps||w===1&&h===1)return bytes
-    w=Math.max(1,w>>1);h=Math.max(1,h>>1)
+    bytes+=d*T.TextureUtils.getByteLength(w,h,t.format,t.type)
+    if(!t.generateMipmaps||w===1&&h===1&&d===1)return bytes
+    w=Math.max(1,w>>1);h=Math.max(1,h>>1);if(t instanceof T.Data3DTexture)d=Math.max(1,d>>1)
    }
   }catch{omitted++;return 0}
  }

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {PolyLiquid} from '../geometry/poly-liquid.ts'
 import {LiquidSurface,type VolumeDisplay} from '../geometry/liquid-surface.ts'
+import {WaterLight} from './water-optics.ts'
 import {WettedPatch} from '../geometry/wetted.ts'
 import {mesh,texture,finish} from './resources.ts'
 import type {GridArray,FieldFrame} from '../experiments/fields.ts'
@@ -30,6 +31,48 @@ function ruler(width:number,height:number,vertical:boolean,extent:number){
  })
  return new T.MeshBasicMaterial({map:image,transparent:true,opacity:.9,depthWrite:false,toneMapped:false,side:T.DoubleSide})
 }
+/** Engraved matte plate at y=0 and a printed reference on the dry side
+ * of the rear glass. Both are opaque and participate in the transmission
+ * prepass, so the reticle moves optically only when viewed through water. */
+function reticle(root:T.Group,L:number,D:number,H:number){
+ const W=2048,P=Math.round(W*D/L)
+ const plate=texture(W,P,c=>{
+  c.fillStyle='#8799a6';c.fillRect(0,0,W,P)
+  const pitch=W*.05/L
+  for(let i=0;i<=L*20+.001;i++){
+   const x=i*pitch
+   c.fillStyle=i%2?'#788998':'#556978';c.fillRect(x-1,0,2.4,P)
+   for(let j=1;j<=D*20-.001;j++){
+    const y=j*pitch
+    if(i===0){c.fillStyle='#758897';c.fillRect(0,y-1,W,2)}
+    if(i%2===0&&j%2===1){
+     c.fillStyle='#253647';c.fillRect(x-12,y-2,24,4);c.fillRect(x-2,y-12,4,24)
+    }
+   }
+  }
+  for(let k=0;k<2;k++){
+   for(let i=0;i<=L*100+.001;i++){
+    const x=i*W*.01/L
+    c.fillStyle=i%10?'#384e64':'#d9f5ff'
+    c.fillRect(x-1,k*P,i%10?2.5:6,(k?-1:1)*(i%10===0?34:i%5===0?25:12))
+   }
+  }
+ })
+ const mat=new T.MeshStandardMaterial({map:plate,roughness:.69,metalness:.27,envMapIntensity:.32})
+ const pad=mesh(root,new T.PlaneGeometry(L,D),mat)
+ pad.rotation.x=-Math.PI/2;pad.castShadow=false
+ const Q=Math.round(W*H/L)
+ const guide=texture(W,Q,c=>{
+  const s=.1*W/L
+  c.fillStyle='#84a5bb'
+  for(let i=1;i<L*10-1e-8;i++)for(let j=1;j<H*10-1e-8;j++){
+   const x=i*s,y=Q-j*s
+   c.fillRect(x-6,y-1,12,2);c.fillRect(x-1,y-6,2,12)
+  }
+ })
+ const target=mesh(root,new T.PlaneGeometry(L,H),new T.MeshBasicMaterial({map:guide,alphaTest:.26,side:T.DoubleSide,toneMapped:false}),[0,H/2,-D/2-.0091])
+ target.castShadow=target.receiveShadow=false
+}
 /** Fixed lab frame. The clear inner dimensions are the solver's wall planes. */
 export function waterBench(parent:T.Object3D,spec:VolumeDisplay){
  const [L,H,D]=spec.size,[left,bottom,back]=spec.lo
@@ -37,8 +80,14 @@ export function waterBench(parent:T.Object3D,spec:VolumeDisplay){
  parent.add(root)
  root.position.set(left+L/2,bottom,back+D/2)
  const cap=finish(0x99afc2,.76,.22),base=finish(0x304052,.75,.27),gasket=finish(0x0e1520,.15,.48)
- const panel=new T.MeshPhysicalMaterial({color:0x80c6ed,transparent:true,opacity:.045,depthWrite:false,ior:1.5,
-  roughness:.07,envMapIntensity:.35,side:T.DoubleSide})
+ const panel=new T.MeshPhysicalMaterial({color:0x81bad1,transparent:true,opacity:.021,depthWrite:false,ior:1.5,
+  roughness:.06,envMapIntensity:.4,side:T.FrontSide})
+ panel.onBeforeCompile=s=>{
+  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+   float viewCosine=saturate(dot(normalize(vViewPosition),normal));
+   diffuseColor.a+=(1.0-diffuseColor.a)*0.46*pow(1.0-viewCosine,5.);
+   #include <opaque_fragment>`)
+ }
  const line=new T.MeshBasicMaterial({color:0xa5d7ee,transparent:true,opacity:.48,depthWrite:false})
  const block=(m:T.Material,w:number,h:number,d:number,x:number,y:number,z:number,r=0)=>{
   const b=mesh(root,r?new RoundedBoxGeometry(w,h,d,2,r):new T.BoxGeometry(w,h,d),m,[x,y,z])
@@ -47,7 +96,8 @@ export function waterBench(parent:T.Object3D,spec:VolumeDisplay){
  }
  block(base,L+.104,.05,D+.092,0,-.032,0,.008)
  block(gasket,L+.11,.009,D+.099,0,-.054,0,.004)
- block(cap,L+.045,.008,D+.03,0,-.004,0,.002)
+ block(cap,L+.045,.007,D+.03,0,-.0042,0,.002)
+ reticle(root,L,D,H)
  const brace=new T.CylinderGeometry(.0058,.0058,.007,18)
  const nut=new T.CylinderGeometry(.0032,.0032,.0015,6)
  for(const i of [-1,1]){
@@ -91,10 +141,12 @@ export function waterBench(parent:T.Object3D,spec:VolumeDisplay){
 }
 
 export class TankView{
+ readonly optics:WaterLight
  net:LiquidSurface|PolyLiquid;water:T.Mesh<T.BufferGeometry,T.MeshPhysicalMaterial>
  last?:GridArray
  face=0
  private previousFace=-1
+ private glass:T.Mesh[]=[]
  private blade?:T.Group
  readonly wet=new WettedPatch()
  private readonly patch=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({
@@ -106,6 +158,7 @@ export class TankView{
  }))
  constructor(parent:T.Object3D,spec:VolumeDisplay){
   const bench=waterBench(parent,spec)
+  bench.traverse(o=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshPhysicalMaterial&&o.material.transparent)this.glass.push(o)})
   if(spec.gate){
    const b=this.blade=new T.Group(),[L,,D]=spec.size,tip=spec.gate.tip
    b.position.x=spec.gate.x-L/2;bench.add(b)
@@ -119,10 +172,8 @@ export class TankView{
    }
   }
   this.net=spec.plic?new PolyLiquid(spec):new LiquidSurface(spec)
-  const water=this.water=new T.Mesh(new T.BufferGeometry(),new T.MeshPhysicalMaterial({
-   color:0x0075ac,roughness:.115,metalness:.025,transmission:.34,thickness:.21,
-   ior:1.333,attenuationColor:0x29dae6,attenuationDistance:.31,envMapIntensity:1.3,clearcoat:.28,clearcoatRoughness:.07
-  }))
+  this.optics=new WaterLight(this.net)
+  const water=this.water=new T.Mesh(new T.BufferGeometry(),this.optics.material)
   water.receiveShadow=true;water.castShadow=false
   water.frustumCulled=false;parent.add(water,this.patch,this.outline)
   this.patch.renderOrder=3;this.outline.renderOrder=4
@@ -133,20 +184,17 @@ export class TankView{
   const x=frame.x
   if(this.blade)this.blade.position.y=frame.opening??0
   const {water:w,net:n}=this
-  w.visible=mode==='solid'||mode==='wire'||mode==='xray'
-  w.material.wireframe=mode==='wire'
-  if(w.material.transparent!==(mode==='xray')){
-   w.material.transparent=mode==='xray'
-   w.material.opacity=w.material.transparent?.3:1
-   w.material.depthWrite=!w.material.transparent;w.material.needsUpdate=true
-  }
+  w.visible=['solid','pure','path','wire','xray'].includes(mode)
+  if(w.visible)this.optics.select(mode)
   const inspect=mode==='wet'
+  for(const o of this.glass)o.visible=mode!=='path'&&!inspect
   this.patch.visible=this.outline.visible=inspect
   if(!w.visible&&!inspect)return
   if(x!==this.last){
    this.last=x;this.previousFace=-1
    if(n instanceof PolyLiquid)n.update(frame.scalars.fraction,frame.vectors!.normal)
    else n.update(x)
+   this.optics.load(n,frame)
    this.sync()
   }
   if(!inspect||this.previousFace===this.face)return

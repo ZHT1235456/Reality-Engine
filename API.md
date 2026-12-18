@@ -156,3 +156,7 @@ CLI 选项 `sensors=last|all|none` 控制独立文件，默认导出最后一次
 `new TwoPhase({lo,cells,dx}, (center,dx)=>f, options)` 初始化 0 ≤ f ≤ 1 的液相体积分数。SI 单位，`cells[2]===1` 代表二维单位宽度。`advance(dt,[ax,ay,az])` 细分时间步，`volume()` 和 `kinetic()` 返回液量及两相动能，`wetted()` 顺序为 −X、+X、−Y、+Y、−Z、+Z，二维时前四项为单位宽度的接触长度。`phaseField(s)` 是独立可转移帧，含两个相的混合速度、压力、密度、体积分数及分片平面法线。`phaseState(s)` 返回由分片平面求得的一阶矩。二维液相高度用实际 SI 单位。
 
 `sluice({depth:.018,dx:.005,speed:1.5})` 返回 flow 和 gate。使用 `gate!.advance(dt,g)` 推进流动并打开闸门，`gate!.reaction` 在二维时单位为 N/m。`instant:true` 会省略闸门，此时调用 `flow.advance`。初始压力尚未求解时 reaction 为 0，交互实验额外执行静止初始加速度投影。
+
+## 水层光学
+
+`refractiveIndex(temperature,rho,nm=589)`、`waterTension(temperature)` 和 `transmittance(length,alpha?)` 定义在 src/materials/water.ts。分别使用摄氏度、kg/m³、nm、m 和 m⁻¹。`new OpticalCells(spec,dims)` 接收水槽几何和三个格数。`fromVolume(f,n)` 读取 X 方向最快的体积分数和按点交错的局部平面法向，`fromParticles(net)` 读取已完成密度重建的网格。`path(x,u)` 返回从 x 沿 u 射入的总水长，支持起点在槽外，方向不必归一化。`auditWater(renderer,light)` 需要 WebGL 2 上下文，同步执行 3,072 条光线以核对片元程序。

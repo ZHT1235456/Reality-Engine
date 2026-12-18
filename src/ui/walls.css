@@ -12,3 +12,13 @@
 .wetReadout meter::-webkit-meter-optimum-value{background:#25ecda}
 :root[data-theme=cobalt] .wetReadout output:first-of-type{color:#006e67}
 @media(max-width:900px){#legend.wetlegend{padding:6px 9px}#legend.wetlegend .wetReadout{grid-template-columns:103px 82px 42px;gap:4px 8px}}
+#legend:has(#testWaterLight:not([hidden])){pointer-events:auto;min-width:243px}
+#legend #testWaterLight{min-height:0;height:22px;line-height:16px;font-size:11px;color:var(--accent);font-weight:600;border-radius:20px;background:var(--tint);padding:3px 8px;position:absolute;right:12px;top:6px}
+#testWaterLight:hover{background:var(--button);color:var(--on-button)}
+.rayPlot{display:grid;grid-template-columns:94px 1fr 50px;gap:6px 12px;align-items:center;font:12px var(--mono);color:var(--secondary);border-radius:14px;border:1px solid var(--rim);padding:14px;background:var(--chart)}
+.rayPlot b{font:500 12px var(--ui,sans-serif);padding-bottom:5px;color:var(--muted)}
+.rayPlot b:nth-child(2){grid-column:2/4}
+.rayPlot span:nth-child(3n+1){height:10px;background:var(--inset);border-radius:6px}
+.rayPlot span:nth-child(3n+2){text-align:right}
+.rayPlot i{display:block;height:100%;border-radius:6px;background:var(--compare)}
+.rayPlot span:nth-last-child(2) i{background:var(--warn,#f98390)}

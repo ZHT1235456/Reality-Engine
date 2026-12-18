@@ -18,7 +18,7 @@ import type {Lab,Frame} from '../experiments/lab.ts'
 import type {V} from '../math/linear.ts'
 import {skinGeometry,CadBank,CadView,mechanismMotion,gearModel,linkModel} from './cad.ts'
 
-export type Mode=`sonar:${string}`|`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'particles'|'wet'|`field:${string}`|`glyph:${string}`
+export type Mode=`sonar:${string}`|`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'pure'|'path'|'particles'|'wet'|`field:${string}`|`glyph:${string}`
 export class Viewport{
  scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,.001,200)
  bounds={width:0,height:0,right:0}
@@ -41,7 +41,7 @@ export class Viewport{
  mode:Mode='solid';follow=false;traces=true;grid=true;followOffset=new T.Vector3()
  volumeFocus?:{target:T.Vector3;eye:T.Vector3;body:T.Vector3}
  lab!:Lab;primary='';span=1;eye:V=[1,1,1];look:V=[0,0,0]
- selected='';part='';onPick?:(id:string,part?:string)=>void;onMeasure?:(length:number)=>void;onCell?:(index:number)=>void
+ selected='';part='';onPick?:(id:string,part?:string)=>void;onMeasure?:(length:number)=>void;onWaterPath?:(length:number,approximate:boolean)=>void;onCell?:(index:number)=>void
  boxHelper=new T.Box3Helper(new T.Box3(),0x6feed7)
  focusing=false;onFocusPlane?:(depth:number)=>void
  measuring=false;startActual?:T.Vector3;start?:T.Vector3;measureLine?:T.Line
@@ -101,7 +101,7 @@ export class Viewport{
   this.bounds={width:w,height:h,right}
   const left=full||w<680?0:space==='sim'?Math.min(w*.18,284):Math.min(w*.09,150)
   const legend=document.getElementById('legend')
-  const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)+((this.mode.startsWith('sonar:')||this.mode.startsWith('map:')||this.mode==='navigation'||this.mode.startsWith('glyph:')||this.mode.startsWith('field:'))&&legend&&w>=880?62:0)
+  const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)+((this.mode.startsWith('sonar:')||this.mode.startsWith('map:')||this.mode==='navigation'||this.mode==='wet'||this.mode==='path'||this.mode.startsWith('glyph:')||this.mode.startsWith('field:'))&&legend&&w>=880?62:0)
   const bottom=full?h:document.querySelector('.viewbar')!.getBoundingClientRect().top
   const width=right-left,room=bottom-top
   const cx=(left+right)/2,cy=(top+bottom)/2
@@ -266,11 +266,18 @@ export class Viewport{
   const volume=this.field?.volume
   const hits=this.ray.intersectObjects(objects,true)
   const through=!!volume&&this.field?.group.visible&&this.field?.grid.overlay&&volume.tiles.visible&&this.mode!=='collision'
-  const hit=(through?hits.find(h=>h.object===volume.tiles):undefined)??hits.find(h=>{
+  const tank=this.field?.tank
+  const inspectWater=!!tank?.water.visible&&!!this.field?.group.visible&&(this.mode==='path'||this.measuring||this.focusing||e.altKey)
+  const hit=(inspectWater?hits.find(h=>h.object===tank!.water):undefined)??(through?hits.find(h=>h.object===volume.tiles):undefined)??hits.find(h=>{
    if(!(h.object instanceof T.Mesh)||this.section&&h.object.userData.part&&this.sectionPlane.distanceToPoint(h.point)<0)return false
    for(let t:T.Object3D|null=h.object;t;t=t.parent)if(!t.visible)return false
    return h.object!==this.field?.arrows
   })
+  if(!this.measuring&&this.mode==='path'&&tank){
+   if(hit?.object===tank.water)this.onWaterPath?.(tank.optics.probe(hit,this.ray.ray.direction),!tank.net.spec.plic)
+   else this.onWaterPath?.(0,!tank.net.spec.plic)
+   return
+  }
   if(this.focusing||(e.altKey&&this.canExpose&&!this.measuring)){
    this.focusing=false
    if(hit&&this.canExpose){
@@ -426,7 +433,7 @@ export class Viewport{
    g.updateMatrixWorld(true)
   }
  }
- get canExpose(){return this.mode==='solid'&&!this.field?.legend}
+ get canExpose(){return (this.mode==='solid'||this.mode==='pure')&&!this.field?.legend}
  draw(playing=false){
   this.controls.update()
   const dist=this.controls.getDistance(),solid=this.canExpose

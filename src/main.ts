@@ -65,6 +65,20 @@ const workspace=createWorkspace(id=>openScene(id,{},undefined,undefined,null),()
  view.resize();refresh()
 })
 const walls=new WallTools(view,refresh)
+const rayTest=document.createElement('button')
+rayTest.id='testWaterLight'
+rayTest.hidden=true;rayTest.textContent='显卡校验'
+rayTest.title='比较 3072 条射线的显卡和 CPU 穿水长度'
+el('legend').append(rayTest)
+rayTest.onclick=async()=>{
+ pause()
+ modal('计算校验　/　穿水长度','<div id="lightReport">读取着色器结果…</div>')
+ const host=el('lightReport'),record=archive()
+ try{
+  const {showWaterAudit}=await import('./ui/water-audit.ts')
+  if(host.isConnected)showWaterAudit(host,view,current().time,s=>download('-light.json',JSON.stringify({recipe:record,...s})))
+ }catch(e){host.textContent=String(e)}
+}
 const volume=new VolumeTools(view,refresh)
 const markers=new Markers(view)
 const impacts=new ImpactDesk({
@@ -244,7 +258,12 @@ function fieldModes(newScene:boolean){
   if(grid.owner&&!grid.overlay&&!lab.rig.visuals.some(v=>v.id!==grid.owner&&v.id!=='floor'&&lab.w.get(v.id).mass>0)){
    for(const o of [...menu.options])if(!['solid','wire','xray'].includes(o.value))o.remove()
   }
-  if(grid.liquid)menu.add(new Option('内壁接触','wet'))
+  if(grid.liquid){
+   const solid=[...menu.options].find(o=>o.value==='solid')!
+   solid.text='水体 · 示踪色'
+   const before=solid.nextElementSibling as HTMLOptionElement|null
+   for(const [title,id] of [['清水 · 透射','pure'],['穿水长度','path'],['内壁接触','wet']])menu.add(new Option(title,id),before)
+  }
   if(grid.liquid&&!grid.liquid.plic)menu.add(new Option('流体标记点','particles'))
   if(grid.type==='surface')menu.add(new Option(grid.overlay?'壳面网格':'有限元网格','mesh'))
   for(const c of grid.scalars)menu.add(new Option(c.label,'field:'+c.key))
@@ -256,6 +275,7 @@ function fieldModes(newScene:boolean){
  view.mode=menu.value as Mode
 }
 function drawLegend(){
+ rayTest.hidden=view.mode!=='path'
  if(walls.update())return
  const m=view.sonar?.legend??view.elevation?.legend??view.field?.legend,e=el('legend')
  const active=view.mode==='navigation'&&!!view.guidance
@@ -277,7 +297,7 @@ function drawLegend(){
  if(!m)return
  const val=(v:number)=>v===0?'0':String(+v.toPrecision(4))
  e.querySelector('span')!.textContent=m.label+(m.unit?' · '+m.unit:'')
- e.title=view.mode.startsWith('sonar:')?'海床等深线间距 0.1 m。亮点为当前回波，淡点为此前 38 帧。水深以静水面为零。':view.field?.volume&&view.mode==='glyph:flow'?'颜色表示热流密度，箭长按当前全场幅值的四次方根缩放。':''
+ e.title=view.mode==='path'?'按入射时的折射方向计算各段液体的总长度，跳过气隙。超过上限的颜色饱和，点击水面查看完整数值。':view.mode.startsWith('sonar:')?'海床等深线间距 0.1 m。亮点为当前回波，淡点为此前 38 帧。水深以静水面为零。':view.field?.volume&&view.mode==='glyph:flow'?'颜色表示热流密度，箭长按当前全场幅值的四次方根缩放。':''
  const [lo,hi]=e.querySelectorAll('b')
  lo.textContent=val(m.lo);hi.textContent=val(m.hi)
  e.querySelector('i')!.style.background=m.lo!==m.hi?'linear-gradient(90deg,'+m.colors.join(',')+')':m.colors[0]
@@ -518,6 +538,7 @@ on('impulse',()=>{
  if(impulse.armed)notify('在运动刚体上拖动施加冲量 · Esc 取消')
 })
 toggle('ruler',v=>{lens.cancel();impulse.cancel();view.measuring=v;view.start=undefined;if(v)notify('请依次点击两个表面点');else view.measureLine?.removeFromParent()})
+view.onWaterPath=(d,approx)=>notify((approx?'粒子密度场估计':'液相切面积分')+'　穿水长度 '+(d*1000).toFixed(2)+' mm',5600)
 view.onMeasure=d=>notify('两点距离  '+d.toFixed(6)+' m',9000)
 toggle('labels',v=>view.annotations=markers.enabled=v)
 toggle('full',v=>{el('workspace').classList.toggle('full',v);el('full').innerHTML=icon(v?'Minimize2':'Maximize2')})
