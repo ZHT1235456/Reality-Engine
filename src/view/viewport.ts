@@ -16,6 +16,7 @@ import {Dunes} from './sites/dunes.ts'
 import {TireDisplay} from './tread.ts'
 import {rasterScale,type DisplaySize} from './resolution.ts'
 import {SiteShade} from './sites/shade.ts'
+import {archipelago} from './sites/archipelago.ts'
 import {harbour} from './sites/harbour.ts'
 import {Daylight} from './sky-light.ts'
 import {jetView,type SurfaceWash} from '../hydro/wash.ts'
@@ -155,6 +156,7 @@ export class Viewport{
    if(this.lab.rig.site==='harbour'){
     root.userData.body='moorings'
     if(this.lab.def.id!=='fleet')harbour(root,redraw,this.lab.p.depth)
+    else if(this.lab.p.chart)this.updateMission=archipelago(root,this.lab.p.chart)
    }
   }
   if(this.lab.rig.ocean){
@@ -167,7 +169,7 @@ export class Viewport{
     m.map?.dispose();m.map=null;m.roughness=1;m.metalness=0
     m.color.setHex(0x817d62);m.envMapIntensity=.76
    }
-   this.ocean=new OceanView(this.stage,this.lab.rig.ocean,!!this.lab.rig.site)
+   this.ocean=new OceanView(this.stage,this.lab.rig.ocean,!!this.lab.rig.site,this.lab.def.id==='fleet'?this.lab.p.chart:undefined)
   }else if(this.lab.rig.terrain){
    if(!this.dunes&&!this.lab.rig.terrain.trail&&!this.lab.rig.terrain.deck)this.terrain=buildTerrain(this.stage,this.lab.rig.terrain)
   }

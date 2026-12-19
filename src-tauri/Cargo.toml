@@ -1,6 +1,6 @@
 [package]
 name = "reality-engine"
-version = "0.1.0"
+version = "0.1.1"
 description = "Reality Engine physics laboratory"
 edition = "2021"
 publish = false

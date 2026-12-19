@@ -24,6 +24,9 @@ export class WaveSurface{
    this.indices[i]=Math.sign(i-half)*(d<=core?d:core+Math.round(reach*(d-core)**2))
   }
  }
+ static fleet(){
+  return new WaveSurface(180,144,1.18)
+ }
  fill(g:WaveGrid,center:V,t:number,p:Float32Array,n:Float32Array){
   const {step:d,incident:l,height,dx,dz}=g,c=l.surface.current
   const {indices,x,maskIndex,cosX,sinX,count}=this

@@ -2,7 +2,7 @@ import {strict as assert} from 'node:assert'
 import {writeFileSync} from 'node:fs'
 import {Lab} from '../src/experiments/lab.ts'
 import {fleet} from '../src/experiments/fleet.ts'
-const lab=new Lab(fleet)
+const lab=new Lab(fleet,{chart:0})
 const count=lab.w.bodies.length
 assert.equal(count,30)
 assert.equal(lab.w.bodies.filter(b=>b.id.startsWith('air')).length,6)
@@ -20,7 +20,7 @@ for(let i=0;i<90*30;i++){
 }
 const replay=Lab.restore(fleet,lab.recipe())
 assert.deepEqual(replay.frame().bodies,lab.frame().bodies)
-const sixty=new Lab(fleet,{},60)
+const sixty=new Lab(fleet,{chart:0},60)
 for(let i=0;i<90*60;i++){
  const a=schedule.get(i/60)
  if(a)sixty.act(...a)

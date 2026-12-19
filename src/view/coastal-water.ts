@@ -11,12 +11,15 @@ const vertexShader=/* glsl */`
 #include <common>
 #include <shadowmap_pars_vertex>
 #include <fog_pars_vertex>
+attribute float aeration;
+varying float bubbles;
 varying vec3 waterPoint;
 varying vec3 outward;
 void main(){
  vec4 worldPosition=modelMatrix*vec4(position,1.);
  vec4 mvPosition=viewMatrix*worldPosition;
  gl_Position=projectionMatrix*mvPosition;
+ bubbles=aeration;
  waterPoint=worldPosition.xyz;
  outward=normalize(mat3(modelMatrix)*normal);
  vec3 transformedNormal=normalize(normalMatrix*normal);
@@ -33,6 +36,7 @@ const fragmentShader=/* glsl */`
 #include <fog_pars_fragment>
 varying vec3 waterPoint;
 varying vec3 outward;
+varying float bubbles;
 uniform sampler2D reflected;
 uniform sampler2D reflectedZ;
 uniform sampler2D through;
@@ -114,6 +118,17 @@ vec3 transmittedColor(vec3 d,float shadow){
  vec3 scatter=vec3(.008,.095,.123)*(.52+.48*shadow);
  return light*transmission+scatter*(1.-exp(-extinction*path));
 }
+float fleck(vec2 p){
+ vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
+ q+=dot(q,q.yzx+33.33);
+ return fract((q.x+q.y)*q.z);
+}
+float froth(vec2 p){
+ vec2 i=floor(p),a=fract(p);
+ a=a*a*(3.-2.*a);
+ return mix(mix(fleck(i),fleck(i+vec2(1.,0.)),a.x),
+            mix(fleck(i+vec2(0.,1.)),fleck(i+vec2(1.)),a.x),a.y);
+}
 float fresnel(float c){
  float ct=sqrt(max(0.,1.-(1.-c*c)/(waterIndex*waterIndex)));
  float a=(c-waterIndex*ct)/(c+waterIndex*ct);
@@ -167,8 +182,15 @@ void main(){
  float geometry=.5/max(.00001,nl*sqrt(c*c*(1.-blur)+blur)+c*sqrt(nl*nl*(1.-blur)+blur));
  float spec=fresnel(clamp(dot(halfway,V),0.,1.))*distribution*geometry*nl;
  radiance+=sunLight*spec*shadow;
- // Only gas entrained by partially emerged disks adds a foam term.
+ // Subpixel bubble coverage from the sampled aeration field.
  radiance=mix(radiance,vec3(.53,.64,.67)*(.54+.46*shadow),jet.g);
+ if(bubbles>.001){
+  vec2 uv=waterPoint.xz+waterPoint.y*.38;
+  float fine=1.-smoothstep(.018,.09,max(length(dx),length(dz)));
+  float grain=mix(.5,froth(uv*37.),fine);
+  float cover=clamp(bubbles*(.08+.86*grain+.93*froth(uv*7.)),0.,.94);
+  radiance=mix(radiance,vec3(.72,.85,.87)*(.48+.52*shadow),cover);
+ }
  gl_FragColor=vec4(radiance,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>

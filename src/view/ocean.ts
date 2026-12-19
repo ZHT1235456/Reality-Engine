@@ -6,6 +6,7 @@ import type {Legend} from './fields.ts'
 import {jetView,speedLimit,washSlice} from '../hydro/wash.ts'
 import {CoastalWater,wakeScale} from './coastal-water.ts'
 import type {Daylight} from './sky-light.ts'
+import {FleetWake} from '../hydro/fleet-wake.ts'
 import {WaveSurface} from '../hydro/wave-surface.ts'
 import {accelerateSea} from '../native/swell.ts'
 import {WaveGrid} from '../hydro/wavegrid.ts'
@@ -133,12 +134,16 @@ export class OceanView{
  ocean:Ocean;grid:WaveGrid;surface:ReturnType<typeof gridMesh>;volumes:ReturnType<typeof ballast>[]
  last?:Frame
  samples:WaveSurface
+ response?:FleetWake
  open?:CoastalWater;legend?:Legend;deep=false
- constructor(stage:T.Group,rig:Ocean,coastal=false){
-  this.samples=coastal?new WaveSurface(132,96,2.36):new WaveSurface()
+ constructor(stage:T.Group,rig:Ocean,coastal=false,chart?:number){
+  const fleet=chart!==undefined
+  this.samples=fleet?WaveSurface.fleet():coastal?new WaveSurface(132,96,2.36):new WaveSurface()
   this.grid=new WaveGrid(rig.spec,rig.wave,coastal?256:128)
   accelerateSea(this.grid,this.samples.count)
   this.surface=gridMesh(this.samples.count)
+  if(fleet)this.response=new FleetWake(this.samples.count,chart)
+  this.surface.mesh.geometry.setAttribute('aeration',new T.BufferAttribute(this.response?.foam??new Float32Array(this.samples.count**2),1).setUsage(T.DynamicDrawUsage))
   if(coastal)this.open=new CoastalWater(this.surface.mesh,rig.spec,this.grid.incident.train.ripples)
   this.ocean=rig
   stage.add(this.surface.mesh)
@@ -189,6 +194,10 @@ export class OceanView{
   const grid=this.grid
   grid.reconstruct(f.wave)
   this.samples.fill(grid,b.p,f.time,a.array as Float32Array,normal.array as Float32Array)
+  if(this.response){
+   this.response.apply(a.array as Float32Array,normal.array as Float32Array,f.time,f.stern??[])
+   mesh.geometry.getAttribute('aeration').needsUpdate=true
+  }
   a.needsUpdate=true;normal.needsUpdate=true
  }
 }

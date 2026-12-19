@@ -203,3 +203,13 @@ M-140 的辐射谱与诊断射流各自保存在 `Frame.wave`、`Frame.wash`。W
 - `desk.ts`、`dialogs.ts`、`presentation.ts`、`graph.ts` 和 `station-view.ts` 显示站内及各外场。对照曲线由 `scripts/recovery-study.ts` 从 JSON 与 CSV 生成，`compare.ts` 只读采样点。选择复算时只向物理线程传递配方。静态曲线不能写入动力学状态。
 
 每次推进先执行上一时刻允许的现场操作，再采样和积分站内两个子步，最后接收现场观测、切换联锁及判定终态。这样刚取得的测量结果不能追溯改变已经发生的水量和能量交换。
+
+
+### 海空编队岛礁航行
+
+src/missions/passage.ts 负责探测、通道搜索与局部避碰。fleet.ts 传递控制参考并保存已探明掩码及通道中心。archipelago.ts 依据回放帧绘制礁缘和规划线。
+
+
+### 编队兴波与岸边白沫
+
+Frame.stern 共享只读的推进历史采样。FleetWake 在回放时根据帧内历史重建局部位移与泡沫场，CoastalWater 读取顶点覆盖度。水面网格与艇体求解保持独立。

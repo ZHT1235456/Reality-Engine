@@ -1,7 +1,7 @@
 {
   "name": "reality-engine",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -14,6 +14,8 @@
     "test": "node scripts/verify.ts",
     "bench": "node scripts/bench.ts",
     "sand": "node scripts/sand.ts",
+    "fleet:water": "node scripts/fleet-water-test.ts",
+    "passage": "node scripts/passage-test.ts",
     "fleet": "node scripts/fleet-test.ts",
     "solo": "node scripts/window.ts && node scripts/survey-test.ts && node scripts/solo.ts",
     "recovery": "node scripts/recovery.ts",
