@@ -375,7 +375,6 @@ Reality Engine 采用分层解耦架构，将高频数值求解、硬件加速�
 % ============================================================================
 % SECTION 3: LITERATURE & FOUNDATIONAL PAPERS
 % ============================================================================
-\newpage
 \section{项目背后的核心论文与算法谱系}
 
 Reality Engine 坚持“基于经过同行评审的经典理论、面向 FP64 独立复现、显式声明简化边界”的技术路线。表~\ref{tab:papers} 系统梳理了支撑系统七大学科支柱的 20 项代表性学术论文（文末参考文献~\cite{vandenbergen1999}--\cite{heitz2018}）及若干经典理论，并指明各文献在本项目中的具体实现模块及关键工程适配。
@@ -568,7 +567,6 @@ Reality Engine 坚持“基于经过同行评审的经典理论、面向 FP64 �
 % ============================================================================
 % SECTION 5: MULTIBODY, CONTINUUM, FEM, PHASE-FIELD, XPBD & MPM
 % ============================================================================
-\newpage
 \section{空间多体、连续介质与结构断裂力学}
 
 \subsection{空间代数与浮动基座树动力学}
@@ -682,7 +680,6 @@ Young--Laplace / 双层波 & 有限元 / 列高度 + VOF & 定容精确 $\int h\
 % ============================================================================
 % SECTION 7: CLOSED-LOOP ROBOTICS, WASM SIMD & WEBGPU IMAGING
 % ============================================================================
-\newpage
 \section{闭环感知控制、双实现内核与 WebGPU 光学成像}
 
 为了验证物理引擎在真实无人系统研发中的闭环可用性，Reality Engine 将“物理真值”与“传感器观测”彻底解耦，并构建了从机载采样、状态估计、路径规划到机电热执行器的全链路闭环（图~\ref{fig:control}），同时打通双实现 SIMD 内核与 WebGPU 路径追踪管线（图~\ref{fig:optics}）。
@@ -829,7 +826,6 @@ Young--Laplace / 双层波 & 有限元 / 列高度 + VOF & 定容精确 $\int h\
 % ============================================================================
 % SECTION 8: FIVE OUTDOOR FIELD PLATFORMS & SOLO MISSIONS
 % ============================================================================
-\newpage
 \section{五类外场自主平台与单机长程任务}
 
 在 22 个基础物理实验之外，Reality Engine 构建了 5 类全参数化自主无人平台及配套外场环境（光照与 PBR 贴图均源自本地 Poly Haven CC0 资产），如图~\ref{fig:fields} 所示。每类平台同时支持基础试验、外场工况与测量驱动的单机长程诊断任务。
@@ -949,7 +945,7 @@ Young--Laplace / 双层波 & 有限元 / 列高度 + VOF & 定容精确 $\int h\
 \begin{tikzpicture}
   % Left chart: Headless CPU RTF
   \begin{axis}[
-    width=0.57\linewidth, height=4.95cm,
+    width=0.57\linewidth, height=5.55cm,
     ybar, bar width=11pt,
     ymin=0, ymax=3.85,
     ylabel={\footnotesize\sffamily 无界面实时因子（RTF）},
@@ -975,7 +971,7 @@ Young--Laplace / 双层波 & 有限元 / 列高度 + VOF & 定容精确 $\int h\
   % Right chart: Optimization step latency comparisons
   \begin{axis}[
     at={(0.61\linewidth,0)},
-    width=0.39\linewidth, height=4.95cm,
+    width=0.39\linewidth, height=5.55cm,
     ybar=4pt, bar width=13pt,
     ymin=0, ymax=126,
     ylabel={\footnotesize\sffamily 平均耗时 / ms},
@@ -1022,7 +1018,7 @@ Reality Engine 探索了一条\textbf{“第一性原理独立实现 + 双精度
 \textbf{源码复现命令：} & {\footnotesize\texttt{npm.cmd ci} \textbar\ \texttt{npm.cmd run dev} \textbar\ \texttt{npm.cmd test} \textbar\ \texttt{npm.cmd run kernels:check} \textbar\ \texttt{npm.cmd run desktop:exe}}
 \end{tabular}}
 
-\newpage
+\vspace{6pt}
 \renewcommand{\refname}{{\large\bfseries\sffamily\color{reNavy}核心参考文献}\\[-4pt]\textcolor{reBlue}{\rule{\linewidth}{0.9pt}}\vspace{-6pt}}
 
 {\fontsize{8.2}{10.5}\selectfont
