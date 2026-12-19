@@ -100,8 +100,29 @@ export function testDecks(){
   check('下层碰撞',Math.abs(t.near([0,-9.2,.64],.1).dist-.1),1e-12,'m')
   check('底面法线',Math.abs(t.near([1,-.31,0],.1).n[1]+1),1e-12)
  })
- for(const id of ['quadruped','humanoid'])experiment(6,fieldTrials[id].title+' · 负载、连续步态和临边余量',check=>{
-  const l=setup(id),z=run(l,8)
+ experiment(6,'四足巡检机器人 · 山谷越野、绕行、跨越和落地',check=>{
+  // The ground course replaced the elevated deck for the quadruped.
+  // Exercise the full obstacle sequence used by scripts/valley-test.ts.
+  const l=setup('quadruped'),t=l.rig.terrain!
+  check('地形不匹配',+(!t.trail||!!t.deck),0)
+  let actions=0,lo=0,hi=0,air=0
+  for(let i=0;i<Math.round(16/l.dt);i++){
+   l.step()
+   const v=l.read()
+   actions|=1<<v.maneuver
+   lo=Math.min(lo,v.z);hi=Math.max(hi,v.z)
+   if(v.maneuver===3&&v.support===0)air+=l.dt
+  }
+  const z=l.read()
+  check('跌倒或断轴',+(z.fall>=0||z.broken>0||z.tripped>0),0)
+  check('前进距离过短',+(z.distance<.74*l.p.target*16),0)
+  check('未完成绕行和跨越',+(actions!==15||lo>=-.15||hi<=.15),0)
+  check('缺少腾空、落地或继续行进',+(air<=.05||!z.jumpClear||z.speed<=.3),0)
+  check('最大倾角',z.peakTilt,17,'deg')
+  return {actions,lo,hi,air,distance:z.distance,mass:z.mass,maxTilt:z.peakTilt,fall:z.fall}
+ })
+ experiment(6,fieldTrials.humanoid.title+' · 负载、连续步态和临边余量',check=>{
+  const l=setup('humanoid'),z=run(l,8)
   check('跌倒或断轴',+(z.fall>=0||z.broken>0),0)
   check('前进距离过短',+(z.distance<.74*l.p.target*8),0)
   check('质心越界',+(z.edge<=0),0)

@@ -6,7 +6,7 @@
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20Web-0F4C81?style=flat-square)](https://github.com/ZHT1235456/Reality-Engine/releases/latest)
 [![Core](https://img.shields.io/badge/Solver-TypeScript%20FP64%20%2B%20Rust%2FWASM%20SIMD-0E7490?style=flat-square)](ARCHITECTURE.md)
-[![Validation](https://img.shields.io/badge/Validation-228%2F228%20%7C%2023%2F23%20%7C%208%2F8-15803D?style=flat-square)](VALIDATION_REPORT.md)
+[![Validation](https://img.shields.io/badge/Validation-349%2F349-15803D?style=flat-square)](VALIDATION_REPORT.md)
 [![Experiments](https://img.shields.io/badge/Experiments-47%20Scenarios-4338CA?style=flat-square)](USER_MANUAL.md)
 [![Paper](https://img.shields.io/badge/Whitepaper-PDF%20(14p)-B91C1C?style=flat-square)](docs/Reality%20Engine-%E5%9F%BA%E4%BA%8EGPT-6.3%20Astra%E5%BC%80%E5%8F%91%E7%9A%84%E7%89%A9%E7%90%86%E5%BC%95%E6%93%8E.pdf)
 
@@ -18,13 +18,13 @@
 
 ## 项目简介
 
-**Reality Engine** 是一套面向科研与工程验证的自研多物理场仿真引擎与中文三维实验平台。系统在**不依赖任何第三方物理引擎**（无 Bullet、PhysX、MuJoCo、Rapier 或 Box2D）的前提下，基于原生 TypeScript（ES 模块，Node.js 24 与浏览器共享）实现了全套 SI 单位制双精度（FP64）求解器，并针对计算密集型流体与波面重建模块提供了三个无外部依赖的嵌入式 **Rust/WASM `simd128` 双精度（`f64x2`）内核**。
+**Reality Engine** 是一套面向科研与工程验证的自研多物理场仿真引擎与中文三维实验平台。系统在**不依赖任何第三方物理引擎**（无 Bullet、PhysX、MuJoCo、Rapier 或 Box2D）的前提下，基于原生 TypeScript（ES 模块，Node.js 24 与浏览器共享）实现了全套 SI 单位制双精度（FP64）求解器，并提供四个无外部依赖的 **Rust/WASM** 内核。近岸水动力使用 FP64，显示网格使用 f32x4 SIMD 加速。
 
 引擎以 **Tauri 2** 封装为 Windows x64 离线便携版桌面软件，内置 **47 个可交互实验场景**、**5 类外场自主平台（Q-470 四旋翼、M-140 双体无人艇、R-620 四驱无人车、K-12 四足机器人、H-24 人形机器人）**、CAD/工程模型交换链路（STEP/IGES/BREP/OBJ/STL/glTF/GLB/URDF/MJCF）、WebGPU 路径追踪静帧成像及完整的无界面 CLI 复算与回归审计管线。
 
 - **技术白皮书**：[《Reality Engine-基于GPT-6.3 Astra开发的物理引擎》](docs/Reality%20Engine-%E5%9F%BA%E4%BA%8EGPT-6.3%20Astra%E5%BC%80%E5%8F%91%E7%9A%84%E7%89%A9%E7%90%86%E5%BC%95%E6%93%8E.pdf)（含核心论文综述、数学原理推导、LaTeX/TikZ 彩色流程图与实验图谱）
 - **作者**：朱华天，GPT-6.3 Astra
-- **代码规模**：`src/` 下 **443** 个 TypeScript/TSX 文件（约 **46,814** 行源码，31 个模块）+ **3** 个 Rust/WASM SIMD 内核 + **70** 个验证测试文件 + **78** 个仿真与复算脚本 + **83** 份实验报告
+- **代码规模**　`src/` 下有 437 个 TypeScript 文件，分为 31 个模块。另有 4 个 Rust/WASM 内核、71 个测试文件、89 个 TypeScript 与 Python 脚本，以及 91 份 Markdown 报告。
 
 ---
 
@@ -32,7 +32,15 @@
 
 ![海空编队穿越岛礁时的船体兴波和推进尾迹](docs/fleet-passage.jpg)
 
-每艘艇保留最近 5 秒航迹及左右推进器推力，沿实际转弯路径重建船体兴波与尾迹。岛礁附近的白沫随波高与估算水深改变。此模型单向更新水面，尚未将尾流载荷反馈给后艇。运行 `npm run fleet:water` 检查水面与回放。
+**v0.1.2 支持艇间水动力反馈与岛礁破浪。** 在便携版中按 **Ctrl+K** 搜索「海空联合编队」，或在开发服务地址后加 `#fleet`。按 **空格** 运行，**6** 看 S03、S09 与两艇之间的尾流，**9** 看礁岸，**1** 返回全景。右侧工况可切换静水跟航、长涌浪和交叉风浪。
+
+| 前后艇跟航 | 射流速度场 | 交叉风浪下的礁岸 |
+|---|---|---|
+| ![S03 与 S09](docs/fleet-coupling.jpg) | ![7.5 cm 水深的桨后射流](docs/fleet-jet.jpg) | ![破浪与飞溅](docs/fleet-surf.jpg) |
+
+每艘艇保留最近 5 秒的推力、阻力功率与实际航行状态。前艇产生的兴波和射流到达后艇时，会改变局部支承、阻力和力矩。点击左下角的水位或射流色图可以测量。礁岸用二维浅水方程计算冲坡、破浪耗散和退水，按水量和能量预算释放水滴包。该降阶模型仍低估强浪撞墙爬升，未完成后艇海试验证。
+
+[模型、适用范围与实测误差](docs/FLEET_WATER.md) · [下载后本地打开交互对照页](reports/fleet-water.html) · [两艇试验数据](reports/fleet-coupling.csv) · [USACE 水槽留出测站](reports/surf-benchmark.json)
 
 默认「交错岛礁」包含三组共九处岛礁。无人机前出探测，金色虚线标示已探明的礁缘，青色虚线显示当前规划的艇队中心线。遇到狭窄航道时自动收拢，通过后恢复所选阵型。切换「镜像岛礁」可观察反向选路，「开阔水面」保留原伴飞模式。运行 npm run passage 复算[绕行与扰动报告](reports/passage.json)。
 
@@ -123,6 +131,7 @@ flowchart LR
 | **水动力与地面力学** | `src/hydro/` `src/vehicle/` `src/aero/` | 六舱静浮精确裁剪、入射波与双向辐射波谱、FLARE 孔口进水、T200/Q-470 旋翼与叶素动量、Magic Formula 组合滑移轮胎、Bekker 压密松土与离床扬砂 |
 | **传感、控制与热电** | `src/sensors/` `src/control/` `src/thermal/` `src/missions/` | 四元数 ESKF（带迟到观测重算）、SGM 双目立体匹配、点面 ICP 配准、分层动态规划越障、凸 MPC 与 ZMP 预瞄控制、正交各向异性导热与 4S Thevenin 电池 |
 | **原生 SIMD 内核** | `kernels/particles` `kernels/surface` `kernels/swell` | Rust `wasm32-unknown-unknown` + `simd128` 严格 `f64x2` 实现，不启用 relaxed SIMD 或近似倒数，与 TS 参考实现逐位一致 |
+| **编队近岸内核** | `kernels/surf` | FP64 非线性浅水、干湿界面、水滴交换与独立的 f32x4 显示网格。色图以解析采样误差验收 |
 | **工程交换与桌面** | `src/exchange/` `src-tauri/` | `occt-import-js` 本地 STEP/IGES/BREP 解码、闭合拓扑检查、四面体精确质量积分、glTF/GLB/URDF/MJCF 导出、Tauri 2 流式分块安全写盘 |
 
 ### 实验库分类（共 47 个场景）
@@ -150,8 +159,9 @@ flowchart LR
 
 | 回归套件 | 通过 / 总数 | 代表性指标 | 报告来源 |
 |---|---:|---|---|
-| 阶段 1–9 全量数值回归 | **228 / 228** | 自由落体首触误差 `2.40×10⁻¹⁵`；80 组高速薄壁 CCD 漏检 `0`；ABA/RNEA 往返残差 `2.61×10⁻¹⁴`；Rust/WASM 与 TS `35.55 MB` 状态逐位 `0` 差异 | [reports/validation.md](reports/validation.md) |
-| 阶段 10 单机连续作业 | **23 / 23** | 五类独立长程诊断（航门、浅滩、沙地、碎石热源、高架联锁）故障码全 `0` | [reports/stage-10.md](reports/stage-10.md) |
+| 阶段 1–10 全量数值回归 | **349 / 349** | 含单机连续作业、艇间响应、近岸守恒、回放与科学文件导出。自由落体首次接触最大相对误差 `2.40×10⁻¹⁵` | [reports/validation.md](reports/validation.md) |
+| Windows v0.1.2 便携版 | **47 / 47** | 独立运行 EXE，检查每个场景能否打开并单步推进，验证全屏与右上角退出 | [逐场景结果](reports/desktop-v0.1.2.json) |
+| 其中，阶段 10 单机连续作业 | **23 / 23** | 五类独立长程诊断（航门、浅滩、沙地、碎石热源、高架联锁）故障码全 `0` | [reports/stage-10.md](reports/stage-10.md) |
 | 五个外场专项回归 | **8 / 8** | 穿门留空、临边停步、作业面支承、扬砂守恒与入口一致性全通过 | [reports/field-trials.md](reports/field-trials.md) |
 
 ### 外部公开数据对照摘要
@@ -168,11 +178,12 @@ flowchart LR
 
 ### 方式一：直接下载 Windows 便携版（推荐）
 
-前往 [GitHub Releases](https://github.com/ZHT1235456/Reality-Engine/releases/latest) 下载 `Reality Engine.exe`（Windows x64，离线运行，需系统已安装 Microsoft Edge WebView2 运行时）。
+下载 [Reality.Engine.exe](https://github.com/ZHT1235456/Reality-Engine/releases/download/v0.1.2/Reality.Engine.exe) 后双击启动，默认全屏，右上角可退出。Windows x64 版内置前端、模型及计算内核，可离线运行，需系统已安装 Microsoft Edge WebView2 运行时。
 
-- **当前版本**：`v0.1.1`
-- **构建产物**：`Reality Engine.exe`（48,660,992 字节）
-- **SHA-256 校验值**：`777E98A5960EEB3AA8BE91F8B575F8944AF5F0A64C17B77949205B58DECA7F7D`
+- [**v0.1.2 发布说明与附件**](https://github.com/ZHT1235456/Reality-Engine/releases/tag/v0.1.2) · [SHA256SUMS.txt](https://github.com/ZHT1235456/Reality-Engine/releases/download/v0.1.2/SHA256SUMS.txt)
+- **文件大小**　48,715,776 字节。源码构建的同一程序位于 `release/Reality Engine.exe`。
+- **SHA-256**　`48A25892765B11BAABAB48E0CD99B9977BEEF1EC29B00EE72D92C0B9D8790EAE`
+- 该程序未附带 Authenticode 代码签名。下载后可在文件所在目录用 `Get-FileHash -Algorithm SHA256 -LiteralPath '.\Reality.Engine.exe'` 核对上面的校验值。
 - **快捷操作**：`Space` 运行/暂停 · `Ctrl+K` 搜索并切换 47 个实验 · `5/6/7/8` 切换追尾/侧跟/机载/全景视角 · `1` 恢复默认 · `0` 查看机器人双目头部 · `Alt+单击` 对焦零件 · `Shift+拖动` 施加外力冲量。
 
 ### 方式二：从源码运行与构建
@@ -190,9 +201,15 @@ npm.cmd run build
 # 3. 校验嵌入式 Rust/WASM SIMD 内核与源码摘要
 npm.cmd run kernels:check
 
-# 4. 运行全部 228 组数值回归或指定阶段
+# 4. 运行全量数值回归或指定阶段
 npm.cmd test
 npm.cmd test -- 1
+
+# 艇间载荷、礁岸守恒、实测留出与离线交互报告
+npm.cmd run fleet:coupling
+npm.cmd run surf
+npm.cmd run surf:benchmark
+npm.cmd run fleet:report
 
 # 5. 从源码重建 Windows x64 便携版 EXE（需 Rust MSVC 与 C++ 构建工具）
 npm.cmd run desktop:exe
@@ -218,10 +235,10 @@ npm.cmd run solo                                                 # 复算五项�
 Reality-Engine/
 ├── docs/                  # 中文 LaTeX 技术白皮书源码与编译后 PDF
 ├── src/                   # 核心求解器、传感控制、光学追踪、工程交换与三维前端（31 个模块）
-├── kernels/               # 3 个无外部依赖的 Rust/WASM SIMD 双精度内核（particles/surface/swell）
+├── kernels/               # 4 个 Rust/WASM 内核（particles/surface/swell/surf）
 ├── src-tauri/             # Tauri 2 Windows 桌面端壳与流式文件写入模块
-├── scripts/               # 78 个无界面仿真、基准测试、报告生成与复算脚本
-├── tests/                 # 70 个自动化数值验证测试文件
+├── scripts/               # 无界面仿真、基准测试、报告生成与复算脚本
+├── tests/                 # 自动化数值验证测试文件
 ├── reference/             # Python 独立参考解、外部公开数据集核对脚本与预注册协议
 ├── data/                  # 批量算例配方、材料与外部公开数据来源说明
 ├── public/                # 本地 HDRI / PBR 贴图（Poly Haven CC0）、F-116 STEP 模型与封面

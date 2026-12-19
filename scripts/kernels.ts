@@ -6,8 +6,9 @@ import {spawnSync} from 'node:child_process'
 import {resolve} from 'node:path'
 import {strict as assert} from 'node:assert'
 const only=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-if(only&&!['particles','surface','swell'].includes(only))throw Error('Unknown kernel '+only)
+if(only&&!['particles','surface','swell','surf'].includes(only))throw Error('Unknown kernel '+only)
 for(const {crate,name,modules,api} of [
+ {crate:'surf',name:'surf',modules:['lib','flux','reconstruct','spray','raster'],api:['advance','capacity','raster_create','raster_field','raster']},
  {crate:'swell',name:'swell',modules:['lib','transform'],api:['transform','project']},
  {crate:'particles',name:'particle',modules:['interpolate','lib','pairs'],api:['transfer','sample','midpoint','redistribute']},
  {crate:'surface',name:'surface',modules:['density','lib','mesh'],api:['prepare','evaluate','finish']}

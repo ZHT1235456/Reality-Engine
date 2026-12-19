@@ -34,6 +34,7 @@ export class WaveGrid{
   const {n,height:h,padding:p,dx:x,dz:z}=this
   h.fill(0);p.fill(0);x.fill(0);z.fill(0)
   h[0]=state[0]
+  if(!this.m.length){if(state[0])h.fill(state[0]);return}
   const mask=n-1
   let j=1
   for(const q of this.m){

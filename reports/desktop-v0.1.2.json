@@ -1,0 +1,320 @@
+{
+  "timestamp": "2026-12-19T14:52:40.998Z",
+  "version": "0.1.2",
+  "platform": "Windows x64",
+  "runtime": "Tauri 2 / WebView2",
+  "bytes": 48715776,
+  "sha256": "48a25892765b11baabab48e0cd99b9977beef1ec29b00ee72d92c0b9d8790eae",
+  "procedure": "将 EXE 单独复制至独立目录并用空白 WebView2 配置启动。按 Ctrl+K 搜索每个场景，打开后点击单步，读取 #seek 与 #clock。最后点击右上角退出。",
+  "scope": "验证场景初始化、首个记录步与退出。未测量帧率，也不代表各场景全程实物验证。",
+  "window": {
+    "viewport": [
+      1920,
+      1080
+    ],
+    "display": [
+      1920,
+      1080
+    ],
+    "scale": 1,
+    "exit": {
+      "x": 1791.484375,
+      "y": 29.59375,
+      "width": 69,
+      "height": 38,
+      "top": 29.59375,
+      "right": 1860.484375,
+      "bottom": 67.59375,
+      "left": 1791.484375
+    },
+    "title": "Reality Engine · 多物理场实验室",
+    "href": "http://tauri.localhost/#uav"
+  },
+  "exitCode": 0,
+  "scriptErrors": [],
+  "passed": 47,
+  "scenes": [
+    {
+      "id": "drop",
+      "title": "自由落体与反弹",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "projectile",
+      "title": "三维抛体",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "elastic",
+      "title": "双球对碰",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "stack",
+      "title": "刚体堆叠",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "wall",
+      "title": "高速薄壁碰撞",
+      "time": "0.0021 s",
+      "step": 1
+    },
+    {
+      "id": "incline",
+      "title": "斜面摩擦",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "rotor",
+      "title": "自由翻转",
+      "time": "0.0021 s",
+      "step": 1
+    },
+    {
+      "id": "hertz",
+      "title": "赫兹弹性接触",
+      "time": "0.0001 s",
+      "step": 1
+    },
+    {
+      "id": "pendulum",
+      "title": "单摆测周期",
+      "time": "0.0021 s",
+      "step": 1
+    },
+    {
+      "id": "double",
+      "title": "双摆耦合",
+      "time": "0.0021 s",
+      "step": 1
+    },
+    {
+      "id": "spring",
+      "title": "导轨弹簧振子",
+      "time": "0.0021 s",
+      "step": 1
+    },
+    {
+      "id": "gears",
+      "title": "齿轮传动",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "uav",
+      "title": "四旋翼无人机",
+      "time": "0.0021 s",
+      "step": 1
+    },
+    {
+      "id": "takeoff",
+      "title": "起飞与着陆",
+      "time": "0.0021 s",
+      "step": 1
+    },
+    {
+      "id": "prop",
+      "title": "桨叶静推台",
+      "time": "0.0021 s",
+      "step": 1
+    },
+    {
+      "id": "landing",
+      "title": "四旋翼硬着陆",
+      "time": "0.0021 s",
+      "step": 1
+    },
+    {
+      "id": "beam",
+      "title": "悬臂梁振动",
+      "time": "0.0010 s",
+      "step": 1
+    },
+    {
+      "id": "solid",
+      "title": "共旋转软体梁",
+      "time": "0.0083 s",
+      "step": 1
+    },
+    {
+      "id": "fracture",
+      "title": "相场裂纹扩展",
+      "time": "0.0333 s",
+      "step": 1
+    },
+    {
+      "id": "shell",
+      "title": "薄壳冲击",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "mpm",
+      "title": "材料点跌落",
+      "time": "0.0083 s",
+      "step": 1
+    },
+    {
+      "id": "ugv",
+      "title": "四驱无人车",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "quadruped",
+      "title": "四足巡检机器人",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "humanoid",
+      "title": "人形机器人",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "fluid",
+      "title": "自由液面水槽",
+      "time": "0.0167 s",
+      "step": 1
+    },
+    {
+      "id": "vof",
+      "title": "气液两相水槽",
+      "time": "0.0167 s",
+      "step": 1
+    },
+    {
+      "id": "gate",
+      "title": "湿底闸门水槽",
+      "time": "0.0100 s",
+      "step": 1
+    },
+    {
+      "id": "usv",
+      "title": "双体无人艇",
+      "time": "0.0083 s",
+      "step": 1
+    },
+    {
+      "id": "survey",
+      "title": "感知与自主停车",
+      "time": "0.0083 s",
+      "step": 1
+    },
+    {
+      "id": "aerial",
+      "title": "飞行与组合导航",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "thermal",
+      "title": "电芯热场",
+      "time": "1.0000 s",
+      "step": 1
+    },
+    {
+      "id": "endurance",
+      "title": "限功率飞行",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "spin",
+      "title": "转子共振",
+      "time": "0.0010 s",
+      "step": 1
+    },
+    {
+      "id": "absorber",
+      "title": "双臂吸振",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "trail",
+      "title": "落足感知",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "stair",
+      "title": "台阶感知",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "shoal",
+      "title": "浅滩测绘与避险",
+      "time": "0.0083 s",
+      "step": 1
+    },
+    {
+      "id": "workcell",
+      "title": "四轴测量臂",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "clearance",
+      "title": "孔缘碰撞",
+      "time": "0.0021 s",
+      "step": 1
+    },
+    {
+      "id": "wetting",
+      "title": "壁面润湿与弯月面",
+      "time": "0.0333 s",
+      "step": 1
+    },
+    {
+      "id": "capwave",
+      "title": "毛细波与接触线",
+      "time": "0.0042 s",
+      "step": 1
+    },
+    {
+      "id": "fleet",
+      "title": "海空联合编队",
+      "time": "0.0333 s",
+      "step": 1
+    },
+    {
+      "id": "airPatrol",
+      "title": "航门光学复核",
+      "time": "0.1000 s",
+      "step": 1
+    },
+    {
+      "id": "tideLine",
+      "title": "浅滩边界反演",
+      "time": "0.1000 s",
+      "step": 1
+    },
+    {
+      "id": "sandLine",
+      "title": "沙地软区追踪",
+      "time": "0.1000 s",
+      "step": 1
+    },
+    {
+      "id": "valveRun",
+      "title": "山谷越野热巡检",
+      "time": "0.1000 s",
+      "step": 1
+    },
+    {
+      "id": "relayRun",
+      "title": "高架联锁排查",
+      "time": "0.1000 s",
+      "step": 1
+    }
+  ]
+}

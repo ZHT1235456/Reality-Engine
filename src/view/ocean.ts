@@ -4,12 +4,13 @@ import {type V,dot,sub,tangent,cross,norm2} from '../math/linear.ts'
 import {type Frame,type Ocean} from '../experiments/lab.ts'
 import type {Legend} from './fields.ts'
 import {jetView,speedLimit,washSlice} from '../hydro/wash.ts'
-import {CoastalWater,wakeScale} from './coastal-water.ts'
+import {CoastalWater,wakeScale,levelScale} from './coastal-water.ts'
 import type {Daylight} from './sky-light.ts'
-import {FleetWake} from '../hydro/fleet-wake.ts'
+import {FleetWake,fleetMap,levelSpan,jetMax} from '../hydro/fleet-wake.ts'
 import {WaveSurface} from '../hydro/wave-surface.ts'
 import {accelerateSea} from '../native/swell.ts'
 import {WaveGrid} from '../hydro/wavegrid.ts'
+import {coastalSamples,waterIndices} from './shore-grid.ts'
 import {waterNormal} from '../hydro/flood.ts'
 import {compressed} from '../hydro/crush.ts'
 import {wetTriangles} from '../hydro/section.ts'
@@ -117,12 +118,7 @@ function gridMesh(count:number){
  const g=new T.BufferGeometry()
  const a=new T.BufferAttribute(new Float32Array(3*count*count),3).setUsage(T.DynamicDrawUsage)
  const normal=new T.BufferAttribute(new Float32Array(3*count*count),3).setUsage(T.DynamicDrawUsage)
- const idx:number[]=[]
- for(let i=0;i<count-1;i++)for(let j=0;j<count-1;j++){
-  const k=i*count+j
-  idx.push(k,k+count,k+1,k+1,k+count,k+count+1)
- }
- g.setIndex(idx);g.setAttribute('position',a);g.setAttribute('normal',normal)
+ g.setIndex(waterIndices(count));g.setAttribute('position',a);g.setAttribute('normal',normal)
  const extent=count>185
  const mesh=new Reflector(g,{textureWidth:extent?1024:864,textureHeight:extent?640:540,clipBias:.002,multisample:0})
  mesh.rotation.x=-Math.PI/2;mesh.receiveShadow=true;mesh.frustumCulled=false
@@ -133,13 +129,14 @@ function gridMesh(count:number){
 export class OceanView{
  ocean:Ocean;grid:WaveGrid;surface:ReturnType<typeof gridMesh>;volumes:ReturnType<typeof ballast>[]
  last?:Frame
+ focusKey=''
  samples:WaveSurface
  response?:FleetWake
  open?:CoastalWater;legend?:Legend;deep=false
  constructor(stage:T.Group,rig:Ocean,coastal=false,chart?:number){
   const fleet=chart!==undefined
   this.samples=fleet?WaveSurface.fleet():coastal?new WaveSurface(132,96,2.36):new WaveSurface()
-  this.grid=new WaveGrid(rig.spec,rig.wave,coastal?256:128)
+  this.grid=new WaveGrid(rig.spec,rig.wave,coastal?coastalSamples:128)
   accelerateSea(this.grid,this.samples.count)
   this.surface=gridMesh(this.samples.count)
   if(fleet)this.response=new FleetWake(this.samples.count,chart)
@@ -163,16 +160,29 @@ export class OceanView{
   this.open?.dispose();this.surface.mat.dispose()
   this.surface.mesh.getRenderTarget().dispose()
  }
- update(f:Frame,mode:string,assembly:boolean,visible:boolean){
+ fleetLegend(mode:string):Legend|undefined{
+  if(!this.response||!fleetMap(mode))return
+  return mode==='wake-level'?{label:'艇源水位扰动',unit:'mm',lo:-levelSpan,hi:levelSpan,colors:levelScale}:
+   {label:'螺旋桨射流 · 水下 7.5 cm',unit:'m/s',lo:0,hi:jetMax,colors:wakeScale}
+ }
+ update(f:Frame,mode:string,assembly:boolean,visible:boolean,focus?:V){
   const b=f.bodies.ship,u=f.extra,{a,mesh,normal,mat,fresnel}=this.surface
   const sub=b.p[1]<-.25
   const wash=this.open&&jetView(mode),deep=mode==='jet'
-  this.legend=wash?{label:deep?'射流水平速度 · 水下 15 cm':'射流水平速度 · 表层',unit:'m/s',lo:0,hi:speedLimit(deep),colors:wakeScale}:undefined
+  const map=this.fleetLegend(mode)
+  this.legend=map??(wash?{label:deep?'射流水平速度 · 水下 15 cm':'射流水平速度 · 表层',unit:'m/s',lo:0,hi:speedLimit(deep),colors:wakeScale}:undefined)
   if(f.wash&&this.open&&(this.last!==f||this.deep!==deep)){
    this.open.update(f.wash,b.p,deep);this.deep=deep
   }
   mesh.position.y=deep?-washSlice:0
-  if(this.open)this.open.mat.uniforms.showWake.value=!!wash
+  if(this.open){
+   const u=this.open.mat.uniforms
+   u.showWake.value=!!(wash||map)
+   if(this.response){
+    u.fleetScale.value.set(map?1/(map.hi-map.lo):0,map?-map.lo/(map.hi-map.lo):0)
+    if(map)for(let i=0;i<5;i++)u.key.value[i].set(map.colors[i])
+   }
+  }
   const analyze=mode!=='solid'||sub||assembly
   mat.opacity=analyze?.18:.72;fresnel.value=analyze?.15:1
   mesh.visible=mode!=='collision'&&!assembly
@@ -189,13 +199,15 @@ export class OceanView{
    }
    v.mesh.visible=show
   }
-  if(this.last===f||!f.wave)return
+  const key=(map?mode:'')+(focus?focus[0]+','+focus[2]:'')
+  if((this.last===f&&key===this.focusKey)||!f.wave)return
+  this.focusKey=key
   this.last=f
   const grid=this.grid
   grid.reconstruct(f.wave)
-  this.samples.fill(grid,b.p,f.time,a.array as Float32Array,normal.array as Float32Array)
+  this.samples.fill(grid,focus??b.p,f.time,a.array as Float32Array,normal.array as Float32Array)
   if(this.response){
-   this.response.apply(a.array as Float32Array,normal.array as Float32Array,f.time,f.stern??[])
+   this.response.apply(a.array as Float32Array,normal.array as Float32Array,f.time,f.stern??[],f.surf,mode)
    mesh.geometry.getAttribute('aeration').needsUpdate=true
   }
   a.needsUpdate=true;normal.needsUpdate=true

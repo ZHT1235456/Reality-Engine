@@ -1,0 +1,30 @@
+{
+  "cpu": "Intel(R) Core(TM) Ultra 7 258V",
+  "node": "v24.22.3",
+  "platform": "win32",
+  "arch": "x64",
+  "userSeconds": 102.516,
+  "kernelSeconds": 3.563,
+  "duration": 160,
+  "hz": 60,
+  "frames": 9601,
+  "work": 106643.0305,
+  "elapsed": 106.94521770000001,
+  "rtf": 1.4960930786903244,
+  "intervals": 1600,
+  "coasts": 4800,
+  "bytes": 132775226,
+  "first": {
+    "heapUsed": 21439848,
+    "arrayBuffers": 2393867,
+    "external": 12888111,
+    "rss": 128135168
+  },
+  "last": {
+    "heapUsed": 52070112,
+    "arrayBuffers": 216487205,
+    "external": 236142258,
+    "rss": 543862784
+  },
+  "retainedMiB": 233.3866138458252
+}

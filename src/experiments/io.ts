@@ -1,3 +1,4 @@
+import {FleetChanges} from '../hydro/fleet-record.ts'
 import {parcelFields} from '../vehicle/saltation.ts'
 import {SandChanges,tileSide} from '../environment/sand.ts'
 import {binaryFrame} from '../sensors/export.ts'
@@ -39,14 +40,15 @@ export function vtk(frame:Frame,grid?:Grid){
  return lines.join('\n')+'\n'
 }
 export function* jsonParts(recipe:Recipe,frames:Frame[],grid?:Grid,sensorConfig?:SensorConfig,intermediate:Pick<Frame,'sensors'|'tick'|'time'>[]=[],contacts:ContactFrame[]=[]){
- const tiles=new SandChanges()
- const expand=(key:string,x:unknown)=>key==='sensors'&&x?binaryFrame(x):x instanceof Float64Array||x instanceof Float32Array?Array.from(x):x
+ const tiles=new SandChanges(),fleet=new FleetChanges()
+ const expand=(key:string,x:unknown)=>key==='sensors'&&x?binaryFrame(x):x instanceof Float64Array||x instanceof Float32Array||x instanceof Uint16Array||x instanceof Int16Array?Array.from(x):x
  const tracks=frames[0]?.tracks?{dx_m:frames[0].values.rutDx,tileSide,layout:'x-major, z-fastest',interpolation:'quadratic B-spline',updates:'replace tiles by id',vertical:'depth_m, positive down'}:undefined
- yield JSON.stringify({schema:'reality-engine/1',units:'SI',recipe,grid,sensorConfig,tracks,grains:frames[0]?.grains?{fields:parcelFields,layout:'particle-major',units:'SI',model:'dilute single flight'}:undefined}).slice(0,-1)+',"frames":['
+ yield JSON.stringify({schema:'reality-engine/1',units:'SI',recipe,grid,sensorConfig,tracks,fleet:frames[0]?.stern?{layout:'delta',stern:'newest first, retain last 50 intervals',surf:'hold until next supplied frame',cells:'uint16, low 10 bits = eta_mm + 512 (0 dry), high 6 bits = foam * 63',drops:'int16, local xyz mm, optical diameter in 10 um, packed velocity (x/0.5+16 | y/0.25+32 <<5 | z/0.5+16 <<11)'}:undefined,grains:frames[0]?.grains?{fields:parcelFields,layout:'particle-major',units:'SI',model:'dilute single flight'}:undefined}).slice(0,-1)+',"frames":['
  let previous=-1
  for(let i=0;i<frames.length;i++){
   const f=frames[i],repeat=previous>=0&&f.field?.time!==undefined&&f.field.time===frames[previous].field?.time
-  const record=repeat?{...f,field:undefined,fieldTick:frames[previous].tick}:f
+  const record=repeat? {...f,field:undefined,fieldTick:frames[previous].tick}:f.stern?{...f}:f
+  if(record.stern)fleet.delta(record)
   if(!repeat)previous=i
   yield (i?',':'')+JSON.stringify(f.tracks?{...record,trackUpdates:tiles.delta(f.tracks),tracks:undefined}:record,expand)
  }

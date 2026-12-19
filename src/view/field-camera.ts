@@ -1,11 +1,13 @@
 import {type V,rotate,unit,plus,sub,cross,X,Y,add,scale} from '../math/linear.ts'
 import type {Frame,Lab} from '../experiments/lab.ts'
 import type {Venue} from '../experiments/trials.ts'
+import {islands} from '../missions/passage.ts'
+import {shoreRadius} from '../hydro/reef.ts'
 import {terrainHead} from '../models/terrain-head.ts'
 
 export const fieldAngles=['chase','escort','pilot','wide'] as const
-export type FieldAngle=typeof fieldAngles[number]
-export const isFieldAngle=(v:string):v is FieldAngle=>fieldAngles.some(s=>s===v)
+export type FieldAngle=typeof fieldAngles[number]|'surf'
+export const isFieldAngle=(v:string):v is FieldAngle=>v==='surf'||fieldAngles.some(s=>s===v)
 type Lens={eye:V;look:V;up:V;fov:number}
 type CameraSet={chase:V;escort:V;onboard:V;tilt:number;focus:number;over:V;center:V}
 /** Vectors relative to heading. +X is forward, Y is up and Z points
@@ -21,6 +23,34 @@ const rigs:Record<Venue,CameraSet>={
 export function fieldCamera(lab:Lab,f:Frame,angle:FieldAngle):Lens{
  const site=lab.rig.site!,config=rigs[site]
  const primary=lab.rig.primary.id,base=f.bodies[primary]
+ if(angle==='surf'){
+  if(lab.def.id!=='fleet'||!lab.p.chart)return fieldCamera(lab,f,'wide')
+  const reefs=islands(lab.p.chart)
+  const score=(i:number)=>Math.abs(reefs[i].x-base.p[0])+.35*Math.abs(reefs[i].z)
+  let i=0
+  for(let j=1;j<reefs.length;j++)if(score(j)<score(i))i=j
+  const r=reefs[i],a=(lab.rig.ocean?.wave.direction??0)+Math.PI
+  const range=shoreRadius(r.r,a,i)+.08
+  const look:V=[r.x+Math.cos(a)*range,.085,r.z+Math.sin(a)*range]
+  return {eye:add(look,[-1.84,.565,-.65]),look,up:Y,fov:42}
+ }
+ if(lab.def.id==='fleet'){
+  const dir=rotate(base.q,X),ahead=unit([dir[0],0,dir[2]],X),right=cross(ahead,Y)
+  if(angle==='wide'){
+   const look=add(base.p,lab.def.camera(lab.p).followOffset??[0,0,0])
+   return {eye:add(look,[-5,32,3]),look,up:Y,fov:49}
+  }
+  if(angle==='escort'){
+   const front=f.bodies.boat03
+   const look=front?scale(add(base.p,front.p),.5):plus(base.p,ahead,1.25)
+   const eye=add(plus(plus(look,right,2.23),ahead,-.47),[0,2.79,0])
+   return {eye,look,up:Y,fov:58}
+  }
+  if(angle==='chase'){
+   const eye=add(plus(plus(base.p,ahead,-1.77),right,.58),[0,.71,0])
+   return {eye,look:plus(base.p,ahead,.85),up:Y,fov:47}
+  }
+ }
  if(angle==='wide'){
   const d=lab.rig.terrain?.deck,look:V=[...config.center]
   if(d)look[0]=Math.min(d.end*.57,look[0])

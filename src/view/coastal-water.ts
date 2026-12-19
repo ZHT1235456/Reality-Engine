@@ -45,6 +45,7 @@ uniform sampler2D atmosphere;
 uniform sampler2D washSheet;
 uniform vec3 patchOrigin;
 uniform bool showWake;
+uniform vec2 fleetScale;
 uniform vec3 key[5];
 uniform float froudeFactor;
 uniform vec4 waves[${rippleCount}];
@@ -142,7 +143,8 @@ void main(){
  vec2 uvWake=(waterPoint.xz-patchOrigin.xy)*patchOrigin.z;
  vec3 jet=texture2D(washSheet,uvWake).rgb*bound(uvWake);
  if(showWake){
-  float h=clamp(4.*jet.b,0.,4.);
+  float diagnostic=fleetScale.x!=0.?bubbles*fleetScale.x+fleetScale.y:jet.b;
+  float h=clamp(4.*diagnostic,0.,4.);
   vec3 paint=mix(key[0],key[1],min(h,1.));
   paint=mix(paint,key[2],clamp(h-1.,0.,1.));
   paint=mix(paint,key[3],clamp(h-2.,0.,1.));
@@ -186,10 +188,15 @@ void main(){
  radiance=mix(radiance,vec3(.53,.64,.67)*(.54+.46*shadow),jet.g);
  if(bubbles>.001){
   vec2 uv=waterPoint.xz+waterPoint.y*.38;
-  float fine=1.-smoothstep(.018,.09,max(length(dx),length(dz)));
-  float grain=mix(.5,froth(uv*37.),fine);
-  float cover=clamp(bubbles*(.08+.86*grain+.93*froth(uv*7.)),0.,.94);
-  radiance=mix(radiance,vec3(.72,.85,.87)*(.48+.52*shadow),cover);
+  float pixel=max(length(dx),length(dz));
+  float fine=1.-smoothstep(.006,.04,pixel);
+  float grain=mix(.5,froth(uv*101.),fine);
+  float lace=froth(uv*24.+vec2(3.*grain,1.1*grain));
+  float density=.19+.51*grain+.55*lace+.60*froth(uv*8.);
+  float cover=1.-exp(-1.48*bubbles*density);
+  cover*=mix(1.,smoothstep(.10,.82,grain+.34*lace),fine*.68);
+  vec3 scatter=vec3(.74,.88,.91)*(.46+.54*shadow)*(.85+.26*grain);
+  radiance=mix(radiance,scatter,cover);
  }
  gl_FragColor=vec4(radiance,1.);
  #include <tonemapping_fragment>
@@ -201,6 +208,7 @@ function imagePlane(width:number,height:number){
  return new T.WebGLRenderTarget(width,height,{type:T.HalfFloatType,
   depthTexture:new T.DepthTexture(width,height,T.UnsignedIntType)})
 }
+export const levelScale=['#00bade','#007aaf','#0c1a31','#f5ae48','#ff514d']
 export const wakeScale=['#0c1831','#07548d','#27b3cb','#e5e664','#f0523a']
 export class CoastalWater{
  readonly sheet=new SurfaceWash()
@@ -221,7 +229,7 @@ export class CoastalWater{
    ...T.UniformsUtils.clone(T.UniformsLib.fog),
    reflected:{value:mirror.texture},reflectedZ:{value:mirror.depthTexture},
    through:{value:this.view.texture},throughZ:{value:this.view.depthTexture},
-   washSheet:{value:this.wakeTex},showWake:{value:false},patchOrigin:{value:new T.Vector3(0,0,1/washExtent)},
+   washSheet:{value:this.wakeTex},showWake:{value:false},fleetScale:{value:new T.Vector2()},patchOrigin:{value:new T.Vector3(0,0,1/washExtent)},
    key:{value:wakeScale.map(s=>new T.Color(s))},froudeFactor:{value:.04*.25/(spec.g*.076)},
    atmosphere:{value:null as T.Texture|null},
    waves:{value:new Float32Array(4*rippleCount)},

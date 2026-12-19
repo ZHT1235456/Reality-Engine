@@ -1,3 +1,5 @@
+import {fleetMap} from '../hydro/fleet-wake.ts'
+import {tracePosition} from '../hydro/fleet-record.ts'
 import * as T from 'three'
 import {fixtureMaterial,ScanOverlay} from './range.ts'
 import {Bathymetry,surveyBed} from './bathymetry.ts'
@@ -34,6 +36,7 @@ function flightTag(id:string){
  tag.userData.guide=true;return tag
 }
 import {OceanView} from './ocean.ts'
+import {coastalSamples} from './shore-grid.ts'
 import {bearing} from './bearing.ts'
 import {buildTerrain} from './terrain.ts'
 import {Instances} from './instances.ts'
@@ -48,7 +51,7 @@ import type {Lab,Frame} from '../experiments/lab.ts'
 import type {V} from '../math/linear.ts'
 import {skinGeometry,CadBank,CadView,mechanismMotion,gearModel,linkModel} from './cad.ts'
 
-export type Mode=`sonar:${string}`|`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'pure'|'jet'|'wash'|'ruts'|'grains'|'path'|'particles'|'wet'|`field:${string}`|`glyph:${string}`
+export type Mode=`sonar:${string}`|`map:${string}`|'navigation'|'solid'|'wire'|'collision'|'velocity'|'acceleration'|'contact'|'com'|'xray'|'mesh'|'pure'|'jet'|'wash'|'wake-level'|'wake-jet'|'ruts'|'grains'|'path'|'particles'|'wet'|`field:${string}`|`glyph:${string}`
 export class Viewport{
  scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,.001,200)
  bounds={width:0,height:0,right:0}
@@ -80,6 +83,7 @@ export class Viewport{
  loft?:Lofted;onGrain?:(sample:NonNullable<ReturnType<Lofted['probe']>>)=>void
  onRut?:(probe:ReturnType<Dunes['probe']>)=>void
  mode:Mode='solid';follow=false;traces=true;grid=true;followOffset=new T.Vector3()
+ onFleetMap?:(value:number,mode:Mode)=>void
  onWake?:(probe:ReturnType<SurfaceWash['probe']>)=>void
  jetFocus?:{target:T.Vector3;eye:T.Vector3;body:T.Vector3}
  volumeFocus?:{target:T.Vector3;eye:T.Vector3;body:T.Vector3}
@@ -104,24 +108,41 @@ export class Viewport{
   this.renderer.domElement.addEventListener('webglcontextrestored',()=>{this.film.release();this.siteShade?.invalidate();this.dirty=true})
   this.controls=new OrbitControls(this.camera,this.renderer.domElement)
   this.controls.enableDamping=true;this.controls.dampingFactor=.15;this.controls.maxPolarAngle=Math.PI*.498
-  this.controls.addEventListener('start',()=>{
+  // A single click is a field probe. Wait for an actual drag before
+  // releasing the tracking camera or changing the projection.
+  let x=0,y=0,probing=false
+  const canvas=this.renderer.domElement
+  const release=()=>{
    if(!this.fieldAngle)return
    if(this.fieldAngle==='pilot'||isEye(this.fieldAngle))this.orient('home')
-   else this.leaveFieldCamera()
-  })
+   else{
+    const fleet=this.lab.def.id==='fleet'
+    const factor=Math.tan(this.camera.fov*Math.PI/360)/Math.tan(34*Math.PI/360)
+    this.leaveFieldCamera()
+    if(fleet)this.camera.position.sub(this.controls.target).multiplyScalar(factor).add(this.controls.target)
+   }
+  }
+  canvas.addEventListener('pointerdown',e=>{
+   x=e.clientX;y=e.clientY
+   probing=e.isPrimary&&e.button===0&&this.lab?.def.id==='fleet'
+  },true)
+  canvas.addEventListener('pointermove',e=>{
+   if(probing&&Math.hypot(x-e.clientX,y-e.clientY)>=4){probing=false;release()}
+  },true)
+  canvas.addEventListener('pointercancel',()=>{probing=false})
+  this.controls.addEventListener('start',()=>{if(!probing)release()})
   this.controls.addEventListener('change',()=>{this.dirty=true})
   this.lights=illuminate(this.scene,this.renderer)
   this.scene.add(this.world,this.boxHelper);this.boxHelper.visible=false
   new ResizeObserver(()=>this.resize()).observe(host)
   this.resize()
-  let x=0,y=0
-  this.renderer.domElement.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY})
-  this.renderer.domElement.addEventListener('pointerup',e=>{
+  canvas.addEventListener('pointerup',e=>{
+    probing=false
     if(Math.hypot(x-e.clientX,y-e.clientY)<4&&e.button===0)this.pick(e)
   })
  }
  get site(){
-  const active=this.grid&&(this.mode==='solid'||jetView(this.mode))&&!this.section&&!this.cut&&!this.explode&&this.host.parentElement?.dataset.space!=='cad'
+  const active=this.grid&&(this.mode==='solid'||jetView(this.mode)||fleetMap(this.mode))&&!this.section&&!this.cut&&!this.explode&&this.host.parentElement?.dataset.space!=='cad'
   return active?this.lab?.rig.site:undefined
  }
  relight(){
@@ -156,7 +177,7 @@ export class Viewport{
    if(this.lab.rig.site==='harbour'){
     root.userData.body='moorings'
     if(this.lab.def.id!=='fleet')harbour(root,redraw,this.lab.p.depth)
-    else if(this.lab.p.chart)this.updateMission=archipelago(root,this.lab.p.chart)
+    else if(this.lab.p.chart)this.updateMission=archipelago(root,this.lab.p.chart,this.lab.rig.ocean!.spec.length/coastalSamples,redraw,()=>!this.fieldAngle||this.fieldAngle==='wide')
    }
   }
   if(this.lab.rig.ocean){
@@ -199,7 +220,7 @@ export class Viewport{
   this.bounds={width:w,height:h,right}
   const left=full||w<680?0:space==='sim'?Math.min(w*.18,284):Math.min(w*.09,150)
   const legend=document.getElementById('legend')
-  const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)+((jetView(this.mode)||this.mode==='ruts'||this.mode==='grains'||this.mode.startsWith('sonar:')||this.mode.startsWith('map:')||this.mode==='navigation'||this.mode==='wet'||this.mode==='path'||this.mode.startsWith('glyph:')||this.mode.startsWith('field:'))&&legend&&w>=880?62:0)
+  const top=full?0:Math.max(50,document.querySelector('header')!.clientHeight)+((fleetMap(this.mode)||jetView(this.mode)||this.mode==='ruts'||this.mode==='grains'||this.mode.startsWith('sonar:')||this.mode.startsWith('map:')||this.mode==='navigation'||this.mode==='wet'||this.mode==='path'||this.mode.startsWith('glyph:')||this.mode.startsWith('field:'))&&legend&&w>=880?62:0)
   const bottom=full?h:document.querySelector('.viewbar')!.getBoundingClientRect().top
   const width=right-left,room=bottom-top
   const cx=(left+right)/2,cy=(top+bottom)/2
@@ -316,7 +337,7 @@ export class Viewport{
   else if(prevDetail>=0&&prevDetail<this.details.length){this.detail=prevDetail-1;this.nextDetail()}
  }
  setMode(mode:Mode){
-  if(this.fieldAngle&&mode!=='solid'&&mode!=='pure')this.orient('home')
+  if(this.fieldAngle&&mode!=='solid'&&mode!=='pure'&&!fleetMap(mode))this.orient('home')
   const showPack=!!this.field?.grid.overlay&&!!this.field.volume&&(mode.startsWith('field:')||mode.startsWith('glyph:'))
   if(!showPack&&this.volumeFocus)this.inspectVolume(false)
   this.mode=mode
@@ -416,7 +437,7 @@ export class Viewport{
    return
   }
   if(isEye(this.fieldAngle))this.leaveFieldCamera()
-  if(this.lab.rig.site&&this.lastFrame&&isFieldAngle(view)&&!this.jetFocus){
+  if(this.lab.rig.site&&this.lastFrame&&isFieldAngle(view)&&(view!=='surf'||(this.lab.def.id==='fleet'&&this.lab.p.chart))&&!this.jetFocus){
    this.fieldAngle=view;this.follow=view!=='wide'
    this.fieldPose(this.lastFrame)
    return
@@ -485,6 +506,14 @@ export class Viewport{
    if(h)this.onRut?.(this.dunes.probe(h.point))
    return
   }
+  if(!this.measuring&&fleetMap(this.mode)&&!hit&&this.stage.visible&&this.ocean?.response){
+   const h=this.ray.intersectObject(this.ocean.surface.mesh,false)[0]
+   if(h?.face&&h.barycoord){
+    const {a,b,c}=h.face,{x,y,z}=h.barycoord,d=this.ocean.response.foam
+    this.onFleetMap?.(x*d[a]+y*d[b]+z*d[c],this.mode)
+   }
+   return
+  }
   if(!this.measuring&&jetView(this.mode)&&!hit&&this.stage.visible&&this.ocean?.open){
    const h=this.ray.intersectObject(this.ocean.surface.mesh,false)[0]
    this.onWake?.(h?this.ocean.open.sheet.probe(h.point.x,h.point.z):undefined)
@@ -523,7 +552,7 @@ export class Viewport{
  update(f:Frame,history:Frame[],index:number,chosenContact?:number){
   this.motion?.(f);this.terrain?.(f.depth,f.values.film)
   this.azimuth?.(f,!this.site&&this.annotations&&this.mode==='solid'&&!this.explode&&this.host.parentElement?.dataset.space==='sim'&&!this.host.parentElement?.classList.contains('full'))
-  this.ocean?.update(f,this.mode,!!this.explode||this.cut||this.section,!!this.objects.get('ship')?.visible)
+  if(!this.ocean?.response)this.ocean?.update(f,this.mode,!!this.explode||this.cut||this.section,!!this.objects.get('ship')?.visible)
   this.elevation?.update(f,history,index,this.mode)
   this.sonar?.update(f,history,index,this.mode,this.traces)
   this.guidance?.update(f,history,index,this.mode==='navigation',this.traces)
@@ -603,9 +632,9 @@ export class Viewport{
      let count=0
      const tcp=id===this.primary&&this.lab.rig.engineering?.design.tool
      const record=(frame:Frame)=>{
-      const s=frame.bodies[id]
+      const s=tracePosition(frame,id)
       if(tcp)points.setXYZ(count++,frame.extra.tcpX,frame.extra.tcpY,frame.extra.tcpZ)
-      else if(s)points.setXYZ(count++,...s.p)
+      else if(s)points.setXYZ(count++,...s)
      }
      for(let i=0;i<index;i+=step)record(history[i])
      record(f);points.needsUpdate=true;line.geometry.setDrawRange(0,count)
@@ -689,6 +718,12 @@ export class Viewport{
   if(this.loft){
    const inspect=this.mode==='grains',c=this.renderer.domElement
    this.loft.present(inspect||site?this.lastFrame?.grains:undefined,inspect,this.daylight,c.clientWidth,c.clientHeight)
+  }
+  if(this.ocean?.response&&this.lastFrame){
+   const target=this.controls.target,ship=this.lastFrame.bodies.ship.p
+   const shore=this.fieldAngle==='surf'||(!this.fieldAngle&&Math.hypot(target.x-ship[0],target.z-ship[2])>8)
+   this.ocean.update(this.lastFrame,this.mode,!!this.explode||this.cut||this.section,!!this.objects.get('ship')?.visible,
+    shore?target.toArray() as V:undefined)
   }
   this.ocean?.display(site&&(this.camera.position.y>.025||jetView(this.mode))?this.daylight:undefined)
   // Studio haze adapts to the camera's scale, independently of simulated

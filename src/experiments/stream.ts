@@ -1,3 +1,4 @@
+import {FleetChanges} from '../hydro/fleet-record.ts'
 import {SandChanges} from '../environment/sand.ts'
 import {getExperiment} from './catalog.ts'
 import {Lab,type Recipe,type Frame,type AppliedImpulse} from './lab.ts'
@@ -11,6 +12,7 @@ export type Response={epoch:number;frames:Frame[];ms:number;error?:string;recipe
 export class SimulationStream{
  private lab?:Lab
  private epoch=0
+ private fleet=new FleetChanges()
  private sand=new SandChanges()
  private fieldTime?:number
  execute(r:Request){
@@ -18,18 +20,23 @@ export class SimulationStream{
   const t=performance.now()
   const before=r.op==='init'?r.recipe:this.lab?.recipe()
   if(r.op!=='init'&&r.epoch!==this.epoch)return
+  const transfer:Transferable[]=[]
+  const capture=(f:Frame)=>{
+   if(f.stern)transfer.push(this.fleet.encode(f))
+   result.frames.push(f)
+  }
   try{
    if(r.op==='init'){
-    this.epoch=r.epoch;this.fieldTime=undefined;this.sand.clear()
+    this.epoch=r.epoch;this.fieldTime=undefined;this.sand.clear();this.fleet.reset()
     this.lab=undefined
-    this.lab=Lab.restore(getExperiment(r.recipe.scene,r.recipe.project),r.recipe,f=>result.frames.push(f))
+    this.lab=Lab.restore(getExperiment(r.recipe.scene,r.recipe.project),r.recipe,capture)
    }else{
     const l=this.lab
     if(!l)throw Error('求解已停止，请从有效帧恢复或重新加载实验。')
     if(r.op==='advance'){
-     for(let i=0;i<r.n&&!l.rig.mission?.ended;i++){l.step();result.frames.push(l.frame())}
+     for(let i=0;i<r.n&&!l.rig.mission?.ended;i++){l.step();capture(l.frame())}
     }else{
-     l.apply(r);result.frames=[l.frame()];result.replace=true
+     l.apply(r);capture(l.frame());result.replace=true
     }
    }
    result.recipe=this.lab!.recipe()
@@ -41,7 +48,6 @@ export class SimulationStream{
   }
   if(result.recipe)delete result.recipe.project
   result.ms=performance.now()-t
-  const transfer:Transferable[]=[]
   if(this.lab?.rig.grid?.volume)for(const frame of result.frames){
    // Clone each immutable thermal state once and hold until the next solve.
    if(frame.field?.time===this.fieldTime)frame.field=undefined

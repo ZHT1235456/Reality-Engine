@@ -2,6 +2,18 @@
 
 ## 编队接口
 
+### 水动力与回放
+
+- `new Lab(fleet,{chart:1,interaction:3,wave:0.065,shortSea:32},30)` 创建默认礁区工况。`interaction` 是反馈掩码，0 关闭、1 兴波、2 射流、3 联合。它与背景波、风浪分开，改变后重新初始化。`chart` 可选 0 开阔、1 交错、2 镜像。
+- `lab.read()` 中 `wakeEta` 为 S09 四点扰动水位 RMS（mm），`wakeSpeed` 与 `wakeJet` 是水平扰动与桨流 RMS（m/s）。`wakeForce` 以 N 表示力增量的模，`wakeRoll`、`wakePitch`、`wakeYaw` 以 N·m 表示附加力矩。`shipRoll`、`shipPitch` 为实际横纵摇角（°）。
+- `surfPower` 是活动区上一窗口的附加耗散功率之和（W），`breakWork` 为累计值（J）。`spray` 为在空水滴包数，`sprayHigh`、`runup` 分别为空中包中心和水深超过 1 mm 的床面最大正高程（m）。`surfMassError` 为单活动域最大水量残差（m³），`surfCfl` 为迄今最大 CFL，`sprayEmitted` 和 `spraySaturated` 为累计释放包数和容量受限检查次数。
+- `lab.frame().stern` 按新到旧排列。每块 Float32Array 第 0 项为区间中点（s），随后每艇 16 项，依次为 x、z、艏向 x/z、纵速、左右推力、左右浸深、左右进速、纵向阻力功率和左右桨心 x/z。`surf` 含活动岛编号、时刻、活动格编码及水滴。`cells` 的低十位为高程毫米数加 512，0 为干，高六位为含气率乘 63。`drops` 每五个 Int16 表示相对礁心的 x、y、z（mm）、投影直径（10 μm）及 5/6/5 位速度字。用 `decodeVelocity` 解码速度。
+- `SimulationStream` 的传输帧应依次调用 `restoreFleet(previous,frame)`，替换帧使用替换前的末帧作 previous。不能把增量帧直接送给视图。JSON 完整记录保留每个新增源和发生变化的近岸窗口，未带 surf 表示继续使用上个窗口。实验配方可由 `Lab.restore` 重演。`fleetVtk` 与 `coastVtk` 返回可流式写出的字符串生成器。
+
+[公式与文件字段](docs/FLEET_WATER.md)
+
+### 编队指令
+
 实验标识为 fleet。form 命令参数 0、1、2 分别选择矩形、楔形、斜列。gust 参数为 1。cruise、spread、altitude 可实时调整，wave 改变后需重置。执行 npm.cmd run fleet 可重新生成 reports/fleet.json。
 
 

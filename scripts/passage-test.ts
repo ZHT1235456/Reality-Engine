@@ -12,6 +12,7 @@ for(const chart of [1,2]){
  const lab=new Lab(fleet,{chart}),terrain=islands(chart)
  const boats=lab.w.bodies.filter(b=>b.mass>0&&!b.id.startsWith('air'))
  assert.equal(boats.length,24)
+ let foamFrames=0,peakAir=0,peakPower=0,highest=0,peakWakeLoad=0,maxRoll=0,maxPitch=0
  let gap=Infinity,nearest=Infinity,contacts=0,risks=0,lead=Infinity
  const turns:number[]=[],phases:number[]=[],recover:number[]=[]
  for(let i=0;i<160*30;i++){
@@ -23,6 +24,9 @@ for(const chart of [1,2]){
    phases.push(v.navPhase)
    if(i&&v.navPhase===0)recover.push(v.slotError)
   }
+  if(v.spray)foamFrames++
+  peakAir=Math.max(peakAir,v.spray);peakPower=Math.max(peakPower,v.surfPower);highest=Math.max(highest,v.sprayHigh)
+  peakWakeLoad=Math.max(peakWakeLoad,v.wakeForce);maxRoll=Math.max(maxRoll,Math.abs(v.shipRoll));maxPitch=Math.max(maxPitch,Math.abs(v.shipPitch))
   contacts+=v.contacts;risks+=v.risks
   nearest=Math.min(nearest,v.nearest)
   const x=boats.reduce((s,b)=>s+b.p[0]/24,0)
@@ -30,8 +34,11 @@ for(const chart of [1,2]){
   for(const b of boats)for(const a of terrain)gap=Math.min(gap,Math.hypot(b.p[0]-a.x,b.p[2]-a.z)-a.r-Math.hypot(.73,.38))
   lead=Math.min(lead,...lab.w.bodies.filter(b=>b.id.startsWith('air')).map(b=>b.p[0]-x))
  }
- const {knownReefs,slotError}=lab.read()
- results.push({chart,knownReefs,lead,contacts,gap,nearest,turns,phases,risks,recover,slotError})
+ const {knownReefs,slotError,surfMassError,surfCfl,breakWork,sprayEmitted}=lab.read()
+ assert.equal(lab.read().spraySaturated,0)
+ assert.ok(surfMassError<1e-8&&surfCfl<=.291&&breakWork>0&&sprayEmitted>0&&highest>.02&&peakWakeLoad>0)
+ results.push({chart,knownReefs,lead,contacts,gap,nearest,turns,phases,risks,recover,slotError,
+  foamFrames,peakAir,peakPower,highest,peakWakeLoad,maxRoll,maxPitch,surfMassError,surfCfl,breakWork,sprayEmitted})
  console.log(results.at(-1))
  if(chart===2)assert.ok(risks>0)
  assert.ok(lead>8&&contacts===0&&gap>0&&knownReefs===9&&slotError<.1)

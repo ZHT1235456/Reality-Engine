@@ -1,3 +1,6 @@
+import {fleetVtk,coastVtk} from './hydro/fleet-io.ts'
+import {fleetMap} from './hydro/fleet-wake.ts'
+import {restoreFleet} from './hydro/fleet-record.ts'
 import {fieldAngles,isFieldAngle} from './view/field-camera.ts'
 import {solo} from './experiments/solo.ts'
 import {entryParameters,fieldTrials} from './experiments/trials.ts'
@@ -369,7 +372,13 @@ function fieldModes(newScene:boolean){
  if(lab.rig.grains)menu.add(new Option('悬空颗粒速率','grains'))
  el('expRuts').hidden=!lab.rig.tracks
  if(lab.rig.tracks)menu.add(new Option('车辙深度','ruts'))
+ el('expFleet').hidden=!lab.rig.stern
+ el('expCoast').hidden=!lab.rig.stern||!lab.p.chart
  el('expWash').hidden=!lab.rig.wash
+ if(lab.rig.stern){
+  menu.add(new Option('艇源水位扰动','wake-level'))
+  menu.add(new Option('螺旋桨射流 · 水下 7.5 cm','wake-jet'))
+ }
  if(lab.rig.wash){
   menu.add(new Option('桨后尾流 · 表层速度','wash'))
   menu.add(new Option('桨后尾流 · 水下 15 cm','jet'))
@@ -407,7 +416,7 @@ function fieldModes(newScene:boolean){
 function drawLegend(){
  rayTest.hidden=view.mode!=='path'
  if(walls.update())return
- const m=view.mode==='grains'?loftLegend:view.mode==='ruts'?rutScale:view.ocean?.legend??view.sonar?.legend??view.elevation?.legend??view.field?.legend,e=el('legend')
+ const m=view.mode==='grains'?loftLegend:view.mode==='ruts'?rutScale:(view.ocean?.response?view.ocean.fleetLegend(view.mode):view.ocean?.legend)??view.sonar?.legend??view.elevation?.legend??view.field?.legend,e=el('legend')
  const active=view.mode==='navigation'&&!!view.guidance
  const change=e.hidden===(!!m||active)
  e.classList.toggle('navlegend',active)
@@ -427,7 +436,7 @@ function drawLegend(){
  if(!m)return
  const val=(v:number)=>v===0?'0':String(+v.toPrecision(4))
  e.querySelector('span')!.textContent=m.label+(m.unit?' · '+m.unit:'')
- e.title=view.mode==='grains'?'每点为一组实心粒子的质量中心。点击读取粒径、速度与离地高度。6 m/s 以上颜色饱和。':view.mode==='ruts'?'与未压密砂面的高差。色标覆盖 0 至 '+rutScale.hi+' mm，点击地面读取插值深度。':jetView(view.mode)?'估算桨后速度增量，不含背景流。点击测量。观察窗 9.6 m，边缘淡出，超过 '+speedLimit(view.mode==='jet')+' m/s 饱和。':view.mode==='path'?'按入射时的折射方向计算各段液体的总长度，跳过气隙。超过上限的颜色饱和，点击水面查看完整数值。':view.mode.startsWith('sonar:')?'海床等深线间距 0.1 m。亮点为当前回波，淡点为此前 38 帧。水深以静水面为零。':view.field?.volume&&view.mode==='glyph:flow'?'颜色表示热流密度，箭长按当前全场幅值的四次方根缩放。':''
+ e.title=fleetMap(view.mode)?'显示所有艇的直接扰动贡献，含自身。只计近岸浅水域外的传播分量。点击水面读取网格插值，色标两端饱和。':view.mode==='grains'?'每点为一组实心粒子的质量中心。点击读取粒径、速度与离地高度。6 m/s 以上颜色饱和。':view.mode==='ruts'?'与未压密砂面的高差。色标覆盖 0 至 '+rutScale.hi+' mm，点击地面读取插值深度。':jetView(view.mode)?'估算桨后速度增量，不含背景流。点击测量。观察窗 9.6 m，边缘淡出，超过 '+speedLimit(view.mode==='jet')+' m/s 饱和。':view.mode==='path'?'按入射时的折射方向计算各段液体的总长度，跳过气隙。超过上限的颜色饱和，点击水面查看完整数值。':view.mode.startsWith('sonar:')?'海床等深线间距 0.1 m。亮点为当前回波，淡点为此前 38 帧。水深以静水面为零。':view.field?.volume&&view.mode==='glyph:flow'?'颜色表示热流密度，箭长按当前全场幅值的四次方根缩放。':''
  const [lo,hi]=e.querySelectorAll('b')
  lo.textContent=val(m.lo);hi.textContent=val(m.hi)
  e.querySelector('i')!.style.background=m.lo!==m.hi?'linear-gradient(90deg,'+m.colors.join(',')+')':m.colors[0]
@@ -472,6 +481,8 @@ function openScene(id:string,params:Values=solo(id)??entryParameters(id),hz?:num
   el('grid').title=gridLabel;el('grid').setAttribute('aria-label',gridLabel)
  }
  if(old!==id||lab.rig.site!==view.lab?.rig.site){view.follow=!!def.follow&&(id!=='uav'||!!lab.rig.site);el('follow').classList.toggle('active',view.follow)}
+ el('view-surf').hidden=def.id!=='fleet'||!lab.p.chart
+ el('view-escort').textContent=def.id==='fleet'?'艇间尾流　6':'侧向跟拍　6'
  el('view-pad').hidden=id!=='aerial'
  for(const key of fieldAngles)el('view-'+key).hidden=!lab.rig.site
  el('view-sweep').hidden=!lab.rig.terrain?.deck
@@ -534,6 +545,10 @@ worker.onmessage=(e:MessageEvent<Response>)=>{
   return
  }
  if(r.recipe)recipe=def.project?{...r.recipe,project:def.project}:r.recipe
+ if(lab.rig.stern){
+  let previous=r.init?undefined:frames.at(-1)
+  for(const f of r.frames){restoreFleet(previous,f);previous=f}
+ }
  if(lab.rig.tracks){
   let held=r.init?undefined:frames.at(-1)?.tracks
   for(const f of r.frames){
@@ -609,6 +624,26 @@ function renderParams(){
  },notify)
 }
 function fill(s:HTMLInputElement){s.style.setProperty('--pct',(s.valueAsNumber-Number(s.min))/(Number(s.max)-Number(s.min)||1)*100+'%')}
+let activeGauges=''
+function bindSignals(){
+ const site=lab.rig.site
+ const angle=view.fieldAngle
+ activeGauges=angle??''
+ const fleetSignals=angle==='surf'?['surfPower','spray','sprayHigh','runup']:
+  angle==='chase'||angle==='escort'||angle==='pilot'||!lab.p.chart?['wakeEta','wakeJet','shipRoll','shipPitch']:
+  ['navPhase','knownReefs','nearest','slotError']
+ if(def.id==='fleet'){
+  el('desc').textContent=angle==='surf'?'破浪与飞溅 · 活跃礁区合计或峰值':
+   fleetSignals[0]==='wakeEta'?'S09 后艇 · 四点水动力响应':'前出侦察与自主导航 · 6 看尾流 · 9 看破浪'
+ }
+ live=telemetry(def,key=>{
+  const openSpectrum=def.id==='spin'&&key==='spectrum'
+  setFrequency(openSpectrum)
+  if(key)sel('signal').value=openSpectrum?'measured':key
+  workspace.change('data')
+ },def.id==='fleet'?fleetSignals:site==='dunes'?['vx','distance','rut','normal']:site==='apron'?['gates','speed','y','tilt']:site==='plant'?['comV','distance',lab.rig.mission?'height':'maneuver','tilt']:site==='viaduct'?(lab.p.edgeAt<5?['comV','edgeRange','brakeRange','endDistance']:['comV','distance','edge','tilt']):undefined)
+ instrumentSizes(()=>{renderData=true})
+}
 function renderPanels(){
  const meta=lab.rig.engineering,summary=el('engineeringSummary')
  summary.hidden=!meta
@@ -631,13 +666,7 @@ function renderPanels(){
   el('title').textContent=trial.title
   el('desc').textContent=site==='dunes'&&lab.p.tread&&lab.p.outfit?(lab.p.tread===2?'加密积分':'胎齿积分')+' · '+lab.rig.terrain!.sand!.dx*1000+' mm 砂床':trial.description
  }
- live=telemetry(def,key=>{
-  const openSpectrum=def.id==='spin'&&key==='spectrum'
-  setFrequency(openSpectrum)
-  if(key)sel('signal').value=openSpectrum?'measured':key
-  workspace.change('data')
- },def.id==='fleet'&&lab.p.chart?['navPhase','knownReefs','nearest','slotError']:site==='dunes'?['vx','distance','rut','normal']:site==='apron'?['gates','speed','y','tilt']:site==='plant'?['comV','distance',lab.rig.mission?'height':'maneuver','tilt']:site==='viaduct'?(lab.p.edgeAt<5?['comV','edgeRange','brakeRange','endDistance']:['comV','distance','edge','tilt']):undefined)
- instrumentSizes(()=>{renderData=true})
+ bindSignals()
  el('nbody').textContent=String(lab.rig.visuals.length)
  el('objects').innerHTML=lab.rig.visuals.map(v=>`<div class="object" id="row-${v.id}">${btn('obj-'+v.id,v.style==='ground'?'Grid3x3':'Box',v.label,v.label)}${btn('eye-'+v.id,v.hidden?'EyeOff':'Eye','切换可见性')}</div>`).join('')
  for(const v of lab.rig.visuals){
@@ -694,6 +723,7 @@ function refresh(){
  view.update(f,frames,index,hit?.row);volume.update(f);sensors.update(frames,index);drawLegend()
  if(s){const a=performance.now();s.poseMs=a-t;t=a}
  transport()
+ if(def.id==='fleet'&&activeGauges!==(view.fieldAngle??''))bindSignals()
  live(frames,index)
  operationUI?.(f)
  if(s){const a=performance.now();s.gaugesMs=a-t;t=a}
@@ -731,7 +761,7 @@ sel('signal').onchange=refresh
 sel('mode').onchange=()=>{
  if(findImpact)pause()
  view.setMode(sel('mode').value as Mode)
- if((jetView(view.mode)||view.mode==='ruts')&&!view.grid)el('grid').click()
+ if((fleetMap(view.mode)||jetView(view.mode)||view.mode==='ruts')&&!view.grid)el('grid').click()
  if(view.mode==='contact'){
   if(el('workspace').dataset.space!=='sim')workspace.change('sim')
   if(el('workspace').classList.contains('folded'))el('rightPanel').click()
@@ -749,6 +779,7 @@ on('impulse',()=>{
 toggle('ruler',v=>{lens.cancel();impulse.cancel();view.measuring=v;view.start=undefined;if(v)notify('请依次点击两个表面点');else view.measureLine?.removeFromParent()})
 view.onGrain=p=>notify('颗粒组 '+p.id+'　'+Math.round(p.diameter*1e6)+' μm　'+(p.mass*1e6).toFixed(2)+' mg　'+p.speed.toFixed(3)+' m/s　离地 '+(p.above*1000).toFixed(2)+' mm　已飞行 '+p.age.toFixed(4)+' s',7000)
 view.onRut=p=>notify('车辙深度 '+(p.depth*1000).toFixed(2)+' mm　砂面 Y '+p.height.toFixed(4)+' m　X '+p.x.toFixed(7)+'　Z '+p.z.toFixed(7),7000)
+view.onFleetMap=(n,m)=>notify(m==='wake-level'?'艇源水位扰动  '+n.toFixed(2)+' mm':'水下 7.5 cm 射流速度  '+n.toFixed(4)+' m/s',4400)
 view.onWake=p=>notify(p?'增量 '+p.speed.toFixed(4)+' m/s　X '+p.ux.toFixed(4)+'　Z '+p.uz.toFixed(4)+'　湍动能 '+p.energy.toFixed(5)+' J/kg':'超出尾流观测范围。',5600)
 view.onWaterPath=(d,approx)=>notify((approx?'粒子密度场估计':'液相切面积分')+'　穿水长度 '+(d*1000).toFixed(2)+' mm',5600)
 view.onMeasure=d=>notify('两点距离  '+d.toFixed(6)+' m',9000)
@@ -772,7 +803,7 @@ on('pin',()=>{
  pinned=pinned.length?[]:frames.slice(0,index+1).map(({time,tick,values})=>({time,tick,values}));el('pin').classList.toggle('active',!!pinned.length)
  notify(pinned.length?'已固定本次曲线，虚线表示参照组。':'已解除对比');plot()
 })
-pop('orient','views',[['home','默认视角'],['front','正视图'],['top','俯视图'],['side','侧视图'],['detail','机构特写　0'],['optical','双目光轴　O'],['eyes','左右眼预览　V'],['chase','追尾跟拍　5'],['escort','侧向跟拍　6'],['pilot','机载视角　7'],['wide','外场全景　8'],['sweep','临边测距线　9'],['pad','基站全景']].map(([k,title])=>['view-'+k,title,()=>{
+pop('orient','views',[['home','默认视角'],['front','正视图'],['top','俯视图'],['side','侧视图'],['detail','机构特写　0'],['optical','双目光轴　O'],['eyes','左右眼预览　V'],['chase','追尾跟拍　5'],['escort','侧向跟拍　6'],['pilot','机载视角　7'],['wide','外场全景　8'],['surf','礁岸破浪　9'],['sweep','临边测距线　9'],['pad','基站全景']].map(([k,title])=>['view-'+k,title,()=>{
  if(k==='eyes'&&view.stereo){
   if(view.mode!=='solid'){sel('mode').value='solid';view.setMode('solid');refresh()}
   view.orient(view.fieldAngle==='leftEye'?'rightEye':'leftEye')
@@ -801,7 +832,7 @@ pop('orient','views',[['home','默认视角'],['front','正视图'],['top','俯�
   notify(view.scanVisible?'显示扇扫抽样与判定前缘':'已隐藏测距线，传感与控制继续运行')
   return
  }
- if(isFieldAngle(k)&&view.mode!=='solid'){
+ if(isFieldAngle(k)&&view.mode!=='solid'&&!(fleetMap(view.mode)&&k!=='surf')){
   sel('mode').value='solid';view.setMode('solid');refresh()
  }
  if(k==='pad'){
@@ -810,7 +841,8 @@ pop('orient','views',[['home','默认视角'],['front','正视图'],['top','俯�
   view.setMode('navigation');refresh()
  }
  view.orient(k)
- if(isFieldAngle(k))notify(({chase:'追尾跟拍',escort:'侧向跟拍',pilot:'机载视角',wide:'外场全景'})[k]+'　·　按 1 恢复默认')
+ if(def.id==='fleet')renderData=true
+ if(isFieldAngle(k))notify(({chase:'追尾跟拍',escort:def.id==='fleet'?'艇间尾流':'侧向跟拍',pilot:'机载视角',wide:'外场全景',surf:'礁岸破浪'})[k]+'　·　按 1 恢复默认')
  el('follow').classList.toggle('active',view.follow)
 }]))
 chart.onpointermove=e=>{hover=e.offsetX;plot()};chart.onpointerleave=()=>{hover=-1;plot()}
@@ -881,6 +913,11 @@ pop('export','exports',[
   const f=current()
   if(f.tracks)download('-ruts.vtk',sandVtk(lab.rig.terrain!,f.tracks,f.time))
  }],
+ ['expFleet','艇源波场与射流 · VTK',()=>download('-fleet.vtk',fleetVtk(current(),lab.p.chart))],
+ ['expCoast','近岸水面与水滴 · VTK',()=>{
+  if(!current().surf?.length)return notify('请先推进到第一个近岸求解时刻。')
+  download('-shore.vtk',coastVtk(current(),lab.p.chart))
+ }],
  ['expWash','双层尾流 · VTK',()=>{
   const f=current()
   if(f.wash)download('-wash.vtk',washVtk(f.wash,f.bodies.ship.p,lab.rig.ocean!.spec,f.time))
@@ -920,7 +957,7 @@ window.addEventListener('keydown',e=>{
  if(e.code==='Digit0'&&view.details.length){e.preventDefault();el('view-detail').click();return}
  if(lab.rig.site&&/^Digit[5-9]$/.test(e.code)){
   const key=Number(e.code.slice(5))-5
-  const b=el('view-'+(fieldAngles[key]??'sweep'))
+  const b=el('view-'+(fieldAngles[key]??(def.id==='fleet'?'surf':'sweep')))
   if(!b.hidden){e.preventDefault();b.click()}
   return
  }

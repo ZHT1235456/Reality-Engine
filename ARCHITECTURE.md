@@ -210,6 +210,11 @@ M-140 的辐射谱与诊断射流各自保存在 `Frame.wave`、`Frame.wash`。W
 src/missions/passage.ts 负责探测、通道搜索与局部避碰。fleet.ts 传递控制参考并保存已探明掩码及通道中心。archipelago.ts 依据回放帧绘制礁缘和规划线。
 
 
-### 编队兴波与岸边白沫
+### 编队水场与回放
 
-Frame.stern 共享只读的推进历史采样。FleetWake 在回放时根据帧内历史重建局部位移与泡沫场，CoastalWater 读取顶点覆盖度。水面网格与艇体求解保持独立。
+1. `FleetLoads` 只向刚体施加作用点力，按动力学子步累计源记录。`FleetField` 从已完成的区间重建有向波包和左右桨冲量。空间哈希只做候选筛选，计算使用世界坐标。
+2. `Coast` 调度每座活动礁岛的 `ReefWater`。`kernels/surf` 独立实例持有 FP64 有限体积单元、边界、通量和飞溅粒子。`ReefGrid` 同时定义岩面与水深。水体对船舶的反馈由工作线程读取，绘图不会修改求解状态。
+3. 工作线程把刚体状态紧凑保存为 Float64，每个推进区间和近岸窗口只传一次。`restoreFleet` 重建只读引用和可随机寻址的记录，轨迹可直接读位置。活动画面按需展开刚体字典。命令替换、复算及导出遵循相同的时间顺序。
+4. `FleetWake` 用独立的 WASM SIMD 内存或标量路径重建显示网格，`CoastalWater` 按法线与卷气着色。`spray.ts` 使用记录的飞溅位置及速度。`fleet-io.ts` 的外海 VTK 直接采样 FP64 解析场，与相机、材质和 GPU 无关。
+
+[算法与数据流](docs/FLEET_WATER.md)

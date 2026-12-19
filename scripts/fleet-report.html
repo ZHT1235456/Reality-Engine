@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>艇间扰动与近岸水位 · Reality Engine</title>
+<style>
+:root{color-scheme:dark;--bg:#08101a;--ink:#e9f0fa;--muted:#96afc9;--line:#293a50;--blue:#52cfef;--lime:#c3f853}
+*{box-sizing:border-box}body{margin:auto;padding:32px 5vw 44px;max-width:1310px;background:var(--bg);color:var(--ink);font:15px/1.62 system-ui,'Microsoft YaHei',sans-serif}
+header,main,article,.bar,.marks{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header,.bar{justify-content:space-between}header{border-bottom:1px solid var(--line);padding-bottom:16px;font-weight:650;letter-spacing:.06em}a{color:var(--blue);text-underline-offset:4px}
+header strong{color:var(--lime)}header small,small{color:var(--muted)}h1{font-size:clamp(24px,3vw,38px);margin:26px 0 6px;letter-spacing:-.02em}h2{font-size:21px;margin:0}p{color:var(--muted);margin:4px 0 12px}
+section{background:#0d1927;border:1px solid var(--line);border-radius:19px;padding:22px 26px;margin-top:26px}
+select{font:inherit;font-size:14px;color:var(--ink);background:#142439;border:1px solid #33465d;border-radius:8px;padding:7px 10px;margin-left:7px;max-width:100%}
+label{color:var(--muted);font-size:14px}.badge{font:bold 13px monospace;color:var(--lime);letter-spacing:.1em}
+main{margin:10px 0 0;gap:26px}main div{flex:1 1 180px}b,output{font-variant-numeric:tabular-nums}main b{display:block;font-size:24px;line-height:1.25}
+figure{position:relative;margin:12px 0}svg{display:block;width:100%;height:248px;touch-action:pan-y;cursor:crosshair}svg text{font:12px ui-monospace,Consolas,monospace;fill:#a0b9d0}
+article{justify-content:space-between}.marks{gap:9px 24px;font-size:14px}.marks span{display:flex;align-items:center;gap:7px}.marks i{width:11px;height:4px;border-radius:3px}output{color:#d5eaff}input{accent-color:var(--lime);width:calc(100% - 84px);margin:0 18px 4px 66px}
+footer{margin:25px 0;font-size:14px;color:var(--muted)}footer p{margin:4px 0}.note{color:#ffc88a}
+@media(max-width:680px){section{padding:15px}body{padding:16px}main{gap:12px}main div{flex-basis:120px}main b{font-size:19px}h2{font-size:18px}select{margin-left:0}header small{font-size:10px}svg{height:210px}}
+</style>
+<header><span><strong>RE</strong>　Reality Engine</span><small>MARINE LAB　／　数值与实验对照</small></header>
+<h1>艇间扰动与近岸水位</h1>
+<p>切换工况，沿曲线移动或拖动下方时间尺读取同一时刻的数值。两组实验独立运行，长度、时间和力使用 SI 单位。</p>
+<section id="fleet">
+<div class="bar"><h2><span class="badge">01</span>　后艇响应</h2>
+<div><label>间距 <select id="gap"><option value="2.5/0.32">2.5 m · 侧偏 0.32 m</option><option value="2.5/0">2.5 m · 同轴</option><option value="3.5/0">3.5 m · 同轴</option></select></label>
+<label>测量 <select id="measure"><option>纵向速度</option><option>横摇</option><option>纵摇</option><option>偏航</option><option>升沉</option><option>扰动水位 RMS</option><option>射流速度 RMS</option><option>附加载荷</option><option>纵向位置</option><option>横向位置</option></select></label></div></div>
+<p>两艘等质量双体艇，静水初速 1.35 m/s，左右定推力，无航速和航向伺服。横轴为仿真时间。峰值差取两条曲线的逐时刻差值绝对值的最大值。</p>
+<main></main><figure><svg aria-label="四种艇间水动力模式下的后艇响应"></svg><input type="range" aria-label="双艇仿真时刻" min="0" max="239" value="151"></figure><article><output></output><div class="marks"></div></article>
+</section>
+<section id="shore">
+<div class="bar"><h2><span class="badge">02</span>　近岸水位与水槽实测</h2><div>
+<label>入射工况 <select id="case"><option value="a">A · H/d = 0.039</option><option value="b" selected>B · H/d = 0.264</option><option value="c">C · H/d = 0.696</option></select></label>
+<label>留出测站 <select id="gauge"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option selected>10</option></select></label></div></div>
+<p>实测 G4 驱动入射边界，G5 至 G10 只用于验证。各站扣除首秒均值，横轴为原始记录时间。两种网格采用相同阻力参数，未平移计算曲线。</p>
+<main></main><figure><svg aria-label="测站实测与两档浅水网格的预测水位"></svg><input type="range" aria-label="水槽测量时刻" min="0" max="280" value="151"></figure><article><output></output><div class="marks"></div></article>
+<p class="note" style="margin-top:20px">测站水位不能代表垂直墙上的最高爬升。B 工况的近墙末格峰值为 66 mm，实验记录的最大爬升为 457 mm。深度平均模型无法解析翻卷的水舌。</p>
+</section>
+<footer>
+<p><a href="fleet-coupling.csv">双艇时序 CSV</a>　<a href="surf-gauges.csv">水槽时序 CSV</a>　<a href="https://nctr.pmel.noaa.gov/benchmark/Solitary_wave/">NOAA 与 USACE 实验资料</a></p>
+两艇结果属于数值对照。水槽实验只验证该台架条件下的水位，不涵盖编队海试、单个水滴或喷雾粒径。显示数据保留七位有效数字，精确输出见 CSV。
+</footer>
+<script>
+const {pair,stations}=/*DATA*/
+
+const get=id=>document.getElementById(id)
+const fmt=v=>Number(v.toPrecision(5)).toString()
+const stat=(name,value)=>'<div><small>'+name+'</small><b>'+value+'</b></div>'
+const stats=(key,html)=>get(key).querySelector('main').innerHTML=html
+const colors=['#a8b8d1','#42c4f0','#f6a66a','#c3f853']
+function plot(id,t,curves,names,unit){
+ const root=get(id),svg=root.querySelector('svg'),range=root.querySelector('input')
+ const w=svg.clientWidth,h=svg.clientHeight,x0=65,x1=w-18,y0=17,y1=h-28
+ const values=curves.flat()
+ let low=Math.min(...values),high=Math.max(...values)
+ const pad=Math.max(1e-6,.09*(high-low))
+ low-=pad;high+=pad
+ const x=i=>x0+(x1-x0)*i/(t.length-1),y=v=>y1-(y1-y0)*(v-low)/(high-low)
+ const line=(a,b,c,d,color='#293c51')=>'<path d="M'+a+' '+b+'L'+c+' '+d+'" stroke="'+color+'"/>'
+ const text=(a,b,v,align='end')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+align+'">'+v+'</text>'
+ let s=''
+ for(let i=0;i<=4;i++){
+  const n=low+i*(high-low)/4
+  s+=line(x0,y(n),x1,y(n))+text(x0-8,y(n)+4,(+n.toPrecision(3)).toString())
+ }
+ const bands=w>620?8:4
+ for(let j=0;j<=bands;j++){
+  const i=Math.round(j*(t.length-1)/bands)
+  s+=line(x(i),y0,x(i),y1,'#1b3045')+text(x(i),y1+21,t[i].toFixed(2),j===bands?'end':'middle')
+ }
+ s+=text(x0-9,y0-9,unit)+text(x0-9,y1+21,'s')
+ curves.forEach((curve,j)=>{
+  s+='<path stroke="'+colors[j]+'" fill="none" stroke-linejoin="round" stroke-width="'+(j===curves.length-1?2.5:1.7)+'" '+(j===0?'stroke-dasharray="6 4" ':'')+'d="M'+curve.map((v,i)=>x(i).toFixed(2)+' '+y(v).toFixed(2)).join('L')+'"/>'
+ })
+ svg.innerHTML=s+'<g></g>'
+ const refresh=()=>{
+  const i=+range.value
+  root.querySelector('output').textContent='t = '+t[i].toFixed(3)+' s'
+  root.querySelector('.marks').innerHTML=curves.map((v,j)=>'<span><i style="background:'+colors[j]+'"></i>'+names[j]+' <b>'+fmt(v[i])+'</b> '+unit+'</span>').join('')
+  svg.querySelector('g').innerHTML=line(x(i),y0,x(i),y1,'#d0dbea')+curves.map((v,j)=>'<circle cx="'+x(i)+'" cy="'+y(v[i])+'" fill="'+colors[j]+'" stroke="#091522" r="4"/>').join('')
+ }
+ svg.onpointermove=svg.onpointerdown=e=>{
+  range.value=Math.round((t.length-1)*(e.clientX-svg.getBoundingClientRect().left-x0)/(x1-x0))
+  refresh()
+ }
+ range.oninput=refresh;refresh()
+}
+function fleet(){
+ const data=pair[get('gap').value],q=get('measure').selectedIndex+1
+ const unit=['s','m/s','°','°','°','mm','mm','m/s','N','m','m'][q]
+ const curves=data.map(rows=>rows.map(r=>r[q]))
+ const d=curves[3].map((v,i)=>Math.abs(v-curves[0][i]))
+ const first=data[3].find(r=>r[8]>.01)
+ stats('fleet',stat('联合与关闭的峰值差',fmt(Math.max(...d))+' '+unit)+stat('附加载荷首次超过 0.01 N',first?first[0].toFixed(3)+' s':'未超过')+stat('联合反馈 · 载荷峰值',Math.max(...data[3].map(r=>r[8])).toFixed(3)+' N'))
+ plot('fleet',data[0].map(r=>r[0]),curves,['关闭反馈','仅兴波','仅射流','联合'],' '+unit)
+}
+function shore(){
+ const data=stations[get('case').value+'/'+get('gauge').value],curves=[1,2,3].map(q=>data.map(r=>r[q]))
+ const rmse=q=>Math.sqrt(data.reduce((s,r)=>s+(r[q]-r[1])**2,0)/data.length).toFixed(3)+' mm'
+ stats('shore',stat('测站峰值 · 实测',Math.max(...curves[0]).toFixed(2)+' mm')+stat('粗网格 RMSE',rmse(2))+stat('细网格 RMSE',rmse(3)))
+ plot('shore',data.map(r=>r[0]),curves,['测站实测','Δx ≈ 115 mm','Δx ≈ 14.5 mm'],'mm')
+}
+get('gap').onchange=get('measure').onchange=fleet
+get('case').onchange=get('gauge').onchange=shore
+window.onresize=()=>{fleet();shore()}
+fleet();shore()
+</script>
+</html>

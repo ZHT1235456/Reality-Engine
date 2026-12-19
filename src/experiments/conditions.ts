@@ -6,6 +6,11 @@ import {parameters} from './lab.ts'
 type Condition=[string,Values]
 const flight:Condition[]=[['定点悬停',{}],['稳定侧风 · 5 m/s',{wind:5}],['水平移位 · 1 m',{goalX:1}],['偏载 · 20 mm',{shift:20}],['有噪声观测',{noise:1}]]
 export const conditions:Record<string,Condition[]>={
+ fleet:[['交错岛礁 · 联合反馈',{}],['静水跟航 · 联合反馈',{chart:0,wave:0,shortSea:0}],
+  ['静水跟航 · 关闭反馈',{chart:0,wave:0,shortSea:0,interaction:0}],
+  ['静水跟航 · 仅兴波',{chart:0,wave:0,shortSea:0,interaction:1}],
+  ['静水跟航 · 仅射流',{chart:0,wave:0,shortSea:0,interaction:2}],
+  ['礁岸 · 长涌浪',{wave:.14,shortSea:0}],['礁岸 · 交叉风浪',{wave:.16,shortSea:45,windDir:152}]],
  clearance:[['孔缘擦碰',{}],['中心通孔',{offsetX:0}],['中心 · 外包对照',{offsetX:0,proxy:1}],
   ['键槽通行',{offsetX:14,radius:2.5}],['窄边阻挡',{offsetX:-14,radius:2.5}],['沉孔 · 穿过',{offsetX:39.72682,offsetZ:-16.45539,radius:2.7}],
   ['沉孔 · 台阶阻挡',{offsetX:39.72682,offsetZ:-16.45539,radius:4}],['高速薄板',{offsetX:30,radius:2.5,speed:25}],
@@ -89,7 +94,7 @@ conditions.airPatrol=[['航门作业',{}],['侧风巡查',{crosswind:1.8}],...ta
 conditions.tideLine=[['坡面复测',{}],['短浪观测',{shortSea:28}],...taskFaults]
 conditions.sandLine=[['五站停车',{}],['记忆停车点',{rounds:2,retrace:1}],['低速勘测',{pace:1.9}],...taskFaults]
 conditions.relayRun=[['双站联锁',{}],['全程测距丢失',{rangeDrop:100}],...taskFaults]
-conditions.valveRun=[['中段发热',{}],['近端发热',{hotValve:1}],['远端发热',{hotValve:3}],['无附加热源',{hotValve:0}],['全程测距丢失',{rangeDrop:100}],...taskFaults]
+conditions.valveRun=[['中段发热',{}],['近端发热',{hotValve:1}],['远端发热',{hotValve:3}],['无附加热源',{hotValve:0}],...taskFaults]
 for(const id of ['airPatrol','sandLine','tideLine','relayRun','valveRun']){
  conditions[id].unshift(['单机长程 · 独立诊断',solo(id)!])
 }
