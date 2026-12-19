@@ -7,7 +7,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20Web-0F4C81?style=flat-square)](https://github.com/ZHT1235456/Reality-Engine/releases/latest)
 [![Core](https://img.shields.io/badge/Solver-TypeScript%20FP64%20%2B%20Rust%2FWASM%20SIMD-0E7490?style=flat-square)](ARCHITECTURE.md)
 [![Validation](https://img.shields.io/badge/Validation-228%2F228%20%7C%2023%2F23%20%7C%208%2F8-15803D?style=flat-square)](VALIDATION_REPORT.md)
-[![Experiments](https://img.shields.io/badge/Experiments-46%20Scenarios-4338CA?style=flat-square)](USER_MANUAL.md)
+[![Experiments](https://img.shields.io/badge/Experiments-47%20Scenarios-4338CA?style=flat-square)](USER_MANUAL.md)
 [![Paper](https://img.shields.io/badge/Whitepaper-PDF%20(14p)-B91C1C?style=flat-square)](docs/Reality%20Engine-%E5%9F%BA%E4%BA%8EGPT-6.3%20Astra%E5%BC%80%E5%8F%91%E7%9A%84%E7%89%A9%E7%90%86%E5%BC%95%E6%93%8E.pdf)
 
 [快速下载（Release）](https://github.com/ZHT1235456/Reality-Engine/releases/latest) · [技术白皮书（PDF）](docs/Reality%20Engine-%E5%9F%BA%E4%BA%8EGPT-6.3%20Astra%E5%BC%80%E5%8F%91%E7%9A%84%E7%89%A9%E7%90%86%E5%BC%95%E6%93%8E.pdf) · [数学模型](PHYSICS_THEORY.md) · [系统架构](ARCHITECTURE.md) · [验证报告](VALIDATION_REPORT.md) · [性能基准](BENCHMARKS.md) · [操作手册](USER_MANUAL.md)
@@ -20,13 +20,19 @@
 
 **Reality Engine** 是一套面向科研与工程验证的自研多物理场仿真引擎与中文三维实验平台。系统在**不依赖任何第三方物理引擎**（无 Bullet、PhysX、MuJoCo、Rapier 或 Box2D）的前提下，基于原生 TypeScript（ES 模块，Node.js 24 与浏览器共享）实现了全套 SI 单位制双精度（FP64）求解器，并针对计算密集型流体与波面重建模块提供了三个无外部依赖的嵌入式 **Rust/WASM `simd128` 双精度（`f64x2`）内核**。
 
-引擎以 **Tauri 2** 封装为 Windows x64 离线便携版桌面软件，内置 **46 个可交互实验场景**、**5 类外场自主平台（Q-470 四旋翼、M-140 双体无人艇、R-620 四驱无人车、K-12 四足机器人、H-24 人形机器人）**、CAD/工程模型交换链路（STEP/IGES/BREP/OBJ/STL/glTF/GLB/URDF/MJCF）、WebGPU 路径追踪静帧成像及完整的无界面 CLI 复算与回归审计管线。
+引擎以 **Tauri 2** 封装为 Windows x64 离线便携版桌面软件，内置 **47 个可交互实验场景**、**5 类外场自主平台（Q-470 四旋翼、M-140 双体无人艇、R-620 四驱无人车、K-12 四足机器人、H-24 人形机器人）**、CAD/工程模型交换链路（STEP/IGES/BREP/OBJ/STL/glTF/GLB/URDF/MJCF）、WebGPU 路径追踪静帧成像及完整的无界面 CLI 复算与回归审计管线。
 
 - **技术白皮书**：[《Reality Engine-基于GPT-6.3 Astra开发的物理引擎》](docs/Reality%20Engine-%E5%9F%BA%E4%BA%8EGPT-6.3%20Astra%E5%BC%80%E5%8F%91%E7%9A%84%E7%89%A9%E7%90%86%E5%BC%95%E6%93%8E.pdf)（含核心论文综述、数学原理推导、LaTeX/TikZ 彩色流程图与实验图谱）
 - **作者**：朱华天，GPT-6.3 Astra
 - **代码规模**：`src/` 下 **443** 个 TypeScript/TSX 文件（约 **46,814** 行源码，31 个模块）+ **3** 个 Rust/WASM SIMD 内核 + **70** 个验证测试文件 + **78** 个仿真与复算脚本 + **83** 份实验报告
 
 ---
+
+### 海空联合编队
+
+按 **Ctrl+K** 搜索「海空联合编队」，或在开发服务地址后加 **#fleet**。按空格启动。默认 24 艘艇排成 4 排 6 列，6 架四旋翼分两排在 2.4 m 高度伴飞，编号 A01 至 A06。运行中可切换矩形阵、楔形阵和斜列阵，调整航速、列间距和飞行高度。点击「侧风扰动」后观察队形误差恢复过程。最近艇心距离是水平质心间距。
+
+此场景独立于五个单机任务，使用简化的浮力、推进和飞控模型。[求解原理](PHYSICS_THEORY.md#海空编队) · [复算脚本](scripts/fleet-test.ts) · [数值报告](reports/fleet.json)
 
 ## 界面与仿真截图
 
@@ -113,7 +119,7 @@ flowchart LR
 | **原生 SIMD 内核** | `kernels/particles` `kernels/surface` `kernels/swell` | Rust `wasm32-unknown-unknown` + `simd128` 严格 `f64x2` 实现，不启用 relaxed SIMD 或近似倒数，与 TS 参考实现逐位一致 |
 | **工程交换与桌面** | `src/exchange/` `src-tauri/` | `occt-import-js` 本地 STEP/IGES/BREP 解码、闭合拓扑检查、四面体精确质量积分、glTF/GLB/URDF/MJCF 导出、Tauri 2 流式分块安全写盘 |
 
-### 实验库分类（共 46 个场景）
+### 实验库分类（共 47 个场景）
 
 - **刚体与接触（8）**：`drop`、`projectile`、`elastic`、`stack`、`wall`、`incline`、`rotor`、`hertz`
 - **机构与传动（4）**：`pendulum`、`double`、`spring`、`gears`
@@ -127,6 +133,7 @@ flowchart LR
 - **能源与热场（2）**：`thermal`、`endurance`
 - **水下测量（1）**：`shoal`
 - **工程装配（2）**：`workcell`、`clearance`
+- **海空联合编队（1）**　`fleet` · 6 架四旋翼与 24 艘双体艇
 - **单机长程任务（5）**：`airPatrol`、`tideLine`、`sandLine`、`valveRun`、`relayRun`
 
 ---
@@ -160,7 +167,7 @@ flowchart LR
 - **当前版本**：`v0.1.0`
 - **构建产物**：`Reality Engine.exe`（48,652,288 字节）
 - **SHA-256 校验值**：`F2E2549DAAC489BAF29864115C55B8DFA49244770B16FD6AFF5C9CB0C5478C4D`
-- **快捷操作**：`Space` 运行/暂停 · `Ctrl+K` 搜索并切换 46 个实验 · `5/6/7/8` 切换追尾/侧跟/机载/全景视角 · `1` 恢复默认 · `0` 查看机器人双目头部 · `Alt+单击` 对焦零件 · `Shift+拖动` 施加外力冲量。
+- **快捷操作**：`Space` 运行/暂停 · `Ctrl+K` 搜索并切换 47 个实验 · `5/6/7/8` 切换追尾/侧跟/机载/全景视角 · `1` 恢复默认 · `0` 查看机器人双目头部 · `Alt+单击` 对焦零件 · `Shift+拖动` 施加外力冲量。
 
 ### 方式二：从源码运行与构建
 

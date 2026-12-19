@@ -1,3 +1,4 @@
+import {fleet} from './fleet.ts'
 import {rigidExperiments} from './rigid.ts'
 import {hertzExperiment} from './contact.ts'
 import {mechanisms} from './mechanisms.ts'
@@ -25,7 +26,7 @@ import {clearance} from './clearance.ts'
 import {workcell} from './workcell.ts'
 import {operations} from './operations.ts'
 import type {Project} from '../exchange/model.ts'
-export const catalog=[...rigidExperiments,hertzExperiment,...mechanisms,...flightExperiments,landing,...structural,trampoline,materialPoints,vehicle,quadruped,humanoid,tank,twoPhase,gateFlow,marine,survey,aerial,thermal,endurance,spin,absorber,trail,stair,shoal,workcell(),clearance,wetting,capwave,...operations]
+export const catalog=[...rigidExperiments,hertzExperiment,...mechanisms,...flightExperiments,landing,...structural,trampoline,materialPoints,vehicle,quadruped,humanoid,tank,twoPhase,gateFlow,marine,survey,aerial,thermal,endurance,spin,absorber,trail,stair,shoal,workcell(),clearance,wetting,capwave,fleet,...operations]
 export function getExperiment(id:string,design?:Project){
  if(design!==undefined){
   if(id!=='workcell')throw Error('工程模型须在装配实验中读取')

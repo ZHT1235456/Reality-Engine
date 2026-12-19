@@ -70,7 +70,7 @@ export function createWorkspace(switchTo:(id:string)=>void,refresh:()=>void){
   const list=hits.filter(d=>!featured.includes(d.id)&&(!compact||!grouped.has(d.id)))
   const cards=(items:Experiment[])=>'<div class="sceneList">'+items.map(d=>
    btn('scene-'+d.id,sceneIcons[d.platform??d.id]??'Box',d.name,d.name+'<small>'+(d.platform?'单机':d.hz+' Hz')+'</small>',d===active?'chosen':'')).join('')+'</div>'
-  const groups=[...new Set(list.map(d=>d.category))].sort((a,b)=>Number(b==='单机长程任务')-Number(a==='单机长程任务'))
+  const groups=[...new Set(list.map(d=>d.category))].sort((a,b)=>['单机长程任务','多机编队'].indexOf(b)-['单机长程任务','多机编队'].indexOf(a))
   const bundles=compact?'<div class="category">基础实验</div>'+families.map(([title,ids])=>{
    const items=hits.filter(d=>(ids as readonly string[]).includes(d.id))
    return '<details class="family" '+(items.includes(active)?'open':'')+'><summary>'+title+'<small>'+items.length+' 项</small></summary>'+cards(items)+'</details>'

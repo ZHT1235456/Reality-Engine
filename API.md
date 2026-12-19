@@ -1,5 +1,10 @@
 # 程序接口
 
+## 编队接口
+
+实验标识为 fleet。form 命令参数 0、1、2 分别选择矩形、楔形、斜列。gust 参数为 1。cruise、spread、altitude 可实时调整，wave 改变后需重置。执行 npm.cmd run fleet 可重新生成 reports/fleet.json。
+
+
 > survey=1 使用单趟诊断并禁用附加采样时间和多轮。opLane 表示测距地图规划的横向目标，opLeftPeak 和 opRightPeak 表示手部峰值接触力，单位 N。
 
 

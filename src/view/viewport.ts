@@ -19,6 +19,19 @@ import {SiteShade} from './sites/shade.ts'
 import {harbour} from './sites/harbour.ts'
 import {Daylight} from './sky-light.ts'
 import {jetView,type SurfaceWash} from '../hydro/wash.ts'
+function flightTag(id:string){
+ const c=document.createElement('canvas');c.width=144;c.height=76
+ const ctx=c.getContext('2d')!
+ ctx.fillStyle='#08252b';ctx.beginPath();ctx.roundRect(4,3,136,60,15);ctx.fill()
+ ctx.fillStyle='#caff67';ctx.font='bold 44px monospace';ctx.textAlign='center'
+ ctx.fillText('A'+id.slice(-2),72,49)
+ ctx.beginPath();ctx.moveTo(62,63);ctx.lineTo(82,63);ctx.lineTo(72,75);ctx.fill()
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
+ const tag=new T.Sprite(new T.SpriteMaterial({map,depthWrite:false,toneMapped:false}))
+ tag.scale.set(1.17,.62,1);tag.center.set(.5,-.34)
+ tag.layers.set(7) // Only the main camera sees flight IDs, never the water reflection.
+ tag.userData.guide=true;return tag
+}
 import {OceanView} from './ocean.ts'
 import {bearing} from './bearing.ts'
 import {buildTerrain} from './terrain.ts'
@@ -78,6 +91,7 @@ export class Viewport{
  axesCanvas:HTMLCanvasElement;contactArrows:T.ArrowHelper[]=[]
  constructor(host:HTMLElement,axes:HTMLCanvasElement){
   this.host=host;this.axesCanvas=axes
+  this.camera.layers.enable(7)
   this.renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'})
   this.renderer.shadowMap.enabled=true
   this.renderer.shadowMap.type=T.PCFShadowMap;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.04
@@ -140,7 +154,7 @@ export class Viewport{
    }
    if(this.lab.rig.site==='harbour'){
     root.userData.body='moorings'
-    harbour(root,redraw,this.lab.p.depth)
+    if(this.lab.def.id!=='fleet')harbour(root,redraw,this.lab.p.depth)
    }
   }
   if(this.lab.rig.ocean){
@@ -237,6 +251,7 @@ export class Viewport{
    const b=lab.w.get(v.id),g=new T.Group(),shell=new T.Group(),coll=new T.Group()
    g.name=v.id;g.userData.body=v.id;g.visible=!v.hidden;this.world.add(g);g.add(shell,coll)
    this.objects.set(v.id,g);this.shells.set(v.id,shell);this.colliders.set(v.id,coll)
+   if(lab.def.id==='fleet'&&v.id.startsWith('air'))shell.add(flightTag(v.id))
    const assembly=lab.rig.assemblies?.[v.id]
    const custom=assembly||v.style==='installation'||['gear','pinion','link'].includes(v.style??'')
    if(assembly){

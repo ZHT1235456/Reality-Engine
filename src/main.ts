@@ -444,7 +444,7 @@ function openScene(id:string,params:Values=solo(id)??entryParameters(id),hz?:num
    const snapshots=1+Math.ceil(next.duration/Math.max(prepared.dt,g.volume!.period))
    if(snapshots*g.count*36+(1+Math.ceil(next.duration/prepared.dt))*4096>256*1024**2)throw Error('热场全量回放预计超过 256 MiB，请降低记录频率或热场分辨率。')
   }
-  if(initialFrame.wave&&(1+Math.ceil((prepared.rig.mission?.limit??next.duration)/prepared.dt))*(initialFrame.wave.byteLength+prepared.rig.grid!.count*36+3200+(prepared.rig.wash?washBudget:0))>256*1024**2)throw Error('波场全量回放将超过 256 MiB，请降低记录频率或辐射阶数。')
+  if(initialFrame.wave&&(1+Math.ceil((prepared.rig.mission?.limit??next.duration)/prepared.dt))*(initialFrame.wave.byteLength+(prepared.rig.grid?.count??0)*36+prepared.w.bodies.length*512+3200+(prepared.rig.wash?washBudget:0))>256*1024**2)throw Error('波场全量回放将超过 256 MiB，请降低记录频率或辐射阶数。')
   if(prepared.rig.grid?.liquid&&initialFrame.field){
    const f=initialFrame.field
    const perFrame=(f.waterline?.byteLength??0)+[f.x,...Object.values(f.scalars),...Object.values(f.vectors??{})].reduce((s,a)=>s+a.byteLength,4096)
@@ -625,6 +625,7 @@ function renderPanels(){
  const site=lab.rig.site,trial=fieldTrials[def.id]
  el('workspace').dataset.venue=site??''
  document.documentElement.dataset.venue=site??''
+ if(def.id==='fleet')el('category').textContent='6 架无人机 · 24 艘无人艇'
  if(site&&trial){
   el('category').textContent=trial.label
   el('title').textContent=trial.title
