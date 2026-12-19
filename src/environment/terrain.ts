@@ -7,7 +7,7 @@ export type RoadSpec={
 }
 export type SoilSpec={x0:number;z0:number;nx:number;nz:number;dx:number;modulus:number;exponent:number;tau:number;limit:number}
 export type Stairs={first:number;pitch:number;rise:number;count:number}
-export type TerrainSpec={road:RoadSpec;deck?:Deck;sand?:SandSpec;stairs?:Stairs;stones?:number;rockTrack?:boolean;trail?:boolean;thermal?:boolean;soil?:SoilSpec;extent:number;style?:'road'|'lab'|'gravel'|'range'}
+export type TerrainSpec={road:RoadSpec;deck?:Deck;sand?:SandSpec;stairs?:Stairs;stones?:number;rockTrack?:boolean;trail?:boolean;thermal?:boolean;courseDog?:boolean;soil?:SoilSpec;extent:number;style?:'road'|'lab'|'gravel'|'range'}
 export const flatRoad=():RoadSpec=>({grade:0,bank:0,height:0,halfWidth:.28,location:1.7,single:false,grip:1})
 export const looseLayer=():SoilSpec=>({x0:-.9,z0:-.93,nx:151,nz:32,dx:.06,modulus:850000,exponent:1.05,tau:.035,limit:.045})
 export type Footprint={id:number;w:number}[]
@@ -71,6 +71,13 @@ export function terrainHeight(t:TerrainSpec,x:number,z:number,depth?:ArrayLike<n
  const r=t.road,c=(x-r.location)/r.halfWidth
  if(t.stairs)return stepHeight(t.stairs,x)
  let h=r.grade*x+r.bank*z+(t.trail?valley(x,z):0)
+ if(t.courseDog){
+  // Compact rock shoulders, transverse roots and a narrow erosion channel.
+  const mound=(u:number,v:number,w:number,b:number)=>Math.max(0,1-((x-u)/w)**2-((z-v)/b)**2)**2
+  h+=.156*mound(1.85,-.19,.39,.29)+.023*mound(3.22,0,.16,1.6)
+    +.19*mound(6.34,.18,.44,.31)+.026*mound(8.12,0,.18,1.8)
+  if(Math.abs(x-4.55)<.018&&Math.abs(z)<.82)h-=.045*(1-((x-4.55)/.018)**2)**2
+ }
  if(t.sand)h+=sandRelief(x,z,t.sand.relief)
  if(t.stones){
   if(!t.rockTrack)h+=t.stones*gravel(x,z)
@@ -82,7 +89,7 @@ export function terrainHeight(t:TerrainSpec,x:number,z:number,depth?:ArrayLike<n
    // Stagger the low-rubble bands along the inspection corridor.
    const center=.14*Math.sin(i*.25)
    const scale=.15+.85*clamp((Math.abs(j*.145-center)-.155)/.065,0,1)
-   h+=t.stones*(.22*gravel(x>5?x-4.6:x,z)+scale*(.64+.36*seed)*r*r)
+   h+=(t.courseDog?clamp((Math.abs(x-4.55)-.45)/.2,0,1):1)*t.stones*(.22*gravel(x>5?x-4.6:x,z)+scale*(.64+.36*seed)*r*r)
   }
  }
  if(r.height&&Math.abs(c)<1){

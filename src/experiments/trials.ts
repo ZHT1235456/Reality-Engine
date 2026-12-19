@@ -8,8 +8,8 @@ export const groundTrial=(label:string):Input=>({
 export const fieldTrials:Record<string,Trial>={
  uav:{site:'apron',label:'低空穿越',title:'四旋翼无人机',description:'交错航门 · 速度引导 · 四桨闭环',
   values:{site:1,cruise:2.3,altitude:1.13,noise:.2,crosswind:-.6}},
- quadruped:{site:'plant',label:'山谷越野',title:'四足巡检机器人',description:'低丘起伏 · 密集碎石 · 四足小跑',
-  values:{site:1,target:.72,stones:12,noise:.2,delay:1,grip:.76}},
+ quadruped:{site:'plant',label:'山谷越野',title:'四足巡检机器人',description:'岩坡绕行 · 抬足跨越 · 窄沟跳跃',
+  values:{site:1,target:.82,stones:12,noise:.2,delay:1,grip:.76}},
  humanoid:{site:'viaduct',label:'高架作业',title:'人形机器人',description:'架空检修道 · 真实临边 · 全身平衡',
   values:{site:1,target:.28,noise:.1,wind:1.5,grip:.83}},
  ugv:{site:'dunes',label:'沙丘越野',title:'四驱无人车',description:'四轮独立悬架 · 干砂剪切 · 压密车辙',

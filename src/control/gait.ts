@@ -14,6 +14,7 @@ export class FootPlanner{
  model:RobotModel;feet:FootTarget[];preload:number
  omega=3.55;balance={position:0,velocity:0,capture:0,zmp:0};previewWeight=.45
  period=.5;duty=.58;offsets=[0,.5,.5,0]
+ fissure=Infinity
  start=Infinity;finish=Infinity;walking=false;speed=0;mode=-1
  jump:Jump='grounded';started=0;delta=0
  stepping=false
@@ -74,6 +75,7 @@ export class FootPlanner{
     }
    }
   }
+  if(Math.abs(x-this.fissure)<.049)x=this.fissure+(x<this.fissure?-.049:.049)
   return [x,this.height(i,x,z,m),z] as V
  }
  update(t:number,h:number,m:Estimation,k:SystemPose,cmd:Walking,q:Q){

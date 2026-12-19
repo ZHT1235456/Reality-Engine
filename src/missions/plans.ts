@@ -31,7 +31,7 @@ export const plans:Plan[]=[
   speed:3,range:[1,4.5],budget:14,duration:100,steps:[8,18,30,43,56].map((x,i)=>
    point('取样 '+String(i+1).padStart(2,'0'),x,'减速驻车，四轮承重后测量砂层沉陷',true,[.32,-.39,.44,-.36,0][i]))},
  {id:'valveRun',platform:'quadruped',code:'K-12',title:'管线热巡检',brief:'逐阀测温 · 异常复核 · 原路撤回',measure:'阀体表观温度',unit:'°C',digits:1,
-  speed:.54,range:[.26,.78],budget:5,duration:110,steps:[
+  speed:.54,range:[.26,.86],budget:5,duration:110,steps:[
    ...valveX.map((x,i)=>point('阀组 0'+(i+2),x,'对正阀体，驻足采集辐射温度',true)),
    point('回程复测',5,'回到最高温测站，复核热读数',true),
    point('撤回入口',0,'沿已通过的检修道倒退，稳定站立')

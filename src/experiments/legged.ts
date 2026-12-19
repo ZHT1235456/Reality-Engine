@@ -1,3 +1,4 @@
+import {TrailPilot} from '../missions/trail-pilot.ts'
 import {eyeMount} from '../models/terrain-head.ts'
 import {LedgeScanner} from '../sensors/ledge.ts'
 import {LedgeGuard} from '../control/ledge.ts'
@@ -37,6 +38,7 @@ export class RobotSystem{
  tooling?:(state:Articulated)=>import('../robotics/dynamics.ts').WrenchAt|undefined
  feedback?:WalkingFeedback
  model:RobotModel;p:Values;plant:Articulated;brain:WholeBody;sense:LegSensors;env:Terrain
+ pilot?:TrailPilot
  walking:Walking;accelerations:V[];ids:string[];dt:number;initialEnergy:number;initialX:number
  controlTime=0;controlHz:number;rate=0;peakRate=0;airTime=0;longest=0;currentAir=0;minY=Infinity;maxY=-Infinity
  peakTilt=0;peakLoad=0;groundDistance=0;lastCom:V;interrupted=false;emergency=false;tripped=false;fallTime=-1;gaitCrossings=0
@@ -47,7 +49,7 @@ export class RobotSystem{
   this.dt=dt;this.p=p
   const road={...flatRoad(),grip:p.grip,grade:p.grade/100,height:p.bump*.001,location:p.at,halfWidth:p.width/2}
   const stairs=p.rise?{first:p.firstStep,rise:p.rise/1000,pitch:p.tread,count:p.stairs}:undefined
-  this.env=new Terrain({road,stairs,deck:field&&!trail?{...platform(human,p.deck),end:p.edgeAt}:undefined,stones:p.stones/1000,rockTrack:trail,trail,thermal:!!p.radiometer,extent:30,style:'road'})
+  this.env=new Terrain({road,stairs,deck:field&&!trail?{...platform(human,p.deck),end:p.edgeAt}:undefined,stones:p.stones/1000,courseDog:trail&&!p.radiometer,rockTrack:trail,trail,thermal:!!p.radiometer,extent:30,style:'road'})
   if(field){
    this.scanner=new LedgeScanner(human,this.env,p.seed,p.noise,p.delay*.001,(p.rangeDrop??p.dropout)*.01)
    this.guard=new LedgeGuard(human)
@@ -70,6 +72,8 @@ export class RobotSystem{
   // configuration. Only changes the height request in the WBC loop.
   if(human&&p.kneeMargin>0)this.brain.gait.reachReserve=kneeReserve(m.legs[0],p.kneeMargin*DEG)
   this.sense=new LegSensors(m,this.env,p.seed,p.noise,p.delay*.001,p.dropout*.01)
+  if(this.env.spec.courseDog)this.pilot=new TrailPilot(this.sense.estimate.range)
+  if(this.pilot)this.brain.gait.fissure=this.pilot.gap
   this.walking={rockTrack:this.env.spec.rockTrack,speed:p.target,gait:p.gait,lift:p.lift*.001,gain:p.gain,friction:p.mu,enabled:!!p.balance,horizon:p.horizon,optimizer:p.optimizer,stairs:!!p.rise}
   this.accelerations=m.tree.links.map(zero)
   this.ids=m.tree.links.map((_,i)=>idFor(i))
@@ -110,6 +114,7 @@ export class RobotSystem{
      const packet=this.scanner.read(d.k[m.kind==='human'?d.k.length-1:0],time)
      cmd.speed=this.guard.step(packet,est,time,this.interrupted?0:p.target,!!p.protect,p.reserve)
     }
+    if(this.pilot&&est.ready&&cmd.enabled)this.pilot.drive(brain,est,cmd,time,1/this.controlHz,p.lift*.001)
     if(this.feedback)cmd.speed=this.feedback.observe(est,time,this.interrupted?0:p.target)
     if(p.cut&&est.ready&&rotate(est.state.q,Y)[1]<Math.cos(p.cut*DEG)){
      this.tripped=true;cmd.enabled=false
@@ -166,7 +171,7 @@ export class RobotSystem{
   const {plant:d,model:m,sense,brain}=this,stats=d.diagnostics(),s=d.s,est=sense.estimate
   const motor=d.motors
   const deck=this.env.spec.deck
-  const status:Values={...(deck?{edge:inset(deck,stats.com[0],stats.com[2])}:{edge:0}),x:s.p[0],y:s.p[1],z:s.p[2],vx:s.u[0],vy:s.u[1],vz:s.u[2],speed:norm(read3(s.u)),
+  const status:Values={...(this.pilot?.read()??{maneuver:0,laneGoal:0,jumpClear:0}),...(deck?{edge:inset(deck,stats.com[0],stats.com[2])}:{edge:0}),x:s.p[0],y:s.p[1],z:s.p[2],vx:s.u[0],vy:s.u[1],vz:s.u[2],speed:norm(read3(s.u)),
    mass:m.tree.mass,comX:stats.com[0],comY:stats.com[1],comZ:stats.com[2],comV:stats.velocity[0],
    distance:stats.com[0]-this.initialX,path:this.groundDistance,height:s.p[1]-this.env.height(s.p[0],s.p[2]),peakY:this.maxY,minY:this.minY,
    tilt:Math.acos(clamp(rotate(s.q,Y)[1],-1,1))/DEG,peakTilt:this.peakTilt,fall:this.fallTime,heading:logQ(s.q)[1]/DEG,
@@ -246,7 +251,7 @@ function legged(human:boolean):Experiment{
  const feet=human?['左足','右足']:['左前','右前','左后','右后']
  return {id:human?'humanoid':'quadruped',name:human?'人形机器人':'四足机器人',category:'足式机器人',stage:6,
   description:human?'H-24 · 浮动基座 · 足底测力 · 零力矩点预瞄':'K-12 · 惯性补偿 · 弹性传动 · 支撑力 MPC',
-  duration:8,hz:240,follow:true,
+  duration:human?8:16,hz:240,follow:true,
   inputs:[
    groundTrial(human?'高架检修道':'山谷越野'),
    param('eyeTrim','双目俯角微调','°',0,-12,12,.5),
@@ -271,6 +276,7 @@ function legged(human:boolean):Experiment{
    param('rate','求解频率下限','Hz',960,960,7680,480),param('iter','接触迭代','',10,5,48,1),param('refine','冲击步长加密','',1,0,1,1),
    param('self','跨肢自碰撞','',1,0,1,1),param('horizon','预瞄步数','',10,4,24,1),param('optimizer','预测控制迭代上限','',40,8,150,1),gravity],
   channels:[
+   ...(!human?[channel('maneuver','地形决策','',0),channel('laneGoal','横向参考','m',3),channel('jumpClear','前足越沟','',0)]:[]),
    channel('comV','质心前进速度','m/s'),channel('distance','前进位移','m'),channel('height','基座离地','m'),
    channel('tilt','基座倾角','°',2),channel('support','支撑足数','',0),channel('load','地面竖向合力','N',1),
    channel('torque','关节力矩幅值','N·m',2),channel('peakTorque','最大关节力矩','N·m',2),
@@ -294,7 +300,7 @@ function legged(human:boolean):Experiment{
    {id:'stop',name:'停步',arg:1},{id:'resume',name:'恢复运动',arg:1},
    {id:'fail',name:human?'左膝断电':'左前膝断电',arg:1},{id:'restore',name:'膝部复电',arg:1},{id:'off',name:'全机关机',arg:1}],
   camera:p=>p.site?(human?{eye:[2.785,1.50+p.drop,2.107],look:[0,.773+p.drop,0],span:2.45,followOffset:[0,.04,0]}:
-   {eye:[.878,.517+p.drop,1.038],look:[.02,.242+p.drop,0],span:1.21,followOffset:[.02,-.14,0]}):human?{eye:[2.42,1.52+p.drop,2.71],look:[0,.777+p.drop,0],span:2.44,followOffset:[0,-.043,0]}:
+   {eye:[-1.92,.58+p.drop,2.06],look:[.4,.27+p.drop,0],span:2.5,followOffset:[.4,-.1,0]}):human?{eye:[2.42,1.52+p.drop,2.71],look:[0,.777+p.drop,0],span:2.44,followOffset:[0,-.043,0]}:
    {eye:[.942,.639+p.drop,1.22],look:[0,.219+p.drop,0],span:1.18,followOffset:[0,-.164,0]},
   setup:(p,h)=>new RobotSystem(human,p,h).rig()
  }

@@ -1,3 +1,4 @@
+import {conifers} from './conifers.ts'
 import * as T from 'three'
 import {type TerrainSpec,terrainHeight} from '../../environment/terrain.ts'
 import {Yard,across,vertical,turn,noiseSource} from './construction.ts'
@@ -290,7 +291,7 @@ function mountainTrail(y:Yard,far:Yard,t:TerrainSpec){
   return sand.clone().lerp(moss,u*(.72+.23*Math.sin(x+z*2))).lerp(rock,Math.min(1,grit*220+Math.max(0,u-.65))).multiplyScalar(.92+.08*Math.cos(x*7-z*5))
  },1.35)
  y.part(mesh,[0,0,0],0xffffff,'stone')
- const rnd=noiseSource(740)
+ const forest=conifers(far),rnd=noiseSource(740)
  for(const side of [-1,1]){
   stoneBatch(far,560,()=>{
    const x=rnd()*48-10,z=side*(1.1+Math.pow(rnd(),2)*10)
@@ -298,8 +299,7 @@ function mountainTrail(y:Yard,far:Yard,t:TerrainSpec){
   },()=>{const r=.05+.36*rnd()**3;return [r*1.4,r*.95,r]},[0x564d43,0x887b6a,0x635f5b,0xa09180],'stone',side+84)
   for(let i=0;i<135;i++){
    const x=rnd()*63-20,z=side*(3+rnd()*20),a=h(x,z),s=.8+3*rnd()
-   far.rod([x,a+.23*s,z],.039*s,.69*s,0x483729,'earth',undefined,6)
-   for(let j=0;j<3;j++)far.rod([x,a+s*(.46+.19*j),z],s*(.25-.046*j),.52*s,[0x344430,0x425438,0x526442][j],'earth',undefined,9,.04)
+   forest.pine(x,a,z,s*1.36,i+(side>0?137:0))
   }
  }
  if(t.thermal)for(const [i,x] of [.5,5,9.5].entries()){
@@ -309,7 +309,7 @@ function mountainTrail(y:Yard,far:Yard,t:TerrainSpec){
   valve(y,x,.49,z)
   sign(y,[x,.92,z+.22],.48,.15,0,'T  /  0'+(i+2),'THERMAL')
  }
- y.finish('碎石山谷');far.finish('林地与坡岩')
+ forest.finish();y.finish('碎石山谷');far.finish('林地与坡岩')
 }
 export function worksite(root:T.Group,support:T.Group,t:TerrainSpec,change:()=>void,high:boolean){
  const local=new Yard(root,change),far=new Yard(root,change,false)

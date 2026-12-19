@@ -13,7 +13,7 @@ const preferred:Record<string,string[]>={
  uav:['y','rpm','lift','soc'],takeoff:['y','speed','rpm','soc'],ugv:['vx','distance','normal','tilt'],
  landing:['y','peak','armSet','fractures'],prop:['rpm','force','power','amps']
 }
-export const printSignal=(c:Channel,v:number)=>c.key==='incidence'&&v===-181?'—':(c.key==='first'||c.key==='toi'||['lossTime','bottom','quayGap','ttl','limit','laserGap','stopTime','stopGap','trueGap','laserAge','imageAge','gpsAge','gpsError','ageAtDetection','mapAge','gnssAge','uwbAge','imuAge'].includes(c.key)&&v===-1)&&v<0?'—':format(v,c.digits)
+export const printSignal=(c:Channel,v:number)=>c.key==='maneuver'?['巡航','绕行','跨越','跳沟','停车'][v]??'—':c.key==='incidence'&&v===-181?'—':(c.key==='first'||c.key==='toi'||['lossTime','bottom','quayGap','ttl','limit','laserGap','stopTime','stopGap','trueGap','laserAge','imageAge','gpsAge','gpsError','ageAtDetection','mapAge','gnssAge','uwbAge','imuAge'].includes(c.key)&&v===-1)&&v<0?'—':format(v,c.digits)
 // Reading layout after each signal write forced several full document
 // style/layout passes per frame. Keep CSS-pixel sizes from the last
 // ResizeObserver delivery. Rebind when telemetry replaces its canvases.

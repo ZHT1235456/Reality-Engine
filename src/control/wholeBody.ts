@@ -64,6 +64,7 @@ export class WholeBody {
     speed:desiredV,error,angle,velocityError,omega:human?overallW:read3(obs.state.u,3),weights,rates,regularization:human?.019:.012},cmd.optimizer)
   if(gait.jump==='air')this.request=indices.map(zero)
  }
+ jumpSpeed=0
  thrust(k:SystemPose,g:V){
   const {tree,pads}=this.model,d=tree.diagnostics(k,g),m=tree.mass
   const momentum=sub(d.angular,cross(d.com,d.linear)),e=logQ(k[0].q)
@@ -72,7 +73,7 @@ export class WholeBody {
    return sub(plus(worldPoint(k[p.link],p.center),Y,-p.r),d.com)
   })
   const center=scale(arms.reduce((a,r)=>add(a,r),zero()),1/arms.length)
-  const force:V=[-m*14*d.velocity[0],m*(-g[1]+clamp(43*(1.14-d.velocity[1]),-9,20)),-m*14*d.velocity[2]]
+  const force:V=[m*14*(this.jumpSpeed-d.velocity[0]),m*(-g[1]+clamp(43*(1.14-d.velocity[1]),-9,20)),-m*14*d.velocity[2]]
   const target=sub(plus(scale(momentum,-34),e,-32),cross(center,force))
   const ix=arms.reduce((q,r)=>q+(r[2]-center[2])**2,0)
   const iz=arms.reduce((q,r)=>q+(r[0]-center[0])**2,0)
@@ -88,7 +89,11 @@ export class WholeBody {
   const pose=tree.pose(s),human=m.kind==='human'
   const n=obs.normal(s.p[0],s.p[2])
   // Estimate the support plane across the stance, not a single stone.
-  const track=(dx:number)=>(obs.range(s.p[0]+dx,s.p[2]-.14)+obs.range(s.p[0]+dx,s.p[2]+.14))*.5
+  const track=(dx:number)=>{
+   const x=s.p[0]+dx
+   const sample=(u:number)=>(obs.range(u,s.p[2]-.14)+obs.range(u,s.p[2]+.14))*.5
+   return Math.abs(x-gait.fissure)<.04?(sample(x-.07)+sample(x+.07))*.5:sample(x)
+  }
   const slope=cmd.rockTrack?Math.atan2(track(.22)-track(-.22),.44):cmd.stairs?0:Math.atan2(-n[0],n[1])
   const q=expQ(Z,clamp(slope,-.3,.3))
   gait.omega=clamp(Math.sqrt(Math.abs(gravity[1])/(m.height+this.neutral[1])),1,7)
@@ -115,6 +120,7 @@ export class WholeBody {
   }
   const desiredV:V=[speed,speed*Math.tan(slope),0]
   if(human)desiredV[2]=gait.balance.velocity*gait.previewWeight
+  if(this.jumpSpeed&&gait.jump==='air')this.targetX=s.p[0]+.035
   this.targetX=clamp(this.targetX+h*speed,s.p[0]-.075,s.p[0]+.075)
   this.targetZ=clamp(this.targetZ,s.p[2]-.095,s.p[2]+.095)
   const body:V=[this.targetX,z+m.initial.p[1]+gait.delta,this.targetZ+gait.previewWeight*gait.balance.position]
@@ -150,6 +156,7 @@ export class WholeBody {
    const stanceBody=plus(s.p,sub(body,s.p),.68)
    const origin=f.swing?s.p:stanceBody,base=f.swing?s.q:q
    const p=aerial||gait.jump==='thrust'||gait.jump==='lower'?add(origin,rotate(base,plus(leg.stance,Y,-gait.delta))):f.p
+   if(this.jumpSpeed&&aerial&&leg.hip[0]>0)p[0]+=.034
    const v=f.swing?add(read3(s.u),cross(read3(s.u,3),sub(p,origin))):desiredV
    const goal=unrotate(base,sub(p,origin)),target=unrotate(base,plus(sub(p,origin),sub(f.v,v),dv))
    const miss=inverseLeg(leg,goal,ref)

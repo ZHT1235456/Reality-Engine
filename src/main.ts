@@ -635,7 +635,7 @@ function renderPanels(){
   setFrequency(openSpectrum)
   if(key)sel('signal').value=openSpectrum?'measured':key
   workspace.change('data')
- },site==='dunes'?['vx','distance','rut','normal']:site==='apron'?['gates','speed','y','tilt']:site==='plant'?['comV','distance','height','tilt']:site==='viaduct'?(lab.p.edgeAt<5?['comV','edgeRange','brakeRange','endDistance']:['comV','distance','edge','tilt']):undefined)
+ },site==='dunes'?['vx','distance','rut','normal']:site==='apron'?['gates','speed','y','tilt']:site==='plant'?['comV','distance',lab.rig.mission?'height':'maneuver','tilt']:site==='viaduct'?(lab.p.edgeAt<5?['comV','edgeRange','brakeRange','endDistance']:['comV','distance','edge','tilt']):undefined)
  instrumentSizes(()=>{renderData=true})
  el('nbody').textContent=String(lab.rig.visuals.length)
  el('objects').innerHTML=lab.rig.visuals.map(v=>`<div class="object" id="row-${v.id}">${btn('obj-'+v.id,v.style==='ground'?'Grid3x3':'Box',v.label,v.label)}${btn('eye-'+v.id,v.hidden?'EyeOff':'Eye','切换可见性')}</div>`).join('')
