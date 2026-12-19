@@ -77,7 +77,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\scriptsize\sffamily\color{reMuted}Reality Engine-基于GPT-6.3 Astra开发的物理引擎}
-\fancyhead[R]{\scriptsize\sffamily\color{reMuted}技术白皮书 \textbar\ 2026年12月18日}
+\fancyhead[R]{\scriptsize\sffamily\color{reMuted}技术白皮书 \textbar\ 2026年12月19日}
 \fancyfoot[L]{\scriptsize\sffamily\color{reMuted}\href{https://github.com/ZHT1235456/Reality-Engine}{github.com/ZHT1235456/Reality-Engine}}
 \fancyfoot[C]{\scriptsize\sffamily\color{reNavy}\textbf{第 \thepage\ 页 / 共 \pageref{LastPage}\ 页}}
 \fancyfoot[R]{\scriptsize\sffamily\color{reMuted}v0.1.0}
@@ -148,7 +148,7 @@
   };
   % Author & Date (strictly in title metadata only, not repeated in body prose)
   \node[anchor=north,text=white!96,align=center] at (0.5\linewidth,1.88cm) {
-    {\normalsize\sffamily\bfseries 作者：朱华天，GPT-6.3 Astra \qquad\textbar\qquad 日期：2026年12月18日}
+    {\normalsize\sffamily\bfseries 作者：朱华天，GPT-6.3 Astra \qquad\textbar\qquad 日期：2026年12月19日}
   };
   % High-contrast GitHub repo link right below the date
   \node[anchor=north,fill=white,draw=reLime,line width=0.95pt,rounded corners=3pt,inner xsep=12pt,inner ysep=3.5pt]
@@ -232,50 +232,97 @@ Reality Engine 采用分层解耦架构，将高频数值求解、硬件加速�
 
 \begin{figure}[H]
 \centering
-\resizebox{0.98\linewidth}{!}{%
-\begin{tikzpicture}[node distance=3.0mm and 4.0mm]
-  % Layer 1: Presentation & Imaging
-  \node[reNode=reBlue,text width=3.1cm] (ui) {\textbf{中文实验台 UI}\\工作区 / 遥测 / 时间轴 / 主题};
-  \node[reNode=reBlue,text width=3.1cm,below=3.2mm of ui] (three) {\textbf{Three.js / WebGL 2}\\实例化合批 \textperiodcentered\ 剖切 \textperiodcentered\ 爆炸图};
-  \node[reNode=reIndigo,text width=3.1cm,below=3.2mm of three] (webgpu) {\textbf{WebGPU 离线成像}\\路径追踪 \textperiodcentered\ 有限快门 \textperiodcentered\ EXR};
-  \begin{scope}[on background layer]
-    \node[reGroup=reBlue,fit=(ui)(three)(webgpu),label={[font=\scriptsize\sffamily\bfseries,text=reBlue]above:交互与渲染层（主线程 / 独立成像 Worker）}] (L1) {};
-  \end{scope}
+\resizebox{0.99\linewidth}{!}{%
+\begin{tikzpicture}[>=Stealth]
+  % ---- Global style overrides for ultra-clean drafting ----
+  \tikzset{
+    blk/.style={rectangle, rounded corners=3pt, draw=#1, fill=#1!9, line width=0.8pt,
+                align=center, font=\footnotesize\sffamily, text=reNavy, inner xsep=5pt, inner ysep=4pt},
+    blkS/.style={rectangle, rounded corners=3pt, draw=#1, fill=#1, line width=0.8pt,
+                 align=center, font=\footnotesize\sffamily\bfseries, text=white, inner xsep=5pt, inner ysep=4pt},
+    grp/.style={rectangle, rounded corners=4pt, draw=#1!65, fill=#1!4, dashed, line width=0.7pt},
+    arr/.style={-{Stealth[length=2.3mm,width=1.55mm]}, rounded corners=3pt, line width=0.9pt, color=#1},
+    darr/.style={{Stealth[length=2.2mm,width=1.5mm]}-{Stealth[length=2.2mm,width=1.5mm]}, rounded corners=3pt, line width=0.9pt, color=#1},
+    lbl/.style={font=\scriptsize\sffamily, text=reSlate, fill=white, inner xsep=2.2pt, inner ysep=1pt, rounded corners=1pt}
+  }
 
-  % Layer 2: Worker Transport
-  \node[reNode=reAmber,text width=2.5cm,right=10mm of three] (worker) {\textbf{Web Worker}\\Playback 调度\\单批在途 $\le 96$ 步\\SimulationStream};
-  \begin{scope}[on background layer]
-    \node[reGroup=reAmber,fit=(worker),label={[font=\scriptsize\sffamily\bfseries,text=reAmber]above:异步边界}] (L2) {};
-  \end{scope}
+  % ---- Column 1: Presentation & Rendering (x=0..3.6) ----
+  \node[grp=reBlue, minimum width=3.9cm, minimum height=5.0cm, anchor=north west] (L1) at (0,0) {};
+  \node[font=\scriptsize\sffamily\bfseries, text=reBlue, anchor=south] at (L1.north) {交互与渲染层（主线程 / 成像 Worker）};
 
-  % Layer 3: FP64 Physics Core
-  \node[reNode=reTeal,text width=2.8cm,right=10mm of worker,yshift=13mm] (c1) {\textbf{刚体 / CCD / 约束}\\BVH \textperiodcentered\ GJK-EPA \textperiodcentered\ PGS};
-  \node[reNode=reTeal,text width=2.8cm,right=3.0mm of c1] (c2) {\textbf{空间多体 / 机器人}\\ABA/RNEA \textperiodcentered\ 浮基树};
-  \node[reNode=reTeal,text width=2.8cm,below=3.0mm of c1] (c3) {\textbf{结构 / 断裂 / 软体}\\FEM \textperiodcentered\ AT2 相场 \textperiodcentered\ MPM};
-  \node[reNode=reTeal,text width=2.8cm,right=3.0mm of c3] (c4) {\textbf{流体 / 水动力 / 砂土}\\APIC \textperiodcentered\ VOF \textperiodcentered\ 波谱};
-  \node[reNode=reTeal,text width=2.8cm,below=3.0mm of c3] (c5) {\textbf{传感 / 导航 / 控制}\\ESKF \textperiodcentered\ SGM \textperiodcentered\ DP \textperiodcentered\ MPC};
-  \node[reNode=reTeal,text width=2.8cm,right=3.0mm of c5] (c6) {\textbf{热电 / 光学求交}\\导热 \textperiodcentered\ 4S 电池 \textperiodcentered\ BVH};
-  \begin{scope}[on background layer]
-    \node[reGroup=reTeal,fit=(c1)(c2)(c3)(c4)(c5)(c6),label={[font=\scriptsize\sffamily\bfseries,text=reTeal]above:FP64 多物理场核心（\texttt{src/}，零 DOM / 无第三方物理引擎）}] (L3) {};
-  \end{scope}
+  \node[blk=reBlue, text width=3.15cm, minimum height=1.18cm] (ui) at (1.95,-0.98)
+    {\textbf{中文实验台 UI}\\工作区 / 遥测 / 时间轴 / 主题};
+  \node[blk=reBlue, text width=3.15cm, minimum height=1.18cm] (three) at (1.95,-2.52)
+    {\textbf{Three.js / WebGL 2}\\实例化合批 \textperiodcentered\ 剖切 \textperiodcentered\ 爆炸图};
+  \node[blk=reIndigo, text width=3.15cm, minimum height=1.18cm] (webgpu) at (1.95,-4.06)
+    {\textbf{WebGPU 离线成像}\\路径追踪 \textperiodcentered\ 有限快门 \textperiodcentered\ EXR};
 
-  % Layer 4: Rust/WASM SIMD Kernels
-  \node[reNodeSolid=reCoral,text width=5.95cm,below=7.0mm of $(c5.south)!0.5!(c6.south)$] (wasm) {Rust / WASM \texttt{simd128} 严格 \texttt{f64x2} 内核\\[-1pt]{\scriptsize\mdseries\texttt{kernels/particles} \textperiodcentered\ \texttt{kernels/surface} \textperiodcentered\ \texttt{kernels/swell}（与 TS 逐位一致）}};
+  % ---- Column 2: Async Worker Boundary (x=5.65..8.45) ----
+  \node[grp=reAmber, minimum width=2.95cm, minimum height=3.15cm, anchor=north west] (L2) at (5.65,-0.92) {};
+  \node[font=\scriptsize\sffamily\bfseries, text=reAmber, anchor=south] at (L2.north) {异步传输边界};
 
-  % Layer 5: Host, Exchange & Audit
-  \node[reNode=reNavy,text width=3.1cm,below=6.5mm of webgpu] (tauri) {\textbf{Tauri 2 桌面宿主}\\Windows x64 EXE\\1 MiB 分块安全写盘};
-  \node[reNode=reIndigo,text width=2.75cm,right=7.0mm of tauri] (exch) {\textbf{工程模型交换}\\OCCT STEP/IGES\\GLB / URDF / MJCF};
-  \node[reNode=reLime,text width=4.6cm,below=6.5mm of $(tauri.south east)!0.5!(wasm.south west)$,xshift=3.5mm] (audit) {\textbf{无界面复算与科学验证}\\Node 24 CLI \textperiodcentered\ Python \texttt{reference/} \textperiodcentered\ CSV / VTK / JSON 报告};
+  \node[blk=reAmber, text width=2.30cm, minimum height=2.25cm] (worker) at (7.125,-2.50)
+    {\textbf{Web Worker}\\[2pt]\texttt{Playback} 调度\\单批在途 $\le 96$ 步\\中止 / 快照恢复\\\texttt{SimulationStream}};
 
-  % Arrows
-  \draw[reArrowC=reAmber,<->] (L1.east) -- node[reLabel,above,yshift=2pt]{快照 / 指令} (L2.west);
-  \draw[reArrowC=reTeal,<->] (L2.east) -- node[reLabel,above,yshift=2pt]{状态步进} (L3.west);
-  \draw[reArrowC=reCoral,<->] (L3.south) -- node[reLabel,right,xshift=2pt]{共享线性内存（零拷贝视图）} (wasm.north);
-  \draw[reArrowC=reNavy,<->] (webgpu.south) -- node[reLabel,left,xshift=-1pt]{原生 IPC} (tauri.north);
-  \draw[reArrowC=reIndigo,->] (exch.north) -- ++(0,4.5mm) -| (L2.south);
-  \draw[reArrowC=reLime,->] ([xshift=-10mm]wasm.south) |- (audit.east);
-  \draw[reArrowC=reLime,->] (tauri.south) |- (audit.west);
-  \draw[reArrowC=reSlate,dashed,<->] (ui.west) -- +(-5mm,0) |- node[reLabel,left,pos=0.25]{帧率解耦} (three.west);
+  % ---- Column 3: FP64 Physics Core (x=10.35..17.25) ----
+  \node[grp=reTeal, minimum width=6.95cm, minimum height=5.0cm, anchor=north west] (L3) at (10.35,0) {};
+  \node[font=\scriptsize\sffamily\bfseries, text=reTeal, anchor=south] at (L3.north) {FP64 多物理场核心（\texttt{src/}，零 DOM / 无第三方物理引擎）};
+
+  \node[blk=reTeal, text width=2.95cm, minimum height=1.18cm] (c1) at (12.12,-0.98)
+    {\textbf{刚体 / CCD / 约束}\\BVH \textperiodcentered\ GJK-EPA \textperiodcentered\ PGS};
+  \node[blk=reTeal, text width=2.95cm, minimum height=1.18cm] (c2) at (15.48,-0.98)
+    {\textbf{空间多体 / 机器人}\\ABA/RNEA \textperiodcentered\ 浮基树};
+  \node[blk=reTeal, text width=2.95cm, minimum height=1.18cm] (c3) at (12.12,-2.52)
+    {\textbf{结构 / 断裂 / 软体}\\FEM \textperiodcentered\ AT2 相场 \textperiodcentered\ MPM};
+  \node[blk=reTeal, text width=2.95cm, minimum height=1.18cm] (c4) at (15.48,-2.52)
+    {\textbf{流体 / 水动力 / 砂土}\\APIC \textperiodcentered\ VOF \textperiodcentered\ 波谱};
+  \node[blk=reTeal, text width=2.95cm, minimum height=1.18cm] (c5) at (12.12,-4.06)
+    {\textbf{传感 / 导航 / 控制}\\ESKF \textperiodcentered\ SGM \textperiodcentered\ DP \textperiodcentered\ MPC};
+  \node[blk=reTeal, text width=2.95cm, minimum height=1.18cm] (c6) at (15.48,-4.06)
+    {\textbf{热电 / 光学求交}\\导热 \textperiodcentered\ 4S 电池 \textperiodcentered\ BVH};
+
+  % ---- Bottom Row: Native Desktop, CAD Exchange, Rust/WASM SIMD ----
+  \node[blk=reNavy, text width=3.55cm, minimum height=1.22cm] (tauri) at (1.95,-6.42)
+    {\textbf{Tauri 2 桌面宿主}\\Windows x64 EXE \textperiodcentered\ 1 MiB 安全写盘};
+  \node[blk=reIndigo, text width=3.10cm, minimum height=1.22cm] (exch) at (7.125,-6.42)
+    {\textbf{工程模型交换层}\\OCCT STEP/IGES \textperiodcentered\ GLB / URDF / MJCF};
+  \node[blkS=reCoral, text width=6.55cm, minimum height=1.22cm] (wasm) at (13.825,-6.42)
+    {Rust / WASM \texttt{simd128} 严格 \texttt{f64x2} 内核\\[-1pt]{\scriptsize\mdseries\texttt{kernels/particles} \textperiodcentered\ \texttt{kernels/surface} \textperiodcentered\ \texttt{kernels/swell}（零误差回退 TS）}};
+
+  % ---- Audit / Reproducibility Bar ----
+  \node[blk=reLime, text width=16.55cm, minimum height=0.95cm] (audit) at (8.625,-8.15)
+    {\textbf{无界面复算与科学验证层}：\enspace Node.js~24 批量 CLI（\texttt{scripts/sim.ts}）\enspace\textperiodcentered\enspace Python 独立参考解（\texttt{reference/}）\enspace\textperiodcentered\enspace CSV / VTK / JSON 自动化回归报告（\texttt{reports/}）};
+
+  % ---- Clean Orthogonal Arrows (ZERO crossings, generous white-backed labels) ----
+  % Frame-rate decoupling loop on far left
+  \draw[darr=reSlate, dashed] (ui.west) -- ++(-0.78,0) |- node[lbl, pos=0.25, left=2.5pt, align=center]{帧率\\解耦} (three.west);
+
+  % L1 <-> L2 <-> L3 horizontal bus aligned strictly on y = -2.52
+  \draw[darr=reAmber] (L1.east |- worker.west) -- node[lbl, above=2.5pt]{只读快照} node[lbl, below=2.5pt]{控制指令} (L2.west |- worker.west);
+  \draw[darr=reTeal]  (L2.east |- worker.east) -- node[lbl, above=2.5pt]{固定步进} node[lbl, below=2.5pt]{FP64 状态} (L3.west |- worker.east);
+
+  % Vertical connectors from Layer 1/2/3 to bottom row (all crisp straight vertical shafts!)
+  \draw[darr=reNavy]   (tauri.north) -- node[lbl, left=2.5pt]{原生 IPC} (L1.south -| tauri.north);
+  \draw[arr=reIndigo]  (exch.north)  -- node[lbl, right=2.5pt]{装配编译} (L2.south -| exch.north);
+  \draw[darr=reCoral]  (wasm.north)  -- node[lbl, right=2.5pt]{共享线性内存（零拷贝视图）} (L3.south -| wasm.north);
+
+  % Bottom row down to Audit bar (three straight vertical drop arrows!)
+  \draw[arr=reLime] (tauri.south) -- node[lbl, right=2pt]{本地存档} (audit.north -| tauri.south);
+  \draw[arr=reLime] (exch.south)  -- node[lbl, right=2pt]{几何摘要} (audit.north -| exch.south);
+  \draw[arr=reLime] (wasm.south)  -- node[lbl, right=2pt]{双实现逐位核对} (audit.north -| wasm.south);
+
+  % Side-channel: UI <-> three internal sync
+  \draw[arr=reBlue, line width=0.65pt] (ui.south) -- (three.north);
+  \draw[arr=reIndigo, line width=0.65pt] (three.south) -- (webgpu.north);
+
+  % Legend bar drawn directly in main TikZ coordinates (no nested tikz)
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=east] at (3.95,-9.02) {图例：};
+  \draw[arr=reTeal] (4.10,-9.02) -- (4.85,-9.02);
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=west] at (4.92,-9.02) {单向数据 / 编译流};
+  \draw[darr=reAmber] (7.55,-9.02) -- (8.35,-9.02);
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=west] at (8.42,-9.02) {双向契约 / 内存接口};
+  \draw[darr=reSlate, dashed] (11.35,-9.02) -- (12.15,-9.02);
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=west] at (12.22,-9.02) {渲染帧率与物理步长解耦};
 \end{tikzpicture}}%
 \caption{Reality Engine 总体分层架构与线程/内存边界彩色流程图。物理核心完全独立于渲染与 UI；\texttt{Playback} 调度器保证任意时刻仅有一批推进请求在途；三个 Rust/WASM SIMD 内核通过线性内存视图零拷贝协同工作，并在超容量或不可用时无感回退至同方程 TypeScript 实现。}
 \label{fig:arch}
@@ -416,30 +463,66 @@ Reality Engine 坚持“基于经过同行评审的经典理论、面向 FP64 �
 
 \begin{figure}[H]
 \centering
-\resizebox{0.98\linewidth}{!}{%
-\begin{tikzpicture}[node distance=3.5mm and 4.2mm]
-  \node[reNodeSolid=reNavy,text width=2.25cm] (s0) {子步起点\\状态 $(\bm p,\bm v,\bm q,\bm L)$};
-  \node[reNode=reBlue,text width=2.55cm,right=of s0] (s1) {外力加载与\\半步动量更新 $\bm L_t$};
-  \node[reNode=reIndigo,text width=2.65cm,right=of s1] (s2) {动态 BVH / 扫掠排序\\排除不可能碰撞对};
-  \node[reNode=reTeal,text width=2.75cm,right=of s2] (s3) {TOI 检测（CCD）\\凸壳 CA / 细表面四次求根};
-  \node[reDec=reAmber,right=5.0mm of s3] (d1) {步内\\首撞？};
+\resizebox{0.99\linewidth}{!}{%
+\begin{tikzpicture}[>=Stealth]
+  \tikzset{
+    st/.style={rectangle, rounded corners=3pt, draw=#1, fill=#1!9, line width=0.8pt,
+               align=center, font=\footnotesize\sffamily, text=reNavy, inner xsep=4.5pt, inner ysep=4pt, minimum height=1.22cm},
+    stS/.style={rectangle, rounded corners=3pt, draw=#1, fill=#1, line width=0.8pt,
+                align=center, font=\footnotesize\sffamily\bfseries, text=white, inner xsep=4.5pt, inner ysep=4pt, minimum height=1.22cm},
+    dec/.style={diamond, aspect=1.75, draw=#1, fill=#1!12, line width=0.8pt,
+                align=center, font=\scriptsize\sffamily\bfseries, text=reNavy, inner sep=1.5pt},
+    ar/.style={-{Stealth[length=2.3mm,width=1.55mm]}, rounded corners=3pt, line width=0.9pt, color=#1},
+    lb/.style={font=\scriptsize\sffamily, text=reSlate, fill=white, inner xsep=2.2pt, inner ysep=1pt, rounded corners=1pt}
+  }
 
-  \node[reNode=reCoral,text width=2.75cm,below=7.2mm of s3] (s4) {时间步拆分至 $t_{\mathrm{TOI}}$\\SAT/GJK-EPA 四点裁剪};
-  \node[reNode=reCoral,text width=2.65cm,left=of s4] (s5) {PGS + 关节联立冲量\\局部锚点热启动 + 摩擦圆};
-  \node[reNode=reBlue,text width=2.55cm,left=of s5] (s6) {指数映射姿态漂移\\与微间隙预测约束};
-  \node[reNode=reLime,text width=2.25cm,left=of s6] (s7) {位置投影 / 能量账本\\快照提交与回放};
+  % Top row (left -> right): main prediction & CCD phase
+  \node[stS=reNavy, text width=2.25cm] (s0) at (0,0) {子步起点\\状态 $(\bm p,\bm v,\bm q,\bm L)$};
+  \node[st=reBlue,  text width=2.55cm] (s1) at (3.45,0) {外力加载与\\半步动量更新 $\bm L_t$};
+  \node[st=reIndigo,text width=2.70cm] (s2) at (7.25,0) {动态 BVH / 扫掠排序\\排除不可能碰撞对};
+  \node[st=reTeal,  text width=2.85cm] (s3) at (11.20,0) {TOI 连续检测（CCD）\\凸壳 CA / 细表面求根};
+  \node[dec=reAmber] (d1) at (14.65,0) {步内\\首撞？};
 
-  % Arrows
-  \draw[reArrow] (s0) -- (s1);
-  \draw[reArrow] (s1) -- (s2);
-  \draw[reArrow] (s2) -- (s3);
-  \draw[reArrow] (s3) -- (d1);
-  \draw[reArrowC=reCoral] (d1.south) |- node[reLabel,right,pos=0.28]{是（$t_{\mathrm{TOI}}<h_{\mathrm{rem}}$）} (s4.east);
-  \draw[reArrowC=reTeal] (d1.north) -- +(0,5.2mm) -| node[reLabel,above,pos=0.25]{否（推进剩余步长 $h_{\mathrm{rem}}$）} (s6.north);
-  \draw[reArrow] (s4) -- (s5);
-  \draw[reArrow] (s5) -- (s6);
-  \draw[reArrow] (s6) -- (s7);
-  \draw[reArrowC=reAmber,dashed] (s5.north) -- node[reLabel,right,pos=0.5]{继续处理 $h-t_{\mathrm{TOI}}$} (s2.south);
+  % Bottom row (right -> left): collision split, manifold & impulse solver, remaining-step loop
+  \node[st=reCoral, text width=2.85cm] (s4) at (11.20,-2.95) {拆步至 $t_{\mathrm{TOI}}$\\SAT/GJK-EPA 四点裁剪};
+  \node[st=reCoral, text width=2.70cm] (s5) at (7.25,-2.95) {PGS + 关节联立冲量\\锚点热启动 + 摩擦圆};
+  \node[dec=reAmber] (d2) at (3.45,-2.95) {$h_{\mathrm{rem}}>0$\\继续？};
+  \node[st=reBlue,  text width=2.35cm] (s6) at (0,-2.95) {指数映射漂移\\微间隙预测约束};
+  \node[st=reLime,  text width=2.95cm] (s7) at (0,-4.80) {位置投影 / 能量账本\\快照提交与确定性回放};
+
+  % Top-row straight arrows
+  \draw[ar=reSlate] (s0.east) -- (s1.west);
+  \draw[ar=reSlate] (s1.east) -- (s2.west);
+  \draw[ar=reSlate] (s2.east) -- (s3.west);
+  \draw[ar=reSlate] (s3.east) -- (d1.west);
+
+  % Branch: YES (collision found) -> straight down & left into s4.east
+  \draw[ar=reCoral] (d1.south) |- node[lb, pos=0.28]{是（$t_{\mathrm{TOI}} < h_{\mathrm{rem}}$）} (s4.east);
+
+  % Bottom-row straight arrows (right -> left, crisp centered labels in wide gaps)
+  \draw[ar=reCoral] (s4.west) -- node[lb, above=3pt]{流形} (s5.east);
+  \draw[ar=reSlate] (s5.west) -- node[lb, above=3pt]{冲量} (d2.east);
+
+  % Loop arrow: d2 YES -> clean channel up to s2.south
+  \draw[ar=reAmber, dashed] (d2.north) -- ++(0,0.86) -| node[lb, pos=0.32]{是：更新 $h_{\mathrm{rem}} \leftarrow h_{\mathrm{rem}}-t_{\mathrm{TOI}}$} (s2.south);
+
+  % d2 NO -> straight left into s6.east -> straight down into s7.north
+  \draw[ar=reTeal] (d2.west) -- node[lb, above=3pt]{否} (s6.east);
+  \draw[ar=reLime] (s6.south) -- node[lb, right=2.5pt]{子步结束} (s7.north);
+
+  % Bypass: d1 NO (no collision in remaining step) -> clean high top rail into s6.west
+  \draw[ar=reTeal] (d1.north) -- ++(0,0.92) -| node[lb, pos=0.26]{否（无碰撞：整段推进剩余步长 $h_{\mathrm{rem}}$）} ([xshift=-0.88cm]s6.west) -- (s6.west);
+
+  % Legend drawn directly in main TikZ coordinates
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=east] at (3.55,-4.80) {图例：};
+  \draw[ar=reSlate] (3.70,-4.80) -- (4.40,-4.80);
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=west] at (4.46,-4.80) {常规推进};
+  \draw[ar=reCoral] (6.15,-4.80) -- (6.85,-4.80);
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=west] at (6.91,-4.80) {碰撞拆分与冲量};
+  \draw[ar=reTeal] (9.55,-4.80) -- (10.25,-4.80);
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=west] at (10.31,-4.80) {无撞 / 收敛直通};
+  \draw[ar=reAmber, dashed] (12.90,-4.80) -- (13.60,-4.80);
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=west] at (13.66,-4.80) {残余时长循环};
 \end{tikzpicture}}%
 \caption{固定子步刚体动力学与连续碰撞检测（CCD/TOI）求解彩色流程图。多点支撑微间隙（如静止在容差带内但存在 $11\,\mathrm{nm}\sim 8\,\mu\mathrm{m}$ 间隙）通过预测速度约束 $v_n\ge -g/h$ 排除虚假自由落体切分；当接近速率低于默认回弹阈值 $0.06\,\mathrm{m/s}$ 时退回非弹性接触以消除支撑颤振。}
 \label{fig:ccd}
@@ -485,6 +568,7 @@ Reality Engine 坚持“基于经过同行评审的经典理论、面向 FP64 �
 % ============================================================================
 % SECTION 5: MULTIBODY, CONTINUUM, FEM, PHASE-FIELD, XPBD & MPM
 % ============================================================================
+\newpage
 \section{空间多体、连续介质与结构断裂力学}
 
 \subsection{空间代数与浮动基座树动力学}
@@ -572,23 +656,20 @@ Young--Laplace / 双层波 & 有限元 / 列高度 + VOF & 定容精确 $\int h\
 
 \begin{figure}[H]
   \centering
-  \begin{subfigure}[b]{0.488\linewidth}
+  \begin{subfigure}[b]{0.32\linewidth}
     \includegraphics[width=\linewidth]{../reports/gallery/tank-before.png}
-    \caption{修正前：体分数与壁距取最小值导致交线倒圆（贴底 $0.39416\,\mathrm{m^2}$）}
+    \caption{修正前：粒子法交线倒圆（$0.39416\,\mathrm{m^2}$）}
   \end{subfigure}\hfill
-  \begin{subfigure}[b]{0.488\linewidth}
+  \begin{subfigure}[b]{0.32\linewidth}
     \includegraphics[width=\linewidth]{../reports/gallery/tank-sealed.png}
-    \caption{修正后：对偶格内壁平面约束与法线分离（贴底 $0.45000\,\mathrm{m^2}$）}
+    \caption{修正后：对偶格内壁约束（$0.45000\,\mathrm{m^2}$）}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\linewidth}
+    \includegraphics[width=\linewidth]{../reports/screenshots/vof.png}
+    \caption{PLIC-VOF 两相溃流（\texttt{EXP 26}，$t=0.5833\,\mathrm{s}$）}
   \end{subfigure}
-  \caption{粒子法静水压平衡水槽的内壁接触重建对比（\texttt{reports/gallery/}，1280$\times$720 实时视口）。修正后贴底面积与总贴壁面积（$1.53000\,\mathrm{m^2}$）均精确吻合解析值；在动态水柱 121 帧复算中，显示体积平均相对偏差由 5.55\% 降至 2.66\%，加入全局体积与一阶矩牛顿修正后（\texttt{surface-fit}）更降至 \textbf{0.001\%}，质心峰值偏差由 70.016~mm 降至 \textbf{0.105~mm}。}
+  \caption{自由液面内壁接触重建对比与气液两相 VOF 实时实验台。(a)--(b) 静水压平衡水槽（1280$\times$720）：修正后贴底面积与总贴壁面积（$1.53000\,\mathrm{m^2}$）均精确吻合解析值；动态水柱 121 帧体积偏差降至 2.66\%，加入全局体积与一阶矩牛顿修正后（\texttt{surface-fit}）更降至 \textbf{0.001\%}，质心峰值偏差由 70.016~mm 降至 \textbf{0.105~mm}。(c) 气液两相 PLIC-VOF 单侧溃流：底板覆盖率 100.00\%、右壁接触面积 $0.1173\,\mathrm{m^2}$、前缘 1.500~m、液面最高点 0.391~m（35,320 三角面）。}
   \label{fig:tank-seal}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.84\linewidth]{../reports/screenshots/vof.png}
-  \caption{气液两相 PLIC-VOF 水槽实验台（\texttt{EXP 26}，单侧溃流 $t=0.5833\,\mathrm{s}$，$6$ 格宽，35,320 三角面）。左侧实时给出由守恒体积分数推算的底板覆盖率（100.00\%）、右壁接触面积（0.1173~$\mathrm{m^2}$）、前缘位置（1.500~m）与液面最高点（0.391~m），右侧提供“剖面对照”与“光路”诊断入口。}
-  \label{fig:vof-ui}
 \end{figure}
 
 \subsection{M-140 双体艇水动力、双向辐射波与砂土/扬砂}
@@ -608,24 +689,57 @@ Young--Laplace / 双层波 & 有限元 / 列高度 + VOF & 定容精确 $\int h\
 
 \begin{figure}[H]
 \centering
-\resizebox{0.98\linewidth}{!}{%
-\begin{tikzpicture}[node distance=3.2mm and 3.5mm]
-  \node[reNodeSolid=reTeal,text width=2.25cm] (tr) {FP64 物理真值\\刚体/树/水动力/地形};
-  \node[reNode=reAmber,text width=2.75cm,right=of tr] (sn) {传感器延迟队列\\IMU/GNSS/UWB/双目\\LiDAR/声呐/热电偶};
-  \node[reNode=reIndigo,text width=2.75cm,right=of sn] (es) {状态估计与感知\\四元数 ESKF \textperiodcentered\ SGM\\互补里程计 \textperiodcentered\ 点面 ICP};
-  \node[reNode=reBlue,text width=2.9cm,right=of es] (pl) {任务与运动规划\\分层 DP（17 候选轨）\\LQR / 凸 MPC / ZMP 预瞄};
-  \node[reNode=reCoral,text width=2.55cm,right=of pl] (ac) {执行器与热电耦合\\BLDC/电调/4S 电池\\三维导热与限功率};
+\resizebox{0.85\linewidth}{!}{%
+\begin{tikzpicture}[>=Stealth]
+  \tikzset{
+    cb/.style={rectangle, rounded corners=3pt, draw=#1, fill=#1!9, line width=0.8pt,
+               align=center, font=\footnotesize\sffamily, text=reNavy, inner xsep=5pt, inner ysep=4pt, minimum height=1.32cm},
+    cbS/.style={rectangle, rounded corners=3pt, draw=#1, fill=#1, line width=0.8pt,
+                align=center, font=\footnotesize\sffamily\bfseries, text=white, inner xsep=5pt, inner ysep=4pt, minimum height=1.32cm},
+    grp/.style={rectangle, rounded corners=4pt, draw=#1!65, fill=#1!4, dashed, line width=0.65pt},
+    ar/.style={-{Stealth[length=2.3mm,width=1.55mm]}, rounded corners=3pt, line width=0.9pt, color=#1},
+    lb/.style={font=\scriptsize\sffamily, text=reSlate, fill=white, inner xsep=2.2pt, inner ysep=1pt, rounded corners=1pt}
+  }
 
-  % Feedback loop underneath (clean non-overlapping routing)
-  \node[reNode=reLime,text width=5.4cm,below=8.0mm of es] (aud) {\textbf{独立真值审计与安全保护}（隔离于控制器）\\航门净距 / 临边停步 / 失稳保护 / Welford 统计};
-  \draw[reArrow] (tr) -- (sn);
-  \draw[reArrow] (sn) -- (es);
-  \draw[reArrow] (es) -- (pl);
-  \draw[reArrow] (pl) -- (ac);
-  \draw[reArrowC=reLime,dashed] ([xshift=4mm]tr.south) |- ([yshift=-2.2mm]aud.west);
-  \draw[reArrowC=reLime,dashed] (sn.south) |- ([yshift=2.4mm]aud.west);
-  \draw[reArrowC=reCoral] (ac.south) -- ++(0,-25.5mm) -| node[reLabel,below,pos=0.5,yshift=-1.5pt]{真实力 / 力矩 / 冲量回写动力学步（下一控制拍生效）} ([xshift=-4mm]tr.south);
-  \draw[reArrowC=reAmber,dashed] (es.north) -- +(0,4.8mm) -| node[reLabel,above,pos=0.5,yshift=1pt]{迟到包触发受限历史重算（不重积真实运动）} (sn.north);
+  % Top main forward chain (equal height, crisp 3-line balance!)
+  \node[cbS=reTeal,  text width=2.40cm] (tr) at (0,0)     {FP64 物理真值\\刚体 / 树 / 流体\\水动力 / 地形};
+  \node[cb=reAmber,  text width=3.10cm] (sn) at (3.70,0)  {\textbf{传感器延迟队列}\\IMU \textperiodcentered\ GNSS \textperiodcentered\ UWB\\双目 \textperiodcentered\ LiDAR \textperiodcentered\ 声呐};
+  \node[cb=reIndigo, text width=2.95cm] (es) at (7.65,0)  {\textbf{状态估计与感知}\\四元数 ESKF \textperiodcentered\ SGM\\互补里程计 \textperiodcentered\ ICP};
+  \node[cb=reBlue,   text width=2.95cm] (pl) at (11.50,0) {\textbf{任务与运动规划}\\分层 DP（17 候选轨）\\LQR / 凸 MPC / ZMP};
+  \node[cb=reCoral,  text width=2.65cm] (ac) at (15.25,0) {\textbf{执行器与热电耦合}\\BLDC / 电调 / 4S 电池\\三维导热与限功率};
+
+  % Isolated audit layer shifted right under es--pl so sn label has wide clean gap!
+  \node[grp=reLime, minimum width=6.95cm, minimum height=1.38cm] (audG) at (9.65,-2.48) {};
+  \node[font=\scriptsize\sffamily\bfseries, text=reLime!80!black, anchor=north] at ([yshift=-2.5pt]audG.north) {独立真值审计与安全保护（与规划控制器严格隔离）};
+  \node[font=\scriptsize\sffamily, text=reNavy, align=center] (audT) at ([yshift=-6pt]audG.center)
+    {航门投影净距 \textperiodcentered\ 临边停步判定 \textperiodcentered\ 失稳保护 \textperiodcentered\ Welford 统计};
+
+  % Straight forward arrows
+  \draw[ar=reSlate] (tr.east) -- (sn.west);
+  \draw[ar=reSlate] (sn.east) -- (es.west);
+  \draw[ar=reSlate] (es.east) -- (pl.west);
+  \draw[ar=reSlate] (pl.east) -- (ac.west);
+
+  % Delayed-packet replay loop ABOVE sn <-> es
+  \draw[ar=reAmber, dashed] ([xshift=-0.25cm]es.north) -- ++(0,0.62) -| node[lb, pos=0.25]{迟到包触发受限历史重算（不重积真实运动）} ([xshift=0.25cm]sn.north);
+
+  % Clean orthogonal dashed audit inputs into audG.west (wide clearance, ZERO overlap!)
+  \draw[ar=reLime, dashed] ([xshift=0.55cm]tr.south) |- node[lb, pos=0.72]{真值状态} ([yshift=-0.28cm]audG.west);
+  \draw[ar=reLime, dashed] (sn.south) |- node[lb, pos=0.70]{带噪 / 延迟观测} ([yshift=0.26cm]audG.west);
+
+  % Clean physical feedback bus BELOW audG from ac back to tr
+  \draw[ar=reCoral] (ac.south) -- ++(0,-3.18) -| node[lb, pos=0.50]{真实力 / 力矩 / 冲量回写动力学步（下一控制拍生效）} ([xshift=-0.55cm]tr.south);
+
+  % Legend drawn directly in main TikZ coordinates (extra breathing room below feedback bus)
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=east] at (2.25,-4.58) {图例：};
+  \draw[ar=reSlate] (2.40,-4.58) -- (3.10,-4.58);
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=west] at (3.16,-4.58) {前向控制流};
+  \draw[ar=reCoral] (5.05,-4.58) -- (5.75,-4.58);
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=west] at (5.81,-4.58) {物理动力学闭环反馈};
+  \draw[ar=reAmber, dashed] (8.90,-4.58) -- (9.60,-4.58);
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=west] at (9.66,-4.58) {估计器局部回溯};
+  \draw[ar=reLime, dashed] (12.25,-4.58) -- (12.95,-4.58);
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=west] at (13.01,-4.58) {只读审计采样};
 \end{tikzpicture}}%
 \caption{多体机器人闭环感知--规划--控制与热电耦合彩色流程图。以 K-12 山谷自由越野为例，分层 DP 规划器按纵向 $0.25\,\mathrm{m}$ 分层、每层 17 个横向候选位置（间距 $0.05\,\mathrm{m}$）比较三条足迹带高差与换道代价，回溯最优路径并交由步态与全身控制器处理抬足与跳沟。}
 \label{fig:control}
@@ -635,24 +749,58 @@ Young--Laplace / 双层波 & 有限元 / 列高度 + VOF & 定容精确 $\int h\
 
 \begin{figure}[H]
 \centering
-\resizebox{0.98\linewidth}{!}{%
-\begin{tikzpicture}[node distance=3.2mm and 3.5mm]
-  \node[reNodeSolid=reCoral,text width=2.55cm] (k0) {Rust/WASM SIMD\\Strict \texttt{f64x2}（无近似）};
-  \node[reNode=reTeal,text width=2.85cm,right=of k0] (k1) {粒子 / 表面 / 波面\\链桶邻域裁剪（-89.5\%）};
-  \node[reNode=reBlue,text width=3.35cm,right=of k1] (k2) {体积质心约束双网格\\10 步牛顿修正 / 法线拆分};
-  \node[reNode=reIndigo,text width=2.75cm,right=of k2] (k3) {两级 BVH 树构建\\12 桶 SAH \textperiodcentered\ 无栈跳转};
-  \node[reNode=reAmber,text width=2.95cm,right=of k3] (k4) {WGSL / CPU FP64 光路\\Woop 求交 \textperiodcentered\ GGX-MIS 追踪};
-  \draw[reArrowC=reCoral] (k0) -- (k1);
-  \draw[reArrowC=reTeal] (k1) -- (k2);
-  \draw[reArrowC=reBlue] (k2) -- (k3);
-  \draw[reArrowC=reIndigo] (k3) -- (k4);
+\resizebox{0.87\linewidth}{!}{%
+\begin{tikzpicture}[>=Stealth]
+  \tikzset{
+    ob/.style={rectangle, rounded corners=3pt, draw=#1, fill=#1!9, line width=0.8pt,
+               align=center, font=\footnotesize\sffamily, text=reNavy, inner xsep=4pt, inner ysep=4pt, minimum height=1.38cm},
+    obS/.style={rectangle, rounded corners=3pt, draw=#1, fill=#1, line width=0.8pt,
+                align=center, font=\footnotesize\sffamily\bfseries, text=white, inner xsep=4pt, inner ysep=4pt, minimum height=1.38cm},
+    vb/.style={rectangle, rounded corners=3pt, draw=#1, fill=#1!10, line width=0.75pt,
+               align=center, font=\scriptsize\sffamily, text=reNavy, inner xsep=4pt, inner ysep=3.5pt, minimum height=0.96cm},
+    ar/.style={-{Stealth[length=2.3mm,width=1.55mm]}, rounded corners=3pt, line width=0.9pt, color=#1},
+    lb/.style={font=\tiny\sffamily, text=reSlate, fill=white, inner xsep=1.5pt, inner ysep=0.6pt}
+  }
 
-  \node[reNode=reLime,text width=4.6cm,below=5.2mm of $(k0.south)!0.5!(k1.south)$] (v1) {176 份跨实现对照：35,554,464 B 逐位 0 差异};
-  \node[reNode=reLime,text width=4.6cm,below=5.2mm of $(k2.south)!0.5!(k3.south)$] (v2) {27,648 条射线 CPU/GPU 穿水最大差 0.01287~mm};
-  \node[reNode=reNavy,text width=2.95cm,below=5.2mm of k4] (v3) {PNG（ACES）/ 线性 EXR\\双组差噪声指示量};
-  \draw[reArrowC=reLime,dotted,<->] (k1.south) -- (v1.north);
-  \draw[reArrowC=reLime,dotted,<->] (k2.south) -- (v2.north);
-  \draw[reArrowC=reNavy,->] (k4.south) -- (v3.north);
+  % Top pipeline: wider gaps so edge labels NEVER touch neighboring box borders!
+  \node[obS=reCoral, text width=2.40cm] (k0) at (0,0)     {Rust/WASM SIMD\\Strict \texttt{f64x2}\\（无近似）};
+  \node[ob=reTeal,   text width=2.55cm] (k1) at (3.95,0)  {\textbf{粒子 / 表面 / 波面}\\链桶邻域裁剪\\（$-89.5\%$）};
+  \node[ob=reBlue,   text width=2.60cm] (k2) at (7.95,0)  {\textbf{体积质心双网格}\\10 步牛顿修正\\法线拆分};
+  \node[ob=reIndigo, text width=2.50cm] (k3) at (11.95,0) {\textbf{两级 BVH 树}\\12 桶 SAH 构建\\无栈跳转遍历};
+  \node[ob=reAmber,  text width=2.65cm] (k4) at (15.85,0) {\textbf{WGSL / CPU 光路}\\Woop 水密求交\\GGX-MIS 追踪};
+
+  \draw[ar=reCoral]  (k0.east) -- node[lb, above=3pt]{内存视图} (k1.west);
+  \draw[ar=reTeal]   (k1.east) -- node[lb, above=3pt]{标量场}   (k2.west);
+  \draw[ar=reBlue]   (k2.east) -- node[lb, above=3pt]{封闭网格} (k3.west);
+  \draw[ar=reIndigo] (k3.east) -- node[lb, above=3pt]{SAH 树}   (k4.west);
+
+  % Bottom verification & output row (100% orthogonal bracket connectors!)
+  \node[vb=reLime, text width=6.10cm] (v1) at (1.975,-2.22)
+    {\textbf{双实现一致性核验}（176 份对照）\\35,554,464 B 状态与 TS 逐位 \textbf{0} 差异};
+  \node[vb=reLime, text width=6.20cm] (v2) at (9.95,-2.22)
+    {\textbf{CPU / WebGPU 穿水光程核验}（27,648 条射线）\\最大差 \textbf{0.01287~mm}（0 条超 0.05~mm 阈值）};
+  \node[vb=reNavy, text width=2.65cm] (v3) at (15.85,-2.22)
+    {\textbf{PNG（ACES）/ EXR}\\双组差噪声指示量};
+
+  % Orthogonal T-brackets up from v1 to (k0, k1) and from v2 to (k2, k3)
+  \draw[reLime, line width=0.85pt, dotted] (v1.north) -- ++(0,0.44) coordinate (b1);
+  \draw[ar=reLime, dotted] (b1) -| (k0.south);
+  \draw[ar=reLime, dotted] (b1) -| (k1.south);
+
+  \draw[reLime, line width=0.85pt, dotted] (v2.north) -- ++(0,0.44) coordinate (b2);
+  \draw[ar=reLime, dotted] (b2) -| (k2.south);
+  \draw[ar=reLime, dotted] (b2) -| (k3.south);
+
+  \draw[ar=reNavy] (k4.south) -- node[lb, right=3pt]{成像输出} (v3.north);
+
+  % Legend
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=east] at (3.95,-3.12) {图例：};
+  \draw[ar=reBlue] (4.10,-3.12) -- (4.80,-3.12);
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=west] at (4.86,-3.12) {管线数据流};
+  \draw[ar=reLime, dotted] (7.10,-3.12) -- (7.80,-3.12);
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=west] at (7.86,-3.12) {只读数值核验链接};
+  \draw[ar=reNavy] (10.85,-3.12) -- (11.55,-3.12);
+  \node[font=\scriptsize\sffamily, text=reMuted, anchor=west] at (11.61,-3.12) {最终图像导出};
 \end{tikzpicture}}%
 \caption{双实现 Rust/WASM SIMD 计算内核与 WebGPU 光学/辐射传输流水线。光路工具遵循 IAPWS~R9-97 纯水折射率（20$^\circ$C，$n\approx 1.333356$）与 Pope \& Fry 三波段 Beer--Lambert 吸收系数；离线静帧管线使用薄透镜孔径采样、Smith–GGX VNDF、平方启发式 MIS 与 Halton 序列，960$\times$540/256~spp（$1.33\times 10^8$ 条路径）实测 GPU 耗时 54.40~s。}
 \label{fig:optics}
@@ -660,17 +808,17 @@ Young--Laplace / 双层波 & 有限元 / 列高度 + VOF & 定容精确 $\int h\
 
 \begin{figure}[H]
   \centering
-  \begin{subfigure}[b]{0.324\linewidth}
+  \begin{subfigure}[b]{0.28\linewidth}
     \includegraphics[width=\linewidth]{../reports/gallery/apic.png}
-    \caption{APIC 溃流撞壁静帧（玻璃折射与焦散）}
-  \end{subfigure}\hfill
-  \begin{subfigure}[b]{0.324\linewidth}
+    \caption{APIC 溃流撞壁静帧（折射与焦散）}
+  \end{subfigure}\hspace{3mm}
+  \begin{subfigure}[b]{0.28\linewidth}
     \includegraphics[width=\linewidth]{../reports/gallery/cross-wave.png}
-    \caption{M-140 双体无人艇与双向波面反射}
-  \end{subfigure}\hfill
-  \begin{subfigure}[b]{0.324\linewidth}
+    \caption{M-140 双体无人艇波面反射}
+  \end{subfigure}\hspace{3mm}
+  \begin{subfigure}[b]{0.28\linewidth}
     \includegraphics[width=\linewidth]{../reports/gallery/q470.png}
-    \caption{Q-470 四旋翼棚灯与极坐标基盘}
+    \caption{Q-470 四旋翼棚灯基盘}
   \end{subfigure}
   \caption{WebGPU 离线逐路径积分（Path Tracing）静帧成像图谱（\texttt{reports/gallery/}，960$\times$540 线性累积后经 ACES 色调映射导出）。上述成像仅读取冻结快照副本，绝不向物理求解器回写任何状态。}
   \label{fig:gallery}
