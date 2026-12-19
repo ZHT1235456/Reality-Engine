@@ -1,0 +1,956 @@
+% !TEX program = xelatex
+\documentclass[10pt,a4paper]{ctexart}
+
+\usepackage[a4paper,top=18.5mm,bottom=18.5mm,left=17mm,right=17mm,headheight=18pt,headsep=6mm,footskip=9mm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{lastpage}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=reBlue,urlcolor=reBlue,citecolor=reTeal,pdfborder={0 0 0}]{hyperref}
+
+% Fonts: crisp publication CJK + Times Latin + Consolas monospace
+\setmainfont{Times New Roman}
+\setsansfont{Microsoft YaHei}
+\setmonofont{Consolas}[Scale=0.88]
+
+% Color Palette (white-paper adaptation of Reality Engine titanium-blue & lime identity)
+\definecolor{reNavy}{HTML}{0F2D4A}
+\definecolor{reBlue}{HTML}{155E8B}
+\definecolor{reSky}{HTML}{EBF4FA}
+\definecolor{reTeal}{HTML}{0D7A78}
+\definecolor{reTealBg}{HTML}{E8F6F5}
+\definecolor{reLime}{HTML}{65A30D}
+\definecolor{reLimeBg}{HTML}{F2F8E8}
+\definecolor{reIndigo}{HTML}{3F3C9E}
+\definecolor{reIndigoBg}{HTML}{EEF0FA}
+\definecolor{reAmber}{HTML}{B45309}
+\definecolor{reAmberBg}{HTML}{FEF5E7}
+\definecolor{reCoral}{HTML}{AE2441}
+\definecolor{reCoralBg}{HTML}{FDECEF}
+\definecolor{reSlate}{HTML}{334155}
+\definecolor{reMuted}{HTML}{64748B}
+\definecolor{reLine}{HTML}{CBD5E1}
+\definecolor{reBgSoft}{HTML}{F8FAFC}
+
+% Generous, comfortable publication-grade typography
+\linespread{1.26}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3.5pt plus 1.2pt}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{4pt}
+\setlength{\intextsep}{9pt plus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt}
+\setlength{\floatsep}{9pt plus 2pt}
+\setlist{itemsep=2.5pt,parsep=0pt,leftmargin=1.8em,topsep=3pt}
+
+% Caption formatting
+\captionsetup{font={small,sf},labelfont={bf,color=reNavy},textfont={color=reSlate}}
+\captionsetup[sub]{font={footnotesize,sf},labelfont={bf,color=reBlue},skip=2.5pt}
+
+% Section heading styles
+\titleformat{\section}
+  {\large\bfseries\sffamily\color{reNavy}}
+  {\tikz[baseline=-0.55ex]\node[fill=reNavy,text=white,rounded corners=2pt,inner xsep=4.5pt,inner ysep=2pt,font=\small\bfseries]{\thesection};}
+  {0.65em}{}
+  [\vspace{-0.3em}\textcolor{reBlue}{\rule{\linewidth}{1.0pt}}]
+\titlespacing*{\section}{0pt}{14pt plus 3pt minus 1pt}{6pt plus 2pt}
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\sffamily\color{reBlue}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt}{3.5pt plus 1pt}
+
+% Headers & footers (no author name repeated in running header)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\scriptsize\sffamily\color{reMuted}Reality Engine-基于GPT-6.3 Astra开发的物理引擎}
+\fancyhead[R]{\scriptsize\sffamily\color{reMuted}技术白皮书 \textbar\ 2026年12月18日}
+\fancyfoot[L]{\scriptsize\sffamily\color{reMuted}\href{https://github.com/ZHT1235456/Reality-Engine}{github.com/ZHT1235456/Reality-Engine}}
+\fancyfoot[C]{\scriptsize\sffamily\color{reNavy}\textbf{第 \thepage\ 页 / 共 \pageref{LastPage}\ 页}}
+\fancyfoot[R]{\scriptsize\sffamily\color{reMuted}v0.1.0}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{reLine}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{reLine}\leaders\hrule height \footrulewidth\hfill}}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}}
+
+% Custom reusable callout box using TikZ
+\newcommand{\rebox}[3][reBlue]{%
+  \vspace{5pt}\noindent
+  \begin{tikzpicture}
+    \node[rectangle,rounded corners=2.5pt,fill=#1!7,draw=#1!65,line width=0.6pt,
+          inner xsep=8pt,inner ysep=5.5pt,text width=\dimexpr\linewidth-18pt\relax,align=justify,font=\small] (b)
+          {\textcolor{#1}{\sffamily\bfseries #2}\enspace #3};
+    \draw[#1,line width=2.5pt] (b.north west) -- (b.south west);
+  \end{tikzpicture}\vspace{5pt}
+}
+
+% Generous TikZ styles for colored flowcharts
+\tikzset{
+  reNode/.style={
+    rectangle, rounded corners=3pt, draw=#1, fill=#1!10, line width=0.75pt,
+    align=center, font=\footnotesize\sffamily, text=reNavy,
+    inner xsep=5pt, inner ysep=4pt, minimum height=8mm
+  },
+  reNodeSolid/.style={
+    rectangle, rounded corners=3pt, draw=#1, fill=#1, line width=0.75pt,
+    align=center, font=\footnotesize\sffamily\bfseries, text=white,
+    inner xsep=5pt, inner ysep=4pt, minimum height=8mm
+  },
+  reDec/.style={
+    diamond, aspect=2.1, draw=#1, fill=#1!12, line width=0.75pt,
+    align=center, font=\scriptsize\sffamily\bfseries, text=reNavy,
+    inner sep=1.5pt
+  },
+  reGroup/.style={
+    rectangle, rounded corners=4pt, draw=#1!55, fill=#1!4, dashed, line width=0.7pt,
+    inner sep=5.5pt
+  },
+  reArrow/.style={-{Stealth[length=2.2mm,width=1.5mm]}, line width=0.8pt, color=reSlate},
+  reArrowC/.style={-{Stealth[length=2.2mm,width=1.5mm]}, line width=0.85pt, color=#1},
+  reLabel/.style={font=\scriptsize\sffamily, text=reMuted, fill=white, inner sep=1.5pt}
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\thispagestyle{plain}
+
+% ============================================================================
+% COVER BANNER, METADATA, GITHUB LINK, ABSTRACT, KPIs & HERO UI
+% ============================================================================
+\noindent
+\begin{tikzpicture}
+  \fill[reNavy,rounded corners=5pt] (0,0) rectangle (\linewidth,3.85cm);
+  \fill[reBlue,opacity=0.30,rounded corners=5pt] (0.60\linewidth,0) rectangle (\linewidth,3.85cm);
+  \draw[white,opacity=0.07,line width=0.6pt] (0.71\linewidth,0.25) -- (0.85\linewidth,3.55) -- (0.98\linewidth,1.05) -- cycle;
+  \draw[white,opacity=0.07,line width=0.6pt] (0.78\linewidth,3.2) -- (0.95\linewidth,2.6) -- (0.89\linewidth,0.35) -- cycle;
+  \draw[reLime,line width=2.8pt] (0.04cm,0.05cm) -- (\dimexpr\linewidth-0.04cm\relax,0.05cm);
+  % Title & subtitle
+  \node[anchor=north,text=white,text width=0.94\linewidth,align=center] at (0.5\linewidth,3.45cm) {
+    {\fontsize{19}{24}\selectfont\sffamily\bfseries Reality Engine-基于GPT-6.3 Astra开发的物理引擎}\\[5pt]
+    {\small\sffamily\color{white!84}自主双精度（FP64）多物理场求解架构 \textperiodcentered\ 经典文献溯源 \textperiodcentered\ 数值验证与三维仿真实验室}
+  };
+  % Author & Date (strictly in title metadata only, not repeated in body prose)
+  \node[anchor=north,text=white!96,align=center] at (0.5\linewidth,1.88cm) {
+    {\normalsize\sffamily\bfseries 作者：朱华天，GPT-6.3 Astra \qquad\textbar\qquad 日期：2026年12月18日}
+  };
+  % High-contrast GitHub repo link right below the date
+  \node[anchor=north,fill=white,draw=reLime,line width=0.95pt,rounded corners=3pt,inner xsep=12pt,inner ysep=3.5pt]
+    at (0.5\linewidth,1.12cm) {
+    \small\sffamily\textcolor{reNavy}{\textbf{GitHub 开源仓库：}}%
+    \href{https://github.com/ZHT1235456/Reality-Engine}{\textcolor{reBlue}{\texttt{\textbf{https://github.com/ZHT1235456/Reality-Engine}}}}
+    \quad\textcolor{reLine}{\textbar}\quad
+    \href{https://github.com/ZHT1235456/Reality-Engine/releases/latest}{\textcolor{reTeal}{\textbf{Release v0.1.0}}}
+  };
+\end{tikzpicture}
+
+\vspace{7pt}
+
+% Abstract Box
+\noindent
+\begin{tikzpicture}
+  \node[rectangle,rounded corners=3pt,fill=reBgSoft,draw=reLine,line width=0.6pt,
+        inner xsep=10pt,inner ysep=7.5pt,text width=\dimexpr\linewidth-22pt\relax,align=justify,font=\small] (abs) {
+    \textcolor{reNavy}{\sffamily\bfseries 摘\quad 要：}%
+    \textbf{Reality Engine} 是一套在\textbf{零第三方物理引擎依赖}前提下自主构建的双精度（FP64）多物理场仿真引擎与中文三维实验室。系统由浏览器与 Node.js~24 共享的原生 TypeScript 求解核心、三个无外部依赖的嵌入式 Rust/WASM \texttt{simd128}（严格 \texttt{f64x2}）加速内核、基于 Three.js/WebGL~2 与 WebGPU 路径追踪的可视化成像层、Tauri~2 桌面便携外壳以及独立 Python 参考复算管线组成。引擎覆盖刚体与连续碰撞检测（CCD/TOI）、空间多体树动力学（ABA/RNEA）、共旋有限元与 AT2 相场断裂、XPBD 薄壳与 MLS-MPM 材料点、不可压缩自由液面与两相 PLIC-VOF、毛细平衡与毛细重力波、船舶静浮与双向辐射波谱、轮胎--松土与扬砂、机载组合导航（ESKF）与双目立体匹配（SGM）、三维各向异性导热与 4S 串联电池模型，并内置 46 个交互实验场景与 5 类自主无人平台。本文系统阐述项目背后的经典文献谱系、核心数学原理、彩色求解流程图、外场任务结果及严格分层的科学验证与局限性。\par
+    \vspace{4pt}
+    \textcolor{reNavy}{\sffamily\bfseries 关键词：}%
+    \textsf{多物理场仿真；双精度物理引擎；连续碰撞检测；空间多体动力学；相场断裂；两相 VOF；Rust/WASM SIMD；WebGPU 路径追踪}
+  };
+\end{tikzpicture}
+
+\vspace{6pt}
+
+% KPI Metric Cards
+\noindent
+\begin{tikzpicture}
+  \def\gp{0.25cm}
+  \pgfmathsetmacro{\cw}{(\linewidth-3*\gp-4pt)/4}
+  \def\ch{1.22cm}
+  \node[rectangle,rounded corners=3pt,fill=reSky,draw=reBlue!65,line width=0.65pt,minimum width=\cw pt,minimum height=\ch,anchor=north west,align=center,inner sep=2pt] (k1) at (0,0) {
+    {\fontsize{11.5}{14}\selectfont\sffamily\bfseries\color{reBlue}443 文件 / 46,814 行}\\[1pt]
+    {\scriptsize\sffamily\color{reSlate}原生 TS FP64 核心（31 模块）}
+  };
+  \node[rectangle,rounded corners=3pt,fill=reIndigoBg,draw=reIndigo!65,line width=0.65pt,minimum width=\cw pt,minimum height=\ch,anchor=north west,align=center,inner sep=2pt] (k2) at ({\cw pt+\gp},0) {
+    {\fontsize{11.5}{14}\selectfont\sffamily\bfseries\color{reIndigo}46 场景 / 5 大平台}\\[1pt]
+    {\scriptsize\sffamily\color{reSlate}UAV \textperiodcentered\ USV \textperiodcentered\ UGV \textperiodcentered\ 四足 \textperiodcentered\ 人形}
+  };
+  \node[rectangle,rounded corners=3pt,fill=reLimeBg,draw=reLime!75,line width=0.65pt,minimum width=\cw pt,minimum height=\ch,anchor=north west,align=center,inner sep=2pt] (k3) at ({2*(\cw pt+\gp)},0) {
+    {\fontsize{11.5}{14}\selectfont\sffamily\bfseries\color{reLime!80!black}228 / 23 / 8 全通过}\\[1pt]
+    {\scriptsize\sffamily\color{reSlate}阶段 1--9 \textperiodcentered\ 阶段 10 \textperiodcentered\ 外场专项}
+  };
+  \node[rectangle,rounded corners=3pt,fill=reTealBg,draw=reTeal!65,line width=0.65pt,minimum width=\cw pt,minimum height=\ch,anchor=north west,align=center,inner sep=2pt] (k4) at ({3*(\cw pt+\gp)},0) {
+    {\fontsize{11.5}{14}\selectfont\sffamily\bfseries\color{reTeal}3 个 WASM SIMD 内核}\\[1pt]
+    {\scriptsize\sffamily\color{reSlate}35.55 MB 逐位 0 差异}
+  };
+\end{tikzpicture}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{../reports/screenshots/quadruped.png}
+  \caption{Reality Engine 中文三维多物理场实验室主界面（\texttt{EXP 23}：K-12 四足巡检机器人山谷越野外场）。界面顶部提供仿真/装配/分析工作区切换，左侧实时展示地形决策与基座倾角等遥测，右侧支持双目俯角与步态参数交互调节，底部固定步长（240 Hz / 内步 960 Hz）时间轴与渲染帧率完全解耦。}
+  \label{fig:hero}
+\end{figure}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION
+% ============================================================================
+\section{引言与研发背景}
+
+现代机器人、无人系统与高端装备的数字孪生研发，高度依赖能够同时刻画刚体碰撞、柔性变形、流固耦合、电磁热过程、机载传感器噪声及自主闭环控制的仿真平台。然而，现有商用与开源引擎普遍存在三类结构性约束：其一，主流游戏引擎以单精度（FP32）和视觉可信度为优先，缺乏严格的能量账本、亚毫米级接触容差与确定性重放保证；其二，专用科学计算软件（CFD/FEM/MBD）之间数据契约割裂，难以在同一时间轴内完成“传感--估计--规划--控制--力学响应”的闭环联调；其三，黑盒依赖使得底层离散误差、接触穿透与未建模假设难以为研究者审查。
+
+在此背景下，\textbf{Reality Engine} 历时 73 次规范化 Git 提交迭代构建，形成包含 70 个测试文件、78 个 CLI 与复算脚本以及 83 份机器可读与图文实验报告的完整工程体系。项目确立了四条硬性设计原则：
+\begin{enumerate}
+  \item \textbf{零第三方物理引擎}：所有动力学积分、碰撞检测、约束求解、连续介质离散、流体投影与光线追踪算法均从零独立实现，统一采用 SI 单位制与 IEEE~754 双精度浮点（FP64）；
+  \item \textbf{计算、显示与参考解三路隔离}：物理核心无 DOM 与 WebGL 依赖，浏览器 Web Worker 与 Node.js~24 共享同一套求解器源码，Python 独立参考程序隔离部署于 \texttt{reference/}；
+  \item \textbf{可复现确定性}：固定输入、步长与随机种子条件下，支持 JSON 及二进制快照逐字节重演，并在异常中止后恢复至最近完整状态；
+  \item \textbf{诚实分层验证}：严格区分“数值实现核验”“参数校准”与“独立实物验证”三个层级，在文档与报告中如实保留未达标项与模型适用边界，杜绝过度外推。
+\end{enumerate}
+
+% ============================================================================
+% SECTION 2: ARCHITECTURE
+% ============================================================================
+\section{总体架构与软件工程设计}
+
+Reality Engine 采用分层解耦架构，将高频数值求解、硬件加速渲染、桌面原生文件传输与离线科学审计严格隔离在不同的线程与数据契约边界内。图~\ref{fig:arch} 给出了系统全局分层结构及跨边界的数据流彩色流程图。
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}[node distance=3.0mm and 4.0mm]
+  % Layer 1: Presentation & Imaging
+  \node[reNode=reBlue,text width=3.1cm] (ui) {\textbf{中文实验台 UI}\\工作区 / 遥测 / 时间轴 / 主题};
+  \node[reNode=reBlue,text width=3.1cm,below=3.2mm of ui] (three) {\textbf{Three.js / WebGL 2}\\实例化合批 \textperiodcentered\ 剖切 \textperiodcentered\ 爆炸图};
+  \node[reNode=reIndigo,text width=3.1cm,below=3.2mm of three] (webgpu) {\textbf{WebGPU 离线成像}\\路径追踪 \textperiodcentered\ 有限快门 \textperiodcentered\ EXR};
+  \begin{scope}[on background layer]
+    \node[reGroup=reBlue,fit=(ui)(three)(webgpu),label={[font=\scriptsize\sffamily\bfseries,text=reBlue]above:交互与渲染层（主线程 / 独立成像 Worker）}] (L1) {};
+  \end{scope}
+
+  % Layer 2: Worker Transport
+  \node[reNode=reAmber,text width=2.5cm,right=10mm of three] (worker) {\textbf{Web Worker}\\Playback 调度\\单批在途 $\le 96$ 步\\SimulationStream};
+  \begin{scope}[on background layer]
+    \node[reGroup=reAmber,fit=(worker),label={[font=\scriptsize\sffamily\bfseries,text=reAmber]above:异步边界}] (L2) {};
+  \end{scope}
+
+  % Layer 3: FP64 Physics Core
+  \node[reNode=reTeal,text width=2.8cm,right=10mm of worker,yshift=13mm] (c1) {\textbf{刚体 / CCD / 约束}\\BVH \textperiodcentered\ GJK-EPA \textperiodcentered\ PGS};
+  \node[reNode=reTeal,text width=2.8cm,right=3.0mm of c1] (c2) {\textbf{空间多体 / 机器人}\\ABA/RNEA \textperiodcentered\ 浮基树};
+  \node[reNode=reTeal,text width=2.8cm,below=3.0mm of c1] (c3) {\textbf{结构 / 断裂 / 软体}\\FEM \textperiodcentered\ AT2 相场 \textperiodcentered\ MPM};
+  \node[reNode=reTeal,text width=2.8cm,right=3.0mm of c3] (c4) {\textbf{流体 / 水动力 / 砂土}\\APIC \textperiodcentered\ VOF \textperiodcentered\ 波谱};
+  \node[reNode=reTeal,text width=2.8cm,below=3.0mm of c3] (c5) {\textbf{传感 / 导航 / 控制}\\ESKF \textperiodcentered\ SGM \textperiodcentered\ DP \textperiodcentered\ MPC};
+  \node[reNode=reTeal,text width=2.8cm,right=3.0mm of c5] (c6) {\textbf{热电 / 光学求交}\\导热 \textperiodcentered\ 4S 电池 \textperiodcentered\ BVH};
+  \begin{scope}[on background layer]
+    \node[reGroup=reTeal,fit=(c1)(c2)(c3)(c4)(c5)(c6),label={[font=\scriptsize\sffamily\bfseries,text=reTeal]above:FP64 多物理场核心（\texttt{src/}，零 DOM / 无第三方物理引擎）}] (L3) {};
+  \end{scope}
+
+  % Layer 4: Rust/WASM SIMD Kernels
+  \node[reNodeSolid=reCoral,text width=5.95cm,below=7.0mm of $(c5.south)!0.5!(c6.south)$] (wasm) {Rust / WASM \texttt{simd128} 严格 \texttt{f64x2} 内核\\[-1pt]{\scriptsize\mdseries\texttt{kernels/particles} \textperiodcentered\ \texttt{kernels/surface} \textperiodcentered\ \texttt{kernels/swell}（与 TS 逐位一致）}};
+
+  % Layer 5: Host, Exchange & Audit
+  \node[reNode=reNavy,text width=3.1cm,below=6.5mm of webgpu] (tauri) {\textbf{Tauri 2 桌面宿主}\\Windows x64 EXE\\1 MiB 分块安全写盘};
+  \node[reNode=reIndigo,text width=2.75cm,right=7.0mm of tauri] (exch) {\textbf{工程模型交换}\\OCCT STEP/IGES\\GLB / URDF / MJCF};
+  \node[reNode=reLime,text width=4.6cm,below=6.5mm of $(tauri.south east)!0.5!(wasm.south west)$,xshift=3.5mm] (audit) {\textbf{无界面复算与科学验证}\\Node 24 CLI \textperiodcentered\ Python \texttt{reference/} \textperiodcentered\ CSV / VTK / JSON 报告};
+
+  % Arrows
+  \draw[reArrowC=reAmber,<->] (L1.east) -- node[reLabel,above,yshift=2pt]{快照 / 指令} (L2.west);
+  \draw[reArrowC=reTeal,<->] (L2.east) -- node[reLabel,above,yshift=2pt]{状态步进} (L3.west);
+  \draw[reArrowC=reCoral,<->] (L3.south) -- node[reLabel,right,xshift=2pt]{共享线性内存（零拷贝视图）} (wasm.north);
+  \draw[reArrowC=reNavy,<->] (webgpu.south) -- node[reLabel,left,xshift=-1pt]{原生 IPC} (tauri.north);
+  \draw[reArrowC=reIndigo,->] (exch.north) -- ++(0,4.5mm) -| (L2.south);
+  \draw[reArrowC=reLime,->] ([xshift=-10mm]wasm.south) |- (audit.east);
+  \draw[reArrowC=reLime,->] (tauri.south) |- (audit.west);
+  \draw[reArrowC=reSlate,dashed,<->] (ui.west) -- +(-5mm,0) |- node[reLabel,left,pos=0.25]{帧率解耦} (three.west);
+\end{tikzpicture}}%
+\caption{Reality Engine 总体分层架构与线程/内存边界彩色流程图。物理核心完全独立于渲染与 UI；\texttt{Playback} 调度器保证任意时刻仅有一批推进请求在途；三个 Rust/WASM SIMD 内核通过线性内存视图零拷贝协同工作，并在超容量或不可用时无感回退至同方程 TypeScript 实现。}
+\label{fig:arch}
+\end{figure}
+
+\subsection{核心状态契约与模块划分}
+
+全引擎严格遵守统一的物理与数据契约：（1）\textbf{坐标系与量纲}：右手坐标系，Y 轴竖直向上，默认重力 $(0,-9.81,0)\,\mathrm{m/s^2}$，矩阵按行主序存储，四元数 \texttt{xyzw} 表示机体系至世界系变换；（2）\textbf{质心与角动量状态}：物体原点置于质心，保存世界系位置 $\bm p$、速度 $\bm v$、姿态 $\bm q$ 与世界角动量 $\bm L$，局部碰撞几何与渲染组件相对质心独立偏置；（3）\textbf{渲染与步长分离}：显示帧间隔仅触发请求批次计数，绝不进入动力学方程，快照协议同时服务三维视图、曲线分析器与 CLI 批量导出。表~\ref{tab:modules} 汇总了 \texttt{src/} 下代表性核心模块的规模与职责。
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\caption{Reality Engine 核心源码模块与工程体量统计（共 443 个 TS/TSX 文件，46,814 行代码，31 个模块目录）}
+\label{tab:modules}
+\begin{tabularx}{\linewidth}{L{1.95cm} C{0.7cm} C{0.85cm} Y L{1.95cm} C{0.7cm} C{0.85cm} Y}
+\toprule
+\textbf{子系统} & \textbf{文件} & \textbf{行数} & \textbf{主要职责} & \textbf{子系统} & \textbf{文件} & \textbf{行数} & \textbf{主要职责} \\
+\midrule
+\texttt{view/} & 58 & 6,588 & Three.js、合批、外场与材质 & \texttt{fluid/} & 18 & 2,219 & APIC、PLIC-VOF、DFSPH、毛细 \\
+\texttt{ui/} & 42 & 4,999 & 工作台、实验库、时间轴 & \texttt{exchange/} & 20 & 2,031 & STEP/IGES/GLB/URDF/MJCF \\
+\texttt{experiments/} & 40 & 4,450 & 46 实验配方与遥测记录 & \texttt{hydro/} & 16 & 1,967 & 静浮、双向波谱、FLARE、航行 \\
+\texttt{sensors/} & 22 & 2,421 & 相机/激光/IMU/ESKF/SGM & \texttt{native/} & 6 & 1,533 & Rust/WASM 桥接与摘要校验 \\
+\texttt{geometry/} & 23 & 2,395 & 三角树、鲁棒求交、剖切 & \texttt{control/} & 13 & 1,215 & 飞控、DP、LQR、MPC、ZMP \\
+\texttt{models/} & 23 & 2,382 & Q-470/M-140/R-620/K-12/H-24 & \texttt{collision/} & 8 & 1,159 & BVH、GJK/EPA、CCD、细表面 \\
+\texttt{recovery/} & 18 & 2,296 & 泵站双控制体水力档案 & \texttt{radiance/} & 13 & 1,164 & WebGPU 路径追踪、GGX-MIS \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+此外，\texttt{fem/}（9 文件/839 行）、\texttt{soft/}（3/369）、\texttt{damage/}（4/280）、\texttt{multibody/}（5/561）、\texttt{robotics/}（6/636）、\texttt{vehicle/}（11/1,010）、\texttt{environment/}（13/1,022）、\texttt{tracing/}（10/733）、\texttt{missions/}（8/832）、\texttt{math/}（9/661）、\texttt{dynamics/}（5/510）及 \texttt{thermal/}（4/437）等模块共同构成底层计算矩阵。桌面端使用 Tauri~2 原始 IPC，以最大 1~MiB 分块与 8~B 顺序头写入同目录临时文件，校验总量并刷盘后原子替换目标，避免浏览器大文件导出内存峰值。
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.488\linewidth}
+    \includegraphics[width=\linewidth]{../reports/screenshots/workcell.png}
+    \caption{\texttt{EXP 38}：M-475 四轴测量臂（175 件，工具点定位）}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.488\linewidth}
+    \includegraphics[width=\linewidth]{../reports/screenshots/fracture.png}
+    \caption{\texttt{EXP 19}：AT2 相场裂纹扩展（$t=2.4667\,\mathrm{s}$，$d_{\max}=0.99768$）}
+  \end{subfigure}
+  \caption{实时实验室在工程装配与连续介质失效场景下的全界面截图。左图展示阻尼最小二乘逆解驱动的 M-475 工具点空间误差（184.841~mm）与装配体标注；右图展示局部韧度弱带内的弥散损伤带及轴向反力由峰值 30.3358~N 陡降至 0.12261~N 的实时火花线曲线。}
+  \label{fig:ui-pair}
+\end{figure}
+
+\rebox[reTeal]{工程交换与回放鲁棒性：}{导入器通过本地 \texttt{occt-import-js}（120~s 可终止 Worker）解析 STEP/IGES/BREP 曲线曲面，经有向闭壳拓扑检验与四面体符号体积分直接编译为同一连杆坐标系下的碰撞代理与惯量参数。\texttt{SimulationStream} 允许任意时刻中止与回溯重演，且通过递增消息代号彻底防止旧 Worker 延迟响应污染恢复后的记录。}
+
+% ============================================================================
+% SECTION 3: LITERATURE & FOUNDATIONAL PAPERS
+% ============================================================================
+\newpage
+\section{项目背后的核心论文与算法谱系}
+
+Reality Engine 坚持“基于经过同行评审的经典理论、面向 FP64 独立复现、显式声明简化边界”的技术路线。表~\ref{tab:papers} 系统梳理了支撑系统七大学科支柱的 20 项代表性学术论文（文末参考文献~\cite{vandenbergen1999}--\cite{heitz2018}）及若干经典理论，并指明各文献在本项目中的具体实现模块及关键工程适配。
+
+\begin{table}[H]
+\centering
+\fontsize{7.8}{10.0}\selectfont
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\caption{支撑 Reality Engine 的核心论文谱系、关键思想及本项目的工程化适配}
+\label{tab:papers}
+\begin{tabularx}{\linewidth}{L{1.7cm} L{4.0cm} L{4.4cm} Y}
+\toprule
+\textbf{学科领域} & \textbf{代表文献 / 作者与年份} & \textbf{核心理论 / 算法贡献} & \textbf{对应模块与本项目独立适配} \\
+\midrule
+\multirow{3}{*}{刚体与 CCD}
+  & Baraff \& Witkin (1997); Catto (2006) & 刚体角动量积分、顺序冲量（SI/PGS）与接触流形热启动 & \texttt{dynamics/world.ts}：世界系 $\bm L$ 与指数映射中点漂移，局部锚点热启动 \\[2pt]
+  & Van den Bergen (1999)~\cite{vandenbergen1999} & 面向凸体的快速鲁棒 GJK 距离与 EPA 穿透深度搜索 & \texttt{collision/gjk.ts}：与 SAT 四点参考面裁剪交叉验证（500 对随机盒） \\[2pt]
+  & Guigue \& Devillers (2003)~\cite{guigue2003}; Tang et al. (2009)~\cite{tang2009} & 基于定向谓词的三角形相交测试；受控保守推进（C2A）CCD & \texttt{geometry/intersections.ts}、\texttt{collision/ccd.ts}：引入旋转逆惯量 Frobenius 导数上界与 Shewchuk 谓词 \\
+\midrule
+\multirow{2}{*}{空间多体}
+  & Featherstone (1983)~\cite{featherstone1983} & 铰接体惯量算法（ABA）与递推牛顿--欧拉（RNEA），$O(n)$ 复杂度 & \texttt{multibody/spatial.ts}、\texttt{floating.ts}：浮动基座树动力学与机电隐式 Schur 消元 \\[2pt]
+  & Mirtich (1996) & 封闭多面体 0/1/2 阶质量矩与转动惯量精确积分 & \texttt{geometry/mass.ts}：改用带符号四面体剖分，嵌套奇深度取负并移至质心 \\
+\midrule
+\multirow{3}{*}{结构与软体}
+  & Macklin et al. (2016)~\cite{macklin2016} & XPBD 位置动力学：解耦刚度与步长/迭代数的顺应性约束 & \texttt{soft/shell.ts}：平面应力 StVK 分解 + 有向二面角弯曲 + 小步长子迭代 \\[2pt]
+  & Hu et al. (2018)~\cite{hu2018} & 移动最小二乘物质点法（MLS-MPM），二次 B 样条仿射传递 & \texttt{soft/mpm.ts}：$3\times 3\times 3$ 活跃格点，独立记录传递耗散与应力/边界功 \\[2pt]
+  & Bourdin / Miehe 等 AT2 相场理论 & 弥散裂纹变分正则化与拉伸历史场 $\mathcal H$ 交错求解 & \texttt{damage/phasefield.ts}：混合小应变弱式，节点集中反应项投影 $d_n\le d\le 1$ \\
+\midrule
+\multirow{4}{*}{流体与界面}
+  & Jiang et al. (2015)~\cite{jiang2015} & 仿射质点网格法（APIC）：消除 PIC 耗散与 FLIP 振荡 & \texttt{fluid/liquid.ts} + \texttt{kernels/particles}：双实现 \texttt{f64x2} 零差异 \\[2pt]
+  & Bender \& Koschier (2017)~\cite{bender2017} & 无散 SPH（DFSPH）：分离密度与速度散度双投影 & \texttt{fluid/sph.ts}：镜像壁面、Wendland 核与带顺应项非负乘子 \\[2pt]
+  & Weymouth \& Yue (2010)~\cite{weymouth2010}; Arrufat et al. (2018)~\cite{arrufat2018} & 守恒分向扫掠 VOF 与交错网格一致质量--动量输运 & \texttt{fluid/transport.ts}：原网格面通量算术平均与固定 $\chi$ 压缩项 \\[2pt]
+  & Lehmann \& Gekle (2020)~\cite{lehmann2020}; Popinet (2009)~\cite{popinet2009} & PLIC 平面--立方体求交；平衡力表面张力离散与高度函数 & \texttt{fluid/plic.ts}、\texttt{capwave.ts}：防下溢比值化解析解与势函数消去寄生流 \\
+\midrule
+\multirow{3}{*}{导航与控制}
+  & Di Carlo et al. (2018)~\cite{dicarlo2018} & 基于凸 MPC 的四足机器人动态运动地面反力实时优化 & \texttt{control/centroidal.ts}：离散伴随 + 投影加速梯度与回溯求解 \\[2pt]
+  & Kajita et al. (2003)~\cite{kajita2003} & 线性倒立摆（LIPM）与 ZMP 预瞄控制双足步态生成 & \texttt{control/balance.ts}：指数加权双边解析积分（截断 $8/\omega$，尾权 0.034\%） \\[2pt]
+  & Solà (2017)~\cite{sola2017} & 面向误差状态卡尔曼滤波（ESKF）的四元数李群运动学 & \texttt{sensors/eskf.ts}：右乘局部误差、解析雅可比、Joseph 更新与迟到包重算 \\
+\midrule
+\multirow{2}{*}{热电与视觉}
+  & Bernardi et al. (1985)~\cite{bernardi1985} & 电池系统通用能量平衡与不可逆焦耳/极化产热模型 & \texttt{dynamics/series.ts}、\texttt{thermal/heat.ts}：4S Thevenin + 正交各向异性导热 \\[2pt]
+  & Hirschmüller (2008)~\cite{hirschmuller2008} & 半全局匹配（SGM）多路径代价累积稠密双目立体匹配 & \texttt{sensors/optics.ts}：增加弱纹理筛选并将空背景误报由 44.34\% 降至 2.92\% \\
+\midrule
+\multirow{2}{*}{光学与成像}
+  & Möller \& Trumbore (1997)~\cite{moller1997}; Woop et al. (2013)~\cite{woop2013} & 极小存储与水密（Watertight）射线--三角形求交算法 & \texttt{geometry/rays.ts}、\texttt{tracing/}：CPU FP64 与 WGSL 剪切水密双路径 \\[2pt]
+  & Heitz (2018)~\cite{heitz2018} & Smith–GGX 可见法向分布函数（VNDF）精确重要性采样 & \texttt{radiance/}：结合平方启发式 MIS、Halton 序列与 Beer--Lambert 透射 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{从理论文献到工程实现的关键取舍}
+
+在工程复现中，原论文结论往往依赖特定前提条件。Reality Engine 在代码与 \texttt{PHYSICS\_THEORY.md} 中显式记录了关键取舍，确保仿真行为“数学自洽且界限透明”：
+\begin{enumerate}
+  \item \textbf{保守推进与转动耦合}：传统 C2A 多针对多面体刚性运动，而在含外力矩的自由刚体中角速度随姿态演化。系统严格导出中点逆惯量交换子导数上界（见第 4 节），避免高转速偏心碰撞体在子步间隧穿。
+  \item \textbf{一致性与复杂度权衡}：Arrufat 等~\cite{arrufat2018} 采用辅助细网格重建动量通量；本项目为保持代码透明与线性内存占用，采用相邻原网格面通量算术平均与一阶供体速度，并在验证报告中单独追踪输运、黏性与投影的核算残差。
+  \item \textbf{物理标准与适用域显式标注}：\texttt{FLARE} 孔口系数、\texttt{T200} 静推拟合、\texttt{CIPM-2007} 湿空气密度、\texttt{IAPWS R9-97/R1-76} 纯水折射率与表面张力、\texttt{ITU-R P.1814-1} 气象光学距离以及 \texttt{Bekker} 干砂压力--沉陷本构均标注了参数来源与适用范围（如线性波陡限值 $ka\le 0.32$）；在缺乏同型实物标定时，绝不将原论文稳定性定理或台架精度直接宣称为整机属性。
+  \item \textbf{显示几何与物理求解严格解耦}：液面粒子重建（双网格体积/质心牛顿修正）与渲染三角网格绝不写回压力、质量或下一帧速度，从根源上消除“渲染美化掩盖物理守恒破缺”的隐患。
+\end{enumerate}
+
+\rebox[reIndigo]{开源数据与独立基准生态：}{除理论文献外，仓库还构建了覆盖 10 组外部公开实验数据集的 \texttt{reference/} 独立复算脚本，包括 \textbf{EuRoC MAV}（ETH Zürich 动捕与 IMU）、\textbf{KIT FAST} 轮胎台架、\textbf{ASIG-Lab Go2 JEPLO} 足式测绘、\textbf{López Bonilla} 75~Ah 软包电芯热场、\textbf{Albaraj} 推进振动台架、\textbf{Özer 2015} 双臂吸振器、\textbf{Martin \& Moyce} 水柱溃流、\textbf{SPHERIC Test 05} 湿底闸门、\textbf{Liu et al. 2024} 米级水槽晃荡以及 \textbf{NIST} 玻璃--PTFE 弯月面图读数据。}
+
+% ============================================================================
+% SECTION 4: RIGID BODY, CCD/TOI & FINE SURFACE CONTACT
+% ============================================================================
+\section{刚体动力学、连续碰撞检测与工程细表面接触}
+
+\subsection{世界角动量积分与指数映射漂移}
+
+无约束刚体以质心位置 $\bm p$、速度 $\bm v$、单位四元数 $\bm q$ 及世界系角动量 $\bm L$ 为状态变量，满足 $\dot{\bm p}=\bm v$、$m\dot{\bm v}=\sum \bm F$、$\dot{\bm L}=\sum(\bm r\times \bm F)+\sum\bm\tau$ 以及 $\bm\omega = \bm R\bm I_0^{-1}\bm R^\top \bm L$，由此自然保留非球形刚体的陀螺耦合项。当接触点 $\bm x$ 受到冲量 $\bm J$ 时，动量修正为
+\begin{equation}
+  \Delta \bm v = \frac{\bm J}{m}, \qquad \Delta \bm L = (\bm x - \bm x_{\mathrm{cm}})\times \bm J.
+\end{equation}
+自由体采用“半步动量更新--整步漂移--半步动量更新”的对称分裂；姿态漂移先预测半步姿态 $\bm R_{1/2}=\exp([\bm A_0 \bm L_t]_\times t/2)\bm R_0$，以该姿态下的逆惯量 $\bm A_{1/2}=\bm R_{1/2}\bm I_b^{-1}\bm R_{1/2}^\top$ 计算中点角速度，再经四元数指数映射推进并归一化。
+
+\subsection{旋转凸体保守推进（Conservative Advancement）}
+
+在高速与旋转场景中，为防止隧穿，\texttt{sweepHulls} 对候选方向 $\bm n$（由 GJK 给出，退化时补面法向与棱叉积）调用两次支撑函数取得真实投影间隙 $d$。设步长上界为 $h$，初始世界逆惯量 $\bm A_0$，取 $\lambda = \mathrm{tr}(\bm A_0)/3$。利用旋转导数为交换子并可减去任意标量单位阵的性质，中点角速度导数模满足上界
+\begin{equation}
+  D = 2\|\bm A_0 - \lambda \bm I\|_F\, H \left(|\bm L_0| + \frac{h|\bm\tau|}{2}\right) + \|\bm A_0\|_F \frac{|\bm\tau|}{2},
+  \qquad H = \frac{|\bm\omega_0| + h|\bm A_0\bm\tau|}{2}.
+\end{equation}
+每次仅推进 $d$ 除以包含偏心半径 $r$ 的投影闭合速率上界（至多 96 次），未收敛区间交回世界积分器再次分步。对于 36 个及以上几何代理的场景，\texttt{swept-pairs.ts} 先沿跨度比最优轴计算常加速度平移极值与转动弧长界并排序剪枝，在 40 组混合场景中将 79,540 对候选压缩至 279 对（1,024 球稀疏阵列中由穷举 663.68~ms 降至 1.50~ms）。
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}[node distance=3.5mm and 4.2mm]
+  \node[reNodeSolid=reNavy,text width=2.25cm] (s0) {子步起点\\状态 $(\bm p,\bm v,\bm q,\bm L)$};
+  \node[reNode=reBlue,text width=2.55cm,right=of s0] (s1) {外力加载与\\半步动量更新 $\bm L_t$};
+  \node[reNode=reIndigo,text width=2.65cm,right=of s1] (s2) {动态 BVH / 扫掠排序\\排除不可能碰撞对};
+  \node[reNode=reTeal,text width=2.75cm,right=of s2] (s3) {TOI 检测（CCD）\\凸壳 CA / 细表面四次求根};
+  \node[reDec=reAmber,right=5.0mm of s3] (d1) {步内\\首撞？};
+
+  \node[reNode=reCoral,text width=2.75cm,below=7.2mm of s3] (s4) {时间步拆分至 $t_{\mathrm{TOI}}$\\SAT/GJK-EPA 四点裁剪};
+  \node[reNode=reCoral,text width=2.65cm,left=of s4] (s5) {PGS + 关节联立冲量\\局部锚点热启动 + 摩擦圆};
+  \node[reNode=reBlue,text width=2.55cm,left=of s5] (s6) {指数映射姿态漂移\\与微间隙预测约束};
+  \node[reNode=reLime,text width=2.25cm,left=of s6] (s7) {位置投影 / 能量账本\\快照提交与回放};
+
+  % Arrows
+  \draw[reArrow] (s0) -- (s1);
+  \draw[reArrow] (s1) -- (s2);
+  \draw[reArrow] (s2) -- (s3);
+  \draw[reArrow] (s3) -- (d1);
+  \draw[reArrowC=reCoral] (d1.south) |- node[reLabel,right,pos=0.28]{是（$t_{\mathrm{TOI}}<h_{\mathrm{rem}}$）} (s4.east);
+  \draw[reArrowC=reTeal] (d1.north) -- +(0,5.2mm) -| node[reLabel,above,pos=0.25]{否（推进剩余步长 $h_{\mathrm{rem}}$）} (s6.north);
+  \draw[reArrow] (s4) -- (s5);
+  \draw[reArrow] (s5) -- (s6);
+  \draw[reArrow] (s6) -- (s7);
+  \draw[reArrowC=reAmber,dashed] (s5.north) -- node[reLabel,right,pos=0.5]{继续处理 $h-t_{\mathrm{TOI}}$} (s2.south);
+\end{tikzpicture}}%
+\caption{固定子步刚体动力学与连续碰撞检测（CCD/TOI）求解彩色流程图。多点支撑微间隙（如静止在容差带内但存在 $11\,\mathrm{nm}\sim 8\,\mu\mathrm{m}$ 间隙）通过预测速度约束 $v_n\ge -g/h$ 排除虚假自由落体切分；当接近速率低于默认回弹阈值 $0.06\,\mathrm{m/s}$ 时退回非弹性接触以消除支撑颤振。}
+\label{fig:ccd}
+\end{figure}
+
+\subsection{工程细表面接触与 F-116 法兰收敛分析}
+
+针对 STEP 导入的精密机械零件（如 F-116 中心通孔与键槽法兰），\texttt{collision/surface.ts} 基于扁平二叉树（escape 索引无栈遍历）与 \textbf{Shewchuk 自适应符号谓词}剔除共面三角化产生的伪台阶法向。球心相对面/棱/顶点的无旋转二次路径 $\bm x(\tau)=\bm p+\tau\bm v+\tau^2\bm a$ 直接化为四次距离多项式 $[\bm d\cdot\bm d-r^2,\,2\bm d\cdot\bm v,\,\bm v\cdot\bm v+2\bm d\cdot\bm a,\,2\bm v\cdot\bm a,\,\bm a\cdot\bm a]$，在导数实根间分段二分并按距离残差迭代细化。表~\ref{tab:clearance} 给出了三档 STEP 弦偏差各 120 例理想圆孔自由落体对比（共 360 例）的定量收敛结果，图~\ref{fig:clearance-ui} 展示了 F-116 孔缘碰撞实验台实时界面。
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[c]{0.52\linewidth}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.20}
+  \captionof{table}{F-116 法兰理想圆孔三档 STEP 弦偏差收敛（每档 120 例）}
+  \label{tab:clearance}
+  \setlength{\tabcolsep}{3.0pt}
+  \begin{tabular}{r r r r r r}
+  \toprule
+  \textbf{弦偏/$\mu$m} & \textbf{面数} & \textbf{首碰 RMSE} & \textbf{法向角} & \textbf{冲量模长} & \textbf{冲量向量} \\
+  \midrule
+  100 & 3,560  & 75.125\,$\mu$s & 2.047$^\circ$ & 4.607\% & 5.878\% \\
+  10  & 6,488  & 11.027\,$\mu$s & 0.667$^\circ$ & 0.703\% & 1.363\% \\
+  1   & 20,292 & \textbf{1.136\,$\mu$s} & \textbf{0.206$^\circ$} & \textbf{0.076\%} & \textbf{0.368\%} \\
+  \bottomrule
+  \end{tabular}
+  \vspace{5pt}
+
+  \noindent\footnotesize\textsf{注：最大局部恢复系数差依次为 $2.61\times 10^{-16}$、$1.28\times 10^{-3}$ 与 $2.22\times 10^{-4}$。在 250 例随机极端斜入射（$250u^4\,\mathrm{m/s}$，自转 $\pm 200\,\mathrm{rad/s}$）与 60 例预设回归中\textbf{失败数为 0}，最大相对能量增长仅 $2.44\times 10^{-15}$，斜入射穿透 P95 低至 $1.21\times 10^{-11}\,\mu\mathrm{m}$。低频持续支撑的位置投影误差并非单调收敛（如过盈碰撞下 240~Hz 穿透 $85.607\,\mu\mathrm{m}$ 高于 120~Hz 的 $42.538\,\mu\mathrm{m}$，加密至 3,840~Hz 后降至 $1.688\,\mu\mathrm{m}$）。}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.45\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{../reports/screenshots/clearance.png}
+  \caption{F-116 孔缘碰撞实验台（\texttt{EXP 39}，29,010 三角面）}
+  \label{fig:clearance-ui}
+\end{minipage}
+\end{figure}
+
+\subsection{接触与摩擦约束数学性质}
+
+接触点沿方向 $\bm d$ 的有效逆质量为 $k = m_A^{-1}+m_B^{-1}+\sum(\bm r\times\bm d)^\top \bm I^{-1}(\bm r\times\bm d)$。PGS 迭代累加非负法向冲量 $\lambda_n\ge 0$ 满足 $u_n^+\ge -e\min(u_n^-,0)$，切向冲量投影至半径 $\mu\lambda_n$ 的库仑摩擦圆盘。对于 180~m/s 平面四点反弹算例，24 与 36 次迭代的法向残差分别达到 $3.35\times 10^{-7}$ 与 $2.48\times 10^{-11}\,\mathrm{m/s}$；在 8 层无休眠方块堆叠（初始间隙 0~mm）末秒统计中，最大穿透仅 \textbf{0.00999~mm}、最大速率 \textbf{0.0398~mm/s}、顶层高度极差 \textbf{0.000018~mm}。赫兹球--半空间模型（\texttt{hertz}）额外利用离散梯度 $\Delta U/\Delta \delta$ 构造隐式平衡，使无阻尼接触功与势能变化精确互抵。
+
+% ============================================================================
+% SECTION 5: MULTIBODY, CONTINUUM, FEM, PHASE-FIELD, XPBD & MPM
+% ============================================================================
+\section{空间多体、连续介质与结构断裂力学}
+
+\subsection{空间代数与浮动基座树动力学}
+
+面向树形机构与足式机器人，\texttt{multibody/spatial.ts} 实现 Featherstone~\cite{featherstone1983} 的 $O(n)$ 递推牛顿--欧拉（RNEA）与铰接体算法（ABA）。ABA 回传中以 $\bm U = \bm I^A\bm S$、$d = \bm S^\top\bm U + I_r$、$u = \tau - \bm S^\top \bm p^A$ 逐步消去关节自由度并更新 $\bm I^a = \bm I^A - \bm U\bm U^\top/d$。对于 K-12 四足与 H-24 人形等浮动基座系统，广义速度向量 $\bm u$ 包含基座世界平/转动与全部关节速率，动力学方程为
+\begin{equation}
+  \bm M(\bm q)\dot{\bm u} + \bm b(\bm q,\bm u,\bm g) = \bm S^\top \bm\tau + \sum_k \bm J_k^\top \bm f_k,
+  \qquad \bm M = \sum_i \left(m_i \bm J_{v,i}^\top \bm J_{v,i} + \bm J_{\omega,i}^\top \bm R_i \bm I_i \bm R_i^\top \bm J_{\omega,i}\right).
+\end{equation}
+传动层显式耦联反电动势 $NK_t\omega$、绕组铜耗、一阶热容温升及圆轴弹塑性扭转屈服（弹性预测 $T^*=K(\theta-q-p)$，累积塑性角超限即卸除刚度与传动并保留机械轴承）。时间步内通过 \textbf{Schur 消元}隐式联立转子与弹性轴，单边互补接触约束 $0\le \lambda_n \perp \bm J\bm u + \frac{Kd}{D+hK} + \frac{\lambda_n}{h(D+hK)}\ge 0$ 与二维有效逆质量信赖域摩擦盘协同求解。在 40 组含分叉、旋转与移动副的 12-DOF 算例上，ABA/RNEA 往返最大残差仅 $\mathbf{2.61\times 10^{-14}}$。
+
+\subsection{结构振动、共旋有限元与 AT2 相场断裂}
+
+\begin{itemize}
+  \item \textbf{Euler--Bernoulli 梁与分支耦合}：采用三次 Hermite 形函数组装刚度 $\bm K$、质量 $\bm M$ 与几何刚度 $\bm G$，求解模态 $\bm K\bm\phi=\omega^2\bm M\bm\phi$、屈曲及平均加速度 Newmark（$\gamma=1/2,\beta=1/4$）响应。针对 Q-470 悬臂转子台架（\texttt{spin}），引入质量矩耦合项 $-U\omega\cos\theta\,\bm d^\top\bm v$ 与连续延拓系数 $c_*$，使离散惯性耦合功与交叉动能变化精确抵消；针对 T-380 对称分支吸振器（\texttt{absorber}），采用分块逆迭代与对称 Jacobi 旋转，32 组独立全坐标特征频率最大相对差 $8.0\times 10^{-9}$。
+  \item \textbf{共旋四面体 FEM 与本构库}：常应变四面体以变形梯度 $\bm F = \bm I + \Delta\bm u\bm D_m^{-1}$ 和正行列式极分解求取共旋应变 $\mathrm{sym}(\bm R^\top\bm F)-\bm I$；内置对数体积 Neo-Hookean、等容 Mooney--Rivlin 超弹性、热应变 $\alpha\Delta T\bm I$、正交各向异性线弹性以及 J2 径向回归塑性（$\Delta p = \max(0,q-\sigma_y-Hp)/(3G+H)$）。圆轴扭转加密网格（675 至 20,787 DOF）相对解析值 $G\pi R^4\theta/(2L)$ 的偏差由 20.90\% 单调收敛至 \textbf{0.70\%}。
+  \item \textbf{AT2 混合相场断裂与内聚损伤}：如图~\ref{fig:ui-pair}(b) 所示，相场子问题以历史最大拉伸应变能密度 $\mathcal H$ 驱动弥散损伤 $d\in[0,1]$，退化因子取 $k+(1-k)(1-d)^2$，交替求解位移与如下弱式（节点集中积分投影 $d_n\le d\le 1$）：
+  \begin{equation}
+    -\nabla\cdot(G_c\ell\nabla d) + \left(\frac{G_c}{\ell} + 2(1-k)\mathcal H\right)d = 2(1-k)\mathcal H.
+  \end{equation}
+  另提供双线性内聚力软化、雨流计数 + Goodman 修正 + Miner 累积疲劳以及 Paris 稳定扩展积分；Q-470 硬着陆将机臂根部与支柱建模为可断裂弯曲连接，分离瞬间保持两侧动量与角动量守恒，2,400~Hz 与 9,600~Hz 下最大脚垫合力仅差 0.53\%（492.71 vs 490.11~N）。
+  \item \textbf{XPBD 离散薄壳与 MLS-MPM}：薄壳面内采用平面应力 St. Venant--Kirchhoff 模态分解，弯曲采用有向二面角与刚度 $3D\ell^2/(2(A_1+A_2))$，按小步长子迭代抑制波速不稳定；MLS-MPM 基于二次 B 样条 $3\times 3\times 3$ 节点双向传递质量、仿射速度矩阵 $\bm C$ 与应力冲量 $-4hV_0\bm P\bm F^\top\bm r/\Delta x^2$，并显式审计传递耗散。
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.488\linewidth}
+    \includegraphics[width=\linewidth]{../reports/robots/K-12.png}
+    \caption{K-12 四足巡检机器人：双目镜座、机械护框与髋膝机电关节}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.488\linewidth}
+    \includegraphics[width=\linewidth]{../reports/robots/H-24.png}
+    \caption{H-24 人形机器人：分体超椭圆护壳、头部双目与扇扫模组}
+  \end{subfigure}
+  \caption{参数化机械装配与双目传感器近景视图（1920$\times$1080 导出，\texttt{reports/robots/}）。静态外场 GLB 装配分别含 172,012（K-12）与 287,308（H-24）个三角形；光学射线基准、惯量积分与渲染网格共用同一装配变换，用户可在界面按 \texttt{0} 进入头部视角并以 $0.5^\circ$ 步长微调双目俯角（$\pm 12^\circ$）。}
+  \label{fig:robots-closeup}
+\end{figure}
+
+\rebox[reAmber]{关于瞬态冲击子步峰值的科学声明：}{薄壳首次冲击算例（\texttt{reports/material-points.md}）在 1,920、3,840、6,000~Hz 三档下最大中央下挠（49.857、49.836、49.943~mm）与 4.167~ms 时间窗峰值（14.70、15.09、15.38~N）高度一致，但\textbf{单子步瞬时峰值力}（15.84、21.86、32.92~N）明显发散。引擎因此禁止将刚性瞬时冲量除以任意步长冒充试验峰值力，并在报告中同时披露窗均值与子步值。}
+
+% ============================================================================
+% SECTION 6: FLUIDS, CAPILLARY, HYDRODYNAMICS & SAND
+% ============================================================================
+\section{流体力学、双向水动力与毛细界面建模}
+
+\subsection{不可压缩自由液面：网格质点与无网格双路径}
+
+引擎内置五种相互独立的可比对流体算法（表~\ref{tab:fluid-compare}）：（1）\textbf{MAC 交错网格 PIC / FLIP / APIC}：经显式黏性与体力更新后，由不完全 $\mathrm{LDL}^\top$ 预条件共轭梯度（IC(0)-PCG）解泊松方程 $-\Delta p = -\rho\nabla\cdot\bm u^*/h$；APIC 散射仿射场 $\bm u_p + \bm C_p(\bm x-\bm x_p)$ 并可选配动量与轨道角动量守恒的等质量点对重采样（切向相对速度按 $r/r'$ 缩放）。（2）\textbf{无网格粒子 WCSPH 与 DFSPH}：采用 Wendland 核及壁面镜像导数；DFSPH 变体带顺应项 $\lambda = c^2 h\max(\eta - 1 + h\bm J\bm v,0)$，避免 CFL 尾步过短引起冲量发散。（3）\textbf{守恒气液两相 PLIC-VOF}：借鉴 Weymouth--Yue~\cite{weymouth2010} 分向扫掠框架，在固定 $\chi=\mathbf{1}[f^0>1/2]$ 下更新体积分数
+\begin{equation}
+  f' = f + F_L - F_R + \chi(U_R - U_L),
+\end{equation}
+采用防下溢解析/牛顿混合 PLIC 求交（修复了极薄液层 $1.91\times 10^{-315}$ 下溢问题），并通过竖直排逐行释放支持湿底闸门溃流（\texttt{gate}）。
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\caption{五类不可压缩自由液面与两相界面求解器的数值特性对比}
+\label{tab:fluid-compare}
+\begin{tabularx}{\linewidth}{L{2.05cm} L{2.65cm} L{2.85cm} L{2.85cm} Y}
+\toprule
+\textbf{算法路径} & \textbf{离散载体 / 投影} & \textbf{质量与体积特性} & \textbf{表面张力 / 接触线} & \textbf{典型适用场景与实现路径} \\
+\midrule
+PIC / FLIP & MAC 交错网格 + 粒子 & 粒子质量守恒；FLIP 混 5\% PIC & 自由面曲率压力边界 & 常规飞溅与对比（TS / WASM 双实现） \\
+APIC & 仿射速度 $\bm C_p$ 传递 & 保持局域角动量；可配重采样 & 可选曲率 + 双网格重构 & 默认交互水槽、水柱溃流验证 \\
+WCSPH / DFSPH & Wendland 核无网格粒子 & 镜像壁面核和；顺应项防发散 & 成对黏性力（无拉力） & 无网格对比试验（$c=32\,\mathrm{m/s}$ 参数） \\
+PLIC-VOF & 分向扫掠体积分数 $f$ & 守恒压缩项（$\le 2\times 10^{-6}$） & 变密度气液两相 + 闸门 & 气液两相与湿底提闸溃流（\texttt{vof}/\texttt{gate}） \\
+Young--Laplace / 双层波 & 有限元 / 列高度 + VOF & 定容精确 $\int h\,\mathrm dA=0$ & 静态接触角 / 动线摩擦 & 毛细量槽与重力波（\texttt{wetting}/\texttt{capwave}） \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{毛细平衡量槽与动态毛细重力波}
+
+面向毫米级尺度界面现象，引擎独立实现了两套精确模型：其一，\texttt{wetting} 求定容竖直壁毛细平衡，在 $\tanh$ 加密四分三角形网格上极小化包含润湿边界能的 Young--Laplace 泛函
+\begin{equation}
+  \Pi(h) = \int_\Omega \left[\sigma\!\left(\sqrt{1+|\nabla h|^2}-1\right)+\frac{\Delta\rho g h^2}{2}-(\Delta\rho\bm a\cdot\bm r+P)h\right]\mathrm dA - \sigma\oint_{\partial\Omega}\cos\theta\,h\,\mathrm ds,
+\end{equation}
+相对残差收敛至 $\le 2\times 10^{-10}$，与独立配点边值解最大节点差仅 $3.496\,\mu\mathrm{m}$；其二，\texttt{capwave} 求两层不可压缩流体毛细重力波，通过势函数 $\pi = p-\rho\Phi-Fq$ 消除静态寄生流，其无黏小幅色散检验基准为
+\begin{equation}
+  \omega^2 = \frac{\Delta\rho g k + \sigma k^3}{\rho_w\coth(kd) + \rho_a\coth\!\big(k(H-d)\big)}, \qquad k = \frac{n\pi}{L}.
+\end{equation}
+在 10~mm 水深二阶驻波测试中，网格由 18 加密至 72 时频率相对差从 $-1.227\%$ 收敛至 \textbf{$-0.091\%$}；对照 Liu 等（2024）米级水槽三种水深实测数据，$80\times 80$ 网格压力 FFT 与位移过零 MAPE 分别为 \textbf{0.3386\%} 与 \textbf{0.3411\%}。
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.488\linewidth}
+    \includegraphics[width=\linewidth]{../reports/gallery/tank-before.png}
+    \caption{修正前：体分数与壁距取最小值导致交线倒圆（贴底 $0.39416\,\mathrm{m^2}$）}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.488\linewidth}
+    \includegraphics[width=\linewidth]{../reports/gallery/tank-sealed.png}
+    \caption{修正后：对偶格内壁平面约束与法线分离（贴底 $0.45000\,\mathrm{m^2}$）}
+  \end{subfigure}
+  \caption{粒子法静水压平衡水槽的内壁接触重建对比（\texttt{reports/gallery/}，1280$\times$720 实时视口）。修正后贴底面积与总贴壁面积（$1.53000\,\mathrm{m^2}$）均精确吻合解析值；在动态水柱 121 帧复算中，显示体积平均相对偏差由 5.55\% 降至 2.66\%，加入全局体积与一阶矩牛顿修正后（\texttt{surface-fit}）更降至 \textbf{0.001\%}，质心峰值偏差由 70.016~mm 降至 \textbf{0.105~mm}。}
+  \label{fig:tank-seal}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.84\linewidth]{../reports/screenshots/vof.png}
+  \caption{气液两相 PLIC-VOF 水槽实验台（\texttt{EXP 26}，单侧溃流 $t=0.5833\,\mathrm{s}$，$6$ 格宽，35,320 三角面）。左侧实时给出由守恒体积分数推算的底板覆盖率（100.00\%）、右壁接触面积（0.1173~$\mathrm{m^2}$）、前缘位置（1.500~m）与液面最高点（0.391~m），右侧提供“剖面对照”与“光路”诊断入口。}
+  \label{fig:vof-ui}
+\end{figure}
+
+\subsection{M-140 双体艇水动力、双向辐射波与砂土/扬砂}
+
+\begin{itemize}
+  \item \textbf{六舱静浮与双向波谱}：M-140（长 1.4~m，干质量 35.055~kg，静水线 103.43~mm）逐三角面裁剪六水密舱室以求有向四面体排水体积与稳心高 $GM$；叠加基于 ITTC-1957 摩擦线、Fossen 附加惯量块及 26 波数方向谱的载荷。在边长 9.6~m 的随流周期域中，面元或六段源向波场注入双向辐射波（能量残差 $1.07\times 10^{-12}\,\mathrm{J}$）；支持矩形孔口 FLARE 进水（18 工况内水质量最大残差 $4.44\times 10^{-11}\,\mathrm{kg}$）、T200 双桨推进及码头正撞压溃破口。另配置多波束声呐（M-140S，15$\times$13 束，计及匀速流与双程传播）用于浅滩测绘避险。
+  \item \textbf{R-620 轮胎--松土与离床扬砂}：采用 6 刚体（含前防护压溃与支耳弯曲塑性）及方向加权组合滑移 Magic Formula 轮胎；干砂以二次 B 样条稀疏砖块场实现 Bekker 压力--沉陷单向压密 $p=(k_c/b+k_\phi)z^n$ 与离散胎齿弹性势求导。离床颗粒遵循 Schiller--Naumann 阻力与隐式中点积分，并在消光成像中估算光学厚度 $\tau$，守恒账本将起跳动能与整车耗散严格隔离。
+\end{itemize}
+
+% ============================================================================
+% SECTION 7: CLOSED-LOOP ROBOTICS, WASM SIMD & WEBGPU IMAGING
+% ============================================================================
+\newpage
+\section{闭环感知控制、双实现内核与 WebGPU 光学成像}
+
+为了验证物理引擎在真实无人系统研发中的闭环可用性，Reality Engine 将“物理真值”与“传感器观测”彻底解耦，并构建了从机载采样、状态估计、路径规划到机电热执行器的全链路闭环（图~\ref{fig:control}），同时打通双实现 SIMD 内核与 WebGPU 路径追踪管线（图~\ref{fig:optics}）。
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}[node distance=3.2mm and 3.5mm]
+  \node[reNodeSolid=reTeal,text width=2.25cm] (tr) {FP64 物理真值\\刚体/树/水动力/地形};
+  \node[reNode=reAmber,text width=2.75cm,right=of tr] (sn) {传感器延迟队列\\IMU/GNSS/UWB/双目\\LiDAR/声呐/热电偶};
+  \node[reNode=reIndigo,text width=2.75cm,right=of sn] (es) {状态估计与感知\\四元数 ESKF \textperiodcentered\ SGM\\互补里程计 \textperiodcentered\ 点面 ICP};
+  \node[reNode=reBlue,text width=2.9cm,right=of es] (pl) {任务与运动规划\\分层 DP（17 候选轨）\\LQR / 凸 MPC / ZMP 预瞄};
+  \node[reNode=reCoral,text width=2.55cm,right=of pl] (ac) {执行器与热电耦合\\BLDC/电调/4S 电池\\三维导热与限功率};
+
+  % Feedback loop underneath (clean non-overlapping routing)
+  \node[reNode=reLime,text width=5.4cm,below=8.0mm of es] (aud) {\textbf{独立真值审计与安全保护}（隔离于控制器）\\航门净距 / 临边停步 / 失稳保护 / Welford 统计};
+  \draw[reArrow] (tr) -- (sn);
+  \draw[reArrow] (sn) -- (es);
+  \draw[reArrow] (es) -- (pl);
+  \draw[reArrow] (pl) -- (ac);
+  \draw[reArrowC=reLime,dashed] ([xshift=4mm]tr.south) |- ([yshift=-2.2mm]aud.west);
+  \draw[reArrowC=reLime,dashed] (sn.south) |- ([yshift=2.4mm]aud.west);
+  \draw[reArrowC=reCoral] (ac.south) -- ++(0,-25.5mm) -| node[reLabel,below,pos=0.5,yshift=-1.5pt]{真实力 / 力矩 / 冲量回写动力学步（下一控制拍生效）} ([xshift=-4mm]tr.south);
+  \draw[reArrowC=reAmber,dashed] (es.north) -- +(0,4.8mm) -| node[reLabel,above,pos=0.5,yshift=1pt]{迟到包触发受限历史重算（不重积真实运动）} (sn.north);
+\end{tikzpicture}}%
+\caption{多体机器人闭环感知--规划--控制与热电耦合彩色流程图。以 K-12 山谷自由越野为例，分层 DP 规划器按纵向 $0.25\,\mathrm{m}$ 分层、每层 17 个横向候选位置（间距 $0.05\,\mathrm{m}$）比较三条足迹带高差与换道代价，回溯最优路径并交由步态与全身控制器处理抬足与跳沟。}
+\label{fig:control}
+\end{figure}
+
+在能源与热场方面，\texttt{thermal/heat.ts} 采用有限体积法求解正交各向异性导热（$6^3/12^3/24^3$ 网格空间阶达 1.977 与 1.995），并与 4S Thevenin 单极化电池串联电路（含极耳热阻与辐射对流牛顿消元）双向耦合；\texttt{endurance} 可在限功率保护下连续积分超 1,000~s 直到电量耗尽。
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}[node distance=3.2mm and 3.5mm]
+  \node[reNodeSolid=reCoral,text width=2.55cm] (k0) {Rust/WASM SIMD\\Strict \texttt{f64x2}（无近似）};
+  \node[reNode=reTeal,text width=2.85cm,right=of k0] (k1) {粒子 / 表面 / 波面\\链桶邻域裁剪（-89.5\%）};
+  \node[reNode=reBlue,text width=3.35cm,right=of k1] (k2) {体积质心约束双网格\\10 步牛顿修正 / 法线拆分};
+  \node[reNode=reIndigo,text width=2.75cm,right=of k2] (k3) {两级 BVH 树构建\\12 桶 SAH \textperiodcentered\ 无栈跳转};
+  \node[reNode=reAmber,text width=2.95cm,right=of k3] (k4) {WGSL / CPU FP64 光路\\Woop 求交 \textperiodcentered\ GGX-MIS 追踪};
+  \draw[reArrowC=reCoral] (k0) -- (k1);
+  \draw[reArrowC=reTeal] (k1) -- (k2);
+  \draw[reArrowC=reBlue] (k2) -- (k3);
+  \draw[reArrowC=reIndigo] (k3) -- (k4);
+
+  \node[reNode=reLime,text width=4.6cm,below=5.2mm of $(k0.south)!0.5!(k1.south)$] (v1) {176 份跨实现对照：35,554,464 B 逐位 0 差异};
+  \node[reNode=reLime,text width=4.6cm,below=5.2mm of $(k2.south)!0.5!(k3.south)$] (v2) {27,648 条射线 CPU/GPU 穿水最大差 0.01287~mm};
+  \node[reNode=reNavy,text width=2.95cm,below=5.2mm of k4] (v3) {PNG（ACES）/ 线性 EXR\\双组差噪声指示量};
+  \draw[reArrowC=reLime,dotted,<->] (k1.south) -- (v1.north);
+  \draw[reArrowC=reLime,dotted,<->] (k2.south) -- (v2.north);
+  \draw[reArrowC=reNavy,->] (k4.south) -- (v3.north);
+\end{tikzpicture}}%
+\caption{双实现 Rust/WASM SIMD 计算内核与 WebGPU 光学/辐射传输流水线。光路工具遵循 IAPWS~R9-97 纯水折射率（20$^\circ$C，$n\approx 1.333356$）与 Pope \& Fry 三波段 Beer--Lambert 吸收系数；离线静帧管线使用薄透镜孔径采样、Smith–GGX VNDF、平方启发式 MIS 与 Halton 序列，960$\times$540/256~spp（$1.33\times 10^8$ 条路径）实测 GPU 耗时 54.40~s。}
+\label{fig:optics}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.324\linewidth}
+    \includegraphics[width=\linewidth]{../reports/gallery/apic.png}
+    \caption{APIC 溃流撞壁静帧（玻璃折射与焦散）}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.324\linewidth}
+    \includegraphics[width=\linewidth]{../reports/gallery/cross-wave.png}
+    \caption{M-140 双体无人艇与双向波面反射}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.324\linewidth}
+    \includegraphics[width=\linewidth]{../reports/gallery/q470.png}
+    \caption{Q-470 四旋翼棚灯与极坐标基盘}
+  \end{subfigure}
+  \caption{WebGPU 离线逐路径积分（Path Tracing）静帧成像图谱（\texttt{reports/gallery/}，960$\times$540 线性累积后经 ACES 色调映射导出）。上述成像仅读取冻结快照副本，绝不向物理求解器回写任何状态。}
+  \label{fig:gallery}
+\end{figure}
+
+\rebox[reBlue]{有限快门与摄影模式：}{暂停状态下可启用有限快门（\texttt{LongExposure}），在单独 Worker 内通过 \texttt{World.onDrift} 提取碰撞拆分后的运动段，以基 11 逆根数分层时间采样积分 $[t-T,t]$ 线性亮度。在 Q-470（1/125~s）试验中，采样由 64 增至 512 次使桨区 RMSE 相对 1,024 次参考由 3.228 降至 0.859 个 8 位码值。}
+
+% ============================================================================
+% SECTION 8: FIVE OUTDOOR FIELD PLATFORMS & SOLO MISSIONS
+% ============================================================================
+\newpage
+\section{五类外场自主平台与单机长程任务}
+
+在 22 个基础物理实验之外，Reality Engine 构建了 5 类全参数化自主无人平台及配套外场环境（光照与 PBR 贴图均源自本地 Poly Haven CC0 资产），如图~\ref{fig:fields} 所示。每类平台同时支持基础试验、外场工况与测量驱动的单机长程诊断任务。
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.488\linewidth}
+    \includegraphics[width=\linewidth]{../reports/screenshots/uav.png}
+    \caption{Q-470 四旋翼 \textperiodcentered\ 机场跑道低空交错航门穿越（\texttt{\#uav}）}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.488\linewidth}
+    \includegraphics[width=\linewidth]{../reports/screenshots/usv.png}
+    \caption{M-140 双体无人艇 \textperiodcentered\ 近岸港池与灯塔波面反射（\texttt{\#usv}）}
+  \end{subfigure}\\[5pt]
+  \begin{subfigure}[b]{0.488\linewidth}
+    \includegraphics[width=\linewidth]{../reports/screenshots/ugv.png}
+    \caption{R-620 四驱无人车 \textperiodcentered\ 沙丘越野与松土测站（\texttt{\#ugv}）}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.488\linewidth}
+    \includegraphics[width=\linewidth]{../reports/screenshots/humanoid.png}
+    \caption{H-24 人形机器人 \textperiodcentered\ 高架检修道临边作业（\texttt{\#humanoid}）}
+  \end{subfigure}
+  \caption{其余四类外场自主平台三维视口截图（1280$\times$720，\texttt{reports/screenshots/}；K-12 山谷越野外场见首页图~\ref{fig:hero}）。按 \texttt{5/6/7/8} 可实时切换追尾、侧跟、机载与全景视角，按 \texttt{9} 可观察高架作业扇扫视场。}
+  \label{fig:fields}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.20}
+\setlength{\tabcolsep}{4pt}
+\caption{五类外场自主研究原型平台的关键物理建模与参数概览}
+\label{tab:platforms}
+\begin{tabularx}{\linewidth}{L{1.95cm} L{1.75cm} L{1.75cm} Y L{3.65cm}}
+\toprule
+\textbf{平台型号} & \textbf{外场环境} & \textbf{默认频次} & \textbf{核心物理耦合特性} & \textbf{典型单机回归指标} \\
+\midrule
+\textbf{Q-470} 四旋翼 & 机场交错航门 & 480 Hz / 多级内步 & 实测桨叶系数插值与叶素动量、地效、DC 电机与电池压降、ESKF 组合导航、机臂断裂 & 60~s 悬停峰偏 3.13~mm；留出推力 MAPE 0.4845\% \\
+\textbf{M-140} 双体艇 & 近岸港池浅滩 & 120 Hz / 内步 240 Hz & 六舱静浮裁剪、26 波数方向谱、双向辐射波、FLARE 进水、T200 双桨与艏部压溃 & 18 工况内水质量残差 $4.4\times 10^{-11}\,\mathrm{kg}$；避险触底 $16\to 0$ \\
+\textbf{R-620} 无人车 & 沙丘试验道 & 240 Hz / 内步 960 Hz & 6 刚体、Ackermann 转向、Magic Formula 轮胎、支耳塑性、Bekker 车辙与扬砂 & 静载合力误差 $5.4\times 10^{-8}$；沙地 3~m/s 虚功加密至 $-0.058\,\mathrm{J}$ \\
+\textbf{K-12} 四足 & 岩石山谷越野 & 240 Hz / 内步 960 Hz & 浮动基座树动力学、机电与断轴、17 轨分层 DP 绕岩/跨脊/跳沟、灰体辐射测温 & 16~s 前进 10.18~m；腾空 0.196~s；峰值倾角 $9.28^\circ$ \\
+\textbf{H-24} 人形 & 高架检修道 & 240 Hz / 内步 960 Hz & 24 关节树、ZMP 预瞄 + 凸 MPC、双目/扇扫临边停步、40~mm 跨阶与双侧触板反力 & 上下 3 级 40~mm 台阶均通过；跨阶率 $23/32\to 29/32$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{阶段 10：测量驱动的单机长程诊断任务}
+
+不同于开环脚本回放，表~\ref{tab:solo} 所列的五项默认独立长程任务（\texttt{reports/solo}，10~Hz 记录）完全依赖现场延迟测量值动态修改后续复查目标，同时由隔离的真值审计模块检查故障码与安全性。
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.20}
+\setlength{\tabcolsep}{4pt}
+\caption{五类独立单机长程诊断回归结果（阶段 10，\texttt{reports/stage-10.json}：23/23 通过，全部故障码为 0）}
+\label{tab:solo}
+\begin{tabularx}{\linewidth}{L{2.05cm} L{1.25cm} C{1.5cm} C{1.5cm} C{1.4cm} Y}
+\toprule
+\textbf{任务场景} & \textbf{平台} & \textbf{仿真时间/s} & \textbf{水平航程/m} & \textbf{双轮 RTF*} & \textbf{测量驱动决策与量化判定} \\
+\midrule
+航门光学复核 & Q-470 & 52.4 & 77.87 & 3.43$\times$ & 航门 03：出门横偏 17.02~mm，远近像宽比 0.815（针孔投影反算） \\
+浅滩边界反演 & M-140 & 78.9 & 22.47 & 0.82$\times$ & 声测斜距均值 0.94~m：二分缩小至 X $\in[3.20,3.51]\,\mathrm{m}$，闭合差 0.52~mm \\
+沙地软区追踪 & R-620 & 70.5 & 112.13 & 1.01$\times$ & 补测识别更深沉陷：初筛站 03 远$\to$近 16.31$\to$13.66$\to$14.61~mm \\
+碎石热源定位 & K-12  & 68.9 & 28.74 & 2.18$\times$ & 灰体平衡测温锁定阀组 03：冷端漂移 $0.00^\circ$C，校正后 $63.38^\circ$C \\
+高架联锁排查 & H-24  & 74.6 & 15.47 & 0.94$\times$ & 触板 C 按压释放：行程 7.83$\to$8.02~mm（差 0.20~mm），双臂峰值力 3.21~N \\
+\bottomrule
+\end{tabularx}
+\par\vspace{2pt}{\scriptsize\sffamily\color{reMuted}* 注：“双轮 RTF”取自 \texttt{BENCHMARKS.md} 阶段 10 双轮连续作业无界面实测（Core Ultra 7 258V，Node v24.22.3），仿真总时长含往返复核，不含 GPU 渲染。}
+\end{table}
+
+此外，仓库还保留了早期的五平台联合“南湾泵站抢排”档案模块（\texttt{src/recovery/}，已退出主前端路由以保持单机实验清晰），在 0.1~s 共享控制时钟与 20~Hz 双控制体水力子步下完成 7 组暴雨、抢修与带载堵转整场计算，整场加速倍率介于 3.27$\times$ 至 15.35$\times$。所有原型均明确声明不构成实际装备适航、承载或安全认证依据。
+
+% ============================================================================
+% SECTION 9: VERIFICATION, BENCHMARKS & LIMITATIONS
+% ============================================================================
+\section{科学验证、性能基准与诚实的模型边界}
+
+\subsection{分层自动化数值回归矩阵}
+
+运行 \texttt{npm.cmd test} 可离线执行全套数值回归。截至 2026 年 12 月 18 日，阶段 1--9 共 \textbf{228/228} 组通过（\texttt{reports/validation.json}），阶段 10 单机连续作业 \textbf{23/23} 组通过，五外场专项 \textbf{8/8} 组通过。表~\ref{tab:validation} 摘录了各阶段最具代表性的定量精度指标与外部公开数据集核对结果，并如实保留全部未达标项与偏差。
+
+\begin{table}[H]
+\centering
+\fontsize{7.8}{9.9}\selectfont
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\caption{各阶段核心数值验证精度与外部公开数据对照（包含如实保留的未达标/偏差项）}
+\label{tab:validation}
+\begin{tabularx}{\linewidth}{L{2.25cm} C{1.05cm} Y L{4.6cm}}
+\toprule
+\textbf{验证阶段 / 数据集} & \textbf{规模} & \textbf{代表性实测指标与误差} & \textbf{验证层级与科学边界说明} \\
+\midrule
+阶段 1：刚体与 CCD & 15/15 & 落球首触相对误差 $2.40\times 10^{-15}$；薄壁 CCD 80 例漏检 0、最大 TOI 误差 $1.10\times 10^{-9}$；无矩旋转角动量残差 0 & 解析对照与确定性重放通过（网球留出 MAE 6.70~mm） \\
+阶段 2--3：机构与飞行 & 14/14 & 12-DOF ABA/RNEA 往返残差 $2.61\times 10^{-14}$；Q-470 留出静推 MAPE 0.4845\%、功率 0.4683\% & 数值实现核验 + 同源桨叶表（无整机飞行实测） \\
+阶段 4：结构与断裂 & 23/23 & DOP853 脚垫力峰值差 0.00274\%；圆轴扭转收敛至 0.70\%；铝梁测频留出 MAPE 0.39\%（钢 1.58\%） & 数值与测频通过；薄壳子步力峰值与相场缺实物标定 \\
+阶段 5：R-620 与轮胎 & 12/12 & 14,884 次轮胎被动性全过；KIT 轮胎留出 RMSE：纯纵 3.41\%、纯侧 3.48\%、组合 10.63\% & 侧偏零偏为看误差后修正；1$^\circ\to 5^\circ$ 外推误差达 38.43\% \\
+阶段 6：足式树动力学 & 16/16 & 空间树广义力差 $1.20\times 10^{-13}$；Go2 实测配准 Stairs 位置 RMSE 由 1.0044~m 降至 0.0217~m & 仅校验定位；Mix 序列位移 9.71~cm 超 8~cm 目标 \\
+阶段 7：流体与无人艇 & 33/33 & 静滴给定曲率误差 $4.1\times 10^{-9}$；水柱留出 RMSE 15.34~ms；湿底溃坝 RMSE 9.88--13.40~mm & \textbf{T200} 留出 RMSE 0.176--0.609~N；Wigley 差 $<0.56\%$ \\
+阶段 8：感知/热电/导航 & 74/74 & 湿空气较 CoolProp 最大差 $5.21\times 10^{-5}\,\mathrm{kg/m^3}$；EuRoC 留出位置 RMSE 6.54~mm；75~Ah 热场 0.88/1.13~K & \textbf{米级水槽晃荡} FFT MAPE 0.3386\%；SGM 中位 0.191~px \\
+阶段 9：工程/WASM/光学 & 41/41 & 134 组构型读回测头差 $4.15\times 10^{-16}\,\mathrm{m}$；Rust/TS 35.55~MB 逐位 0 差异；光学 27,648 束差 0.013~mm & 仅证实软件一致性与几何求交，非全机标定 \\
+\midrule
+\textcolor{reCoral}{\textbf{未达标：T-380 吸振}} & 盲读 & 仿真双峰 5.852 / 10.239~Hz vs 实测 6.4 / 9.0~Hz（\textbf{$-8.56\%$ / $+13.76\%$}） & 超出预设 5\% 目标，完整保留后验分析记录 \\
+\textcolor{reCoral}{\textbf{未达标：弯月面高度}} & NIST & 玻璃--PTFE 两板间平均液位全高估：\textbf{MAE 3.2405~mm}，RMSE 4.4839~mm & 未拟合高度，仅用独立液滴接触角输入 \\
+\textcolor{reCoral}{\textbf{局限：实航短窗预报}} & A1/YF & A1 2~s RMSE 0.4887~m/s（未过 0.35）；Yellowfish 0.1600~m/s 逊于保持初值 0.1394~m/s & 平面 3-DOF 同类艇，不外推至 M-140S \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{CPU 求解吞吐量、优化加速比与交互渲染基准}
+
+基准测试机为 \textbf{Windows 11 / Intel Core Ultra 7 258V / 31.5~GiB RAM / Intel Arc 140V}。图~\ref{fig:bench} 绘制了各主要模块的无界面实时因子（RTF = 仿真时长 / 墙钟时长）及两项关键底层优化实测对比。
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}
+  % Left chart: Headless CPU RTF
+  \begin{axis}[
+    width=0.57\linewidth, height=4.95cm,
+    ybar, bar width=11pt,
+    ymin=0, ymax=3.85,
+    ylabel={\footnotesize\sffamily 无界面实时因子（RTF）},
+    symbolic x coords={K-12,M-140,Survey,H-24,Fluid,R-620,M-475},
+    xtick=data,
+    x tick label style={font=\footnotesize\sffamily},
+    y tick label style={font=\footnotesize},
+    nodes near coords,
+    nodes near coords style={font=\scriptsize\sffamily\bfseries,color=reNavy,above=1.5pt},
+    ymajorgrids=true, grid style={dashed,reLine},
+    axis line style={reSlate},
+    tick style={reSlate},
+    title={\footnotesize\sffamily\bfseries (a) 主要模块无界面 CPU 实时因子（\texttt{BENCHMARKS.md}）},
+    title style={yshift=-2pt,color=reNavy}
+  ]
+    \addplot[fill=reBlue!80,draw=reNavy,line width=0.55pt] coordinates {
+      (K-12,3.27) (M-140,2.69) (Survey,2.03) (H-24,1.89) (Fluid,1.66) (R-620,1.05) (M-475,0.51)
+    };
+    \draw[reCoral,dashed,line width=0.9pt] (axis cs:K-12,1.0) -- (axis cs:M-475,1.0);
+    \node[anchor=south,font=\scriptsize\sffamily\bfseries,text=reCoral,fill=white,inner sep=1.5pt] at (axis cs:M-475,1.10) {RTF = 1.0};
+  \end{axis}
+
+  % Right chart: Optimization step latency comparisons
+  \begin{axis}[
+    at={(0.61\linewidth,0)},
+    width=0.39\linewidth, height=4.95cm,
+    ybar=4pt, bar width=13pt,
+    ymin=0, ymax=126,
+    ylabel={\footnotesize\sffamily 平均耗时 / ms},
+    symbolic x coords={M-475 关节($\times 10$),水柱粒子步均},
+    xtick=data,
+    enlarge x limits=0.45,
+    x tick label style={font=\footnotesize\sffamily},
+    y tick label style={font=\footnotesize},
+    nodes near coords={\pgfmathprintnumber[fixed,zerofill,precision=2]{\pgfplotspointmeta}},
+    nodes near coords style={font=\scriptsize\sffamily,above=1.5pt},
+    ymajorgrids=true, grid style={dashed,reLine},
+    axis line style={reSlate},
+    legend style={at={(0.5,0.98)},anchor=north,legend columns=2,font=\scriptsize\sffamily,draw=reLine,fill=white,fill opacity=0.95},
+    title={\footnotesize\sffamily\bfseries (b) 关键内核优化前后耗时对比},
+    title style={yshift=-2pt,color=reNavy}
+  ]
+    \addplot[fill=reAmber!75,draw=reAmber!95!black,line width=0.55pt] coordinates { (M-475 关节($\times 10$),47.42) (水柱粒子步均,85.34) };
+    \addplot[fill=reTeal!80,draw=reTeal!95!black,line width=0.55pt] coordinates { (M-475 关节($\times 10$),17.08) (水柱粒子步均,62.20) };
+    \legend{优化前/TS, 优化后/WASM+裁剪}
+  \end{axis}
+\end{tikzpicture}}%
+\caption{Reality Engine 计算性能基准汇总。(a) 默认频率下 K-12（1.274~ms/步）、M-140（3.094~ms）、Survey（4.114~ms）、H-24（2.203~ms）、Fluid（10.013~ms）及 R-620（3.950~ms）均超过实时，M-475 首轮（40 次迭代/3 子步）低于实时；(b) 展开联合约束迭代（\texttt{fastJoints}）使 M-475 耗时从 4.742 降至 1.708~ms/步（加速 \textbf{2.78$\times$}），Rust/WASM \texttt{f64x2} 与链桶裁剪使双精度水柱从 85.34 降至 62.20~ms/步（加速 \textbf{1.37$\times$}，距离检查减少 89.53\%）。}
+\label{fig:bench}
+\end{figure}
+
+在 1080p（4$\times$ MSAA）交互渲染实测中，重复件实例化合批将 Q-470 绘制调用从 475 次降至 127 次（帧率接近 60~FPS），R-620 沙丘外场达 53.16~FPS（P95 31.6~ms，RTF 1.004），M-140 港池启用 SIMD 波面后一次采样达 56.4~FPS（RTF 0.999）；但气液两相 VOF 与高密动态弯月面网格仍属于慢放/离线级别（横向 12 格 2~s 物理积分耗时 108.39~s），尚未在全部五平台实现稳定持续的 1080p@60~FPS，这亦如实记录于 \texttt{BENCHMARKS.md}。
+
+\rebox[reCoral]{已知局限与适用域警示：}{当前自由越野规划依赖已知高程图，尚未验证未知环境连续多沟穿越；两相 VOF 忽略动态接触角迟滞与湍流闭合；水体光路工具忽略空气夹层二次折射；车辆翻滚极端工况（横坡 22\%、32$^\circ$ 转角）全过程能量未收敛；所有机器人模型均缺乏同型整机实物台架标定。因此，引擎输出仅限科研仿真、算法教学与软件回归，\textbf{严禁直接用于实物安全、适航或结构承载认证}。}
+
+% ============================================================================
+% SECTION 10: CONCLUSION, RELEASE & REFERENCES
+% ============================================================================
+\section{结语、复现发布与展望}
+
+Reality Engine 探索了一条\textbf{“第一性原理独立实现 + 双精度确定性 + 文献可追溯 + 诚实分层验证”}的物理仿真引擎研发范式。项目以 46,814 行原生 TypeScript 与 3 个严格 \texttt{f64x2} Rust/WASM SIMD 内核，构建了横跨刚体、空间多体、连续介质断裂、两相与毛细流体、船舶水动力、车辆松土、传感估计控制、三维热电与 WebGPU 路径追踪的一体化多物理场体系，并以 228/228、23/23、8/8 自动化回归及 Windows x64 离线便携版落地交付。
+
+\textbf{后续工作优先级}：（1）采集整机足压、轮胎侧滑、桨门间隙与动态弯月面时间轴等独立实物台架数据，闭环验证未达标项与极端工况；（2）扩展未知地形在线多沟与动态障碍重规划，建立中途可序列化检查点；（3）推进 WebGPU 通用并行求解（如稀疏线性求解与两相 VOF 加速），量化 FP32/FP64 混合精度与数据传输成本；（4）完善跨时段分段存储与五平台定频隔离性能基准，向稳定 1080p@60~FPS 迈进。
+
+\rebox[reNavy]{开源仓库、便携版 Release 与一键复算：}{\\
+\begin{tabular}{@{}L{2.9cm}L{13.2cm}@{}}
+\textbf{GitHub 仓库：} & \href{https://github.com/ZHT1235456/Reality-Engine}{\texttt{https://github.com/ZHT1235456/Reality-Engine}} \\
+\textbf{Windows Release：} & \texttt{Reality Engine.exe}（\texttt{v0.1.0}，48,652,288 字节，需 WebView2 运行时） \\
+\textbf{SHA-256 校验：} & {\footnotesize\texttt{F2E2549DAAC489BAF29864115C55B8DFA49244770B16FD6AFF5C9CB0C5478C4D}} \\
+\textbf{源码复现命令：} & {\footnotesize\texttt{npm.cmd ci} \textbar\ \texttt{npm.cmd run dev} \textbar\ \texttt{npm.cmd test} \textbar\ \texttt{npm.cmd run kernels:check} \textbar\ \texttt{npm.cmd run desktop:exe}}
+\end{tabular}}
+
+\newpage
+\renewcommand{\refname}{{\large\bfseries\sffamily\color{reNavy}核心参考文献}\\[-4pt]\textcolor{reBlue}{\rule{\linewidth}{0.9pt}}\vspace{-6pt}}
+
+{\fontsize{8.2}{10.5}\selectfont
+\raggedright
+\begin{thebibliography}{20}
+\setlength{\itemsep}{2.2pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{vandenbergen1999}
+G.~Van den Bergen. A fast and robust GJK implementation for collision detection of convex objects. \textit{Journal of Graphics Tools}, 4(2):7--25, 1999. DOI: \texttt{10.1080/10867651.1999.10487502}.
+
+\bibitem{guigue2003}
+P.~Guigue and O.~Devillers. Fast and robust triangle-triangle overlap test using orientation predicates. \textit{Journal of Graphics Tools}, 8(1):25--42, 2003. DOI: \texttt{10.1080/10867651.2003.10487580}.
+
+\bibitem{tang2009}
+M.~Tang, Y.~J.~Kim, and D.~Manocha. C2A: Controlled conservative advancement for continuous collision detection of polygonal models. In \textit{Proc.\ IEEE ICRA}, pages 849--854, 2009.
+
+\bibitem{featherstone1983}
+R.~Featherstone. The calculation of robot dynamics using articulated-body inertias. \textit{The International Journal of Robotics Research}, 2(1):13--30, 1983. DOI: \texttt{10.1177/027836498300200102}.
+
+\bibitem{macklin2016}
+M.~Macklin, M.~M\"uller, and N.~Chentanez. XPBD: Position-based simulation of compliant constrained dynamics. In \textit{Proc.\ ACM SIGGRAPH/EG MIG}, pages 49--54, 2016.
+
+\bibitem{hu2018}
+Y.~Hu, Y.~Fang, Z.~Ge, Z.~Qu, Y.~Zhu, A.~Pradhana, and C.~Jiang. A moving least squares material point method with displacement discontinuity and two-way rigid body coupling. \textit{ACM Trans.\ Graph.\ (SIGGRAPH)}, 37(4):150:1--150:14, 2018. DOI: \texttt{10.1145/3197517.3201293}.
+
+\bibitem{jiang2015}
+C.~Jiang, C.~Schroeder, A.~Selle, J.~Teran, and A.~Stomakhin. The affine particle-in-cell method. \textit{ACM Trans.\ Graph.\ (SIGGRAPH)}, 34(4):51:1--51:10, 2015.
+
+\bibitem{bender2017}
+J.~Bender and D.~Koschier. Divergence-free SPH for incompressible and viscous fluids. \textit{IEEE Trans.\ Vis.\ Comput.\ Graph.}, 23(3):1193--1206, 2017.
+
+\bibitem{weymouth2010}
+G.~D.~Weymouth and D.~K.-P.~Yue. Conservative volume-of-fluid method for free-surface simulations on Cartesian-grids. \textit{Journal of Computational Physics}, 229(8):2853--2865, 2010. DOI: \texttt{10.1016/j.jcp.2009.12.018}.
+
+\bibitem{arrufat2018}
+T.~Arrufat, M.~Crialesi-Esposito, D.~Fuster, Y.~Ling, L.~Malan, S.~Pal, R.~Scardovelli, G.~Tryggvason, and S.~Zaleski. A mass-momentum consistent, volume-of-fluid method for incompressible flow on staggered grids. \textit{Computers \& Fluids}, 215:104785, 2021 (preprint \texttt{arXiv:1811.12327}, 2018).
+
+\bibitem{lehmann2020}
+M.~Lehmann and S.~Gekle. Analytic solution to the piecewise linear interface construction problem and its application in curvature calculation for volume-of-fluid simulation codes. \textit{arXiv:2006.12838}, 2020.
+
+\bibitem{popinet2009}
+S.~Popinet. An accurate adaptive solver for surface-tension-driven interfacial flows. \textit{Journal of Computational Physics}, 228(16):5838--5866, 2009. DOI: \texttt{10.1016/j.jcp.2009.04.042}.
+
+\bibitem{dicarlo2018}
+J.~Di Carlo, P.~M.~Wensing, B.~Katz, G.~Bledt, and S.~Kim. Dynamic locomotion in the MIT Cheetah 3 through convex model-predictive control. In \textit{Proc.\ IEEE/RSJ IROS}, pages 1--9, 2018.
+
+\bibitem{kajita2003}
+S.~Kajita, F.~Kanehiro, K.~Kaneko, K.~Fujiwara, K.~Harada, K.~Yokoi, and H.~Hirukawa. Biped walking pattern generation by using preview control of zero-moment point. In \textit{Proc.\ IEEE ICRA}, pages 1620--1626, 2003.
+
+\bibitem{sola2017}
+J.~Sol\`a. Quaternion kinematics for the error-state Kalman filter. \textit{arXiv:1711.02508}, 2017.
+
+\bibitem{bernardi1985}
+D.~Bernardi, E.~Pawlikowski, and J.~Newman. A general energy balance for battery systems. \textit{Journal of the Electrochemical Society}, 132(1):5--12, 1985. DOI: \texttt{10.1149/1.2113792}.
+
+\bibitem{hirschmuller2008}
+H.~Hirschm\"uller. Stereo processing by semiglobal matching and mutual information. \textit{IEEE Trans.\ Pattern Anal.\ Mach.\ Intell.}, 30(2):328--341, 2008.
+
+\bibitem{moller1997}
+T.~M\"oller and B.~Trumbore. Fast, minimum storage ray-triangle intersection. \textit{Journal of Graphics Tools}, 2(1):21--28, 1997. DOI: \texttt{10.1080/10867651.1997.10487468}.
+
+\bibitem{woop2013}
+S.~Woop, C.~Benthin, and I.~Wald. Watertight ray/triangle intersection. \textit{Journal of Computer Graphics Techniques}, 2(1):65--82, 2013.
+
+\bibitem{heitz2018}
+E.~Heitz. Sampling the GGX distribution of visible normals. \textit{Journal of Computer Graphics Techniques}, 7(4):1--13, 2018.
+
+\end{thebibliography}
+}
+
+\vspace{6pt}
+\noindent\begin{tikzpicture}
+  \node[rectangle,rounded corners=2.5pt,fill=reBgSoft,draw=reLine,line width=0.5pt,
+        inner xsep=8pt,inner ysep=4pt,text width=\dimexpr\linewidth-18pt\relax,align=center,font=\scriptsize\sffamily,text=reMuted]
+        {致谢：本地环境光照与 PBR 贴图来自 Poly Haven（CC0-1.0）；全部公开数据集与原始来源归档于仓库 \texttt{data/} 与 \texttt{reference/}。};
+\end{tikzpicture}
+
+\end{document}
